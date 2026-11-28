@@ -43,6 +43,7 @@ namespace Riry.RiryTools.Editor
         private const string AttachToHierarchy = "GameObject/RiryTools/Attach To";
         private const string InvertGlobalPositionHierarchy = "GameObject/RiryTools/" + InvertGlobalPosition.UndoName;
         private const string FindReferencingScriptsHierarchy = "GameObject/RiryTools/" + FindReferencingScripts.Title;
+        private const string FindUnusedAssetsProject = "Assets/RiryTools/" + FindUnusedAssets.Title;
 
         // ---- VRChat tools (also used by RiryToolsVRChatMenus.cs) ------------
         internal const string ConstraintTrainHierarchy = GeneralToolsHierarchy + "Constraint Tools/Train";
@@ -96,6 +97,13 @@ namespace Riry.RiryTools.Editor
 
         [MenuItem(GuidRepairAssets, true)]
         private static bool GuidRepairValid() { return !StopAllToolScripts.Active && (GuidToolRegenerate.HasValidSelection()); }
+
+        // Project-only tools, after a separator (priority gap) below Animator Tools.
+        [MenuItem(FindUnusedAssetsProject, false, 2030)]
+        private static void FindUnusedAssetsItem() { FindUnusedAssetsWindow.Open(FindUnusedAssets.SelectedFolder()); }
+
+        [MenuItem(FindUnusedAssetsProject, true)]
+        private static bool FindUnusedAssetsValid() { return !StopAllToolScripts.Active && FindUnusedAssets.SelectedFolder() != null; }
 
         // Animator Tools/Find and Replace is 2010 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
 

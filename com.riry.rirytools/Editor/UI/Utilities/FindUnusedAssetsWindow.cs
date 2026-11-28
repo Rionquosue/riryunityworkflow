@@ -1,0 +1,133 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+namespace Riry.RiryTools.Editor
+{
+    /// <summary>
+    /// The Find Unused Assets popup: the unused files of the right-clicked folder in a scroll box, a Move to folder under
+    /// Assets/ (the prefix is not shown), then Cancel, Move all and Delete all.
+    /// </summary>
+    internal sealed class FindUnusedAssetsWindow : EditorWindow
+    {
+        private const float ListHeight = 240f;
+        private FindUnusedAssets.Result result;
+        private string moveTo = FindUnusedAssets.DefaultTarget;
+        private Vector2 scroll;
+
+        internal static void Open(string folder)
+        {
+            FindUnusedAssets.Result scanned;
+            try
+            {
+                scanned = FindUnusedAssets.Scan(folder,
+                    (message, progress) => EditorUtility.DisplayCancelableProgressBar(FindUnusedAssets.Title, message, progress));
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+            if (scanned == null) return;
+            var window = CreateInstance<FindUnusedAssetsWindow>();
+            window.titleContent = new GUIContent(FindUnusedAssets.Title);
+            window.result = scanned;
+            window.minSize = new Vector2(420f, 360f);
+            window.ShowUtility();
+        }
+
+        private void OnGUI()
+        {
+            if (RiryToolGUI.Stopped()) return;
+            if (result == null)
+            {
+                Close();
+                return;
+            }
+            EditorGUILayout.LabelField("Unused in " + result.Folder + " (" + result.Unused.Count + ")", EditorStyles.boldLabel);
+            using (var view = new EditorGUILayout.ScrollViewScope(scroll, EditorStyles.helpBox, GUILayout.Height(ListHeight)))
+            {
+                scroll = view.scrollPosition;
+                if (result.Unused.Count == 0)
+                    EditorGUILayout.LabelField("Every file in this folder is referenced by something in the project.", EditorStyles.wordWrappedMiniLabel);
+                foreach (string path in result.Unused)
+                {
+                    string label = path.Substring(result.Folder.Length).TrimStart('/');
+                    List<UnityEditor.Animations.AnimatorController> via;
+                    if (result.UnreachedIn.TryGetValue(path, out via))
+                        label += "  (only in unreached states of " + string.Join(", ", via.ConvertAll(c => c != null ? c.name : "?")) + ")";
+                    if (EditorGUILayout.LinkButton(new GUIContent(label, "Select " + path + " in the Project window.")))
+                    {
+                        Object asset = AssetDatabase.LoadMainAssetAtPath(path);
+                        if (asset != null)
+                        {
+                            Selection.activeObject = asset;
+                            EditorGUIUtility.PingObject(asset);
+                        }
+                    }
+                }
+            }
+
+            GUILayout.FlexibleSpace();
+            moveTo = EditorGUILayout.TextField(new GUIContent("Move to", "A folder inside the project's Assets folder. " +
+                "Subfolders of " + result.Folder + " are kept below it."), moveTo);
+            string targetError = FindUnusedAssets.TargetError(moveTo);
+            if (targetError != null) EditorGUILayout.HelpBox(targetError, MessageType.Warning);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Cancel")) Close();
+                using (new EditorGUI.DisabledScope(result.Unused.Count == 0))
+                {
+                    using (new EditorGUI.DisabledScope(targetError != null))
+                    {
+                        if (GUILayout.Button("Move all")) MoveAll();
+                    }
+                    if (GUILayout.Button("Delete all")) DeleteAll();
+                }
+            }
+        }
+
+        private void MoveAll()
+        {
+            List<string> states = FindUnusedAssets.RemoveUnreachedStates(result);
+            List<string> errors = FindUnusedAssets.Move(result, moveTo);
+            Report("Moved", FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/'), states, errors);
+        }
+
+        private void DeleteAll()
+        {
+            if (!EditorUtility.DisplayDialog(FindUnusedAssets.Title,
+                    "Move " + result.Unused.Count + " asset(s) to the system trash? Unity can't undo this; they can be restored " +
+                    "from the trash.", "Delete all", "Cancel"))
+                return;
+            List<string> states = FindUnusedAssets.RemoveUnreachedStates(result);
+            List<string> errors = FindUnusedAssets.Trash(result);
+            Report("Moved to the trash", null, states, errors);
+        }
+
+        private void Report(string verb, string target, List<string> states, List<string> errors)
+        {
+            int done = result.Unused.Count - errors.Count;
+            string message = verb + " " + done + " asset(s) from " + result.Folder + (target != null ? " to " + target : "") + ".";
+            if (states.Count > 0) message += " Removed unreached states: " + string.Join(", ", states) + ".";
+            RiryLog.Info(RiryLog.FindUnusedAssets, message);
+            if (errors.Count > 0)
+            {
+                RiryLog.Warn(RiryLog.FindUnusedAssets, "Not done: " + string.Join("; ", errors));
+                EditorUtility.DisplayDialog(FindUnusedAssets.Title, errors.Count + " asset(s) could not be handled. See the Console.", "OK");
+            }
+            Close();
+        }
+    }
+}
+
+// ============================================================================
+// GLOSSARY: FindUnusedAssetsWindow
+//   ListHeight               240: the scroll box of unused assets.
+//   result / moveTo          The scan of the right-clicked folder / the Move to field, relative to Assets/ ("unused/").
+//   Open(folder)             Scans with a cancellable progress bar, then shows the popup (ShowUtility).
+//   OnGUI()                  The list (links that select and ping each asset; clips only in unreached states name their
+//                            controllers), Move to with its warning, then Cancel, Move all and Delete all.
+//   MoveAll() / DeleteAll()  Remove the unreached states holding listed clips, then move the assets / trash them after a
+//                            confirmation.
+//   Report(...)              Console lines, a dialog when something failed, then closes.
+// ============================================================================

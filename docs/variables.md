@@ -323,6 +323,16 @@ Moving or renaming a file must move its `.meta` with it.
 | `FindReferencingScripts.Title` | `Find scripts that reference this`: the menu entry's name and the popup's title. | `Utilities/FindReferencingScripts.cs`, `UI/Utilities/FindReferencingScriptsWindow.cs`, `UI/RiryToolsRightClickMenu.cs` |
 | `RiryLog.FindReferencingScripts` | `Find scripts that reference this`: its Console lines' tool name. | `Components/RiryLog.cs` |
 
+### Find Unused Assets
+
+| Name | Use | Scripts |
+|---|---|---|
+| `FindUnusedAssets.Title` / `UndoName` | `Find Unused Assets`: the menu entry's name, the popup's title and the Undo group of the controller edits. | `Utilities/FindUnusedAssets.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs`, `UI/RiryToolsRightClickMenu.cs` |
+| `FindUnusedAssets.AssetsRoot` / `DefaultTarget` | `Assets/` (not shown in the Move to field) / `unused/`: Move all's default folder is `Assets/unused/`. | `Utilities/FindUnusedAssets.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
+| `FindUnusedAssets.SkippedExtensions` | `.cs`, `.shader`, `.cginc`, `.hlsl`, `.asmdef`, `.asmref`, `.dll`: never listed, nor anything under an `Editor` folder. | `Utilities/FindUnusedAssets.cs` |
+| `FindUnusedAssetsWindow.ListHeight` | `240`: height of the unused assets scroll box. | `UI/Utilities/FindUnusedAssetsWindow.cs` |
+| `RiryLog.FindUnusedAssets` | `Find Unused Assets`: its Console lines' tool name. | `Components/RiryLog.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
+
 ### Avatar Migration Assistant
 
 | Name | Use | Scripts |
@@ -494,6 +504,7 @@ Laid out like the Main Menu's tabs.
 | `Assets/RiryTools/Animator Tools/Find and Replace` | (2010) The Find and Replace popup with the selected animator controller. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `Assets/RiryTools/Animator Tools/Clean Animation Keys` | (2011) Clean Animation Keys on the selected clips. | `UI/RiryToolsRightClickMenu.cs` |
 | `Assets/RiryTools/Animator Tools/Extract Animations` | (2012) The Extract Animation window with the selected model; only for a model with embedded animations. | `UI/RiryToolsRightClickMenu.cs` |
+| `Assets/RiryTools/Find Unused Assets` | (2030) The Find Unused Assets popup for the one selected folder; only for a single folder. Project right-click only. | `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
 
 ### Hierarchy right-click
 

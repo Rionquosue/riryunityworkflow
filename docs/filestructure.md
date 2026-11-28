@@ -31,6 +31,7 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 | Attach To | `Utilities/` | `AttachTo` |
 | Invert Global Position | `Utilities/` | `InvertGlobalPosition` |
 | Find scripts that reference this | `Utilities/` | `FindReferencingScripts` |
+| Find Unused Assets | `Utilities/` | `FindUnusedAssets` |
 | AutoSync | `AutoSync/` | `AutoSync` |
 | Avatar Migration Assistant | `AvatarMigrator/` | `AvatarMigrator` |
 | Blendshape Sync | `BlendshapeSync/` | `BlendshapeSync` |
@@ -235,6 +236,7 @@ com.riry.rirytools/
     │   ├── Utilities/
     │   │   ├── AttachToWindow.cs
     │   │   ├── FindReferencingScriptsWindow.cs
+    │   │   ├── FindUnusedAssetsWindow.cs
     │   │   ├── InvertGlobalPositionPrompts.cs
     │   │   └── MaterialCleanerWindow.cs
     │   ├── RiryToolsMainMenu.cs
@@ -245,6 +247,7 @@ com.riry.rirytools/
     │   ├── AttachToAvatarTracker.cs
     │   ├── AttachToBones.cs
     │   ├── FindReferencingScripts.cs
+    │   ├── FindUnusedAssets.cs
     │   ├── InvertGlobalPosition.cs
     │   ├── MaterialCleaner.cs
     │   ├── MaterialCleanerSources.cs

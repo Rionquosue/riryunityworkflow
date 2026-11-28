@@ -52,6 +52,8 @@ Laid out like the Main Menu's tabs (General Tools, Menu Tools, Animator Tools), 
         * Find and Replace
         * Clean Animation Keys
         * Extract Animations
+    ---
+    * Find Unused Assets (only for one selected folder)
 
 ### Toolbar menu
 

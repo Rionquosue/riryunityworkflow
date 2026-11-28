@@ -166,6 +166,14 @@ Where to find it:
 
 - **Right-click (Hierarchy):** RiryTools > Find scripts that reference this
 
+## Find Unused Assets
+
+Find Unused Assets (Project right-click on a folder): lists the files in the folder, recursively, that nothing in the project references by GUID, plus clips of the folder's controllers that only sit in states nothing transitions to. Move all moves them under a folder in Assets (default `Assets/unused/`); Delete all moves them to the system trash. Unreached states holding those clips are removed from their controllers first.
+
+Where to find it:
+
+- **Right-click (Project):** RiryTools > Find Unused Assets
+
 ## Refresh Scripts
 
 Refresh Scripts: imports changed files, closes the open RiryTools windows, reloads all scripts, then reopens those windows at their old positions with fresh state, so UI changes show without restarting Unity.
