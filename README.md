@@ -16,12 +16,11 @@ Install it from the VRChat Creator Companion: **Settings > Packages > Add Reposi
 All documentation in this directory is stored as markdown and will be used to publish more readable documentation [here](`https://github.com/Rionquosue/rirytools_vpm`)
 
 Related repositiories:
-[RepoName](https://github.com/Rionquosue/rirytools_vpm)
-[RepoName](https://github.com/Rionquosue/VRCFT-FtEmuCompanion)
-[RepoName](https://github.com/Rionquosue/riryanimatortemplates)
+[VPM Repo](https://github.com/Rionquosue/rirytools_vpm)
+[VRCFT-Emulator](https://github.com/Rionquosue/VRCFT-FtEmuCompanion)
+[Animator templates](https://github.com/Rionquosue/riryanimatortemplates)
 
-Every push to `main` is published there as a new version, and every push to `beta` as a
-beta, by [Rionquosue/rirytools_vpm](https://github.com/Rionquosue/rirytools_vpm).
+Releases are automated, pushes to `main` drop a main release, pushes to the `beta` branch create a beta release +1 v. Beta features may be unstable or unusable.
 
 This tool is written with machine assistance. See [AI-manifesto](docs/ai-manifesto.md) for information on my AI stance.
 
