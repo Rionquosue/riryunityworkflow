@@ -250,6 +250,13 @@ namespace Riry.RiryTools.Editor
             return removed;
         }
 
+        /// <summary>How many states RemoveUnreachedStates would remove (controllers that are themselves going are skipped).</summary>
+        internal static int StatesToRemoveCount(Result result)
+        {
+            return result.StatesToRemove.Where(entry => entry.Key != null && !result.Unused.Contains(AssetDatabase.GetAssetPath(entry.Key)))
+                .Sum(entry => entry.Value.Count(state => state != null));
+        }
+
         private static AnimatorStateMachine Owner(AnimatorStateMachine machine, AnimatorState state)
         {
             if (machine == null) return null;
@@ -334,6 +341,7 @@ namespace Riry.RiryTools.Editor
 //                            blend trees included.
 //   RemoveUnreachedStates(result)  Clears synced override motions, removes the states, then runs Controller Cleaner's clean
 //                            on only the sub-assets that removal left unused. One Undo group.
+//   StatesToRemoveCount(result)  The states RemoveUnreachedStates would remove, for Move all's confirmation.
 //   TargetError(relative)    Why a Move to path can't be used, or null.
 //   Move(result, relative)   Moves each asset under Assets/relative, keeping its path inside the scanned folder (unique name
 //                            on a clash). Asset moves can't be undone.

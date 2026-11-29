@@ -88,9 +88,14 @@ namespace Riry.RiryTools.Editor
 
         private void MoveAll()
         {
-            List<string> states = FindUnusedAssets.RemoveUnreachedStates(result);
+            int states = FindUnusedAssets.StatesToRemoveCount(result);
+            if (states > 0 && !EditorUtility.DisplayDialog(FindUnusedAssets.Title,
+                    "Move all also removes " + states + " unreached state(s) holding the listed clips from their controllers " +
+                    "(one Ctrl+Z restores them). Continue?", "Move all", "Cancel"))
+                return;
+            List<string> removed = FindUnusedAssets.RemoveUnreachedStates(result);
             List<string> errors = FindUnusedAssets.Move(result, moveTo);
-            Report("Moved", FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/'), states, errors);
+            Report("Moved", FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/'), removed, errors);
         }
 
         private void DeleteAll()
@@ -127,7 +132,7 @@ namespace Riry.RiryTools.Editor
 //   Open(folder)             Scans with a cancellable progress bar, then shows the popup (ShowUtility).
 //   OnGUI()                  The list (links that select and ping each asset; clips only in unreached states name their
 //                            controllers), Move to with its warning, then Cancel, Move all and Delete all.
-//   MoveAll() / DeleteAll()  Remove the unreached states holding listed clips, then move the assets / trash them after a
-//                            confirmation.
+//   MoveAll() / DeleteAll()  Remove the unreached states holding listed clips, then move the assets (after a confirmation
+//                            when states will be removed) / trash them after a confirmation.
 //   Report(...)              Console lines, a dialog when something failed, then closes.
 // ============================================================================

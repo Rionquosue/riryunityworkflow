@@ -179,8 +179,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Open` | Window titles (1, line 32, `FindUnusedAssets.Title`) |
 | `OnGUI` | Labels (2, lines 46-51), Links (1, lines 54-58: each asset, with a tooltip), Field labels (1, line 71), Tooltips (1, lines 71-72), Help boxes (1, line 74), Buttons (3, lines 77-84) |
-| `DeleteAll` | Dialogs (1, lines 98-101) |
-| `Report` | Console lines (2, lines 112-115), Dialogs (1, line 116) |
+| `MoveAll` | Dialogs (1, lines 92-95) |
+| `DeleteAll` | Dialogs (1, lines 103-106) |
+| `Report` | Console lines (2, lines 117-120), Dialogs (1, line 121) |
 
 ### `Utilities/FindUnusedAssets.cs`
 
@@ -188,7 +189,7 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Title` | Text shown through a variable (1, line 20: the menu entry and the popup's title) |
 | `DefaultTarget` | Text shown through a variable (1, line 23: the Move to field's starting value) |
-| `TargetError` | Text shown through a variable (3, lines 269-273: the Move to warning) |
+| `TargetError` | Text shown through a variable (3, lines 276-280: the Move to warning) |
 
 ## Invert Global Position
 
