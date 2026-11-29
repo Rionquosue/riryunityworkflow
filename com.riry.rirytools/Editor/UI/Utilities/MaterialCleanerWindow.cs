@@ -16,6 +16,8 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private Vector2 scroll;
         [NonSerialized] private List<MaterialCleaner.Result> results = new List<MaterialCleaner.Result>();
         [NonSerialized] private string scanned = "";
+        // True when the last scan was the Material field's one material: only then is Clean broken overrides offered.
+        [NonSerialized] private bool single;
 
         internal static void Open()
         {
@@ -40,7 +42,11 @@ namespace Riry.RiryTools.Editor
                 material = (Material)EditorGUILayout.ObjectField("Material", material, typeof(Material), false);
                 using (new EditorGUI.DisabledScope(material == null))
                 {
-                    if (GUILayout.Button("Scan", GUILayout.Width(70f))) Scan(new List<Material> { material }, material.name);
+                    if (GUILayout.Button("Scan", GUILayout.Width(70f)))
+                    {
+                        Scan(new List<Material> { material }, material.name);
+                        single = true;
+                    }
                 }
             }
             using (new EditorGUILayout.HorizontalScope())
@@ -75,6 +81,25 @@ namespace Riry.RiryTools.Editor
                 }
             }
             EditorGUILayout.EndScrollView();
+
+            // Per material only, so a scan of many materials can't clear references by accident.
+            MaterialCleaner.Result one = single && results.Count == 1 ? results[0] : null;
+            if (one == null || one.Material == null || one.Broken.Count == 0) return;
+            EditorGUILayout.HelpBox(one.Broken.Count + " texture slot(s) reference a texture that no longer exists in the project: " +
+                string.Join(", ", one.Broken) + ".", MessageType.Warning);
+            if (GUILayout.Button(new GUIContent("Clean broken overrides", "Set those textures to None; the slots stay."))) CleanBroken(one);
+        }
+
+        // One undo step; the log lists the slots cleared.
+        private void CleanBroken(MaterialCleaner.Result result)
+        {
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName(MaterialCleaner.Title);
+            List<string> cleared = MaterialCleaner.CleanBroken(result);
+            Undo.CollapseUndoOperations(group);
+            RiryLog.Info(RiryLog.MaterialCleaner, "Set " + cleared.Count + " broken texture reference(s) to None in " +
+                AssetDatabase.GetAssetPath(result.Material) + ": " + string.Join(", ", cleared));
         }
 
         private void Scan(List<Material> materials, string where)
@@ -83,6 +108,7 @@ namespace Riry.RiryTools.Editor
             RiryToolGUI.ProgressEach(MaterialCleaner.Title, materials, material => "Scanning " + material.name,
                 material => results.Add(MaterialCleaner.Scan(material)));
             scanned = where;
+            single = false;
             GUI.FocusControl(null);
         }
 
@@ -126,3 +152,6 @@ namespace Riry.RiryTools.Editor
 //   OnGUI                    Material field + Scan, Scan scene materials, Scan all materials in project, Clean all, a row per
 //                            material (path, stale count, Clean).
 //   Scan(materials, where) / Clean(chosen)  MaterialCleaner on each; Clean is one undo group and logs the slots removed.
+//   single                   The last scan was the Material field's material.
+//   CleanBroken(result)      Clean broken overrides, shown at the bottom only for that one material when it has broken
+//                            texture references: sets them to None in one undo group and logs the slots.

@@ -886,7 +886,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Field labels (1, line 40), Buttons (5, lines 43-73), Labels (2, lines 55-70) |
+| `OnGUI` | Field labels (1, line 42), Buttons (6, lines 45-90), Labels (2, lines 61-76), Help boxes (1, lines 88-89), Tooltips (1, line 90) |
+| `CleanBroken` | Console lines (1, lines 101-102) |
 
 ### `Utilities/MaterialCleaner.cs`
 

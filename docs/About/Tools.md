@@ -133,7 +133,7 @@ Where to find it:
 
 ## Material Cleaner
 
-Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture slots, floats and colors its current shader doesn't have, and removes them, with the textures they reference, on Clean. A material whose shader is missing is skipped. Also in the Project window's right-click menu (with the selected material) and the Broken References window. Each Clean is one undo step and is logged.
+Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture slots, floats and colors its current shader doesn't have, and removes them, with the textures they reference, on Clean. A material whose shader is missing is skipped. Also in the Project window's right-click menu (with the selected material) and the Broken References window. Each Clean is one undo step and is logged. After scanning the one material in the Material field, **Clean broken overrides** appears at the bottom when its texture slots reference textures that no longer exist in the project, and sets those textures to None.
 
 Where to find it:
 
