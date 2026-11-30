@@ -282,7 +282,9 @@ Location: `com.riry.ftemulator/Editor/FTEmulator/MappingSchemas/`
 
 ### Blendshape Sync Job
 
-Location: `UserSettings/RiryTools/BlendshapeSync/<scene GUID>.json`, one file per scene, written by `BlendshapeSyncJobs.cs` (`BlendshapeSyncJob.SavedJob`; links are `BlendshapeNameMatch.ManualLink`). The field names are unchanged, so existing files still load.
+Location: `UserSettings/RiryTools/BlendshapeSync/<scene GUID>.json`, one file per scene, written by `BlendshapeSyncJobs.cs`. The file holds `Jobs`, a list of `BlendshapeSyncJob.SavedJob` (links are `BlendshapeNameMatch.ManualLink`). In the editor each job is a hidden `BlendshapeSyncJob` ScriptableObject; the file is its saved form. The field names are unchanged, so existing files still load.
+
+#### SavedJob
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -502,34 +504,35 @@ Written by `JsonUtility`, so enums are stored as numbers and every field is pres
 
 ### AutoSync Job
 
-Location: Serialized in `AutoSync.cs` (Unity scene).
+Not saved: one Sync pass held in memory and run on a worker thread (`AutoSync/AutoSyncJob.cs`). Each `Save` in it is one save in the editor.
 
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `Title` | string | Yes | Timestamped save title. |
-| `Paths` | string[] | Yes | List of asset paths saved in this pass. |
+| Field | Type | Notes |
+| --- | --- | --- |
+| `Title` | string | The save's time, used for `{time}` in the commit title. |
+| `Paths` | string[] | The scenes and prefabs saved, committed with their `.meta` files. |
 
-### Avatar Migrator Job
+### Avatar Migration Assistant settings
 
-Location: Serialized in `AvatarMigratorYaml.cs` (Unity scene).
+Location: EditorPrefs `RiryTools.AvatarMigrator.Settings`, as JSON, for this user (`AvatarMigrator/AvatarMigratorSettings.cs`).
 
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `Master` | string | Yes | `SceneObjectId` of the master avatar. |
-| `Children` | SavedChild[] | Yes | List of child renderers. |
-| `Auto` | bool | Yes | Run automatically. |
-| `CaseSensitive` | bool | Yes | Case-sensitive matching. |
+| Field | Type | Notes |
+| --- | --- | --- |
+| `StructureTolerance` | float | How far apart, in avatar-root space, a structure match may be (default 0.001). |
+| `ManualMatching` | bool | Open Manual matching on every run, listing every row. |
+| `Types` | AvatarMigratorTypeSettings[] | Per component type: `Id`, `Enabled`, `CreateMissing`, `Replace`. |
+| `ShowAll` | bool | The type list shows All instead of Common. |
+| `TransformPosition`, `TransformRotation`, `TransformScale`, `TransformTagLayer`, `TransformActive` | bool | What is copied for each matched object. |
+| `SkinnedSettings`, `SkinnedBlendshapes`, `SkinnedMaterials`, `SkinnedBounds` | bool | What is copied for each Skinned Mesh Renderer. |
+| `RootAnimator` | bool | Copy the root Animator. |
+| `DescriptorViewpoint`, `DescriptorLipSync`, `DescriptorEyeLook`, `DescriptorPlayableLayers`, `DescriptorExpressions`, `DescriptorColliders`, `DescriptorBlueprintId`, `DescriptorAvatarScale` | bool | What is copied from the VRC Avatar Descriptor. |
+| `IgnoreChildren` | bool | An ignored object's children are ignored too. |
+| `MigratedFolder` | string | The folder inside Assets for every file the tool creates. |
 
-#### SavedChild
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `Renderer` | string | Yes | `SceneObjectId` of the child skinned mesh renderer. |
-| `Links` | ManualLink[] | Yes | Source→Destination mappings. |
+The component type rules themselves are read from `AvatarMigrator/types.yml`.
 
 ## Notes
 
 - All GUIDs are Unity asset GUIDs, resolved via `AssetDatabase.GUIDToAssetPath`.
-- `SceneObjectId` strings are Unity's internal scene object identifiers, resolved via `SceneObjectId.Find<T>()`.
-- Job files are written once per session and read on scene reload; they are never modified in place.
+- `SceneObjectId` strings are Unity's `GlobalObjectId` strings (`SceneObjectId.Of`), resolved via `SceneObjectId.Find<T>()`.
+- Blendshape Sync job files are rewritten whenever the jobs change and read when the scene opens.
 - Effect textures and materials are referenced by GUID to survive scene reloads and job file migrations.

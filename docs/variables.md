@@ -296,7 +296,7 @@ Moving or renaming a file must move its `.meta` with it.
 
 | Name | Use | Scripts |
 |---|---|---|
-| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Find and Replace, Find Null References, FTEmulator, GUID Tools, IconCap, Import Presets, Animation Path Repair, Material Cleaner, Menu Mockup, Menu Tools, PhysBone and Contact Overview, Pipeline Manager, Script Load Guard, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
+| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Animation Path Repair, Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Controller Cleaner, Find and Replace, Find Null References, Find scripts that reference this, Find Unused Assets, FTEmulator, GUID Tools, IconCap, Import Presets, Invert Global Position, Material Cleaner, Menu Mockup, Menu Tools, PhysBone and Contact Overview, Pipeline Manager, Script Load Guard, Stop all tool scripts, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
 | `RiryToolsMainMenu.TabBorder` / `SubTabGap` / `TopMargin` | `2` / `2` / `2` px: tab outline thickness; space between a tab strip and the sub-tab strip under it; space above the main tabs. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `RiryToolsMainMenu.MainTabs` / `SubTabs` / `ToolTabs` | `0` / `1` / `2`: tab strip levels (`TabStrip`'s `level`). MainTabs: the Main Menu's tabs. SubTabs: General Tools' and Animator Tools' sub-tabs, Menu Tools' tabs, FTEmulator debug window's tabs, Menu Mockup's Tabs block. ToolTabs: Import Presets' sub-tabs and Constraint Tools' tabs (hosted or in its own window). | `UI/RiryToolsMainMenu.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`, `UI/Debug/MenuMockupPreview.cs`, `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs` |
 | `RiryToolsMainMenu.TabMinHeights` | `48` / `36` / `24` px: minimum tab height per level; a strip whose names need two lines at `TabMinWidth` grows to fit. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs` |
@@ -598,9 +598,9 @@ Also in the GameObject menu.
 | Name | Use | Scripts |
 |---|---|---|
 | `build-package` | Concurrency group; never cancelled. | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `channel` | Input, required: `stable` or `beta`. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `channel` | Input, required: `stable` (source branch `main`), `beta` (`beta`) or `beta-unity6` (`beta-unity6`). | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `package` | Input, required: `com.riry.rirytools` (source `Rionquosue/riryunityworkflow`), `com.riry.animatortemplates` (`Rionquosue/riryanimatortemplates`) or `com.riry.ftemulator` (`Rionquosue/riryunityworkflow`). | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `CHANNEL`, `SHA`, `VERSION` | Step env: the inputs, passed only through the environment. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `PACKAGE`, `CHANNEL`, `SHA`, `VERSION` | Step env: the inputs, passed only through the environment. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `GH_TOKEN` | Step env: `github.token`. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `github-pages` | Environment: Pages deployment target; main only, no required reviewers. | `rirytools_vpm/.github/workflows/build-listing.yml` |
 | `GITHUB_TOKEN` | Step env: `github.token`. | `rirytools_vpm/.github/workflows/build-listing.yml`, `rirytools_vpm/.github/workflows/issue-check.yml` |
@@ -608,29 +608,30 @@ Also in the GameObject menu.
 | `listPublishDirectory` | Workflow env: `Website`. | `rirytools_vpm/.github/workflows/build-listing.yml` |
 | `pages` | Concurrency group: deploy job only. | `rirytools_vpm/.github/workflows/build-listing.yml` |
 | `pathToCi` | Workflow env: `ci`. | `rirytools_vpm/.github/workflows/build-listing.yml` |
-| `PREVIOUS`, `TAG`, `ZIP` | Step env: the step outputs below. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `PREVIOUS`, `PREVIOUS_TAG` | Step env of Stop if nothing changed: the previous release's version and tag. The package is built again at that version and its digest compared with the released zip's; the same digest stops the run with nothing published. |
+| `TAG`, `ZIP`, `VERSION` | Step env of Publish the release: the build step's outputs. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `sha` | Input: 40 lowercase hex; empty for the head of the channel's branch. | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `SOURCE_REPOSITORY` | Workflow env: `Rionquosue/riryunityworkflow`. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `SOURCE_REPOSITORY` | Step env of Publish the release: `steps.inputs.outputs.source`, named in the release notes. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `steps.build.outputs.tag` / `zip` / `version` / `digest` | Step output from `build_vpm.py build`. | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `steps.inputs.outputs.ref` | Step output: `sha`, or the channel's branch. | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `steps.version.outputs.previous` / `version` | Step output from `build_vpm.py plan`. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `steps.inputs.outputs.ref` / `source` | Step outputs: `sha`, or the channel's branch / the package's source repository. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `steps.version.outputs.previous` / `previous_tag` / `version` | Step outputs from `build_vpm.py plan`. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `TRIPWIRE_HASHES` | Repository variable: comma-separated canary hashes. | `rirytools_vpm/.github/workflows/issue-check.yml` |
-| `version` | Input: `X.Y.Z` (stable) or `X.Y.Z-beta.N` (beta), no leading zeros, `Z` at most 99; empty for automatic. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `version` | Input: `X.Y.Z` (stable), `X.Y.Z-beta.N` (beta) or `X.Y.Z-beta.N-unity6` (beta-unity6), no leading zeros, `Z` at most 99; empty for automatic. | `rirytools_vpm/.github/workflows/build-package.yml` |
 
 ### Destination scripts
 
 | Name | Use | Scripts |
 |---|---|---|
 | `BLOCK_SCORE` | `0.8`: issue score that blocks. | `rirytools_vpm/scripts/issue_check.py` |
-| `FIELDS` | `package.json`: the package fields; `version` and `url` are added. | `rirytools_vpm/scripts/build_vpm.py` |
 | `FIRST` | `0.1.0`: the first stable version. | `rirytools_vpm/scripts/build_vpm.py` |
 | `FIXED_TIME` | 2020-01-01: zip timestamps, so builds are reproducible. | `rirytools_vpm/scripts/build_vpm.py` |
 | Label names | The issue labels the check applies. | `rirytools_vpm/scripts/issue_check.py` |
 | `LFS_POINTER` | Refuses LFS pointer files. | `rirytools_vpm/scripts/build_vpm.py` |
 | `MAX_PATCH` | `99`: the highest patch; the next version is the next minor at patch 0. | `rirytools_vpm/scripts/build_vpm.py` |
-| `NUMBER`, `STABLE`, `BETA` | Version patterns; `NUMBER` has no leading zeros. | `rirytools_vpm/scripts/build_vpm.py` |
-| `PACKAGE_NAME` | `com.riry.rirytools`: the source folder that is zipped, the package name, and the zip name `com.riry.rirytools-<version>.zip`. | `rirytools_vpm/scripts/build_vpm.py` |
-| `PACKAGES` | `com.riry.rirytools` (tags `v`), `com.riry.animatortemplates` (`animatortemplates-v`) and `com.riry.ftemulator` (`ftemulator-v`): packages the listing must contain, each with its tag prefix. | `rirytools_vpm/scripts/verify_listing.py`, `rirytools_vpm/scripts/build_vpm.py` |
+| `NUMBER`, `STABLE`, `BETA`, `UNITY6` | Version patterns; `NUMBER` has no leading zeros. |
+| `CHANNELS` | `stable` `X.Y.Z`, `beta` `X.Y.Z-beta.N`, `beta-unity6` `X.Y.Z-beta.N-unity6`; beta and beta-unity6 share N. | `rirytools_vpm/scripts/build_vpm.py` |
+| `UNITY6_SUFFIX` / `UNITY6_EDITOR` | `-unity6` / `6000.0`: a beta-unity6 release's version suffix and its package.json `unity`, so VCC offers it only to Unity 6 projects. | `rirytools_vpm/scripts/build_vpm.py` |
+| `PACKAGES` | `com.riry.rirytools` (fields `package.json`, tags `v`), `com.riry.animatortemplates` (`animatortemplates.package.json`, `animatortemplates-v`) and `com.riry.ftemulator` (`ftemulator.package.json`, `ftemulator-v`): each package's fields file (its release `package.json`, with `version` and `url` filled in) and tag prefix; `verify_listing.py` has the same packages and prefixes, which the listing must contain. The package folder of that name in the source is zipped as `<package>-<version>.zip`. | `rirytools_vpm/scripts/verify_listing.py`, `rirytools_vpm/scripts/build_vpm.py` |
 | `ftemulator.package.json` | The fields of `com.riry.ftemulator`'s release `package.json`, without `vpmDependencies` (set at build time from `DEPENDENCIES`). | `rirytools_vpm/scripts/build_vpm.py` |
 | `DEPENDENCIES` | `com.riry.ftemulator` needs `com.riry.rirytools`: its release `package.json` gets `vpmDependencies` `com.riry.rirytools` `>=` RiryTools' current release on the same channel (stable, beta or beta-unity6); the build stops when there is none. | `rirytools_vpm/scripts/build_vpm.py` |
 | `--tags` | `build_vpm.py build`: file of the listing's release tags, one per line (`$RUNNER_TEMP/tags`); needed for a package in `DEPENDENCIES`. | `rirytools_vpm/scripts/build_vpm.py`, `rirytools_vpm/.github/workflows/build-package.yml` |

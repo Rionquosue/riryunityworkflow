@@ -6,7 +6,7 @@ every bone and shapekey.
 ## 1. Open the window with your animations
 
 Select the `.anim` files in the Project window, right-click, and choose
-**RiryTools > Clean Animation Keys**. They appear under **Animations**. You can
+**RiryTools > Animator Tools > Clean Animation Keys**. They appear under **Animations**. You can
 also open **Tools > RiryTools > Animator Tools > Clean Animation Keys** and drag clips into the
 empty row, or click **Clean Keys** in the Animation window.
 

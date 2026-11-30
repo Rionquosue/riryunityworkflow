@@ -61,7 +61,7 @@ internal class ClassName
 
 ## 5. Error Handling
 - Prefer returning meaningful values over throwing exceptions
-- Log with the appropriate level (`Debug.Log`, `Debug.LogWarning`, `Debug.LogError`)
+- Log through `RiryLog` (`Info`, `Warn`, `Error`, `Exception`) with the tool's name constant, so every Console line reads `[RiryTools/<tool>] <message>`; never `Debug.Log` directly
 - Never swallow exceptions silently
 
 ## 6. Documentation
@@ -69,6 +69,8 @@ internal class ClassName
 - **docs/ui-languagespec.md**: where every UI element's text lives (file, method, kind of text, lines)
 - **docs/datamodels.md**: data model standards
 - **docs/filestructure.md**: UI placement and naming rules
+- **docs/menustructure.md**: menu entries and the Main Menu's tabs
+- **docs/specs/**: specs of tools not built yet
 - **docs/classes_and_components.md**: every type, and the members of shared code, to browse before writing code that may exist
 - **docs/instructions/for_agents.md**: instructions for AI agents
 - **docs/instructions/structure-rules.md**: file structure and organization rules
