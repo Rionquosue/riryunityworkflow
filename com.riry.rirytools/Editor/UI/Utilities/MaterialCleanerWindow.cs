@@ -37,50 +37,17 @@ namespace Riry.RiryTools.Editor
         {
             if (RiryToolGUI.Stopped()) return;
             EditorGUILayout.Space(4f);
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                material = (Material)EditorGUILayout.ObjectField("Material", material, typeof(Material), false);
-                using (new EditorGUI.DisabledScope(material == null))
+            material = AssetCleanupResults.Sources("Material", material, picked =>
                 {
-                    if (GUILayout.Button("Scan", GUILayout.Width(70f)))
-                    {
-                        Scan(new List<Material> { material }, material.name);
-                        single = true;
-                    }
-                }
-            }
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                if (GUILayout.Button("Scan scene materials")) Scan(MaterialCleanerSources.InOpenScenes(), "the open scenes");
-                if (GUILayout.Button("Scan all materials in project")) Scan(MaterialCleanerSources.InProject(), "the project");
-            }
+                    Scan(new List<Material> { picked }, picked.name);
+                    single = true;
+                },
+                "Scan scene materials", () => Scan(MaterialCleanerSources.InOpenScenes(), "the open scenes"),
+                "Scan all materials in project", () => Scan(MaterialCleanerSources.InProject(), "the project"));
             if (scanned.Length == 0) return;
 
-            List<MaterialCleaner.Result> dirty = results.Where(r => r.Material != null && r.Stale.Count > 0).ToList();
-            EditorGUILayout.Space(6f);
-            EditorGUILayout.LabelField(results.Count + " material(s) in " + scanned + ", " + dirty.Count + " with entries their shader doesn't have",
-                EditorStyles.boldLabel);
-            using (new EditorGUI.DisabledScope(dirty.Count == 0))
-            {
-                if (GUILayout.Button("Clean all")) Clean(dirty);
-            }
-            scroll = EditorGUILayout.BeginScrollView(scroll);
-            foreach (MaterialCleaner.Result result in results)
-            {
-                if (result.Material == null) continue;
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    if (GUILayout.Button(new GUIContent(AssetDatabase.GetAssetPath(result.Material), string.Join(", ", result.Stale)), EditorStyles.linkLabel))
-                        EditorGUIUtility.PingObject(result.Material);
-                    GUILayout.FlexibleSpace();
-                    EditorGUILayout.LabelField(result.Stale.Count == 0 ? "Clean" : result.Stale.Count + " unused", GUILayout.Width(90f));
-                    using (new EditorGUI.DisabledScope(result.Stale.Count == 0))
-                    {
-                        if (GUILayout.Button("Clean", GUILayout.Width(60f))) Clean(new List<MaterialCleaner.Result> { result });
-                    }
-                }
-            }
-            EditorGUILayout.EndScrollView();
+            scroll = AssetCleanupResults.Results(results, r => r.Material, r => r.Stale.Count, r => string.Join(", ", r.Stale),
+                dirty => results.Count + " material(s) in " + scanned + ", " + dirty + " with entries their shader doesn't have", Clean, scroll);
 
             // Per material only, so a scan of many materials can't clear references by accident.
             MaterialCleaner.Result one = single && results.Count == 1 ? results[0] : null;

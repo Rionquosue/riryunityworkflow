@@ -100,13 +100,20 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Animator Tools: Controller Cleaner
 
+### `UI/Components/AssetCleanupResults.cs` (shared with Material Cleaner)
+
+| Method | Text |
+|---|---|
+| `Sources` | Buttons (1, line 26: Scan) |
+| `Results` | Buttons (2, lines 49-66: Clean all, Clean), Labels (1, line 63: "Clean" or "n unused") |
+
 ### `UI/AnimatorTools/ControllerCleanerWindow.cs`
 
 | Method | Text |
 |---|---|
 | `ControllerCleanerWindow` | Text shown through a variable (1, line 16) |
-| `OnGUI` | Field labels (1, line 36), Buttons (5, lines 39-67), Labels (2, lines 51-64) |
-| `Clean` | Dialogs (1, line 87) |
+| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 48-54) |
+| `Clean` | Dialogs (1, line 70) |
 
 ## Animator Tools: Find and Replace
 
@@ -899,8 +906,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Field labels (1, line 42), Buttons (6, lines 45-90), Labels (2, lines 61-76), Help boxes (1, lines 88-89), Tooltips (1, line 90) |
-| `CleanBroken` | Console lines (1, lines 101-102) |
+| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 40-50), Help boxes (1, lines 55-56), Buttons (1, line 57), Tooltips (1, line 57) |
+| `CleanBroken` | Console lines (1, lines 68-69) |
 
 ### `Utilities/MaterialCleaner.cs`
 

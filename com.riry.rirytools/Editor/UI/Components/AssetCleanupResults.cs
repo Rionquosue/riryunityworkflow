@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Riry.RiryTools.Editor
+{
+    /// <summary>
+    /// The shared layout of Controller Cleaner and Material Cleaner: an asset field with Scan, the scene and project scan
+    /// buttons, then a summary, Clean all and one row per scanned asset (link, count, Clean). Each window keeps its own
+    /// scan, clean, Undo grouping and log.
+    /// </summary>
+    internal static class AssetCleanupResults
+    {
+        /// <summary>The asset field with Scan, then the scene and project scan buttons. Returns the field's value.</summary>
+        internal static T Sources<T>(string fieldLabel, T asset, Action<T> scanOne, string sceneButton, Action scanScene,
+            string projectButton, Action scanProject) where T : Object
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                asset = (T)EditorGUILayout.ObjectField(fieldLabel, asset, typeof(T), false);
+                using (new EditorGUI.DisabledScope(asset == null))
+                {
+                    if (GUILayout.Button("Scan", GUILayout.Width(70f))) scanOne(asset);
+                }
+            }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button(sceneButton)) scanScene();
+                if (GUILayout.Button(projectButton)) scanProject();
+            }
+            return asset;
+        }
+
+        /// <summary>
+        /// summary(dirty count) as a bold line, Clean all for every result with a count, then a row per result in a scroll
+        /// view: its asset path (pings it; tooltip from tooltip, may be null), "Clean" or "n unused", and Clean. Returns the
+        /// scroll position.
+        /// </summary>
+        internal static Vector2 Results<R>(List<R> results, Func<R, Object> asset, Func<R, int> count, Func<R, string> tooltip,
+            Func<int, string> summary, Action<List<R>> clean, Vector2 scroll)
+        {
+            List<R> dirty = results.Where(r => asset(r) != null && count(r) > 0).ToList();
+            EditorGUILayout.Space(6f);
+            EditorGUILayout.LabelField(summary(dirty.Count), EditorStyles.boldLabel);
+            using (new EditorGUI.DisabledScope(dirty.Count == 0))
+            {
+                if (GUILayout.Button("Clean all")) clean(dirty);
+            }
+            scroll = EditorGUILayout.BeginScrollView(scroll);
+            foreach (R result in results)
+            {
+                Object item = asset(result);
+                if (item == null) continue;
+                int n = count(result);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button(new GUIContent(AssetDatabase.GetAssetPath(item), tooltip != null ? tooltip(result) : null), EditorStyles.linkLabel))
+                        EditorGUIUtility.PingObject(item);
+                    GUILayout.FlexibleSpace();
+                    EditorGUILayout.LabelField(n == 0 ? "Clean" : n + " unused", GUILayout.Width(90f));
+                    using (new EditorGUI.DisabledScope(n == 0))
+                    {
+                        if (GUILayout.Button("Clean", GUILayout.Width(60f))) clean(new List<R> { result });
+                    }
+                }
+            }
+            EditorGUILayout.EndScrollView();
+            return scroll;
+        }
+    }
+}
+
+// ============================================================================
+// GLOSSARY: AssetCleanupResults
+//   Sources(...)             Asset field + Scan (disabled when empty), then the scene and project scan buttons.
+//   Results(...)             Summary, Clean all (the results with a count), and a row per result: path link (ping), count, Clean.
+// ============================================================================

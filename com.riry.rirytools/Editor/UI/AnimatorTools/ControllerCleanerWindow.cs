@@ -45,44 +45,13 @@ namespace Riry.RiryTools.Editor
         {
             if (RiryToolGUI.Stopped()) return;
             EditorGUILayout.Space(4f);
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                controller = (AnimatorController)EditorGUILayout.ObjectField("Controller", controller, typeof(AnimatorController), false);
-                using (new EditorGUI.DisabledScope(controller == null))
-                {
-                    if (GUILayout.Button("Scan", GUILayout.Width(70f))) Scan(new List<AnimatorController> { controller }, controller.name);
-                }
-            }
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                if (GUILayout.Button("Scan scene controllers")) Scan(ControllerCleanerSources.InOpenScenes(), "the open scenes");
-                if (GUILayout.Button("Scan all controllers in project")) Scan(ControllerCleanerSources.InProject(), "the project");
-            }
+            controller = AssetCleanupResults.Sources("Controller", controller, picked => Scan(new List<AnimatorController> { picked }, picked.name),
+                "Scan scene controllers", () => Scan(ControllerCleanerSources.InOpenScenes(), "the open scenes"),
+                "Scan all controllers in project", () => Scan(ControllerCleanerSources.InProject(), "the project"));
             if (scanned.Length == 0) return;
 
-            List<ControllerCleanerScan.Result> dirty = results.Where(r => r.Unused.Count > 0).ToList();
-            EditorGUILayout.Space(6f);
-            EditorGUILayout.LabelField(results.Count + " controller(s) in " + scanned + ", " + dirty.Count + " with unused sub-assets", EditorStyles.boldLabel);
-            using (new EditorGUI.DisabledScope(dirty.Count == 0))
-            {
-                if (GUILayout.Button("Clean all")) Clean(dirty);
-            }
-            scroll = EditorGUILayout.BeginScrollView(scroll);
-            foreach (ControllerCleanerScan.Result result in results)
-            {
-                if (result.Controller == null) continue;
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    if (GUILayout.Button(AssetDatabase.GetAssetPath(result.Controller), EditorStyles.linkLabel)) EditorGUIUtility.PingObject(result.Controller);
-                    GUILayout.FlexibleSpace();
-                    EditorGUILayout.LabelField(result.Unused.Count == 0 ? "Clean" : result.Unused.Count + " unused", GUILayout.Width(90f));
-                    using (new EditorGUI.DisabledScope(result.Unused.Count == 0))
-                    {
-                        if (GUILayout.Button("Clean", GUILayout.Width(60f))) Clean(new List<ControllerCleanerScan.Result> { result });
-                    }
-                }
-            }
-            EditorGUILayout.EndScrollView();
+            scroll = AssetCleanupResults.Results(results, r => r.Controller, r => r.Unused.Count, null,
+                dirty => results.Count + " controller(s) in " + scanned + ", " + dirty + " with unused sub-assets", Clean, scroll);
         }
 
         private void Scan(List<AnimatorController> controllers, string where)
