@@ -96,6 +96,8 @@ Laid out like the Main Menu's tabs (General Tools, Menu Tools, Animator Tools), 
         * Find Null References
         * Menu Mockup
         * Delete GUID Reference Cache
+        * Pipeline Manager Detach
+        * Pipeline Manager Re-attach
         * [ ] Stop Auto Game
         * [ ] Script Load Guard
         * [ ] Stop all tool scripts
@@ -268,6 +270,8 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 | Find Null References |  |  |  |  |  |
 | Menu Mockup |  |  |  |  |  |
 | Delete GUID Reference Cache |  |  |  |  |  |
+| Pipeline Manager Detach |  |  |  |  |  |
+| Pipeline Manager Re-attach |  |  |  |  |  |
 | ☐ Stop Auto Game |  |  |  |  |  |
 | ☐ Script Load Guard |  |  |  |  |  |
 | ☐ Stop all tool scripts |  |  |  |  |  |

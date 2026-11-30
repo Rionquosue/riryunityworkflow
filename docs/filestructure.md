@@ -40,6 +40,7 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 | Constraint Tools (Train, Bezier, Insertable prop, Dual and Three axis detector) | `VRChat/ConstraintTools/` | `ConstraintTool`, `ConstraintTrain`, `ConstraintBezier`, `InsertableProp`, `TiltDetector` |
 | Find and Replace | `VRChat/AnimatorTools/` | `BehaviourFindReplace` |
 | Find Null References | `Debug/` | `FindNullReferences` |
+| Pipeline Manager Detach / Re-attach | `Debug/` | `PipelineManagerAttach` |
 | FTEmulator | `com.riry.ftemulator/Editor/FTEmulator/` | `FTEmulator` |
 | GUID Tools | `GuidTools/` | `GuidTool` |
 | IconCap | `IconCap/` | `IconCap` |
@@ -143,6 +144,7 @@ com.riry.rirytools/
     │   ├── MenuMockupFile.cs
     │   ├── MenuMockupModel.cs
     │   ├── MenuMockupTypes.cs
+    │   ├── PipelineManagerAttach.cs
     │   ├── ScriptLoadGuard.cs
     │   └── ScriptLoadGuardSaveBlocker.cs
     ├── GuidTools/
@@ -223,6 +225,7 @@ com.riry.rirytools/
     │   │   ├── MenuMockupNameWindow.cs
     │   │   ├── MenuMockupPreview.cs
     │   │   ├── MenuMockupTextWindow.cs
+    │   │   ├── PipelineManagerAttachPrompts.cs
     │   │   └── ScriptLoadGuardFailureWindow.cs
     │   ├── GuidTools/
     │   │   ├── GuidToolBrokenReferenceWindow.UI.cs

@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+
+namespace Riry.RiryTools.Editor
+{
+    /// <summary>
+    /// Debug Tools > Pipeline Manager Detach / Re-attach as the user runs them: the result dialogs, the progress bar while
+    /// VRChat is asked about each avatar ID, and the list of IDs that have to be changed by hand (PipelineManagerAttach).
+    /// </summary>
+    internal static class PipelineManagerAttachPrompts
+    {
+        private const string SdkMissing = "The VRChat SDK's Pipeline Manager was not found in this project.";
+
+        internal static void Detach()
+        {
+            if (!PipelineManagerAttach.SdkPresent)
+            {
+                EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, SdkMissing, "OK");
+                return;
+            }
+            List<string> lines = PipelineManagerAttach.Detach();
+            string message = lines.Count == 0 ? "No attached Pipeline Manager in the open scenes." : string.Join("\n\n", lines);
+            RiryLog.Info(RiryLog.PipelineManager, message);
+            EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (lines.Count == 0 ? "" : "\n\nCtrl+Z undoes it."), "OK");
+        }
+
+        internal static async void Reattach()
+        {
+            if (!PipelineManagerAttach.SdkPresent)
+            {
+                EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, SdkMissing, "OK");
+                return;
+            }
+            List<PipelineManagerAttach.Check> checks;
+            EditorUtility.DisplayProgressBar(PipelineManagerAttach.ReattachTitle, "Checking the saved avatar IDs with VRChat", 0.5f);
+            try
+            {
+                checks = await PipelineManagerAttach.CheckSaved();
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+            if (checks == null)
+            {
+                EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle,
+                    "Log in to the VRChat SDK (VRChat SDK > Show Control Panel), then run Re-attach again: each avatar ID is checked " +
+                    "with your account first. Nothing was changed.", "OK");
+                return;
+            }
+            if (checks.Count == 0)
+            {
+                EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, "No saved avatar IDs for the open scenes.", "OK");
+                return;
+            }
+            int done = PipelineManagerAttach.Reattach(checks);
+            List<PipelineManagerAttach.Check> invalid = checks.Where(check => check.Problem != null).ToList();
+            int already = checks.Count(check => check.AlreadyAttached);
+            string message = "Re-attached " + done + " Pipeline Manager(s)." + (already > 0 ? " " + already + " already had their ID." : "");
+            if (invalid.Count > 0)
+                message += "\n\nThese avatar IDs were not re-attached; change them by hand in each Pipeline Manager:\n\n" +
+                    string.Join("\n", invalid.Select(check => check.Entry.Path + ": " + check.Entry.BlueprintId + " (" + check.Problem + ")")) +
+                    "\n\nEvery ID stays saved, so Re-attach can try again; Ctrl+Z undoes it.";
+            RiryLog.Info(RiryLog.PipelineManager, message);
+            EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, message, "OK");
+        }
+    }
+}
+
+// ============================================================================
+// GLOSSARY: PipelineManagerAttachPrompts
+//   Detach()                 PipelineManagerAttach.Detach, then a dialog and a log line with what was detached.
+//   Reattach()               A progress bar while PipelineManagerAttach.CheckSaved asks VRChat, the log-in message when
+//                            nobody is logged in, Reattach, then the IDs to change by hand (path, ID, reason).
+// ============================================================================

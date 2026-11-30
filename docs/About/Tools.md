@@ -219,6 +219,15 @@ Where to find it:
 - **Menu bar:** Tools > RiryTools > Debug Tools > Find Null References
 - **Main Menu:** Debug Tools tab (Find Null References)
 
+## Pipeline Manager Detach and Re-attach
+
+Pipeline Manager Detach: saves the avatar ID of every VRChat Pipeline Manager in the open scenes to `UserSettings/RiryTools/PipelineManager/<scene GUID>.json` (this user only), then clears them, so a scene with many avatar variants can be shared or released without IDs that point at your uploads. One Ctrl+Z. Pipeline Manager Re-attach checks each saved ID with VRChat (logged in through the SDK): IDs whose avatar exists and belongs to your account are put back, as one Ctrl+Z; the rest are listed with the reason, to change by hand. Every ID stays saved until the next Detach.
+
+Where to find it:
+
+- **Menu bar:** Tools > RiryTools > Debug Tools > Pipeline Manager Detach / Pipeline Manager Re-attach
+- **Main Menu:** Debug Tools tab (Pipeline Manager Detach, Pipeline Manager Re-attach)
+
 ## Extract Animations
 
 Extract Animations (Animator Tools): copies a model's animation clips into an Animations folder (or a chosen destination) as plain bone-curve clips, importing the model as Generic for the copy, optionally cleaning them with Clean Animation Keys. Can run automatically on import.

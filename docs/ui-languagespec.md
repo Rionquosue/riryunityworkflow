@@ -40,17 +40,17 @@ settings keys, file contents and other strings the user never sees as UI.
 | `RiryToolsMainMenu` | Tabs and toolbars (4, lines 26-32) |
 | `Open` | Window titles (1, line 87) |
 | `OnGUI` | Buttons (1, line 131) |
-| `DrawTab` | Toggles (3, lines 158-231), Help boxes (5, lines 160-207), Buttons (12, lines 201-225: PopUp Tools' labels passed to `PopUpButton`) |
+| `DrawTab` | Toggles (3, lines 158-233), Help boxes (5, lines 160-207), Buttons (14, lines 201-227: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 226-227) |
 | `DrawStopToggle` | Toggles (1, line 251) |
 
 ### `UI/RiryToolsMenuBar.cs`
 
 | Method | Text |
 |---|---|
-| `attributes and constants` | Menu entries (41, lines 25-76: paths built from `GeneralTools`, `PopUpTools` and `ConstraintTool`) |
-| `VrcSdkMissing` | Dialogs (1, line 283) |
-| `FTEmulatorUnavailable` | Text shown through a variable (1, line 325) |
-| `FTEmulatorToolsItem` | Dialogs (1, line 335) |
+| `attributes and constants` | Menu entries (43, lines 25-78: paths built from `GeneralTools`, `PopUpTools`, `ConstraintTool` and `PipelineManagerAttach`'s titles) |
+| `VrcSdkMissing` | Dialogs (1, line 297) |
+| `FTEmulatorUnavailable` | Text shown through a variable (1, line 339) |
+| `FTEmulatorToolsItem` | Dialogs (1, line 349) |
 
 ### `UI/RiryToolsRightClickMenu.cs`
 
@@ -1065,6 +1065,24 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Run` | Window titles (1, line 16) |
 | `OnGUI` | Labels (1, line 31) |
+
+## Debug Tools: Pipeline Manager Detach and Re-attach
+
+### `UI/Debug/PipelineManagerAttachPrompts.cs`
+
+| Method | Text |
+|---|---|
+| `SdkMissing` | Text shown through a variable (1, line 13) |
+| `Detach` | Dialogs (2, lines 19-25: the SDK-missing and result dialogs), Console lines (1, line 24) |
+| `Reattach` | Dialogs (4, lines 32-66), Progress bars (1, line 36), Console lines (1, line 65) |
+
+### `Debug/PipelineManagerAttach.cs`
+
+| Method | Text |
+|---|---|
+| `DetachTitle` / `ReattachTitle` | Text shown through a variable (2, lines 22-23: menu entries, buttons, dialog titles) |
+| `Detach` | Text shown through a variable (2, lines 133-145: each scene's result line) |
+| `CheckSaved` | Text shown through a variable (6, lines 176-211: why an ID can't be re-attached) |
 
 ## Debug Tools: Menu Mockup
 

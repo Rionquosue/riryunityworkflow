@@ -46,6 +46,8 @@ namespace Riry.RiryTools.Editor
         private const string FindNullReferencesMenu = "Tools/RiryTools/Debug Tools/Find Null References";
         private const string MenuMockupMenu = "Tools/RiryTools/Debug Tools/Menu Mockup";
         private const string DeleteGuidCacheMenu = "Tools/RiryTools/Debug Tools/Delete GUID Reference Cache";
+        private const string PipelineDetachMenu = "Tools/RiryTools/Debug Tools/" + PipelineManagerAttach.DetachTitle;
+        private const string PipelineReattachMenu = "Tools/RiryTools/Debug Tools/" + PipelineManagerAttach.ReattachTitle;
         private const string StopAutoGameMenu = "Tools/RiryTools/Debug Tools/Stop Auto Game";
         private const string ScriptLoadGuardMenu = "Tools/RiryTools/Debug Tools/Script Load Guard";
         private const string StopAllToolScriptsMenu = "Tools/RiryTools/Debug Tools/" + StopAllToolScripts.DisplayName;
@@ -217,7 +219,19 @@ namespace Riry.RiryTools.Editor
         [MenuItem(DeleteGuidCacheMenu, true)]
         private static bool DeleteGuidCacheValid() { return !StopAllToolScripts.Active; }
 
-        [MenuItem(StopAutoGameMenu, false, 2084)]
+        [MenuItem(PipelineDetachMenu, false, 2084)]
+        private static void PipelineDetachItem() { PipelineManagerAttachPrompts.Detach(); }
+
+        [MenuItem(PipelineDetachMenu, true)]
+        private static bool PipelineDetachValid() { return !StopAllToolScripts.Active; }
+
+        [MenuItem(PipelineReattachMenu, false, 2085)]
+        private static void PipelineReattachItem() { PipelineManagerAttachPrompts.Reattach(); }
+
+        [MenuItem(PipelineReattachMenu, true)]
+        private static bool PipelineReattachValid() { return !StopAllToolScripts.Active; }
+
+        [MenuItem(StopAutoGameMenu, false, 2086)]
         private static void StopAutoGameItem() { StopAutoGame.Enabled = !StopAutoGame.Enabled; }
 
         [MenuItem(StopAutoGameMenu, true)]
@@ -228,7 +242,7 @@ namespace Riry.RiryTools.Editor
             return true;
         }
 
-        [MenuItem(ScriptLoadGuardMenu, false, 2085)]
+        [MenuItem(ScriptLoadGuardMenu, false, 2087)]
         private static void ScriptLoadGuardItem() { ScriptLoadGuard.Enabled = !ScriptLoadGuard.Enabled; }
 
         [MenuItem(ScriptLoadGuardMenu, true)]
@@ -240,7 +254,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // Works while stopped: it is how the stop is turned off.
-        [MenuItem(StopAllToolScriptsMenu, false, 2086)]
+        [MenuItem(StopAllToolScriptsMenu, false, 2088)]
         private static void StopAllToolScriptsItem() { StopAllToolScripts.Set(!StopAllToolScripts.Active); }
 
         [MenuItem(StopAllToolScriptsMenu, true)]
@@ -364,8 +378,9 @@ namespace Riry.RiryTools.Editor
 //   Animator Tools/Find and Replace (2070, RiryToolsVRChatMenus.cs), Clean Animation Keys (2071), Controller Cleaner (2072),
 //                                                   Extract Animations (2073)
 //   Debug Tools/Refresh Scripts (2080), Find Null References (2081), Menu Mockup (2082), Delete GUID Reference Cache (2083),
-//                                                   Stop Auto Game (2084) [check mark], Script Load Guard (2085) [check mark], Stop all
-//                                                   tool scripts (2086) [check mark, works while stopped]
+//                                                   Pipeline Manager Detach (2084), Pipeline Manager Re-attach (2085),
+//                                                   Stop Auto Game (2086) [check mark], Script Load Guard (2087) [check mark], Stop all
+//                                                   tool scripts (2088) [check mark, works while stopped]
 //   FTEmulator (2090)                              -> in com.riry.ftemulator (Editor/UI/FTEmulatorMenus.cs); without it or the VRChat SDK,
 //                                                   a popup saying why (this file). No right-click entry.
 //   Documentation (2100)                           -> opens DocumentationLink in the browser

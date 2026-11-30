@@ -88,6 +88,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `FindReplace` (field)
     - `FindReferencingScripts` (field)
     - `FindUnusedAssets` (field)
+    - `PipelineManager` (field)
     - `FTEmulator` (field)
     - `ConstraintTool` (field)
     - `GuidTools` (field)
@@ -298,6 +299,11 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `MenuMockupTypes` (class, `MenuMockupTypes.cs`): The component types, and what Label and Content mean for each (null when unused).
     - `Kind` (class, `MenuMockupTypes.cs`)
 
+- `PipelineManagerAttach` (class, `PipelineManagerAttach.cs`): Pipeline Manager Detach and Re-attach: every VRChat Pipeline Manager in the open scenes has its avatar ID (blueprintId) saved to UserSettings/RiryTools/PipelineManager/<scene GUID>.json and then cleared, so a scene can b
+    - `SavedEntry` (class, `PipelineManagerAttach.cs`)
+    - `SavedScene` (class, `PipelineManagerAttach.cs`)
+    - `Check` (class, `PipelineManagerAttach.cs`): A saved entry and what Re-attach found for it: null Problem means it can be put back (or already is).
+
 - `ScriptLoadGuard` (class, `ScriptLoadGuard.cs`): Detects a scene or prefab that loaded with far fewer objects than its file holds (for example a package script that makes a scene load empty), names the script that logged errors during the load, blocks saving it so the 
     - `Failure` (class, `ScriptLoadGuard.cs`)
     - `LoggedError` (struct, `ScriptLoadGuard.cs`)
@@ -493,6 +499,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `MenuMockupPreview` (class, `MenuMockupPreview.cs`): What each block type looks like in Edit: the Unity control it stands for.
 
 - `MenuMockupTextWindow` (class, `MenuMockupTextWindow.cs`): Double-click in Edit: the block's texts, applied as you type.
+
+- `PipelineManagerAttachPrompts` (class, `PipelineManagerAttachPrompts.cs`): Debug Tools > Pipeline Manager Detach / Re-attach as the user runs them: the result dialogs, the progress bar while VRChat is asked about each avatar ID, and the list of IDs that have to be changed by hand (PipelineManag
 
 - `ScriptLoadGuardFailureWindow` (class, `ScriptLoadGuardFailureWindow.cs`): A modal window that keeps the editor unusable until the failed load is dealt with.
 
