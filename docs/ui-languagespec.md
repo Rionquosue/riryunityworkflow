@@ -859,16 +859,16 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `LoadConfigurations` | Text shown through a variable (1, line 59) |
-| `Apply` | Text shown through a variable (2, lines 143-146) |
+| `Apply` | Text shown through a variable (2, lines 132-135) |
 
 ### `UI/ImportPresets/ImportPresetQuickWindow.cs`
 
 | Method | Text |
 |---|---|
 | `Open` | Window titles (1, line 42) |
-| `OnGUI` | Toggles (1, line 96), Buttons (2, lines 112-115) |
-| `DrawGroup` | Foldouts (1, line 135), Labels (1, line 139) |
-| `Apply` | Dialogs (1, line 183) |
+| `OnGUI` | Toggles (1, line 89), Buttons (2, lines 105-108) |
+| `DrawGroup` | Foldouts (1, line 128), Labels (1, line 132) |
+| `Apply` | Dialogs (1, line 176) |
 
 ### `UI/ImportPresets/ImportPresetSaveWindow.UI.cs`
 

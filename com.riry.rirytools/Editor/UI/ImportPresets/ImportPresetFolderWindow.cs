@@ -74,8 +74,7 @@ namespace Riry.RiryTools.Editor
             message = null;
             ImportPresetMarker.Rules rules = ImportPresetFolderRules.Read(path);
             picks.Clear();
-            foreach (ImportPresetMarker.TypeRule rule in rules.TypeRules)
-                picks.Add(new ImportPresetFolderRules.Pick { Label = rule.Label, Configuration = rule.Configuration, Preset = rule.Preset });
+            ImportPresetSelection.Add(rules, picks);
             betterFbx = rules.BetterFbx.Contains(ImportPresetBetterFBX.SourceExtension);
             Scan();
         }
