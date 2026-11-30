@@ -142,6 +142,7 @@ Not stored, but named like settings keys.
 
 | Name | Use | Scripts |
 |---|---|---|
+| `docs/instructions/tools/` | Repository doc tools (not in the package): `uispec_scan.py` (UI text per script), `uispec_renumber.py` (ui-languagespec line numbers), `filestructure_tree.py` (the filestructure tree), `classes_and_components.py` (writes `docs/classes_and_components.md`, the type glossary). Run with `python3` from anywhere. | `docs/instructions/tools/*.py` |
 | `.gitignore`, `.gitattributes` | Copied from a template by **Sync** (new repository) and **Configuration**. Built by `AutoSyncGitActions.CopyTemplate`. | `AutoSync/AutoSyncGitActions.cs`, `UI/AutoSync/AutoSyncGitConfigureWindow.cs` |
 | `<main prefab folder>/<prefab> Variant.prefab`, `<controller> Variant.controller` | Find and Replace **Apply to child prefab**: the child prefab (a Prefab Variant of the main prefab) and the copied controllers it uses, next to the main prefab; unique names (Unity numbers them). | `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs` |
 | `<export folder>/.iconcap.json` | IconCap jobs of the folder (entries with camera, objects as GlobalObjectIds, settings, effect stack); hidden on Windows. Named by `IconCapFiles.JobFileName`. | `IconCap/IconCapFiles.cs` |

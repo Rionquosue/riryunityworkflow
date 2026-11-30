@@ -30,6 +30,7 @@ Keep messages to the owner minimal: clear, concise, only the important details. 
 - Never re-read a file already in context, and don't page through other sessions' transcripts.
 - Settle open questions in one short batch before reading deeply, then write the code in as few edits as possible.
 - Run the compile check once after all edits; re-run only after a fix.
+- `docs/variables.md`, `docs/ui-languagespec.md`, the `docs/filestructure.md` tree and `docs/classes_and_components.md` are updated in the same commit as the code. For ui-languagespec, check the rows of every file the commit changed, not only new ones: `python3 docs/instructions/tools/uispec_renumber.py --write` shifts rows that still match and lists the rest to fix by hand. `docs/instructions/tools/filestructure_tree.py --write` and `docs/instructions/tools/classes_and_components.py` rebuild the other two.
 
 ## Standing rules
 
@@ -56,6 +57,9 @@ Keep messages to the owner minimal: clear, concise, only the important details. 
 - For each changed tool, check that the feature can be called without creating a window and that feature types contain no drawing, dialog, menu, or progress-display calls. Check that UI names identify UI types.
 - Compile check: `dotnet build` against the Unity 2021.1 reference assemblies (NuGet `Unity3D.SDK` 2021.1.14.1 for UnityEditor, `UnityEngine.Modules` 2021.3.33 for the engine modules), VRChat SDK 3.10.6 DLLs and a small shims file. Two projects: the package, and the package plus Gesture Manager 3.9.9 source and the bridge (netstandard2.1). Baseline: 10 errors from Unity 2022 APIs missing in the references (`Undo.undoRedoEvent`, `AssetDatabase.SaveAssetIfDirty`, `PrefabUtility.ApplyAddedGameObjects`, `RenderSettings.customReflectionTexture`), plus `Undo.isProcessing` in Gesture Manager's source for the bridge project. Anything else is a real error.
 - Use the cheapest check that works. No zipping or full pipeline runs.
+- Before every report, on the changed non-UI files: `grep -nE "EditorUtility\.Display|GenericMenu|EditorGUILayout|GUILayout|ShowUtility|GetWindow"` prints nothing, they use no type declared under `UI/`, and no partial class has parts both inside and outside `UI/`.
+- Before writing code that could already exist (a helper, a walk over references or state machines, path building, quoting, matching, folder creation, an avatar-root lookup), browse `docs/classes_and_components.md` and grep `Components/` and the other tools for the same Unity API calls. Reuse what exists; if the same block exists once elsewhere, extract it to `Components/` in the same change instead of adding another copy.
+- When behaviour changes, grep the tool's comments, glossary and About page for the old behaviour's words and update them in the same commit.
 - `User tests.md` (owner-held, never committed): one numbered paragraph per test, only what needs Unity or VRChat to see. Update it only when instructed.
 
 ## Common requests

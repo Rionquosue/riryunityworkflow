@@ -359,7 +359,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 26) |
+| `Open` | Window titles (1, line 27) |
 
 ### `UI/BlendshapeSync/BlendshapeSyncWindow.UI.cs`
 

@@ -2,7 +2,7 @@
 
 ## Repository
 
-`~` folders are hidden from Unity and the VPM build. `.meta` files are not listed.
+`.meta` files are not listed.
 
 - `docs/instructions/`: Working instructions for LLMs while maintaining this repo. Start with `for_agents.md`.
 - `.github/workflows/notify-vpm.yml`: starts the VPM build of `com.riry.rirytools` in `rirytools_vpm` on pushes to `main` and `beta` that change `com.riry.rirytools/`.

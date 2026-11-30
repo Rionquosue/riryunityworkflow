@@ -69,6 +69,7 @@ internal class ClassName
 - **docs/ui-languagespec.md**: where every UI element's text lives (file, method, kind of text, lines)
 - **docs/datamodels.md**: data model standards
 - **docs/filestructure.md**: UI placement and naming rules
+- **docs/classes_and_components.md**: every type, and the members of shared code, to browse before writing code that may exist
 - **docs/instructions/for_agents.md**: instructions for AI agents
 - **docs/instructions/structure-rules.md**: file structure and organization rules
 
@@ -85,8 +86,9 @@ internal class ClassName
 
 ### 8.2 Tabs
 - Tabs re-order, not auto-resize
-- Primary tabs: light grey active, dark grey inactive
-- Subtabs: medium grey active, dark grey inactive
+- Active tabs: main tabs `#96D2FF`, sub-tabs `#5FA0E1`, tool tabs `#50CDA5`, with `#141414` text
+- Inactive tabs: `#383838` (dark skin) or `#C8C8C8` (light skin)
+- Minimum heights: main tabs 48, sub-tabs 36, tool tabs 24
 
 ### 8.3 User Agency
 - The most impactful tools (visual filters, destructive tools) are presented up front
@@ -104,3 +106,6 @@ internal class ClassName
 - [ ] UI elements don't overlap
 - [ ] Destructive actions warn
 - [ ] Actions undo in a single Ctrl+Z step
+- [ ] No UI calls or UI types in feature code
+- [ ] No duplicated block (searched `docs/classes_and_components.md` and `Components/` first)
+- [ ] variables.md, ui-languagespec.md, the filestructure tree and classes_and_components.md updated
