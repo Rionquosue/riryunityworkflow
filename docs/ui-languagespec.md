@@ -400,6 +400,15 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Constraint Tools
 
+### `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs`
+
+| Method | Text |
+|---|---|
+| `ChainError` | Text shown through a variable (4, lines 46-53) |
+| `Generate` | Text shown through a variable (2, lines 101-209) |
+| `PlanRemove` | Text shown through a variable (2, lines 395-422) |
+| `Remove` | Text shown through a variable (1, line 442) |
+
 ### `VRChat/UI/Components/ConstraintChainSummary.cs`
 
 | Method | Text |
@@ -419,9 +428,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `ChainError` | Text shown through a variable (4, lines 74-81) |
-| `Generate` | Text shown through a variable (2, lines 128-240) |
-| `RemoveRig` | Text shown through a variable (3, lines 407-461), Dialogs (1, line 441) |
+| `RemoveRig` | Dialogs (1, line 89), Text shown through a variable (1, line 93) |
 
 ### `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`
 

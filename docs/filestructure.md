@@ -280,7 +280,8 @@ com.riry.rirytools/
     │   │   └── ConstraintToolStatus.cs
     │   ├── ConstraintTools/
     │   │   ├── ConstraintBezier/
-    │   │   │   └── ConstraintBezierCurve.cs
+    │   │   │   ├── ConstraintBezierCurve.cs
+    │   │   │   └── ConstraintBezierRig.cs
     │   │   ├── ConstraintTrain/
     │   │   │   ├── ConstraintTrainChains.cs
     │   │   │   ├── ConstraintTrainPlanner.cs
