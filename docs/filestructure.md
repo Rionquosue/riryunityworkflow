@@ -283,13 +283,16 @@ com.riry.rirytools/
     │   │   │   ├── ConstraintBezierCurve.cs
     │   │   │   └── ConstraintBezierRig.cs
     │   │   ├── ConstraintTrain/
+    │   │   │   ├── ConstraintTrainApply.cs
     │   │   │   ├── ConstraintTrainChains.cs
+    │   │   │   ├── ConstraintTrainPlan.cs
     │   │   │   ├── ConstraintTrainPlanner.cs
     │   │   │   └── ConstraintTrainPrefabs.cs
     │   │   ├── InsertableProp/
     │   │   │   ├── InsertablePropAnimator.cs
     │   │   │   ├── InsertablePropMath.cs
-    │   │   │   └── InsertablePropRig.cs
+    │   │   │   ├── InsertablePropRig.cs
+    │   │   │   └── InsertablePropSettings.cs
     │   │   └── TiltDetector/
     │   │       └── TiltDetectorBuilder.cs
     │   ├── MenuTool/

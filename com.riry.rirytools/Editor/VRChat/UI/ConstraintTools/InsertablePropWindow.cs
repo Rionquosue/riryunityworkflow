@@ -19,34 +19,13 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed partial class InsertablePropWindow : RiryToolUndoWindow
     {
-        internal enum Platform { PC, Android }
-
-        [Serializable]
-        internal sealed class Settings
-        {
-            public Platform platform;
-            public bool allowSelf = true;
-            public bool allowOthers = true;
-            public float captureRadius = 0.05f;
-            public float gripSmoothing = 0.08f;
-            public float insertSmoothing = 0.15f;
-            public float stiffness = 1500f;
-        }
-
-        internal sealed class Inputs
-        {
-            public VRCAvatarDescriptor Avatar;
-            public GameObject PropPrefab;
-            public Transform Socket;
-        }
-
         private const string UndoName = "Insertable prop";
         private const string SettingsUndo = "Insertable prop settings";
 
         [SerializeField] private VRCAvatarDescriptor avatar;
         [SerializeField] private GameObject propPrefab;
         [SerializeField] private Transform socket;
-        [SerializeField] private Settings settings = new Settings();
+        [SerializeField] private InsertablePropSettings settings = new InsertablePropSettings();
         [SerializeField] private bool platformChosen;
         [SerializeField] private AnimatorController appendController;
         [SerializeField] private VRCExpressionParameters appendParameters;
@@ -76,10 +55,10 @@ namespace Riry.RiryTools.Editor
 
         protected override void OnEnable()
         {
-            if (settings == null) settings = new Settings();
+            if (settings == null) settings = new InsertablePropSettings();
             // Until chosen, the platform follows the build target.
             if (!platformChosen)
-                settings.platform = EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android ? Platform.Android : Platform.PC;
+                settings.platform = EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android ? InsertablePropPlatform.Android : InsertablePropPlatform.PC;
             base.OnEnable();
             SceneView.duringSceneGui -= OnSceneGUI;
             SceneView.duringSceneGui += OnSceneGUI;
@@ -102,9 +81,9 @@ namespace Riry.RiryTools.Editor
             get { return avatar != null && propPrefab != null ? InsertablePropRig.PairId(avatar.gameObject, propPrefab) : null; }
         }
 
-        private Inputs CurrentInputs()
+        private InsertablePropInputs CurrentInputs()
         {
-            return new Inputs { Avatar = avatar, PropPrefab = propPrefab, Socket = socket };
+            return new InsertablePropInputs { Avatar = avatar, PropPrefab = propPrefab, Socket = socket };
         }
 
         /// <summary>Why Generate can't run yet, or null.</summary>

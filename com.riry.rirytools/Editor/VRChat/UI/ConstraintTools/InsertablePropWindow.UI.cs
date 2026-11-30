@@ -62,7 +62,7 @@ namespace Riry.RiryTools.Editor
             if (platform != (int)settings.platform)
             {
                 Undo.RecordObject(this, SettingsUndo);
-                settings.platform = (Platform)platform;
+                settings.platform = (InsertablePropPlatform)platform;
                 platformChosen = true;
             }
             settings.allowSelf = RiryToolGUI.Set(this, SettingsUndo, settings.allowSelf, EditorGUILayout.Toggle(
@@ -78,7 +78,7 @@ namespace Riry.RiryTools.Editor
             settings.insertSmoothing = RiryToolGUI.Set(this, SettingsUndo, settings.insertSmoothing, EditorGUILayout.Slider(
                 new GUIContent("Insert smoothing", "Seconds of constraint smoothing for each step of the slide into the socket " +
                     "(and the Android drop)."), settings.insertSmoothing, 0.01f, 1f));
-            using (new EditorGUI.DisabledScope(settings.platform != Platform.PC))
+            using (new EditorGUI.DisabledScope(settings.platform != InsertablePropPlatform.PC))
             {
                 settings.stiffness = RiryToolGUI.Set(this, SettingsUndo, settings.stiffness, Mathf.Max(1f, EditorGUILayout.FloatField(
                     new GUIContent("Stiffness", "PC: spring of the joint that carries the hand's motion into a throw. Damping is set " +

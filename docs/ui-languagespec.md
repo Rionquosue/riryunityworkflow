@@ -400,6 +400,16 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Constraint Tools
 
+### `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainApply.cs`
+
+| Method | Text |
+|---|---|
+| `GenerationError` | Text shown through a variable (2, lines 23-25) |
+| `GenerateChain` | Text shown through a variable (2, lines 35-41) |
+| `ConstraintsToReplace` | Text shown through a variable (2, lines 66-79) |
+| `SetUpConstraints` | Text shown through a variable (1, line 133) |
+| `ClipError` | Text shown through a variable (1, line 165) |
+
 ### `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs`
 
 | Method | Text |
@@ -452,14 +462,11 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `StartModes` | Popup options (3, line 49) |
-| `SaveToPrefab` | Text shown through a variable (4, lines 132-160), Dialogs (2, lines 135-149) |
-| `GenerationError` | Text shown through a variable (2, lines 182-184) |
-| `Generate` | Text shown through a variable (2, lines 193-199) |
-| `GenerateMissing` | Text shown through a variable (1, line 218) |
-| `TryGather` | Text shown through a variable (4, lines 235-292) |
-| `SetUpConstraints` | Dialogs (1, line 368), Text shown through a variable (1, line 416) |
-| `IsInImmutablePackage` | Text shown through a variable (2, lines 451-463), Dialogs (1, line 454) |
+| `SaveToPrefab` | Text shown through a variable (4, lines 115-143), Dialogs (2, lines 118-132) |
+| `GenerateMissing` | Text shown through a variable (1, line 176) |
+| `TryGather` | Text shown through a variable (4, lines 193-250) |
+| `SetUpConstraints` | Dialogs (1, line 304) |
+| `BuildAnimation` | Dialogs (1, line 338), Text shown through a variable (1, line 343) |
 
 ### `VRChat/UI/ConstraintTools/InsertablePropWindow.UI.cs`
 
@@ -476,11 +483,11 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `GenerateError` | Text shown through a variable (9, lines 114-127) |
-| `Generate` | Text shown through a variable (4, lines 143-175), Dialogs (1, line 149) |
-| `RemovePair` | Text shown through a variable (2, lines 188-208), Dialogs (1, line 194) |
-| `NewController` | Text shown through a variable (1, line 229) |
-| `NewParameters` | Text shown through a variable (1, line 242) |
+| `GenerateError` | Text shown through a variable (9, lines 93-106) |
+| `Generate` | Text shown through a variable (4, lines 122-154), Dialogs (1, line 128) |
+| `RemovePair` | Text shown through a variable (2, lines 167-187), Dialogs (1, line 173) |
+| `NewController` | Text shown through a variable (1, line 208) |
+| `NewParameters` | Text shown through a variable (1, line 221) |
 
 ### `VRChat/Components/ConstraintToolChains.cs`
 
