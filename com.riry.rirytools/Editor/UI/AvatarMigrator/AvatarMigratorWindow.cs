@@ -314,7 +314,7 @@ namespace Riry.RiryTools.Editor
                     new GUIContent(Settings.MigratedFolder.Length > 0 ? Settings.MigratedFolder : "(asked for when needed)", Settings.MigratedFolder));
                 if (GUILayout.Button("Browse", GUILayout.Width(70f)))
                 {
-                    string chosen = AvatarMigratorMigratedFolder.Choose(Settings.MigratedFolder);
+                    string chosen = AvatarMigratorFolderPrompt.Choose(Settings.MigratedFolder);
                     if (chosen != null)
                     {
                         Settings.MigratedFolder = chosen;
@@ -401,12 +401,28 @@ namespace Riry.RiryTools.Editor
             }
             if (dryRun)
             {
-                AvatarMigratorRunReport dry = AvatarMigratorCopyRun.DryRun(map, Settings, answers, ignored);
+                AvatarMigratorRunReport dry;
+                try
+                {
+                    dry = AvatarMigratorCopyRun.DryRun(map, Settings, answers, ignored, ShowStep);
+                }
+                finally
+                {
+                    EditorUtility.ClearProgressBar();
+                }
                 Finish(dry.Summary);
                 AvatarMigratorRunReportWindow.Open(dry);
                 return;
             }
-            AvatarMigratorRunReport report = AvatarMigratorCopyRun.Execute(map, Settings, answers, ignored);
+            AvatarMigratorRunReport report;
+            try
+            {
+                report = AvatarMigratorCopyRun.Execute(map, Settings, answers, ignored, ShowStep);
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
             lastMap = map;
             // Prefabs placed again from unpacked ones are the old avatar's own parts: their animations are retargeted too.
             foreach (GameObject placed in report.RepackedRoots)
@@ -430,7 +446,7 @@ namespace Riry.RiryTools.Editor
                 Finish("Cancelled. Nothing was changed.");
                 return;
             }
-            if (!AvatarMigratorMigratedFolder.Ensure(Settings))
+            if (!AvatarMigratorFolderPrompt.Ensure(Settings))
             {
                 Finish("Retarget animations needs a folder for the migrated files. Nothing was changed.");
                 return;
@@ -441,7 +457,20 @@ namespace Riry.RiryTools.Editor
                 if (prefab != null && prefab.transform.IsChildOf(target.transform)) included.Add(prefab.transform);
             }
             var report = new AvatarMigratorRunReport();
-            if (!AvatarMigratorRetargetAnim.Run(map, Settings, included, report))
+            bool retargeted;
+            try
+            {
+                retargeted = AvatarMigratorRetargetAnim.Run(map, Settings, included, report, unresolved =>
+                {
+                    Dictionary<string, Transform> chosen;
+                    return AvatarMigratorMatchWindow.Review(map, false, unresolved, out chosen) ? chosen : null;
+                }, ShowStep);
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+            if (!retargeted)
             {
                 Finish("Cancelled. Nothing was changed.");
                 return;
@@ -449,6 +478,12 @@ namespace Riry.RiryTools.Editor
             lastMap = map;
             Finish("Animations retargeted: " + report.FilesCreated.Count + " file" + (report.FilesCreated.Count == 1 ? "" : "s") + " created.");
             AvatarMigratorRunReportWindow.Open(report);
+        }
+
+        // A run step's name on the progress bar.
+        private static void ShowStep(string name)
+        {
+            EditorUtility.DisplayProgressBar(Title, name, 0.5f);
         }
 
         private void Finish(string result)

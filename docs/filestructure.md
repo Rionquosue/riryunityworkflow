@@ -198,6 +198,7 @@ com.riry.rirytools/
     │   │   ├── AutoSyncGitLargeFilesWindow.UI.cs
     │   │   └── AutoSyncGitLargeFilesWindow.cs
     │   ├── AvatarMigrator/
+    │   │   ├── AvatarMigratorFolderPrompt.cs
     │   │   ├── AvatarMigratorMatchWindow.cs
     │   │   ├── AvatarMigratorPreFlightWindow.cs
     │   │   ├── AvatarMigratorRunReportWindow.cs
@@ -238,6 +239,7 @@ com.riry.rirytools/
     │   │   └── IconCapWindow.cs
     │   ├── ImportPresets/
     │   │   ├── ImportPresetDragOverlay.cs
+    │   │   ├── ImportPresetExportProgress.cs
     │   │   ├── ImportPresetExtractAnimationWindow.cs
     │   │   ├── ImportPresetFolderWindow.UI.cs
     │   │   ├── ImportPresetFolderWindow.cs

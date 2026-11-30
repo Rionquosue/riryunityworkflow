@@ -148,7 +148,15 @@ namespace Riry.RiryTools.Editor
             {
                 bool existed = File.Exists(ImportPresetBetterFBX.FbxPathFor(source));
                 string message;
-                string fbx = ImportPresetBetterFBX.Export(source, force, out message);
+                string fbx;
+                try
+                {
+                    fbx = ImportPresetBetterFBX.Export(source, force, out message, ImportPresetExportProgress.Show);
+                }
+                finally
+                {
+                    ImportPresetExportProgress.Clear();
+                }
                 if (fbx == null)
                 {
                     // A lasting state (Blender missing, a kept FBX, bad options) is reported once per session, not per file

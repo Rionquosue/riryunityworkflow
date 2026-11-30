@@ -288,6 +288,12 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Avatar Migration Assistant
 
+### `UI/AvatarMigrator/AvatarMigratorFolderPrompt.cs`
+
+| Method | Text |
+|---|---|
+| `Choose` | Dialogs (1, line 31) |
+
 ### `UI/AvatarMigrator/AvatarMigratorMatchWindow.cs`
 
 | Method | Text |
@@ -321,12 +327,14 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `AvatarMigratorWindow` | Text shown through a variable (2, lines 25-28) |
-| `OnGUI` | Buttons (2, lines 139-140) |
-| `DrawMatching` | Foldouts (1, line 150), Field labels (1, line 153), Toggles (1, line 156) |
-| `DrawCopy` | Foldouts (1, line 164), Labels (1, line 167) |
-| `DrawType` | Toggles (19, lines 227-260), Field labels (1, line 230) |
-| `DrawIgnore` | Foldouts (1, line 269), Notifications (1, line 279), Toggles (1, line 290) |
-| `DrawAnimations` | Foldouts (1, line 297), Labels (2, lines 302-318), Buttons (2, lines 304-331), Toggles (1, line 322) |
+| `OnGUI` | Buttons (2, lines 150-151) |
+| `DrawMatching` | Foldouts (1, line 161), Field labels (1, line 164), Toggles (1, line 167) |
+| `DrawCopy` | Foldouts (1, line 175), Labels (1, line 178) |
+| `DrawType` | Toggles (19, lines 238-271), Field labels (1, line 241) |
+| `DrawIgnore` | Foldouts (1, line 280), Notifications (1, line 290), Toggles (1, line 301) |
+| `DrawAnimations` | Foldouts (1, line 308), Labels (2, lines 313-329), Buttons (2, lines 315-342), Toggles (1, line 333) |
+| `Problem` | Text shown through a variable (2, lines 365-367) |
+| `ShowStep` | Progress bars (1, line 486: each run step's name) |
 
 ### `AvatarMigrator/AvatarMigratorCopyRun.UpgradeConstraints.cs`
 
@@ -339,12 +347,6 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `CopyTemplateIfMissing` | Text shown through a variable (1, line 155) |
-
-### `AvatarMigrator/AvatarMigratorMigratedFolder.cs`
-
-| Method | Text |
-|---|---|
-| `Choose` | Dialogs (1, line 37) |
 
 ## Blendshape Sync
 
@@ -848,6 +850,13 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Import Presets
 
+### `UI/ImportPresets/ImportPresetExportProgress.cs`
+
+| Method | Text |
+|---|---|
+| `Title` | Text shown through a variable (1, line 8) |
+| `Show` | Progress bars (1, line 13: "Blender is exporting <file>..." from ImportPresetBetterFBX) |
+
 ### `UI/ImportPresets/ImportPresetDragOverlay.cs`
 
 | Method | Text |
@@ -898,7 +907,6 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OptionsError` | Text shown through a variable (1, line 92) |
 | `Export` | Text shown through a variable (3, lines 191-243) |
-| `Run` | Progress bars (1, line 269) |
 
 ### `ImportPresets/ImportPresetFolderRules.cs`
 

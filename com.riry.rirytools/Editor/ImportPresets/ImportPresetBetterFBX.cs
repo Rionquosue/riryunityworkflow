@@ -175,7 +175,7 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         private static readonly HashSet<string> runFailures = new HashSet<string>(StringComparer.Ordinal);
 
-        internal static string Export(string blendPath, bool force, out string message)
+        internal static string Export(string blendPath, bool force, out string message, Func<string, float, bool> progress = null)
         {
             bool upToDate;
             message = BlockedReason(blendPath, out upToDate);
@@ -213,7 +213,7 @@ namespace Riry.RiryTools.Editor
                 {
                     "--background", Path.GetFullPath(blendPath), "--python-exit-code", "3",
                     "--python", script, "--", Path.GetFullPath(fbx), options
-                }, blendPath, out output);
+                }, blendPath, progress, out output);
                 succeeded = exitCode == 0 && output.Contains(SuccessMarker) && File.Exists(fbx);
                 if (!succeeded)
                 {
@@ -244,7 +244,8 @@ namespace Riry.RiryTools.Editor
             return fbx;
         }
 
-        private static int Run(string executable, string[] arguments, string label, out string output)
+        // progress (may be null) gets a message and 0..1 while Blender runs and returns true to cancel.
+        private static int Run(string executable, string[] arguments, string label, Func<string, float, bool> progress, out string output)
         {
             var info = new ProcessStartInfo(executable, ProcessArguments.Join(arguments))
             {
@@ -262,26 +263,19 @@ namespace Riry.RiryTools.Editor
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
                 var timer = Stopwatch.StartNew();
-                try
+                while (!process.WaitForExit(200))
                 {
-                    while (!process.WaitForExit(200))
+                    bool cancelled = progress != null &&
+                        progress("Blender is exporting " + label + "...", (float)(timer.Elapsed.TotalSeconds / TimeoutSeconds));
+                    if (cancelled || timer.Elapsed.TotalSeconds > TimeoutSeconds)
                     {
-                        bool cancelled = EditorUtility.DisplayCancelableProgressBar("Better FBX export",
-                            "Blender is exporting " + label + "...", (float)(timer.Elapsed.TotalSeconds / TimeoutSeconds));
-                        if (cancelled || timer.Elapsed.TotalSeconds > TimeoutSeconds)
-                        {
-                            try { process.Kill(); } catch (InvalidOperationException) { }
-                            process.WaitForExit();
-                            lock (text) output = text + (cancelled ? "\nCancelled." : "\nTimed out.");
-                            return -1;
-                        }
+                        try { process.Kill(); } catch (InvalidOperationException) { }
+                        process.WaitForExit();
+                        lock (text) output = text + (cancelled ? "\nCancelled." : "\nTimed out.");
+                        return -1;
                     }
-                    process.WaitForExit();
                 }
-                finally
-                {
-                    EditorUtility.ClearProgressBar();
-                }
+                process.WaitForExit();
                 lock (text) output = text.ToString();
                 return process.ExitCode;
             }

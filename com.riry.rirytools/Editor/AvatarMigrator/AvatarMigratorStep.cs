@@ -1,5 +1,4 @@
 using System;
-using UnityEditor;
 using UnityEngine;
 
 namespace Riry.RiryTools.Editor
@@ -10,9 +9,10 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal static class AvatarMigratorStep
     {
-        internal static void Run(string name, Action step, AvatarMigratorRunReport report, Transform targetRoot)
+        /// <summary>progress (may be null) is told the step's name before it runs.</summary>
+        internal static void Run(string name, Action step, AvatarMigratorRunReport report, Transform targetRoot, Action<string> progress)
         {
-            EditorUtility.DisplayProgressBar(AvatarMigratorWindow.Title, name, 0.5f);
+            if (progress != null) progress(name);
             try
             {
                 step();
@@ -32,5 +32,5 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // AvatarMigratorStep (this file)
-//   Run(name, step, report, targetRoot)  Shows the step's name on the progress bar and runs it; a failure is logged
+//   Run(name, step, report, targetRoot, progress)  Tells progress the step's name and runs it; a failure is logged
 //                           with the target as context and added to report.Failures.
