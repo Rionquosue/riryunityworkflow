@@ -196,7 +196,7 @@ namespace Riry.RiryTools.Editor
             {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
             };
-            start.Arguments = "-hide_banner -loglevel error -nostdin -y -dump_attachment:t:0 " + Quote(target) + " -i " + Quote(mkv) + " -t 0 -f null -";
+            start.Arguments = "-hide_banner -loglevel error -nostdin -y -dump_attachment:t:0 " + ProcessArguments.Quote(target) + " -i " + ProcessArguments.Quote(mkv) + " -t 0 -f null -";
             try
             {
                 using (Process process = Process.Start(start))
@@ -216,12 +216,6 @@ namespace Riry.RiryTools.Editor
                 throw new IOException("ffmpeg was not found on PATH: it is needed to read .mkv recordings. Install it from https://ffmpeg.org, or open the .ftrec.jsonl instead.");
             }
             return target;
-        }
-
-        private static string Quote(string path)
-        {
-            if (path.IndexOf('"') >= 0) throw new IOException("Paths with quotation marks are not supported: " + path);
-            return "\"" + path + "\"";
         }
 
         /// <summary>

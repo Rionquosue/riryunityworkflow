@@ -246,7 +246,7 @@ namespace Riry.RiryTools.Editor
 
         private static int Run(string executable, string[] arguments, string label, out string output)
         {
-            var info = new ProcessStartInfo(executable, JoinArguments(arguments))
+            var info = new ProcessStartInfo(executable, ProcessArguments.Join(arguments))
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -285,40 +285,6 @@ namespace Riry.RiryTools.Editor
                 lock (text) output = text.ToString();
                 return process.ExitCode;
             }
-        }
-
-        /// <summary>Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly.</summary>
-        internal static string JoinArguments(IEnumerable<string> arguments)
-        {
-            var line = new StringBuilder();
-            foreach (string argument in arguments)
-            {
-                if (line.Length > 0) line.Append(' ');
-                line.Append(QuoteArgument(argument ?? ""));
-            }
-            return line.ToString();
-        }
-
-        internal static string QuoteArgument(string argument)
-        {
-            if (argument.Length > 0 && argument.IndexOfAny(new[] { ' ', '\t', '\n', '\v', '"' }) < 0) return argument;
-            var quoted = new StringBuilder("\"");
-            int backslashes = 0;
-            foreach (char character in argument)
-            {
-                if (character == '\\')
-                {
-                    backslashes++;
-                    continue;
-                }
-                // Backslashes before a quote are doubled, then the quote is escaped.
-                quoted.Append('\\', character == '"' ? backslashes * 2 + 1 : backslashes);
-                backslashes = 0;
-                quoted.Append(character);
-            }
-            // Backslashes before the closing quote are doubled.
-            quoted.Append('\\', backslashes * 2).Append('"');
-            return quoted.ToString();
         }
 
         private static string Tail(string text, int length)

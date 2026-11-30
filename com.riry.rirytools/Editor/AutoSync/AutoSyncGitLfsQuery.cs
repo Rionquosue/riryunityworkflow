@@ -92,7 +92,7 @@ namespace Riry.RiryTools.Editor
             arguments.Add(user.Length > 0 ? user + "@" + host : host);
             arguments.Add("git-lfs-authenticate " + path + " download");
             string command = Config(projectRoot, "core.sshCommand") ?? "ssh";
-            var info = new System.Diagnostics.ProcessStartInfo(command, ImportPresetBetterFBX.JoinArguments(arguments))
+            var info = new System.Diagnostics.ProcessStartInfo(command, ProcessArguments.Join(arguments))
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

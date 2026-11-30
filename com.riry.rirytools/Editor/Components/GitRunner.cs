@@ -81,7 +81,7 @@ namespace Riry.RiryTools.Editor
         {
             var all = new List<string> { "-c", "core.quotepath=off" };
             all.AddRange(arguments);
-            var info = new ProcessStartInfo("git", ImportPresetBetterFBX.JoinArguments(all))
+            var info = new ProcessStartInfo("git", ProcessArguments.Join(all))
             {
                 WorkingDirectory = workingDirectory,
                 UseShellExecute = false,
