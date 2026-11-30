@@ -570,7 +570,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DriverText` | Text shown through a variable (4, lines 185-189) |
 | `FindManagerFor` | Text shown through a variable (4, lines 228-243) |
 | `StartChosen` | Text shown through a variable (3, lines 252-263) |
-| `AutoplayUpdate` | Text shown through a variable (2, lines 283-295) |
+| `AutoplayUpdate` | Text shown through a variable (2, lines 283-288) |
 | `Start` | Text shown through a variable (2, lines 308-316) |
 | `Shutdown` | Text shown through a variable (1, line 390) |
 | `Tick` | Text shown through a variable (2, lines 466-471) |
@@ -636,7 +636,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Status` | Text shown through a variable (3, lines 67-69) |
-| `Check` | Text shown through a variable (4, lines 164-182) |
+| `Check` | Text shown through a variable (4, lines 186-204) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorSession.cs`
 

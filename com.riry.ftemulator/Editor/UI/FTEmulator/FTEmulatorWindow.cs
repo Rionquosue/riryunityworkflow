@@ -390,16 +390,10 @@ namespace Riry.RiryTools.Editor
         // Loads (only when changed) and plays from the playhead.
         private void PlayRecording()
         {
-            try
-            {
-                FTEmulatorRecording.Load(FTEmulatorSettings.RecordingPath);
-                FTEmulatorRecording.Play();
-            }
-            catch (Exception exception) when (exception is System.IO.IOException || exception is System.IO.InvalidDataException ||
-                                              exception is UnauthorizedAccessException || exception is ArgumentException || exception is NotSupportedException)
+            if (!FTEmulatorRecording.TryPlay(FTEmulatorSettings.RecordingPath, false, out string problem))
             {
                 checkPassed = false;
-                checkReport = exception.Message;
+                checkReport = problem;
             }
         }
 

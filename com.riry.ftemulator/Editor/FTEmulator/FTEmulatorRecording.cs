@@ -84,6 +84,28 @@ namespace Riry.RiryTools.Editor
             loadedWrite = write;
         }
 
+        /// <summary>
+        /// Loads path (when changed) and plays: from the start with rewind, else from the playhead. False with the reason
+        /// when the file can't be read.
+        /// </summary>
+        internal static bool TryPlay(string path, bool rewind, out string problem)
+        {
+            try
+            {
+                Load(path);
+                if (rewind) Stop();
+                Play();
+                problem = null;
+                return true;
+            }
+            catch (Exception exception) when (exception is IOException || exception is InvalidDataException ||
+                                              exception is UnauthorizedAccessException || exception is ArgumentException || exception is NotSupportedException)
+            {
+                problem = exception.Message;
+                return false;
+            }
+        }
+
         internal static void Unload()
         {
             packets = null;
@@ -199,6 +221,7 @@ namespace Riry.RiryTools.Editor
 //   Check(path, out report)  The same read as Load plus decoding every packet; loaded state untouched. For the window's
 //                            Check validity button.
 //   Play() / Pause() / Stop()  Stop rewinds; the recording stays loaded. Unload() forgets it.
+//   TryPlay(path, rewind, out problem)  Load, Stop when rewind (Autoplay), Play; the read error as problem (Autoplay, Play button).
 //   Speed                    Playback rate (Speeds: 0.25, 0.5, 1, 1.5, 2 in the window).
 //   Advance(now, receiver)   Called each session tick: moves the playhead by elapsed time × Speed and feeds due packets.
 //   Status / Length / Loaded / Playing / Skipped  For the window.
