@@ -1,6 +1,6 @@
 ## File structure rules
 
-The full rules, tool names and script locations are in `filestructure.md`. In short:
+The full rules, tool names and script locations are in [`filestructure.md`](../filestructure.md). In short:
 
 1. Code reused by several tools, or by several subtools of one tool, goes in its assembly's `Components/` folder (`Editor/Components/`, `Editor/VRChat/Components/`).
 2. Keep UI and feature logic in separate scripts and types. Follow the UI placement and naming rules in `filestructure.md`.

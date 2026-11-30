@@ -1,6 +1,6 @@
 # RiryTools: instructions for Claude
 
-Not part of the package: the `~` keeps Unity and the VPM build from picking this folder up.
+Instructions folder: `docs/instructions/`.
 
 ## Instruction priority
 

@@ -56,7 +56,7 @@ Example:
   - Refresh Scripts
   - Stop Auto Game
 
-  File, folder and document names follow them per ./instructions~ files.
+  File, folder and document names follow them per the docs/instructions files.
 
 ## Stored settings
 
