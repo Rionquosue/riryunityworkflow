@@ -82,7 +82,12 @@ namespace Riry.RiryTools.Editor
                 serialized.ApplyModifiedProperties();
             }
             result.Stale.Clear();
-            if (removed.Count > 0) EditorUtility.SetDirty(result.Material);
+            if (removed.Count > 0)
+            {
+                // Written now, so file readers (the GUID reference checker) see the change; Ctrl+Z still restores it.
+                EditorUtility.SetDirty(result.Material);
+                AssetDatabase.SaveAssetIfDirty(result.Material);
+            }
             return removed;
         }
 
@@ -104,7 +109,12 @@ namespace Riry.RiryTools.Editor
                 serialized.ApplyModifiedProperties();
             }
             result.Broken.Clear();
-            if (cleared.Count > 0) EditorUtility.SetDirty(result.Material);
+            if (cleared.Count > 0)
+            {
+                // Written now, so file readers (the GUID reference checker) see the change; Ctrl+Z still restores it.
+                EditorUtility.SetDirty(result.Material);
+                AssetDatabase.SaveAssetIfDirty(result.Material);
+            }
             return cleared;
         }
 
