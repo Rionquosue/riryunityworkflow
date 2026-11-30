@@ -295,7 +295,7 @@ namespace Riry.RiryTools.Editor
                 string inside = path.Substring(result.Folder.Length).TrimStart('/');
                 string destination = target + "/" + inside;
                 string folder = Path.GetDirectoryName(destination).Replace('\\', '/');
-                string error = EnsureFolder(folder);
+                string error = AssetFolders.Ensure(folder);
                 if (error == null)
                 {
                     if (AssetDatabase.LoadMainAssetAtPath(destination) != null) destination = AssetDatabase.GenerateUniqueAssetPath(destination);
@@ -304,16 +304,6 @@ namespace Riry.RiryTools.Editor
                 if (!string.IsNullOrEmpty(error)) errors.Add(path + ": " + error);
             }
             return errors;
-        }
-
-        private static string EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) return null;
-            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
-            string error = EnsureFolder(parent);
-            if (error != null) return error;
-            string guid = AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
-            return string.IsNullOrEmpty(guid) ? "could not create " + folder : null;
         }
 
         /// <summary>Moves every unused asset to the system trash. Returns the paths that could not be.</summary>
@@ -345,6 +335,5 @@ namespace Riry.RiryTools.Editor
 //   TargetError(relative)    Why a Move to path can't be used, or null.
 //   Move(result, relative)   Moves each asset under Assets/relative, keeping its path inside the scanned folder (unique name
 //                            on a clash). Asset moves can't be undone.
-//   EnsureFolder(folder)     Creates missing folders.
 //   Trash(result)            AssetDatabase.MoveAssetsToTrash. Can't be undone in Unity; recoverable from the system trash.
 // ============================================================================

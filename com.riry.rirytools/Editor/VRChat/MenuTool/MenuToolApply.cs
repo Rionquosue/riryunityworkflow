@@ -318,7 +318,7 @@ namespace Riry.RiryTools.Editor
         {
             VRCExpressionsMenu holder = Owned(scan, parent);
             string folder = "Assets/RiryTools/MenuTool/" + Safe(scan.Avatar.name);
-            EnsureFolder(folder);
+            AssetFolders.Ensure(folder);
             string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + Safe(name) + ".asset");
             var menu = ScriptableObject.CreateInstance<VRCExpressionsMenu>();
             menu.controls = new List<VRCExpressionsMenu.Control>();
@@ -412,14 +412,6 @@ namespace Riry.RiryTools.Editor
         {
             foreach (char invalid in Path.GetInvalidFileNameChars()) name = name.Replace(invalid, '_');
             return name;
-        }
-
-        private static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) return;
-            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
 
         // ---- VRCFury -----------------------------------------------------------------
