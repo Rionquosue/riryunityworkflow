@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Riry.RiryTools.Editor
+{
+    /// <summary>
+    /// Animator Tools > Animation Path Repair: finds animation binding paths that no longer reach an object on the avatar
+    /// (AnimationPathRepairScan), suggests the closest existing object, and moves the bindings there
+    /// (AnimationPathRepairApply). Window: Editor/UI/AnimatorTools/AnimationPathRepairWindow.cs.
+    /// </summary>
+    internal static class AnimationPathRepair
+    {
+        internal const string Title = "Animation Path Repair";
+        internal const string UndoName = "Repair animation paths";
+
+        /// <summary>Where a controller's paths start, the way the tool that merges it reads them.</summary>
+        internal sealed class Root
+        {
+            internal string Label = "";
+            internal Transform Avatar;
+            // Where relative paths start: the avatar (descriptor layers, chosen clips, MA Absolute), the Full Controller's
+            // object or Root object override (VRCFury), or MA's relative path root.
+            internal Transform Owner;
+            // VRCFury: a path not found from Owner is tried from each parent up to the avatar; "/" in front starts at the avatar.
+            internal bool Vrcfury;
+            // VRCFury's Root bindings always apply to avatar: an empty path is the avatar.
+            internal bool RootBindingsApplyToAvatar;
+            // VRCFury's Path Rewrite Rules, applied before the path is looked up: null when a rule deletes the binding.
+            internal Func<string, string> Rewrite;
+        }
+
+        /// <summary>One path that reaches nothing, with the clips that use it and where to move it.</summary>
+        internal sealed class Broken
+        {
+            internal string Path = "";
+            internal Root Root;
+            internal readonly List<AnimationClip> Clips = new List<AnimationClip>();
+            // The component types its bindings animate (GameObject for m_IsActive).
+            internal readonly HashSet<Type> Types = new HashSet<Type>();
+            // Closest existing objects, best first.
+            internal readonly List<Transform> Suggestions = new List<Transform>();
+            // Where Repair moves it; null leaves it as it is.
+            internal Transform Chosen;
+        }
+
+        internal sealed class Result
+        {
+            internal readonly List<Broken> Broken = new List<Broken>();
+            internal int Clips;
+            // Clips inside a model (read-only), not checked.
+            internal readonly List<AnimationClip> ReadOnly = new List<AnimationClip>();
+        }
+    }
+}
+
+// ============================================================================
+// GLOSSARY: Animation Path Repair
+// Scan in AnimationPathRepairScan.cs, repair in AnimationPathRepairApply.cs, window in Editor/UI/AnimatorTools/AnimationPathRepairWindow.cs.
+// ============================================================================
+//
+// AnimationPathRepair (this file)
+//   Title / UndoName         "Animation Path Repair" (menus, window, log) / "Repair animation paths" (the Undo entry).
+//   Root                     Where a controller's paths start: Avatar, Owner, Vrcfury (search up from Owner to Avatar; "/"
+//                            starts at Avatar), RootBindingsApplyToAvatar, Rewrite (VRCFury's Path Rewrite Rules; null deletes).
+//   Broken                   Path, Root, Clips, Types (animated component types), Suggestions (best first), Chosen.
+//   Result                   Broken, Clips (checked), ReadOnly (clips inside models, not checked).
+// ============================================================================

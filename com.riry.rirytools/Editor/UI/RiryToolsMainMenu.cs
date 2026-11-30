@@ -20,13 +20,21 @@ namespace Riry.RiryTools.Editor
         internal static Func<EditorWindow> CreateConstraintTool;
         internal static Func<EditorWindow> CreateMenuTool;
         internal static Func<EditorWindow> CreateFindReplace;
+        // The PhysBone and Contact Overview window, hosted in its General Tools sub-tab.
+        internal static Func<EditorWindow> CreatePhysBoneOverview;
         // The FTEmulator window, hosted in the FTEmulator tab.
         internal static Func<EditorWindow> CreateFTEmulator;
 
         private static readonly string[] Tabs = { "General Tools", "Menu Tools", "Animator Tools", "Debug Tools", "FTEmulator" };
         // The General Tools tab's sub-tabs: a sub-tab per tool, then PopUp Tools (buttons for the tools that open in their own window).
-        private static readonly string[] ToolsTabs = { "Blendshape Sync", "Import Presets", "Constraint Tools", "AutoSync", "PopUp Tools" };
-        private static readonly string[] AnimatorTabs = { "Find and Replace", "Clean Animation Keys", "Controller Cleaner", "Extract Animations" };
+        private static readonly string[] ToolsTabs =
+        {
+            "Blendshape Sync", "Import Presets", "Constraint Tools", RiryLog.PhysBoneOverview, "AutoSync", "PopUp Tools"
+        };
+        private static readonly string[] AnimatorTabs =
+        {
+            "Find and Replace", "Clean Animation Keys", "Controller Cleaner", "Extract Animations", AnimationPathRepair.Title
+        };
         private static readonly string[] ImportTabs =
         {
             "Set Folder Import Presets", "Save Import Preset", "Open Import Preset Library"
@@ -184,6 +192,14 @@ namespace Riry.RiryTools.Editor
                     }
                     Draw(Active());
                     break;
+                case RiryLog.PhysBoneOverview:
+                    if (CreatePhysBoneOverview == null)
+                    {
+                        EditorGUILayout.HelpBox(new VrcSdkNotFoundException(RiryLog.PhysBoneOverview).Message, MessageType.Info);
+                        break;
+                    }
+                    Draw(Active());
+                    break;
                 case "Menu Tools":
                     if (CreateMenuTool == null)
                     {
@@ -267,8 +283,11 @@ namespace Riry.RiryTools.Editor
                     if (animatorTab == 3)
                         return Host("Extract Animations", () => CreateInstance<ImportPresetExtractAnimationWindow>(),
                             window => ((ImportPresetExtractAnimationWindow)window).ShowSelection());
+                    if (animatorTab == 4) return Host(AnimationPathRepair.Title, () => CreateInstance<AnimationPathRepairWindow>(), null);
                     return CreateFindReplace == null ? null : Host("Find and Replace", CreateFindReplace, null);
                 case "Constraint Tools": return CreateConstraintTool == null ? null : Host("Constraint Tools", CreateConstraintTool, null);
+                case RiryLog.PhysBoneOverview:
+                    return CreatePhysBoneOverview == null ? null : Host(RiryLog.PhysBoneOverview, CreatePhysBoneOverview, null);
                 case "Menu Tools": return CreateMenuTool == null ? null : Host("Menu Tools", CreateMenuTool, null);
                 case "FTEmulator": return CreateFTEmulator == null ? null : Host("FTEmulator", CreateFTEmulator, null);
                 case "Import Presets":
@@ -457,13 +476,17 @@ namespace Riry.RiryTools.Editor
 //                            Current is the selected tab's name; Section is the General Tools tab's sub-tab or the current tab;
 //                            tabs are handled by name.
 //   Menu Tools tab            CreateMenuTool (set by Editor/VRChat/UI/RiryToolsVRChatMenus.cs; null without the VRChat SDK) makes the
-//                            hosted MenuToolWindow (MenuToolWindow.CreateHosted). It shows the Parameter budget, drawn
-//                            outside the tab scroll view (the budget scrolls itself); its Menu manager tab opens the Menu
-//                            Tool window.
+//                            hosted MenuToolWindow (MenuToolWindow.CreateHosted). It shows the Parameter budget or Find Unused
+//                            Params, drawn outside the tab scroll view (each scrolls itself); its Menu manager tab opens the
+//                            Menu Tools window.
 //   IRiryHostedTool          A hosted tool told the window it is drawn in (Surface), set on every Draw, and NotDrawn() in a GUI
 //                            pass that drew another tab (drawn: the one drawn), so Menu Tools' radial leaves at once.
-//   General Tools tab / ToolsTabs Sub-tabs General, GUID Tools, Blendshape Sync, Import Presets, Constraint Tools, AutoSync
-//                            (toolsTab, [SerializeField]).
+//   General Tools tab / ToolsTabs Sub-tabs Blendshape Sync, Import Presets, Constraint Tools, PhysBone and Contact Overview,
+//                            AutoSync, PopUp Tools (toolsTab, [SerializeField]).
+//   PhysBone and Contact Overview  CreatePhysBoneOverview (set by RiryToolsVRChatMenus.cs; null without the VRChat SDK, and the
+//                            sub-tab says so) makes the hosted PhysBoneOverviewWindow.
+//   AnimatorTabs             Find and Replace, Clean Animation Keys, Controller Cleaner, Extract Animations, Animation Path
+//                            Repair (AnimationPathRepairWindow, hosted).
 //   General / PopupTools     A button per tool that needs more room (Avatar Migration Assistant, IconCap); each opens
 //                            the tool in its own floating window (OpenPopup), not inside this one; then Material Cleaner, Find
 //                            Null references, Refresh Scripts (RefreshScripts.Run), the Stop Auto Game toggle

@@ -41,6 +41,16 @@ Where to find it:
 - **Right-click (Hierarchy):** RiryTools > General Tools > Constraint Tools > Dual axis detector
 - **Right-click (Hierarchy):** RiryTools > General Tools > Constraint Tools > Three axis detector
 
+## PhysBone and Contact Overview
+
+PhysBone and Contact Overview (General Tools): lists every VRC PhysBone, PhysBone Collider and Contact on an avatar with the VRChat SDK's own counts for PC and Quest against their performance ranks, and removes empty and duplicate entries from PhysBones' collider lists as one undo step.
+
+Where to find it:
+
+- **Menu bar:** Tools > RiryTools > General Tools > PhysBone and Contact Overview
+- **Right-click (Hierarchy):** RiryTools > General Tools > PhysBone and Contact Overview (the selected object's avatar)
+- **Main Menu:** General Tools > PhysBone and Contact Overview
+
 ## FTEmulator
 
 FTEmulator: a face tracking emulator for Play Mode, paired with Gesture Manager (VRChat Avatars SDK 3.7.0 or newer; native face tracking needs 3.10.6). Input is VRCFaceTracking over OSC (FTEmulator listens on 127.0.0.1 and advertises the avatar through an OSCQuery service, so no VRChat client runs) or values typed by hand. A hardware profile (Base Quest Pro, Quest Pro with TongueOut, Babble lower face, the Vive configurations, or unrestricted) limits the input to the channels that device has and keeps channels it shares coupled. Output goes to the avatar Gesture Manager runs: native face tracking (Blendshapes Sets, Parameter Behaviors, set weight state behaviors) or the FT/v2 parameters of Adjerry and Pawlygon 1.x setups, detected from the avatar. The debug window lists parameters, tracking keys and hardware controls with live and applied values, lets each be held, typed or switched off, and shows what is blocked, unmapped or only partly previewed. Record keeps the OSC packets the receiver takes and saves them to Documents/RiryTools/FTEmulator/Recordings; Play recording feeds a saved recording back through the receiver at its recorded times. Tools > RiryTools > FTEmulator, and the Main Menu's FTEmulator tab.
@@ -69,13 +79,13 @@ Where to find it:
 
 ## Menu Tools
 
-Menu Tools: traces expression menu controls to their sources (avatar descriptor, VRCFury; Modular Avatar is not read for now). The Parameter budget tab compares synced parameter cost with and without VRCFury's Parameter Compressor. The Menu manager tab warns about controls sharing a name in one submenu and icons over the 256 px the SDK uploads (Apply menu_icon sets their max size with the menu_icon import preset), and previews the assembled radial menu in Edit Mode with Gesture Manager's radial, and plans moves, Change order (slots page by page, with a destructive variant that reorders the menu assets themselves), new menus, new controls, icons, renames and deletes, plus Move to <NULL> (a VRCFury Move Menu Item to a blank path). Apply makes them through the system owning each control, as one undo step: menu assets are edited in place, and VRCFury paths inside a moved or renamed submenu follow it. The radial's state can be replayed when Gesture Manager starts Play Mode.
+Menu Tools: traces expression menu controls to their sources (avatar descriptor, VRCFury; Modular Avatar is not read for now). The Parameter budget tab compares synced parameter cost with and without VRCFury's Parameter Compressor. The Menu manager tab warns about controls sharing a name in one submenu and icons over the 256 px the SDK uploads (Apply menu_icon sets their max size with the menu_icon import preset), and previews the assembled radial menu in Edit Mode with Gesture Manager's radial, and plans moves, Change order (slots page by page, with a destructive variant that reorders the menu assets themselves), new menus, new controls, icons, renames and deletes, plus Move to <NULL> (a VRCFury Move Menu Item to a blank path). Apply makes them through the system owning each control, as one undo step: menu assets are edited in place, and VRCFury paths inside a moved or renamed submenu follow it. The radial's state can be replayed when Gesture Manager starts Play Mode. The Find Unused Params tab lists Expression Parameters no menu control or animator uses and animator parameters nothing reads, drives or declares, and removes them (one at a time or all, one undo step); type mismatches between an Expression Parameter and its animator parameter are listed only.
 
 Where to find it:
 
 - **Menu bar:** Tools > RiryTools > Menu Tools
 - **Right-click (Hierarchy):** RiryTools > Menu Tools (the selected avatar as target)
-- **Main Menu:** Menu Tools tab (Parameter budget, Menu manager)
+- **Main Menu:** Menu Tools tab (Parameter budget, Menu manager, Find Unused Params)
 
 ## AutoSync
 
@@ -97,6 +107,17 @@ Where to find it:
 - **Main Menu:** Animator Tools tab (Clean Animation Keys)
 - **Right-click (Project window):** RiryTools > Animator Tools > Clean Animation Keys
 - **Animation window:** Clean Keys
+
+## Animation Path Repair
+
+Animation Path Repair (Animator Tools): finds animation binding paths that reach no object on the avatar, in the clips of its descriptor layers, VRCFury Full Controllers and Modular Avatar Merge Animators (each read the way that tool reads paths) or in clips chosen in the Project window, suggests the closest existing object, and moves the bindings there as one undo step.
+
+Where to find it:
+
+- **Menu bar:** Tools > RiryTools > Animator Tools > Animation Path Repair
+- **Right-click (Hierarchy):** RiryTools > Animator Tools > Animation Path Repair (the selected object's avatar)
+- **Right-click (Project window):** RiryTools > Animator Tools > Animation Path Repair (the selected clips and the clips in selected folders)
+- **Main Menu:** Animator Tools tab (Animation Path Repair)
 
 ## Controller Cleaner
 

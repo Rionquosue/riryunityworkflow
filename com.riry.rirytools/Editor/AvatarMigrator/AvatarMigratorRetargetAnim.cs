@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -169,8 +170,7 @@ namespace Riry.RiryTools.Editor
 
         private static IEnumerable<string> Paths(AnimationClip clip)
         {
-            foreach (EditorCurveBinding binding in AnimationUtility.GetCurveBindings(clip)) yield return binding.path;
-            foreach (EditorCurveBinding binding in AnimationUtility.GetObjectReferenceCurveBindings(clip)) yield return binding.path;
+            return AnimationBindingPaths.Bindings(clip).Select(binding => binding.path);
         }
 
         /// <summary>
@@ -353,49 +353,20 @@ namespace Riry.RiryTools.Editor
                 renderer.sharedMesh.name + ") doesn't have.");
         }
 
-        /// <summary>Rewrites the clip's binding paths for the target; old bindings are removed, new ones written.</summary>
+        /// <summary>Rewrites the clip's binding paths for the target (AnimationBindingPaths.Rewrite); old bindings are removed, new ones written.</summary>
         internal void Repath(AnimationClip clip, Transform sourceRoot, Transform targetRoot)
         {
-            var floats = new List<KeyValuePair<EditorCurveBinding, AnimationCurve>>();
-            var references = new List<KeyValuePair<EditorCurveBinding, ObjectReferenceKeyframe[]>>();
-            var removeFloats = new List<EditorCurveBinding>();
-            var removeReferences = new List<EditorCurveBinding>();
-            foreach (EditorCurveBinding binding in AnimationUtility.GetCurveBindings(clip))
+            AnimationBindingPaths.Rewrite(clip, binding =>
             {
                 string rebuilt;
                 if (!NewPath(binding.path, sourceRoot, targetRoot, out rebuilt))
                 {
                     report.NotCopied.Add("Animation path " + binding.path + " in " + clip.name + " has no target; it was left as it is.");
-                    continue;
+                    return null;
                 }
                 CheckBlendshapeCurve(clip, binding, rebuilt, targetRoot);
-                if (rebuilt == binding.path) continue;
-                EditorCurveBinding moved = binding;
-                moved.path = rebuilt;
-                floats.Add(new KeyValuePair<EditorCurveBinding, AnimationCurve>(moved, AnimationUtility.GetEditorCurve(clip, binding)));
-                removeFloats.Add(binding);
-            }
-            foreach (EditorCurveBinding binding in AnimationUtility.GetObjectReferenceCurveBindings(clip))
-            {
-                string rebuilt;
-                if (!NewPath(binding.path, sourceRoot, targetRoot, out rebuilt))
-                {
-                    report.NotCopied.Add("Animation path " + binding.path + " in " + clip.name + " has no target; it was left as it is.");
-                    continue;
-                }
-                if (rebuilt == binding.path) continue;
-                EditorCurveBinding moved = binding;
-                moved.path = rebuilt;
-                references.Add(new KeyValuePair<EditorCurveBinding, ObjectReferenceKeyframe[]>(moved, AnimationUtility.GetObjectReferenceCurve(clip, binding)));
-                removeReferences.Add(binding);
-            }
-            if (removeFloats.Count + removeReferences.Count == 0) return;
-            foreach (EditorCurveBinding binding in removeFloats) AnimationUtility.SetEditorCurve(clip, binding, null);
-            foreach (EditorCurveBinding binding in removeReferences) AnimationUtility.SetObjectReferenceCurve(clip, binding, null);
-            foreach (KeyValuePair<EditorCurveBinding, AnimationCurve> curve in floats) AnimationUtility.SetEditorCurve(clip, curve.Key, curve.Value);
-            foreach (KeyValuePair<EditorCurveBinding, ObjectReferenceKeyframe[]> curve in references)
-                AnimationUtility.SetObjectReferenceCurve(clip, curve.Key, curve.Value);
-            EditorUtility.SetDirty(clip);
+                return rebuilt;
+            });
         }
     }
 }
@@ -418,7 +389,7 @@ namespace Riry.RiryTools.Editor
 //                        standalone asset, another controller) is copied into the duplicated controller and the copy
 //                        relinked, so the source's trees are never changed.
 //   DuplicateClip        Once per clip: a .anim copied, a clip inside a model saved as a new .anim; then Repath.
-//   Repath(clip, ...)    GetCurveBindings / GetObjectReferenceCurveBindings rewritten: old removed, new written.
+//   Repath(clip, ...)    AnimationBindingPaths.Rewrite through NewPath: old bindings removed, new written.
 //   CheckBlendshapeCurve A blendShape.<name> curve whose mesh at the new path lacks that blendshape is reported, once each.
 //   duplicates           Original controller, clip or blend tree to its duplicate (each duplicate also maps to itself, so
 //                        a tree reached twice is not duplicated again); the target is pointed at duplicates with Undo.

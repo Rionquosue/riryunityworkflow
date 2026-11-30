@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Menu bar | RiryTools > Menu Tools | |
 | Right Click (hierarchy) | RiryTools > Menu Tools | the selected avatar as target |
-| Main Menu | Menu Tools | Parameter budget, Menu manager |
+| Main Menu | Menu Tools | Parameter budget, Menu manager, Find Unused Params |
 
 ## 2. Brief description
 
@@ -31,6 +31,7 @@ Shows an avatar's assembled expression menu and parameters, traced to their sour
 - Rich text tags in control names (such as `<b>` or `<color=#DDDDDD>`) are left out wherever Menu Tools shows a name (the menu list, Move to…, the path bar, the plan and its messages, the same-name box and the Parameter budget); renaming (triple-click, or Rename Menu Entry) shows and edits the name with its tags.
 - **Menu manager** warns, under the radial, in boxes collapsed until opened: controls sharing a name in one submenu, each linking to the menu asset or prefab it comes from (click to select it in the Project window), and icons over 256 px, which the VRChat SDK won't upload. **Apply menu_icon** sets those icons' max size to 256 with the `menu_icon` import preset (made in the Import Presets folder the first time). It changes import settings, so it asks first; Ctrl+Z can't undo it. Assign Menu Icon also warns when the picked icon is over 256 px.
 - **Rescan** rebuilds the scan, preview and radial.
+- **Find Unused Params** (needs an avatar descriptor) lists the Expression Parameters no menu control uses and no layer of a controller the avatar uses reads or drives (conditions, blend trees, state parameters, Parameter Drivers), and animator parameters nothing reads, drives or declares (VRChat's own parameters are skipped). Each has Select and Remove; **Remove all unused** removes every one; each click is one Ctrl+Z and is logged under "Menu Tools". Parameters whose animator type differs from the Expression Parameter's are listed only (VRChat converts the value). Parameters VRCFury and Modular Avatar declare on components are not listed; with Modular Avatar on the avatar, a warning says its renames are not followed. In the Main Menu it is drawn in place, like the Parameter budget.
 
 ## 5. Flow chart
 

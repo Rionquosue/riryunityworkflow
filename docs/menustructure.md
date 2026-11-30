@@ -26,12 +26,14 @@ Laid out like the Main Menu's tabs (General Tools, Menu Tools, Animator Tools), 
             * Insertable prop
             * Dual axis detector
             * Three axis detector
+        * PhysBone and Contact Overview (the selected object's avatar)
         * PopUp Tools >
             * Avatar Migration Assistant (the selected avatar as Source)
     * Menu Tools (the selected avatar as target)
     * Animator Tools >
         * Find and Replace
         * Controller Cleaner (the selected Animator's controller)
+        * Animation Path Repair (the selected object's avatar)
     ---
     * Attach To
     * Invert Global Position
@@ -52,6 +54,7 @@ Laid out like the Main Menu's tabs (General Tools, Menu Tools, Animator Tools), 
         * Find and Replace
         * Clean Animation Keys
         * Extract Animations
+        * Animation Path Repair (the selected clips and the clips in selected folders)
     ---
     * Find Unused Assets (only for one selected folder)
 
@@ -74,6 +77,7 @@ Laid out like the Main Menu's tabs (General Tools, Menu Tools, Animator Tools), 
             * Insertable prop
             * Dual axis detector
             * Three axis detector
+        * PhysBone and Contact Overview
         * AutoSync >
             * [ ] Sync
             * Configuration
@@ -91,6 +95,7 @@ Laid out like the Main Menu's tabs (General Tools, Menu Tools, Animator Tools), 
         * Clean Animation Keys
         * Controller Cleaner
         * Extract Animations
+        * Animation Path Repair
     * Debug Tools >
         * Refresh Scripts
         * Find Null References
@@ -112,11 +117,11 @@ Structured in such a way that it can be presented as a table. Laid out as cells.
 
 #### Main tab
 
-Where [] contains the currently active tab. The primary tabs are General Tools, Menu Tools, Animator Tools, Debug Tools and FTEmulator, always on one row. General Tools has the sub-tabs Blendshape Sync, Import Presets, Constraint Tools, AutoSync and PopUp Tools; Import Presets and Constraint Tools have sub-tabs of their own. PopUp Tools lists the tools that need their own window, as buttons. FTEmulator's debug tables need the width, so they open as a popup (Open debug window).
+Where [] contains the currently active tab. The primary tabs are General Tools, Menu Tools, Animator Tools, Debug Tools and FTEmulator, always on one row. General Tools has the sub-tabs Blendshape Sync, Import Presets, Constraint Tools, PhysBone and Contact Overview, AutoSync and PopUp Tools; Import Presets and Constraint Tools have sub-tabs of their own. PopUp Tools lists the tools that need their own window, as buttons. FTEmulator's debug tables need the width, so they open as a popup (Open debug window).
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Blendshape Sync] | Import Presets | Constraint Tools | AutoSync | PopUp Tools |  |
+| [Blendshape Sync] | Import Presets | Constraint Tools | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | Running sync job list |  |  |  |  |  |
 | Add / edit job (opens popup) |  |  |  |  |  |
 
@@ -124,7 +129,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | [Import Presets] | Constraint Tools | AutoSync | PopUp Tools |  |
+| Blendshape Sync | [Import Presets] | Constraint Tools | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | [Set Folder Import Presets] | Save Import Preset | Import Preset Library |  |  |  |
 | Set Folder Import Presets UI here |  |  |  |  |  |
 
@@ -132,7 +137,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | [Import Presets] | Constraint Tools | AutoSync | PopUp Tools |  |
+| Blendshape Sync | [Import Presets] | Constraint Tools | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | Set Folder Import Presets | [Save Import Preset] | Import Preset Library |  |  |  |
 | Asset: the selected asset's path |  |  |  |  |  |
 | Importer: its importer type |  |  |  |  |  |
@@ -145,7 +150,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | [Import Presets] | Constraint Tools | AutoSync | PopUp Tools |  |
+| Blendshape Sync | [Import Presets] | Constraint Tools | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | Set Folder Import Presets | Save Import Preset | [Import Preset Library] |  |  |  |
 | Display Import Preset Library here |  |  |  |  |  |
 | Click to open in explorer | File input box here | Save import preset (creates from selected in input box) |  |  |  |
@@ -154,7 +159,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | Import Presets | [Constraint Tools] | AutoSync | PopUp Tools |  |
+| Blendshape Sync | Import Presets | [Constraint Tools] | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | [Train] | Bezier | Insertable prop | Dual axis detector | Three axis detector |  |
 | Train UI here |  |  |  |  |  |
 
@@ -162,7 +167,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | Import Presets | [Constraint Tools] | AutoSync | PopUp Tools |  |
+| Blendshape Sync | Import Presets | [Constraint Tools] | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | Train | [Bezier] | Insertable prop | Dual axis detector | Three axis detector |  |
 | Bezier UI here |  |  |  |  |  |
 
@@ -170,7 +175,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | Import Presets | [Constraint Tools] | AutoSync | PopUp Tools |  |
+| Blendshape Sync | Import Presets | [Constraint Tools] | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | Train | Bezier | [Insertable prop] | Dual axis detector | Three axis detector |  |
 | Insertable prop UI here |  |  |  |  |  |
 
@@ -178,7 +183,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | Import Presets | [Constraint Tools] | AutoSync | PopUp Tools |  |
+| Blendshape Sync | Import Presets | [Constraint Tools] | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | Train | Bezier | Insertable prop | [Dual axis detector] | Three axis detector |  |
 | Source field |  |  |  |  |  |
 | Relative to field |  |  |  |  |  |
@@ -192,7 +197,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | Import Presets | [Constraint Tools] | AutoSync | PopUp Tools |  |
+| Blendshape Sync | Import Presets | [Constraint Tools] | PhysBone and Contact Overview | AutoSync | PopUp Tools |
 | Train | Bezier | Insertable prop | Dual axis detector | [Three axis detector] |  |
 | Source field |  |  |  |  |  |
 | Relative to field |  |  |  |  |  |
@@ -206,7 +211,17 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | Import Presets | Constraint Tools | [AutoSync] | PopUp Tools |  |
+| Blendshape Sync | Import Presets | Constraint Tools | [PhysBone and Contact Overview] | AutoSync | PopUp Tools |
+| Avatar field, Use selection, Scan |  |  |  |  |  |
+| PC and Quest counts with their ranks |  |  |  |  |  |
+| PhysBones, PhysBone Colliders, Contacts (foldouts, Select) |  |  |  |  |  |
+| Remove empty and duplicate collider entries |  |  |  |  |  |
+
+---
+
+| [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| Blendshape Sync | Import Presets | Constraint Tools | PhysBone and Contact Overview | [AutoSync] | PopUp Tools |
 | ☐ Sync |  |  |  |  |  |
 | Git Configuration block |  |  |  |  |  |
 
@@ -214,7 +229,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Blendshape Sync | Import Presets | Constraint Tools | AutoSync | [PopUp Tools] |  |
+| Blendshape Sync | Import Presets | Constraint Tools | PhysBone and Contact Overview | AutoSync | [PopUp Tools] |
 | Avatar Migration Assistant |  |  |  |  |  |
 | IconCap |  |  |  |  |  |
 | Material Cleaner |  |  |  |  |  |
@@ -227,21 +242,31 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | General Tools | [Menu Tools] | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Parameter budget |  |  |  |  |  |
-| Menu manager (opens the Menu Tools window) |  |  |  |  |  |
+| [Parameter budget] | Menu manager (opens the Menu Tools window) | Find Unused Params |  |  |  |
+| Parameter budget UI here |  |  |  |  |  |
+
+---
+
+| General Tools | [Menu Tools] | Animator Tools | Debug Tools | FTEmulator |  |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| Parameter budget | Menu manager (opens the Menu Tools window) | [Find Unused Params] |  |  |  |
+| Expression Parameters (unused): name, type, Select, Remove |  |  |  |  |  |
+| Animator parameters (unused): name, type, controllers, Select, Remove |  |  |  |  |  |
+| Type mismatches (listed only) |  |  |  |  |  |
+| Remove all unused |  |  |  |  |  |
 
 ---
 
 | General Tools | Menu Tools | [Animator Tools] | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Find and Replace] | Clean Animation Keys | Controller Cleaner | Extract Animations |  |  |
+| [Find and Replace] | Clean Animation Keys | Controller Cleaner | Extract Animations | Animation Path Repair |  |
 | Find and Replace UI here |  |  |  |  |  |
 
 ---
 
 | General Tools | Menu Tools | [Animator Tools] | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Find and Replace | [Clean Animation Keys] | Controller Cleaner | Extract Animations |  |  |
+| Find and Replace | [Clean Animation Keys] | Controller Cleaner | Extract Animations | Animation Path Repair |  |
 | [Select Clean Target(s) field] |  |  |  |  |  |
 | Clean animation keys UI here |  |  |  |  |  |
 
@@ -249,7 +274,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | General Tools | Menu Tools | [Animator Tools] | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Find and Replace | Clean Animation Keys | [Controller Cleaner] | Extract Animations |  |  |
+| Find and Replace | Clean Animation Keys | [Controller Cleaner] | Extract Animations | Animation Path Repair |  |
 | Controller field + Scan |  |  |  |  |  |
 | Scan scene controllers | Scan all controllers in project |  |  |  |  |
 | Clean all |  |  |  |  |  |
@@ -259,8 +284,18 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | General Tools | Menu Tools | [Animator Tools] | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Find and Replace | Clean Animation Keys | Controller Cleaner | [Extract Animations] |  |  |
+| Find and Replace | Clean Animation Keys | Controller Cleaner | [Extract Animations] | Animation Path Repair |  |
 | Extract Animations UI here |  |  |  |  |  |
+
+---
+
+| General Tools | Menu Tools | [Animator Tools] | Debug Tools | FTEmulator |  |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| Find and Replace | Clean Animation Keys | Controller Cleaner | Extract Animations | [Animation Path Repair] |  |
+| Avatar field, Use selection (clips chosen in the Project window, Clear) |  |  |  |  |  |
+| Scan |  |  |  |  |  |
+| Broken paths: clips, where paths start, Move to, Or pick |  |  |  |  |  |
+| Repair |  |  |  |  |  |
 
 ---
 

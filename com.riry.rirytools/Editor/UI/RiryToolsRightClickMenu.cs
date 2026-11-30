@@ -34,12 +34,14 @@ namespace Riry.RiryTools.Editor
         private const string GuidRepairAssets = GeneralToolsAssets + "PopUp Tools/" + GuidToolTargetsWindow.RepairTitle;
         private const string CleanAnimationKeysAssets = "Assets/RiryTools/Animator Tools/Clean Animation Keys";
         private const string ExtractAnimations = "Assets/RiryTools/Animator Tools/Extract Animations";
+        private const string AnimationPathRepairAssets = "Assets/RiryTools/Animator Tools/" + AnimationPathRepair.Title;
 
         // ---- Hierarchy right-click -------------------------------------------
         private const string GeneralToolsHierarchy = "GameObject/RiryTools/General Tools/";
         private const string BlendshapeSyncHierarchy = GeneralToolsHierarchy + "Blendshape Sync";
         private const string AvatarMigratorHierarchy = GeneralToolsHierarchy + "PopUp Tools/Avatar Migration Assistant";
         private const string ControllerCleanerHierarchy = "GameObject/RiryTools/Animator Tools/Controller Cleaner";
+        private const string AnimationPathRepairHierarchy = "GameObject/RiryTools/Animator Tools/" + AnimationPathRepair.Title;
         private const string AttachToHierarchy = "GameObject/RiryTools/Attach To";
         private const string InvertGlobalPositionHierarchy = "GameObject/RiryTools/" + InvertGlobalPosition.UndoName;
         private const string FindReferencingScriptsHierarchy = "GameObject/RiryTools/" + FindReferencingScripts.Title;
@@ -51,6 +53,7 @@ namespace Riry.RiryTools.Editor
         internal const string InsertablePropHierarchy = GeneralToolsHierarchy + "Constraint Tools/Insertable prop";
         internal const string DualAxisHierarchy = GeneralToolsHierarchy + "Constraint Tools/Dual axis detector";
         internal const string ThreeAxisHierarchy = GeneralToolsHierarchy + "Constraint Tools/Three axis detector";
+        internal const string PhysBoneOverviewHierarchy = GeneralToolsHierarchy + RiryLog.PhysBoneOverview;
         internal const string MenuToolHierarchy = "GameObject/RiryTools/Menu Tools";
         internal const string FindReplaceHierarchy = "GameObject/RiryTools/" + RiryToolsMenuBar.FindReplaceLabel;
         internal const string FindReplaceAssets = "Assets/RiryTools/" + RiryToolsMenuBar.FindReplaceLabel;
@@ -119,6 +122,12 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ExtractAnimations, false, 2012)]
         private static void ExtractAnimationsItem() { ImportPresetExtractAnimationWindow.Open(); }
 
+        [MenuItem(AnimationPathRepairAssets, false, 2013)]
+        private static void AnimationPathRepairAssetsItem() { AnimationPathRepairWindow.OpenForSelectedClips(); }
+
+        [MenuItem(AnimationPathRepairAssets, true)]
+        private static bool AnimationPathRepairAssetsValid() { return !StopAllToolScripts.Active && AnimationPathRepairWindow.ClipsOrFoldersSelected(); }
+
         [MenuItem(ExtractAnimations, true)]
         private static bool ExtractAnimationsValid()
         {
@@ -138,23 +147,32 @@ namespace Riry.RiryTools.Editor
         [MenuItem(BlendshapeSyncHierarchy, true)]
         private static bool BlendshapeSyncHierarchyValid() { return !StopAllToolScripts.Active && (SelectedRenderer() != null); }
 
-        // Constraint Tools' tabs are 11-15 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
+        // Constraint Tools' tabs are 11-15 and PhysBone and Contact Overview 16 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
 
-        [MenuItem(AvatarMigratorHierarchy, false, 16)]
+        [MenuItem(AvatarMigratorHierarchy, false, 17)]
         private static void AvatarMigratorHierarchyItem() { AvatarMigratorWindow.OpenPopup(Selection.activeGameObject); }
 
         [MenuItem(AvatarMigratorHierarchy, true)]
         private static bool AvatarMigratorHierarchyValid() { return !StopAllToolScripts.Active && (AttachTo.Selected().Count > 0); }
 
-        // Menu Tools is 17 and Animator Tools/Find and Replace 18 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
+        // Menu Tools is 18 and Animator Tools/Find and Replace 19 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
 
-        [MenuItem(ControllerCleanerHierarchy, false, 19)]
+        [MenuItem(ControllerCleanerHierarchy, false, 20)]
         private static void ControllerCleanerHierarchyItem() { ControllerCleanerWindow.Open(ControllerCleanerWindow.ControllerOf(Selection.activeGameObject)); }
 
         [MenuItem(ControllerCleanerHierarchy, true)]
         private static bool ControllerCleanerHierarchyValid()
         {
             return !StopAllToolScripts.Active && AttachTo.Selected().Count > 0 && ControllerCleanerWindow.ControllerOf(Selection.activeGameObject) != null;
+        }
+
+        [MenuItem(AnimationPathRepairHierarchy, false, 21)]
+        private static void AnimationPathRepairHierarchyItem() { AnimationPathRepairWindow.OpenForSelection(); }
+
+        [MenuItem(AnimationPathRepairHierarchy, true)]
+        private static bool AnimationPathRepairHierarchyValid()
+        {
+            return !StopAllToolScripts.Active && AttachTo.Selected().Count > 0 && AnimationPathRepairScan.AvatarOf(Selection.activeGameObject) != null;
         }
 
         // The Hierarchy-only tools, after a separator.
@@ -206,10 +224,13 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ThreeAxisHierarchy, false, 15)]
         private static void ThreeAxisHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
 
-        [MenuItem(MenuToolHierarchy, false, 17)]
+        [MenuItem(PhysBoneOverviewHierarchy, false, 16)]
+        private static void PhysBoneOverviewHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing(RiryLog.PhysBoneOverview); }
+
+        [MenuItem(MenuToolHierarchy, false, 18)]
         private static void MenuToolHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Menu Tools"); }
 
-        [MenuItem(FindReplaceHierarchy, false, 18)]
+        [MenuItem(FindReplaceHierarchy, false, 19)]
         private static void FindReplaceHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Find and Replace"); }
 
         [MenuItem(FindReplaceAssets, false, 2010)]
@@ -233,16 +254,20 @@ namespace Riry.RiryTools.Editor
 //   Animator Tools/Find and Replace (2010)     -> RiryToolsVRChatMenus.cs, for an animator controller
 //   Animator Tools/Clean Animation Keys (2011) -> CleanAnimationKeysWindow.Open with the selected clips
 //   Animator Tools/Extract Animations (2012)   -> ImportPresetExtractAnimationWindow.Open; only for a model with embedded animations
+//   Animator Tools/Animation Path Repair (2013) -> AnimationPathRepairWindow.OpenForSelectedClips: the selected clips and the clips in
+//                                                selected folders, checked against an avatar chosen in the window
 //
 // HIERARCHY RIGHT-CLICK (GameObject/RiryTools/..., also in the GameObject menu)
 //   General Tools/Blendshape Sync (10)          -> BlendshapeSyncJobWindow.OpenNew with the selected Skinned Mesh Renderer as the master
 //   General Tools/Constraint Tools/Train (11), Bezier (12), Insertable prop (13), Dual axis detector (14), Three axis detector (15)
 //                                                -> RiryToolsVRChatMenus.cs: that tab, filled from the selection
-//   General Tools/PopUp Tools/Avatar Migration Assistant (16) -> AvatarMigratorWindow.OpenPopup with the selection's avatar as Source
-//   Menu Tools (17)                             -> RiryToolsVRChatMenus.cs: MenuToolWindow.OpenFromHierarchy, the selection's avatar as target
-//   Animator Tools/Find and Replace (18)        -> RiryToolsVRChatMenus.cs, with the selected scene object
-//   Animator Tools/Controller Cleaner (19)      -> ControllerCleanerWindow.Open with the controller of the Animator on the selection
+//   General Tools/PhysBone and Contact Overview (16) -> RiryToolsVRChatMenus.cs: PhysBoneOverviewWindow.Open, the selection's avatar
+//   General Tools/PopUp Tools/Avatar Migration Assistant (17) -> AvatarMigratorWindow.OpenPopup with the selection's avatar as Source
+//   Menu Tools (18)                             -> RiryToolsVRChatMenus.cs: MenuToolWindow.OpenFromHierarchy, the selection's avatar as target
+//   Animator Tools/Find and Replace (19)        -> RiryToolsVRChatMenus.cs, with the selected scene object
+//   Animator Tools/Controller Cleaner (20)      -> ControllerCleanerWindow.Open with the controller of the Animator on the selection
 //                                                or its nearest parent with one (ControllerCleanerWindow.ControllerOf)
+//   Animator Tools/Animation Path Repair (21)   -> AnimationPathRepairWindow.OpenForSelection: the selection's avatar, scanned
 //   Attach To (30)                              -> AttachToWindow.Open (Editor/UI/Utilities/AttachToWindow.cs)
 //   Invert Global Position (31)                 -> InvertGlobalPositionPrompts.Run (Editor/UI/Utilities/InvertGlobalPositionPrompts.cs)
 //   Find scripts that reference this (32)       -> FindReferencingScriptsWindow.Open (Editor/UI/Utilities/FindReferencingScriptsWindow.cs)

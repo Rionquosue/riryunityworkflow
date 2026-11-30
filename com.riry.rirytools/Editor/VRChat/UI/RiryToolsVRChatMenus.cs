@@ -13,13 +13,15 @@ namespace Riry.RiryTools.Editor
     internal static class RiryToolsVRChatMenus
     {
         // The Main Menu's General Tools > Constraint Tools sub-tab hosts the Constraint Tools window (with its Train, Bezier and Insertable prop
-        // sub-tabs), and its Menu Tools tab the Menu Tools' Parameter budget (its Menu manager opens the Menu Tools window).
+        // sub-tabs), and its Menu Tools tab the Menu Tools' Parameter budget and Find Unused Params (its Menu manager opens the Menu Tools window).
+        // The General Tools > PhysBone and Contact Overview sub-tab hosts that window.
         // FTEmulator's entries are in its own package (com.riry.ftemulator, Editor/UI/FTEmulatorMenus.cs).
         static RiryToolsVRChatMenus()
         {
             RiryToolsMainMenu.CreateMenuTool = MenuToolWindow.CreateHosted;
             RiryToolsMainMenu.CreateFindReplace = BehaviourFindReplaceWindow.CreateHosted;
             RiryToolsMainMenu.CreateConstraintTool = ConstraintToolWindow.CreateHosted;
+            RiryToolsMainMenu.CreatePhysBoneOverview = () => UnityEngine.ScriptableObject.CreateInstance<PhysBoneOverviewWindow>();
         }
 
         [MenuItem(RiryToolsMenuBar.ConstraintTrainTools, false, 2020)]
@@ -51,6 +53,12 @@ namespace Riry.RiryTools.Editor
 
         [MenuItem(RiryToolsMenuBar.ThreeAxisTools, true)]
         private static bool ThreeAxisToolsValid() { return !StopAllToolScripts.Active; }
+
+        [MenuItem(RiryToolsMenuBar.PhysBoneOverviewTools, false, 2025)]
+        private static void PhysBoneOverviewToolsItem() { PhysBoneOverviewWindow.Open(null); }
+
+        [MenuItem(RiryToolsMenuBar.PhysBoneOverviewTools, true)]
+        private static bool PhysBoneOverviewToolsValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(RiryToolsMenuBar.MenuTool, false, 2060)]
         private static void MenuToolItem() { MenuToolWindow.Open(); }
@@ -103,13 +111,19 @@ namespace Riry.RiryTools.Editor
         [MenuItem(RiryToolsRightClickMenu.ThreeAxisHierarchy, true)]
         private static bool ThreeAxisHierarchyValid() { return !StopAllToolScripts.Active && (SceneObjectSelected()); }
 
-        [MenuItem(RiryToolsRightClickMenu.MenuToolHierarchy, false, 17)]
+        [MenuItem(RiryToolsRightClickMenu.PhysBoneOverviewHierarchy, false, 16)]
+        private static void PhysBoneOverviewHierarchyItem() { PhysBoneOverviewWindow.Open(Selection.activeGameObject); }
+
+        [MenuItem(RiryToolsRightClickMenu.PhysBoneOverviewHierarchy, true)]
+        private static bool PhysBoneOverviewHierarchyValid() { return !StopAllToolScripts.Active && (SceneObjectSelected()); }
+
+        [MenuItem(RiryToolsRightClickMenu.MenuToolHierarchy, false, 18)]
         private static void MenuToolHierarchyItem() { MenuToolWindow.OpenFromHierarchy(Selection.activeGameObject); }
 
         [MenuItem(RiryToolsRightClickMenu.MenuToolHierarchy, true)]
         private static bool MenuToolHierarchyValid() { return !StopAllToolScripts.Active && (SceneObjectSelected()); }
 
-        [MenuItem(RiryToolsRightClickMenu.FindReplaceHierarchy, false, 18)]
+        [MenuItem(RiryToolsRightClickMenu.FindReplaceHierarchy, false, 19)]
         private static void FindReplaceHierarchyItem() { BehaviourFindReplaceWindow.OpenPopup(Selection.activeGameObject); }
 
         [MenuItem(RiryToolsRightClickMenu.FindReplaceHierarchy, true)]
@@ -127,14 +141,17 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: VRChat menu entries (paths in RiryToolsMenuBar.cs and RiryToolsRightClickMenu.cs)
 //   Tools/RiryTools/General Tools/Constraint Tools/Train (2020), Bezier (2021), Insertable prop (2022), Dual axis detector (2023),
 //                                                   Three axis detector (2024) -> ConstraintToolWindow.Open on that tab
+//   Tools/RiryTools/General Tools/PhysBone and Contact Overview (2025) -> PhysBoneOverviewWindow.Open; the Main Menu's sub-tab hosts it
 //   Tools/RiryTools/Menu Tools (2060), menu key E -> MenuToolWindow.Open; the Main Menu's Menu Tools tab hosts its Parameter budget
+//                                                   and Find Unused Params
 //   Tools/RiryTools/Animator Tools/Find and Replace (2070) -> BehaviourFindReplaceWindow.OpenPopup
 //   Assets/RiryTools/Animator Tools/Find and Replace (2010) -> the popup with the selected animator controller
 //   GameObject/RiryTools/General Tools/Constraint Tools/Train (11), Bezier (12), Insertable prop (13), Dual axis detector (14),
 //                                                   Three axis detector (15) -> ConstraintToolWindow.Open*FromHierarchy: that tab,
 //                                                   filled from the selection
-//   GameObject/RiryTools/Menu Tools (17)          -> MenuToolWindow.OpenFromHierarchy: the selection's avatar as the target
-//   GameObject/RiryTools/Animator Tools/Find and Replace (18) -> the popup with the selected scene object
+//   GameObject/RiryTools/General Tools/PhysBone and Contact Overview (16) -> PhysBoneOverviewWindow.Open with the selection's avatar
+//   GameObject/RiryTools/Menu Tools (18)          -> MenuToolWindow.OpenFromHierarchy: the selection's avatar as the target
+//   GameObject/RiryTools/Animator Tools/Find and Replace (19) -> the popup with the selected scene object
 //   Tools/RiryTools/FTEmulator (2090)             -> in com.riry.ftemulator (Editor/UI/FTEmulatorMenus.cs), not here.
 //   SceneObjectSelected      Validator of the Hierarchy entries: a scene or Prefab Mode object is active.
 // ============================================================================

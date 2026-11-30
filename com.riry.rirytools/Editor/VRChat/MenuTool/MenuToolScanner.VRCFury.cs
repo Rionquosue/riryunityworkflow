@@ -30,7 +30,7 @@ namespace Riry.RiryTools.Editor
                 else if (type == VrcfuryPlugType) context.Plugs.Add(component);
                 if (!Is(component, VrcfuryType)) continue;
                 var serialized = new SerializedObject(component);
-                foreach (SerializedProperty feature in Features(serialized)) AddVrcfuryFeature(context, component, feature);
+                foreach (SerializedProperty feature in VrcfuryFeatures.Of(serialized)) AddVrcfuryFeature(context, component, feature);
             }
             // VRCFury adds the SPS menu after the features (BakeHapticSocketsService, BakeHapticPlugsService).
             AddVrcfurySps(context);
@@ -148,33 +148,10 @@ namespace Riry.RiryTools.Editor
             return property != null && property.propertyType == SerializedPropertyType.Boolean && property.boolValue;
         }
 
-        /// <summary>A VRCFury component's features: its content, and the older config.features list.</summary>
-        internal static IEnumerable<SerializedProperty> Features(SerializedObject serialized)
-        {
-            SerializedProperty content = serialized.FindProperty("content");
-            if (content != null && !string.IsNullOrEmpty(content.managedReferenceFullTypename)) yield return content.Copy();
-            SerializedProperty list = serialized.FindProperty("config.features");
-            if (list == null || !list.isArray) yield break;
-            for (int i = 0; i < list.arraySize; i++)
-            {
-                SerializedProperty element = list.GetArrayElementAtIndex(i);
-                if (!string.IsNullOrEmpty(element.managedReferenceFullTypename)) yield return element.Copy();
-            }
-        }
-
-        /// <summary>The feature's class name ("Toggle") from "assembly VF.Model.Feature.Toggle".</summary>
-        internal static string FeatureName(SerializedProperty feature)
-        {
-            string full = feature.managedReferenceFullTypename ?? "";
-            int dot = full.LastIndexOf('.');
-            int space = full.LastIndexOf(' ');
-            return full.Substring(Math.Max(dot, space) + 1);
-        }
-
         private static void AddVrcfuryFeature(Context context, Component component, SerializedProperty feature)
         {
             string block = BlockOf(component, context.Root);
-            string name = FeatureName(feature);
+            string name = VrcfuryFeatures.Name(feature);
             switch (name)
             {
                 case "Toggle":
@@ -436,7 +413,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // MenuToolScanner (this part)
-//   VRCFury                  By type name: "VF.Model.VRCFury" content / config.features (Features, FeatureName). Toggle
+//   VRCFury                  By type name: "VF.Model.VRCFury" content / config.features (VrcfuryFeatures.Of, VrcfuryFeatures.Name). Toggle
 //                            (name path, slider, holdButton, globalParam (not synced when a VRChat parameter), saved,
 //                            defaultOn, icon; parameter VF_<whole path>), Puppet (x/y floats only for axes a stop uses; slider
 //                            = radial on X), FullController (menus with prefix, prms, controllers; FullControllerRename),

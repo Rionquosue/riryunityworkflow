@@ -37,18 +37,18 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `RiryToolsMainMenu` | Tabs and toolbars (4, lines 26-32) |
-| `Open` | Window titles (1, line 87) |
-| `OnGUI` | Buttons (1, line 131) |
-| `DrawTab` | Toggles (3, lines 158-233), Help boxes (5, lines 160-207), Buttons (14, lines 201-227: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 226-227) |
+| `RiryToolsMainMenu` | Tabs and toolbars (4, lines 28-42: ToolsTabs with `RiryLog.PhysBoneOverview`, AnimatorTabs with `AnimationPathRepair.Title`) |
+| `Open` | Window titles (1, line 95) |
+| `OnGUI` | Buttons (1, line 139) |
+| `DrawTab` | Toggles (3, lines 166-249), Help boxes (6, lines 168-223: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 217-243: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 242-243) |
 | `DrawStopToggle` | Toggles (1, line 251) |
 
 ### `UI/RiryToolsMenuBar.cs`
 
 | Method | Text |
 |---|---|
-| `attributes and constants` | Menu entries (43, lines 25-78: paths built from `GeneralTools`, `PopUpTools`, `ConstraintTool` and `PipelineManagerAttach`'s titles) |
-| `VrcSdkMissing` | Dialogs (1, line 297) |
+| `attributes and constants` | Menu entries (45, lines 25-80: paths built from `GeneralTools`, `PopUpTools`, `ConstraintTool`, `PipelineManagerAttach`'s titles, `AnimationPathRepair.Title` and `RiryLog.PhysBoneOverview`) |
+| `VrcSdkMissing` | Dialogs (1, line 305) |
 | `FTEmulatorUnavailable` | Text shown through a variable (1, line 339) |
 | `FTEmulatorToolsItem` | Dialogs (1, line 349) |
 
@@ -56,7 +56,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `attributes and constants` | Menu entries (22, lines 28-55: paths built from `GeneralToolsAssets` and `GeneralToolsHierarchy`) |
+| `attributes and constants` | Menu entries (25, lines 28-59: paths built from `GeneralToolsAssets`, `GeneralToolsHierarchy`, `AnimationPathRepair.Title` and `RiryLog.PhysBoneOverview`) |
 
 ### `Components/StopAllToolScripts.cs`
 
@@ -132,6 +132,29 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Make` | Text shown through a variable (2, lines 55-66) |
 | `Remap` | Text shown through a variable (1, line 122) |
+
+## Animator Tools: Animation Path Repair
+
+### `UI/AnimatorTools/AnimationPathRepairWindow.cs`
+
+| Method | Text |
+|---|---|
+| `Show` | Window titles (1, from `AnimationPathRepair.Title`) |
+| `OnGUI` | Field labels (1, line 68, with a tooltip), Buttons (4, lines 70-112: Use selection, Clear (with a tooltip), Scan, Repair n path(s)), Labels (3, lines 85-103: the chosen clips (names in the tooltip), the controllers line, the summary), Help boxes (2, lines 97-105) |
+| `DrawRow` | Labels (2, lines 121-123: path and clip count (clip names in the tooltip), where its paths start), Popups (1, line 129: Move to, "Leave as is", "Other: …", line 124-127), Field labels (2, lines 129-131, with tooltips), Help boxes (1, line 134) |
+| `Repair` | Console lines (1, line 155) |
+
+### `AnimatorTools/AnimationPathRepair.cs`
+
+| Method | Text |
+|---|---|
+| `AnimationPathRepair` | Text shown through a variable (2, lines 14-15: the tool's name, the Undo name) |
+
+### `AnimatorTools/AnimationPathRepairScan.cs`
+
+| Method | Text |
+|---|---|
+| `FromAvatar`, `FromClips`, `AddVrcfury`, `AddMergeAnimators` | Text shown through a variable (4, lines 49-186: each root's label, "Avatar: ", "Chosen clips", "VRCFury: ", "Modular Avatar: ") |
 
 ## Animator Tools: Extract Animations
 
@@ -544,6 +567,31 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Problem` | Text shown through a variable (7, lines 61-68) |
+
+## PhysBone and Contact Overview
+
+### `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`
+
+| Method | Text |
+|---|---|
+| `Open` | Window titles (1, from `PhysBoneOverview.Title`) |
+| `OnGUI` | Field labels (1, line 50, with a tooltip), Buttons (3, lines 51-78: Use selection, Scan / Rescan, Remove empty and duplicate collider entries (with a tooltip)), Help boxes (1, line 64), Console lines (1, line 83) |
+| `DrawPlatform` | Labels (2, lines 94-98: each count and rank, every rank's limit in the tooltip) |
+| `Rank` | Text shown through a variable (1, line 106) |
+| `DrawBones` / `DrawColliders` / `DrawContacts` | Foldouts (3, lines 111-135), Labels (3, lines 115-140: each row's text) |
+| `Row` | Buttons (1, line 152) |
+
+### `VRChat/AvatarComponents/PhysBoneOverview.cs`
+
+| Method | Text |
+|---|---|
+| `PhysBoneOverview` | Text shown through a variable (2, lines 17-18: the tool's name from `RiryLog.PhysBoneOverview`, the Undo name) |
+
+### `VRChat/AvatarComponents/PhysBoneOverviewScan.cs`
+
+| Method | Text |
+|---|---|
+| `Categories` | Text shown through a variable (5, lines 23-27: the count labels) |
 
 ## FTEmulator
 
@@ -971,26 +1019,29 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `MenuToolWindow` | Text shown through a variable (1, line 21), Tabs and toolbars (1, line 22) |
-| `AddMoveItems` | Context menu items (6, lines 350-376) |
-| `OnRadialContext` | Context menu items (11, lines 417-459: with Change order… and Destructive Change order… from `MenuToolChangeOrderWindow.Title` / `DestructiveTitle`, lines 425-429) |
-| `DrawWindow` | Help boxes (2, lines 547-568) |
-| `DrawHeader` | Buttons (2, lines 627-628) |
-| `DrawBudget` | Help boxes (1, line 642), Labels (1, line 647) |
-| `DrawSummary` | Labels (2, lines 657-667), Help boxes (1, line 658), Foldouts (1, line 670) |
-| `DrawShared` | Foldouts (1, line 697), Tooltips (1, line 702), Buttons (1, line 709) |
-| `DrawBlocks` | Foldouts (1, line 716), Labels (1, line 727), Buttons (1, line 731) |
-| `DrawMenuChecks` | Foldouts (2, lines 746-776: the two warning boxes' titles), Labels (2, lines 753-779), Links (1, line 761: each asset's name, with a tooltip), Buttons (1, line 781) |
-| `ApplyIconPreset` | Dialogs (1, line 791) |
-| `DrawNotes` | Foldouts (1, line 814) |
-| `DrawManager` | Help boxes (1, line 840), Buttons (3, lines 846-851), Labels (1, line 856) |
-| `DrawPlan` | Labels (1, line 872) |
-| `ChangePlan` | Buttons (1, line 905) |
-| `DrawRadial` | Help boxes (1, line 966), Labels (1, line 988) |
-| `DrawBits` | Labels (2, lines 1015-1026), Foldouts (1, line 1028) |
-| `DrawEntryState` | Buttons (3, lines 1044-1055) |
-| `Discard` | Dialogs (1, line 1130) |
-| `ApplyPlan` | Text shown through a variable (1, line 1143), Dialogs (2, lines 1148-1163) |
+| `MenuToolWindow` | Text shown through a variable (1, line 21), Tabs and toolbars (1, line 22: Find Unused Params from `MenuToolUnusedParams.Title`) |
+| `AddMoveItems` | Context menu items (6, lines 354-380) |
+| `OnRadialContext` | Context menu items (11, lines 421-463: with Change order… and Destructive Change order… from `MenuToolChangeOrderWindow.Title` / `DestructiveTitle`, lines 429-433) |
+| `DrawWindow` | Help boxes (2, lines 551-572) |
+| `DrawHeader` | Buttons (2, lines 630-631) |
+| `DrawUnused` | Help boxes (4, lines 646-673: the avatar notice, what unused means, `Notes`, the type mismatch note), Labels (4, lines 655-676: the three headings, each mismatch), Buttons (1, line 683: Remove all unused) |
+| `UnusedRow` | Labels (1, line 692: each row's text, also its tooltip), Buttons (2, lines 693-694: Select, Remove) |
+| `RemoveUnused` | Console lines (1, line 702) |
+| `DrawBudget` | Help boxes (1, line 713), Labels (1, line 718) |
+| `DrawSummary` | Labels (2, lines 728-738), Help boxes (1, line 729), Foldouts (1, line 741) |
+| `DrawShared` | Foldouts (1, line 768), Tooltips (1, line 773), Buttons (1, line 780) |
+| `DrawBlocks` | Foldouts (1, line 787), Labels (1, line 798), Buttons (1, line 802) |
+| `DrawMenuChecks` | Foldouts (2, lines 819-847: the two warning boxes' titles), Labels (2, lines 824-850), Links (1, line 832: each asset's name, with a tooltip), Buttons (1, line 852) |
+| `ApplyIconPreset` | Dialogs (1, line 862) |
+| `DrawNotes` | Foldouts (1, line 885) |
+| `DrawManager` | Help boxes (1, line 911), Buttons (3, lines 917-922), Labels (1, line 927) |
+| `DrawPlan` | Labels (1, line 943) |
+| `ChangePlan` | Buttons (1, line 976) |
+| `DrawRadial` | Help boxes (1, line 1037), Labels (1, line 1059) |
+| `DrawBits` | Labels (2, lines 1086-1097), Foldouts (1, line 1099) |
+| `DrawEntryState` | Buttons (3, lines 1115-1126) |
+| `Discard` | Dialogs (1, line 1201) |
+| `ApplyPlan` | Text shown through a variable (1, line 1214), Dialogs (2, lines 1219-1234) |
 
 ### `VRChat/MenuTool/MenuToolApply.cs`
 
@@ -1040,9 +1091,9 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `AddVrcfuryFeature` | Text shown through a variable (1, line 225) |
-| `AddVrcfuryToggle` | Text shown through a variable (1, line 251) |
-| `Declare` | Text shown through a variable (1, line 346) |
+| `AddVrcfuryFeature` | Text shown through a variable (1, line 202) |
+| `AddVrcfuryToggle` | Text shown through a variable (1, line 228) |
+| `Declare` | Text shown through a variable (1, line 323) |
 
 ### `VRChat/MenuTool/MenuToolScanner.cs`
 
@@ -1056,6 +1107,18 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Apply` | Text shown through a variable (3, lines 262-273) |
+
+### `VRChat/MenuTool/MenuToolUnusedParams.cs`
+
+| Method | Text |
+|---|---|
+| `MenuToolUnusedParams` | Text shown through a variable (2, lines 16-17: the tab name, the Undo name) |
+
+### `VRChat/MenuTool/MenuToolUnusedParamsScan.cs`
+
+| Method | Text |
+|---|---|
+| `Find` | Text shown through a variable (1, line 39: the Modular Avatar note) |
 
 ## Debug Tools: Find Null References
 

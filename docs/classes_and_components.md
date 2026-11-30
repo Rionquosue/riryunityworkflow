@@ -6,6 +6,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 ### `Components/`
 
+- `AnimationBindingPaths` (class, `AnimationBindingPaths.cs`): An animation clip's binding paths: listing them, and moving bindings to new paths.
+    - `Bindings` (method): Every float and object-reference binding of the clip.
+    - `Rewrite` (method): Moves the clip's bindings to the path newPath gives each (null or the same path leaves it as it is): the old bindings are removed and the new ones written with the same curves.
+
 - `AnimatorGraph` (class, `AnimatorGraph.cs`): Walks an animator state machine: its sub-state machines and states in a fixed order, each machine once.
     - `Walk` (method): Visits root and every sub-state machine below it depth first (a machine, then each child in order), each once.
     - `Machines` (method): root and every sub-state machine below it, in Walk's order.
@@ -76,6 +80,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `ReferencedAssets` (class, `ReferencedAssets.cs`): The assets of one type a tool scans: those any component in the open scenes references, or every one in the project's Assets.
 
 - `RiryLog` (class, `RiryLog.cs`): The one way RiryTools writes to the Console: every line starts with "[RiryTools/<tool>]", so it can be traced to the tool that wrote it, and takes the object it is about (context), so clicking the line pings it.
+    - `AnimationPathRepair` (field)
     - `AttachTo` (field)
     - `AutoSync` (field)
     - `AvatarMigration` (field)
@@ -89,6 +94,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `FindReferencingScripts` (field)
     - `FindUnusedAssets` (field)
     - `PipelineManager` (field)
+    - `PhysBoneOverview` (field)
     - `FTEmulator` (field)
     - `ConstraintTool` (field)
     - `GuidTools` (field)
@@ -135,6 +141,11 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `VrcSdkNotFoundException` (class, `VrcSdkNotFoundException.cs`): Thrown by VRChat tools when the VRChat Avatars SDK 3.7.0 or newer is not installed.
 
+- `VrcfuryFeatures` (class, `VrcfuryFeatures.cs`): A VRCFury component's features, read through SerializedObject so this assembly works without VRCFury.
+    - `ComponentType` (field)
+    - `Of` (method): A VRCFury component's features: its content, and the older config.features list.
+    - `Name` (method): The feature's class name ("Toggle") from "assembly VF.Model.Feature.Toggle".
+
 ### `UI/Components/`
 
 - `AssetCleanupResults` (class, `AssetCleanupResults.cs`): The shared layout of Controller Cleaner and Material Cleaner: an asset field with Scan, the scene and project scan buttons, then a summary, Clean all and one row per scanned asset (link, count, Clean).
@@ -179,6 +190,15 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 ### `(root)/`
 
 ### `AnimatorTools/`
+
+- `AnimationPathRepair` (class, `AnimationPathRepair.cs`): Animator Tools > Animation Path Repair: finds animation binding paths that no longer reach an object on the avatar (AnimationPathRepairScan), suggests the closest existing object, and moves the bindings there (AnimationP
+    - `Root` (class, `AnimationPathRepair.cs`): Where a controller's paths start, the way the tool that merges it reads them.
+    - `Broken` (class, `AnimationPathRepair.cs`): One path that reaches nothing, with the clips that use it and where to move it.
+    - `Result` (class, `AnimationPathRepair.cs`)
+
+- `AnimationPathRepairApply` (class, `AnimationPathRepairApply.cs`): Animation Path Repair's repair: moves each broken path's bindings to its chosen object, as one Undo step.
+
+- `AnimationPathRepairScan` (class, `AnimationPathRepairScan.cs`): Animation Path Repair's scan: the clips an avatar's controllers use (descriptor playable layers, VRCFury Full Controllers, Modular Avatar Merge Animators), or chosen clips against an avatar, and the binding paths in them
 
 - `CleanAnimationKeys` (class, `CleanAnimationKeys.cs`): Removes blank blendshape curves and static bone transform curves from animations that key every bone and shapekey.
     - `Options` (class, `CleanAnimationKeys.cs`): The built-in keep rules, each a checkbox in the window.
@@ -438,6 +458,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 ### `UI/AnimatorTools/`
 
+- `AnimationPathRepairWindow` (class, `AnimationPathRepairWindow.cs`): Animator Tools > Animation Path Repair: the avatar (and, from the Project window, the chosen clips), Scan, a row per path that reaches nothing with where to move it, and Repair.
+
 - `CleanAnimationKeysButton` (class, `CleanAnimationKeysButton.cs`): Unity 2022.3's AnimationWindow does not opt in to the public Overlay API.
 
 - `CleanAnimationKeysWhitelistWindow` (class, `CleanAnimationKeysWhitelistWindow.cs`): One animation's keys that Clean would remove, each with a checkbox; APPLY adds the checked names to the whitelist.
@@ -617,6 +639,20 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `BehaviourFindReplaceUsers` (class, `BehaviourFindReplaceUsers.cs`): Find and Replace's shared-controller check: every scene, prefab and asset in Assets whose file names the controller's GUID, closed scenes included.
 
+### `VRChat/AvatarComponents/`
+
+- `PhysBoneOverview` (class, `PhysBoneOverview.cs`): General Tools > PhysBone and Contact Overview: every VRC PhysBone, PhysBone Collider and Contact on an avatar, the SDK's counts against its performance ranks (PhysBoneOverviewScan), and removing empty and duplicate entri
+    - `Count` (class, `PhysBoneOverview.cs`): One of the SDK's counts on one platform, with its rank and the most each rank allows.
+    - `Platform` (class, `PhysBoneOverview.cs`)
+    - `Bone` (class, `PhysBoneOverview.cs`)
+    - `Collider` (class, `PhysBoneOverview.cs`)
+    - `Contact` (class, `PhysBoneOverview.cs`)
+    - `Result` (class, `PhysBoneOverview.cs`)
+
+- `PhysBoneOverviewApply` (class, `PhysBoneOverviewApply.cs`): PhysBone and Contact Overview's removal: empty and duplicate entries in PhysBones' collider lists, as one Undo step.
+
+- `PhysBoneOverviewScan` (class, `PhysBoneOverviewScan.cs`): PhysBone and Contact Overview's scan: the SDK's own performance counts (AvatarPerformance.CalculatePerformanceStats) and rank limits for PC and Quest, and each PhysBone, PhysBone Collider and Contact on the avatar.
+
 ### `VRChat/ConstraintTools/ConstraintBezier/`
 
 - `ConstraintBezierCurve` (class, `ConstraintBezierCurve.cs`): The numbers behind Constraint Tools' Bezier tab: one cubic Bezier segment B(t) = (1-t)^3 P0 + 3(1-t)^2 t P1 + 3(1-t) t^2 P2 + t^3 P3.
@@ -722,6 +758,16 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `MenuToolScanner` (class, `MenuToolScanner.cs`): Builds the assembled expression menu of an avatar, or of a standalone prefab, without changing anything: the descriptor's menu and parameters, Modular Avatar menu installers, items, groups and parameters, and VRCFury Tog
     - `Context` (class, `MenuToolScanner.cs`)
 
+- `MenuToolUnusedParams` (class, `MenuToolUnusedParams.cs`): Menu Tools > Find Unused Params: Expression Parameters no menu control or animator uses, animator parameters nothing reads, drives or declares (MenuToolUnusedParamsScan), removed on request as one Undo step (MenuToolUnus
+    - `Expression` (class, `MenuToolUnusedParams.cs`): An entry of the avatar's Expression Parameters asset.
+    - `AnimatorParameter` (class, `MenuToolUnusedParams.cs`): A parameter of an animator controller the avatar uses.
+    - `Mismatch` (class, `MenuToolUnusedParams.cs`): A controller parameter whose type is not its Expression Parameter's (VRChat converts the value).
+    - `Result` (class, `MenuToolUnusedParams.cs`)
+
+- `MenuToolUnusedParamsApply` (class, `MenuToolUnusedParamsApply.cs`): Find Unused Params' removal: Expression Parameters entries and controller parameters, as one Undo step.
+
+- `MenuToolUnusedParamsScan` (class, `MenuToolUnusedParamsScan.cs`): Find Unused Params' scan, on a Menu Tools scan (MenuToolScan): a name is used when a menu control uses it or a layer of any controller the avatar uses reads or drives it (conditions, blend trees, state parameters, Parame
+
 - `MenuToolVrcfuryMenu` (class, `MenuToolVrcfuryMenu.cs`): VRCFury's menu path rules (its MenuManager), applied to the assembled menu.
 
 ### `VRChat/MenuTool/GestureManager/`
@@ -739,6 +785,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 ### `VRChat/UI/AnimatorTools/`
 
 - `BehaviourFindReplaceWindow` (class, `BehaviourFindReplaceWindow.cs`): The Find and Replace window (logic in Editor/VRChat/AnimatorTools/BehaviourFindReplace.cs).
+
+### `VRChat/UI/AvatarComponents/`
+
+- `PhysBoneOverviewWindow` (class, `PhysBoneOverviewWindow.cs`): General Tools > PhysBone and Contact Overview: the avatar, the SDK's counts for PC and Quest against their ranks, and every PhysBone, PhysBone Collider and Contact with Select.
 
 ### `VRChat/UI/ConstraintTools/`
 

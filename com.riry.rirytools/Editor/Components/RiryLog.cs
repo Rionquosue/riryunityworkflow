@@ -11,6 +11,7 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal static class RiryLog
     {
+        internal const string AnimationPathRepair = "Animation Path Repair";
         internal const string AttachTo = "Attach To";
         internal const string AutoSync = "AutoSync";
         internal const string AvatarMigration = "Avatar Migration";
@@ -24,6 +25,9 @@ namespace Riry.RiryTools.Editor
         internal const string FindReferencingScripts = "Find scripts that reference this";
         internal const string FindUnusedAssets = "Find Unused Assets";
         internal const string PipelineManager = "Pipeline Manager";
+        // Also the tool's name in its menus, Main Menu sub-tab and window (PhysBoneOverview.Title): the tool is in the VRChat
+        // assembly, and the menus without the SDK need the name too.
+        internal const string PhysBoneOverview = "PhysBone and Contact Overview";
         internal const string FTEmulator = "FTEmulator";
         internal const string ConstraintTool = "Constraint Tools";
         internal const string GuidTools = "GUID Tools";

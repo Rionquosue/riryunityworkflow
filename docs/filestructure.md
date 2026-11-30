@@ -70,6 +70,9 @@ Paths are relative to `com.riry.rirytools/Editor/`.
 com.riry.rirytools/
 └── Editor/
     ├── AnimatorTools/
+    │   ├── AnimationPathRepair.cs
+    │   ├── AnimationPathRepairApply.cs
+    │   ├── AnimationPathRepairScan.cs
     │   ├── CleanAnimationKeys.cs
     │   └── ControllerCleanerSources.cs
     ├── AutoSync/
@@ -114,6 +117,7 @@ com.riry.rirytools/
     │   ├── BlendshapeSyncJob.cs
     │   └── BlendshapeSyncJobs.cs
     ├── Components/
+    │   ├── AnimationBindingPaths.cs
     │   ├── AnimatorGraph.cs
     │   ├── AssetFolders.cs
     │   ├── AvatarRoot.cs
@@ -137,7 +141,8 @@ com.riry.rirytools/
     │   ├── SceneObjectId.cs
     │   ├── SerializedReferences.cs
     │   ├── StopAllToolScripts.cs
-    │   └── VrcSdkNotFoundException.cs
+    │   ├── VrcSdkNotFoundException.cs
+    │   └── VrcfuryFeatures.cs
     ├── Debug/
     │   ├── FindNullReferences.cs
     │   ├── MenuMockup.cs
@@ -190,6 +195,7 @@ com.riry.rirytools/
     │   └── ImportPresetSelection.cs
     ├── UI/
     │   ├── AnimatorTools/
+    │   │   ├── AnimationPathRepairWindow.cs
     │   │   ├── CleanAnimationKeysButton.cs
     │   │   ├── CleanAnimationKeysWhitelistWindow.cs
     │   │   ├── CleanAnimationKeysWindow.cs
@@ -279,6 +285,10 @@ com.riry.rirytools/
     │   │   ├── BehaviourFindReplaceApply.cs
     │   │   ├── BehaviourFindReplaceChildPrefab.cs
     │   │   └── BehaviourFindReplaceUsers.cs
+    │   ├── AvatarComponents/
+    │   │   ├── PhysBoneOverview.cs
+    │   │   ├── PhysBoneOverviewApply.cs
+    │   │   └── PhysBoneOverviewScan.cs
     │   ├── Components/
     │   │   ├── ConstraintToolChains.cs
     │   │   ├── ConstraintToolObjects.cs
@@ -325,10 +335,15 @@ com.riry.rirytools/
     │   │   ├── MenuToolScanner.Native.cs
     │   │   ├── MenuToolScanner.VRCFury.cs
     │   │   ├── MenuToolScanner.cs
+    │   │   ├── MenuToolUnusedParams.cs
+    │   │   ├── MenuToolUnusedParamsApply.cs
+    │   │   ├── MenuToolUnusedParamsScan.cs
     │   │   └── MenuToolVrcfuryMenu.cs
     │   ├── UI/
     │   │   ├── AnimatorTools/
     │   │   │   └── BehaviourFindReplaceWindow.cs
+    │   │   ├── AvatarComponents/
+    │   │   │   └── PhysBoneOverviewWindow.cs
     │   │   ├── Components/
     │   │   │   └── ConstraintChainSummary.cs
     │   │   ├── ConstraintTools/

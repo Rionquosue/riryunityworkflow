@@ -280,9 +280,9 @@ namespace Riry.RiryTools.Editor
             {
                 var serialized = new SerializedObject(component);
                 bool any = false;
-                foreach (SerializedProperty feature in MenuToolScanner.Features(serialized))
+                foreach (SerializedProperty feature in VrcfuryFeatures.Of(serialized))
                 {
-                    switch (MenuToolScanner.FeatureName(feature))
+                    switch (VrcfuryFeatures.Name(feature))
                     {
                         case "Toggle":
                         case "Puppet":
@@ -328,9 +328,9 @@ namespace Riry.RiryTools.Editor
         private static void Repath(MenuToolEntry entry, MenuToolEntry destination)
         {
             var serialized = new SerializedObject(entry.VrcfComponent);
-            foreach (SerializedProperty feature in MenuToolScanner.Features(serialized))
+            foreach (SerializedProperty feature in VrcfuryFeatures.Of(serialized))
             {
-                string kind = MenuToolScanner.FeatureName(feature);
+                string kind = VrcfuryFeatures.Name(feature);
                 SerializedProperty name = feature.FindPropertyRelative("name");
                 if ((kind != "Toggle" && kind != "Puppet") || name == null || name.stringValue != entry.VrcfPath) continue;
                 string into = MenuToolVrcfuryMenu.PathOf(destination);
@@ -457,7 +457,7 @@ namespace Riry.RiryTools.Editor
                 {
                     var serialized = new SerializedObject(component);
                     SerializedProperty content = serialized.FindProperty("content");
-                    if (content == null || MenuToolScanner.FeatureName(content) != "MoveMenuItem") continue;
+                    if (content == null || VrcfuryFeatures.Name(content) != "MoveMenuItem") continue;
                     if (MenuToolVrcfuryMenu.SamePath(content.FindPropertyRelative("toPath").stringValue, from)) existing = serialized;
                 }
                 if (existing != null)

@@ -19,7 +19,7 @@ namespace Riry.RiryTools.Editor
     internal sealed class MenuToolWindow : RiryToolUndoWindow, IRiryHostedTool
     {
         internal const string Title = "Menu Tools";
-        private static readonly string[] Tabs = { "Parameter budget", "Menu manager" };
+        private static readonly string[] Tabs = { "Parameter budget", "Menu manager", MenuToolUnusedParams.Title };
         internal const float MinWidth = 640f;
         private const float MinHeight = 760f;
         // Gesture Manager's radial is drawn at this size.
@@ -42,6 +42,7 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private Vector2 budgetScroll;
         [SerializeField] private Vector2 planScroll;
         [SerializeField] private Vector2 managerScroll;
+        [SerializeField] private Vector2 unusedScroll;
         [SerializeField] private bool showShared = true;
         [SerializeField] private bool showBlocks;
         [SerializeField] private bool showNotes = true;
@@ -50,6 +51,8 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private TreeViewState managerState = new TreeViewState();
 
         [NonSerialized] private MenuToolScan scan;
+        // Find Unused Params' result for this scan, made when its tab is first drawn.
+        [NonSerialized] private MenuToolUnusedParams.Result unused;
         // Serialized so Ctrl+Z puts a plan change back (ChangePlan records it); savedPlan is the file's content as last read
         // or written, so an undo only writes the file when it changed the plan.
         [SerializeField] private MenuToolPlan plan = new MenuToolPlan();
@@ -234,6 +237,7 @@ namespace Riry.RiryTools.Editor
             try
             {
                 scan = MenuToolScanner.Scan(target);
+                unused = null;
                 string avatarId = scan != null && scan.Avatar != null ? MenuToolEntryState.IdOf(scan.Avatar.gameObject) : null;
                 if (avatarId != null && EditorUserSettings.GetConfigValue(LastAvatarKey) != avatarId) EditorUserSettings.SetConfigValue(LastAvatarKey, avatarId);
             }
@@ -569,25 +573,24 @@ namespace Riry.RiryTools.Editor
                 return;
             }
             EditorGUILayout.Space(4f);
-            int chosen = RiryToolsMainMenu.TabStrip(Shown, hosted ? 0 : tab, Tabs, 0f, RiryToolsMainMenu.SubTabs);
-            if (hosted)
+            int chosen = RiryToolsMainMenu.TabStrip(Shown, hosted && tab == 1 ? 0 : tab, Tabs, 0f, RiryToolsMainMenu.SubTabs);
+            if (hosted && chosen == 1)
             {
-                // In the Main Menu, the Menu manager opens in the Menu Tools window, on the same target.
-                tab = 0;
-                if (chosen == 1)
-                {
-                    GameObject on = target;
-                    EditorApplication.delayCall += () => Open(on, 1);
-                }
+                // In the Main Menu, the Menu manager opens in the Menu Tools window, on the same target; Parameter budget and
+                // Find Unused Params are drawn here.
+                GameObject on = target;
+                EditorApplication.delayCall += () => Open(on, 1);
             }
             else if (chosen != tab) tab = RiryToolGUI.Set(this, "Menu Tools tab", tab, chosen);
+            if (hosted && tab == 1) tab = 0;
             EditorGUILayout.Space(4f);
-            if (tab == 0)
+            if (tab == 1) DrawManager();
+            else
             {
                 if (radial != null) radial.Hide();
-                DrawBudget();
+                if (tab == 2) DrawUnused();
+                else DrawBudget();
             }
-            else DrawManager();
         }
 
         private void DrawHeader()
@@ -632,6 +635,74 @@ namespace Riry.RiryTools.Editor
                     MarkStale();
                 }
             }
+        }
+
+        // ---- Find Unused Params ------------------------------------------------------------------
+
+        private void DrawUnused()
+        {
+            if (scan.Avatar == null)
+            {
+                EditorGUILayout.HelpBox(MenuToolUnusedParams.Title + " needs an avatar with a VRC Avatar Descriptor.", MessageType.Info);
+                return;
+            }
+            if (unused == null) unused = MenuToolUnusedParamsScan.Find(scan);
+            unusedScroll = EditorGUILayout.BeginScrollView(unusedScroll);
+            EditorGUILayout.HelpBox("Unused: no menu control uses it, and no layer of a controller this avatar uses reads or drives it (conditions, " +
+                "blend trees, state parameters, Parameter Drivers). Parameters VRCFury and Modular Avatar declare on their components are not listed.",
+                MessageType.None);
+            foreach (string note in unused.Notes) EditorGUILayout.HelpBox(note, MessageType.Warning);
+            EditorGUILayout.LabelField("Expression Parameters (" + unused.Expressions.Count + " unused)", EditorStyles.boldLabel);
+            foreach (MenuToolUnusedParams.Expression expression in unused.Expressions)
+            {
+                VRCExpressionParameters.Parameter parameter = expression.Parameter;
+                string text = parameter.name + "  —  " + parameter.valueType + (parameter.networkSynced ? ", synced" : ", local") + "  (" + expression.Asset.name + ")";
+                if (UnusedRow(text, expression.Asset)) RemoveUnused(new[] { expression }, new MenuToolUnusedParams.AnimatorParameter[0]);
+            }
+            EditorGUILayout.Space(4f);
+            EditorGUILayout.LabelField("Animator parameters (" + unused.Animator.Count + " unused)", EditorStyles.boldLabel);
+            foreach (MenuToolUnusedParams.AnimatorParameter parameter in unused.Animator)
+            {
+                string name = parameter.Final == parameter.Name ? parameter.Name : parameter.Final + " (" + parameter.Name + " in the controller)";
+                if (UnusedRow(name + "  —  " + parameter.Type + "  (" + parameter.Label + ")", parameter.Controller))
+                    RemoveUnused(new MenuToolUnusedParams.Expression[0], new[] { parameter });
+            }
+            EditorGUILayout.Space(4f);
+            EditorGUILayout.LabelField("Type mismatches (" + unused.Mismatches.Count + ")", EditorStyles.boldLabel);
+            if (unused.Mismatches.Count > 0)
+                EditorGUILayout.HelpBox("The animator's type differs from the Expression Parameter's; VRChat converts the value. Listed only.", MessageType.None);
+            foreach (MenuToolUnusedParams.Mismatch mismatch in unused.Mismatches)
+            {
+                EditorGUILayout.LabelField(new GUIContent(mismatch.Name + "  —  " + mismatch.Declared + " declared, " + mismatch.Animator + " in the animator  (" + mismatch.Label + ")",
+                    mismatch.Label), EditorStyles.wordWrappedLabel);
+            }
+            EditorGUILayout.EndScrollView();
+            int count = unused.Expressions.Count + unused.Animator.Count;
+            using (new EditorGUI.DisabledScope(count == 0))
+            {
+                if (GUILayout.Button("Remove all unused (" + count + ")", GUILayout.Height(28f))) RemoveUnused(unused.Expressions, unused.Animator);
+            }
+        }
+
+        // A row with Select (pings where it is) and Remove; true when Remove was clicked.
+        private static bool UnusedRow(string text, UnityEngine.Object where)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField(new GUIContent(text, text), GUILayout.MinWidth(0f));
+                if (GUILayout.Button("Select", GUILayout.Width(60f))) EditorGUIUtility.PingObject(where);
+                return GUILayout.Button("Remove", GUILayout.Width(70f));
+            }
+        }
+
+        // One Undo step; the scan is made again on the next Layout.
+        private void RemoveUnused(IEnumerable<MenuToolUnusedParams.Expression> expressions, IEnumerable<MenuToolUnusedParams.AnimatorParameter> parameters)
+        {
+            List<string> removed = MenuToolUnusedParamsApply.Remove(expressions.ToList(), parameters.ToList());
+            if (removed.Count > 0) RiryLog.Info(RiryLog.MenuTool, "Removed " + removed.Count + " unused parameter(s):\n" + string.Join("\n", removed));
+            unused = null;
+            MarkStale();
+            GUIUtility.ExitGUI();
         }
 
         // ---- Parameter budget --------------------------------------------------------------------
@@ -1175,12 +1246,13 @@ namespace Riry.RiryTools.Editor
 //   Open() / Open(target, tab)  Its own window (minSize MinWidth 640 x MinHeight 760), on the selection when it has no target;
 //                            found among existing windows that are not hosted (never GetWindow, which could show the Main
 //                            Menu's copy as a second window).
-//   CreateHosted / hosted    The Main Menu's copy ([SerializeField] hosted): it shows the Parameter budget; its Menu manager tab
-//                            opens Open(target, 1) after the GUI pass instead.
+//   CreateHosted / hosted    The Main Menu's copy ([SerializeField] hosted): it shows the Parameter budget and Find Unused Params;
+//                            its Menu manager tab opens Open(target, 1) after the GUI pass instead.
 //   Surface / Shown          IRiryHostedTool: the Main Menu sets itself as the surface when hosting, so tabs size to it; on
 //                            its own, the window itself.
 //   OnGUI / DrawWindow       guiOrigin (this OnGUI's (0, 0) on screen). The radial is hidden where a view stops drawing it
-//                            (no target, failed scan, Parameter budget tab, NotDrawn) and by DrawRadial when it leaves view.
+//                            (no target, failed scan, Parameter budget or Find Unused Params tab, NotDrawn) and by DrawRadial
+//                            when it leaves view.
 //   target                   Avatar, prefab asset, Prefab Mode or Hierarchy object ([SerializeField]; Undo via RiryToolGUI.Set).
 //                            Its picker button (PickerButton wide) opens ShowObjectPicker with AvatarFilter
 //                            ("t:VRCAvatarDescriptor": Hierarchy objects with a VRC Avatar Descriptor), applied when the
@@ -1191,6 +1263,9 @@ namespace Riry.RiryTools.Editor
 //   Replan                   Planned layout (MenuToolPlanner), the list, the preview menus and the radial (never for the
 //                            hosted copy), staying in the submenu shown before. Preview menus that show the same (Adopt) are
 //                            kept and the radial is left as it is.
+//   Find Unused Params tab   DrawUnused: MenuToolUnusedParamsScan.Find on the scan (unused, made once per scan); Expression
+//                            Parameters and animator parameters with Select and Remove, type mismatches listed only, Remove all
+//                            unused. RemoveUnused: MenuToolUnusedParamsApply.Remove (one Undo step), logged, then a rescan.
 //   Parameter budget tab     DrawSummary: compression off / on / change (custom parameters, synced, local, synced bits, bits
 //                            and parameters left), estimated; the estimate's Note (VRCFury cannot fit the avatar, or is set
 //                            to Fail); a line pointing to a VRCFury test copy for exact numbers. MenuToolBudgetTree; Shared

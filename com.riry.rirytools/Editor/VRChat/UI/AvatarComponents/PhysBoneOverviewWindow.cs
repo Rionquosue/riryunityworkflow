@@ -1,0 +1,179 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using VRC.SDKBase.Validation.Performance;
+
+namespace Riry.RiryTools.Editor
+{
+    /// <summary>
+    /// General Tools > PhysBone and Contact Overview: the avatar, the SDK's counts for PC and Quest against their ranks, and
+    /// every PhysBone, PhysBone Collider and Contact with Select. Scan: PhysBoneOverviewScan; removal: PhysBoneOverviewApply.
+    /// </summary>
+    internal sealed class PhysBoneOverviewWindow : RiryToolUndoWindow
+    {
+        private static readonly Color Flag = new Color(1f, 0.55f, 0.55f);
+
+        [SerializeField] private GameObject avatar;
+        [SerializeField] private Vector2 scroll;
+        [SerializeField] private bool showBones = true;
+        [SerializeField] private bool showColliders;
+        [SerializeField] private bool showContacts;
+        [NonSerialized] private PhysBoneOverview.Result result;
+
+        /// <summary>The window with the selection's avatar (scanned at once), or empty when selected is null.</summary>
+        internal static void Open(GameObject selected)
+        {
+            var window = GetWindow<PhysBoneOverviewWindow>();
+            window.titleContent = new GUIContent(PhysBoneOverview.Title);
+            Transform root = PhysBoneOverviewScan.AvatarOf(selected);
+            if (root != null)
+            {
+                window.avatar = root.gameObject;
+                window.Scan();
+            }
+            window.Show();
+        }
+
+        protected override void OnUndoRedo()
+        {
+            if (result != null && avatar != null) Scan();
+            Repaint();
+        }
+
+        private void OnGUI()
+        {
+            if (RiryToolGUI.Stopped()) return;
+            EditorGUILayout.Space(4f);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                var picked = (GameObject)EditorGUILayout.ObjectField(new GUIContent("Avatar", "The avatar to look at (a scene object)."), avatar, typeof(GameObject), true);
+                if (GUILayout.Button("Use selection", GUILayout.Width(100f)))
+                {
+                    Transform root = PhysBoneOverviewScan.AvatarOf(Selection.activeGameObject);
+                    if (root != null) picked = root.gameObject;
+                }
+                if (picked != avatar)
+                {
+                    avatar = picked != null && !EditorUtility.IsPersistent(picked) ? picked : null;
+                    result = null;
+                }
+            }
+            if (avatar == null)
+            {
+                EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
+                return;
+            }
+            if (GUILayout.Button(result == null ? "Scan" : "Rescan", GUILayout.Height(24f))) Scan();
+            if (result == null) return;
+            scroll = EditorGUILayout.BeginScrollView(scroll);
+            foreach (PhysBoneOverview.Platform platform in result.Platforms) DrawPlatform(platform);
+            DrawBones();
+            DrawColliders();
+            DrawContacts();
+            EditorGUILayout.EndScrollView();
+            int flagged = result.Flagged;
+            using (new EditorGUI.DisabledScope(flagged == 0))
+            {
+                if (GUILayout.Button(new GUIContent("Remove empty and duplicate collider entries (" + flagged + ")",
+                        "Empty entries and repeats of a collider already in the same PhysBone's list; the first entry of each collider stays."),
+                        GUILayout.Height(28f)))
+                {
+                    int removed = PhysBoneOverviewApply.RemoveFlagged(result.Bones);
+                    RiryLog.Info(RiryLog.PhysBoneOverview, "Removed " + removed + " empty or duplicate collider entr" + (removed == 1 ? "y" : "ies") + " on " + avatar.name + ".");
+                    Scan();
+                }
+            }
+        }
+
+        private static void DrawPlatform(PhysBoneOverview.Platform platform)
+        {
+            EditorGUILayout.LabelField(platform.Name, EditorStyles.boldLabel);
+            foreach (PhysBoneOverview.Count count in platform.Counts)
+            {
+                string limits = "Excellent " + count.Limits[0] + ", Good " + count.Limits[1] + ", Medium " + count.Limits[2] + ", Poor " + count.Limits[3] +
+                    "; more is Very Poor.";
+                Color before = GUI.color;
+                if (count.Rating == PerformanceRating.VeryPoor) GUI.color = Flag;
+                EditorGUILayout.LabelField(new GUIContent(count.Label, limits), new GUIContent(count.Value + "  —  " + Rank(count.Rating), limits));
+                GUI.color = before;
+            }
+            EditorGUILayout.Space(4f);
+        }
+
+        private static string Rank(PerformanceRating rating)
+        {
+            return rating == PerformanceRating.VeryPoor ? "Very Poor" : rating == PerformanceRating.None ? "Excellent" : rating.ToString();
+        }
+
+        private void DrawBones()
+        {
+            showBones = EditorGUILayout.Foldout(showBones, "PhysBones (" + result.Bones.Count + ")", true);
+            if (!showBones) return;
+            foreach (PhysBoneOverview.Bone bone in result.Bones.Where(b => b.Component != null))
+            {
+                string flags = (bone.Empty > 0 ? ", " + bone.Empty + " empty" : "") + (bone.Duplicates > 0 ? ", " + bone.Duplicates + " duplicate" : "");
+                string root = bone.Root != null && bone.Root != bone.Component.transform ? " (root " + bone.Root.name + ")" : "";
+                Row(bone.Component, bone.Component.gameObject.name + root + "  —  " + bone.Transforms + " transforms, " + bone.Colliders + " colliders, " +
+                    bone.CollisionChecks + " checks" + flags + (bone.EditorOnly ? "  (EditorOnly, not counted)" : ""), flags.Length > 0);
+            }
+        }
+
+        private void DrawColliders()
+        {
+            showColliders = EditorGUILayout.Foldout(showColliders, "PhysBone Colliders (" + result.Colliders.Count + ")", true);
+            if (!showColliders) return;
+            foreach (PhysBoneOverview.Collider collider in result.Colliders.Where(c => c.Component != null))
+            {
+                Row(collider.Component, collider.Component.gameObject.name + "  —  used by " + collider.UsedBy.Count + " PhysBone(s)" +
+                    (collider.EditorOnly ? "  (EditorOnly, not counted)" : ""), false);
+            }
+        }
+
+        private void DrawContacts()
+        {
+            showContacts = EditorGUILayout.Foldout(showContacts, "Contacts (" + result.Contacts.Count + ")", true);
+            if (!showContacts) return;
+            foreach (PhysBoneOverview.Contact contact in result.Contacts.Where(c => c.Component != null))
+            {
+                string kind = contact.Receiver ? "Receiver" + (contact.Parameter.Length > 0 ? ", " + contact.Parameter : "") : "Sender";
+                Row(contact.Component, contact.Component.gameObject.name + "  —  " + kind + (contact.EditorOnly ? "  (EditorOnly, not counted)" : ""), false);
+            }
+        }
+
+        private static void Row(Component component, string text, bool flagged)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                Color before = GUI.color;
+                if (flagged) GUI.color = Flag;
+                EditorGUILayout.LabelField(new GUIContent(text, HierarchyPath.Of(component.transform)), GUILayout.MinWidth(0f));
+                GUI.color = before;
+                if (GUILayout.Button("Select", GUILayout.Width(60f)))
+                {
+                    Selection.activeObject = component.gameObject;
+                    EditorGUIUtility.PingObject(component.gameObject);
+                }
+            }
+        }
+
+        private void Scan()
+        {
+            result = PhysBoneOverviewScan.Scan(avatar.transform);
+            GUI.FocusControl(null);
+        }
+    }
+}
+
+// ============================================================================
+// GLOSSARY: PhysBone and Contact Overview window
+// ============================================================================
+//
+// PhysBoneOverviewWindow (this file)
+//   Open(selected)           The window; with a selection, its avatar, scanned at once. Hosted in the Main Menu's General Tools
+//                            sub-tab (RiryToolsMainMenu.CreatePhysBoneOverview).
+//   OnUndoRedo               Scans again after Undo or Redo when there was a result.
+//   DrawPlatform             PC and Quest: each count, its rank (red when Very Poor), every rank's limit in the tooltip.
+//   DrawBones / DrawColliders / DrawContacts  Foldout lists with Select; PhysBones with empty or duplicate collider entries in red.
+//   Remove empty and duplicate collider entries  PhysBoneOverviewApply.RemoveFlagged, logged, then scanned again.
+// ============================================================================
