@@ -333,8 +333,8 @@ Moving or renaming a file must move its `.meta` with it.
 | Name | Use | Scripts |
 |---|---|---|
 | `FindUnusedAssets.Title` / `UndoName` | `Find Unused Assets`: the menu entry's name, the popup's title and the Undo group of the controller edits. | `Utilities/FindUnusedAssets.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs`, `UI/RiryToolsRightClickMenu.cs` |
-| `FindUnusedAssets.AssetsRoot` / `DefaultTarget` | `Assets/` (not shown in the Move to field) / `unused/`: Move all's default folder is `Assets/unused/`. | `Utilities/FindUnusedAssets.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
-| `FindUnusedAssets.SkippedExtensions` | `.cs`, `.shader`, `.cginc`, `.hlsl`, `.asmdef`, `.asmref`, `.dll`: never listed, nor anything under an `Editor` folder. | `Utilities/FindUnusedAssets.cs` |
+| `FindUnusedAssets.AssetsRoot` / `DefaultTarget` | `Assets/` (not shown in the Move to field) / `unused/`: Move all's default folder is `Assets/unused/`. | `Utilities/FindUnusedAssets.cs`, `Utilities/FindUnusedAssetsApply.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
+| `FindUnusedAssetsScan.SkippedExtensions` | `.cs`, `.shader`, `.cginc`, `.hlsl`, `.asmdef`, `.asmref`, `.dll`: never listed, nor anything under an `Editor` folder. | `Utilities/FindUnusedAssetsScan.cs` |
 | `FindUnusedAssetsWindow.ListHeight` | `240`: height of the unused assets scroll box. | `UI/Utilities/FindUnusedAssetsWindow.cs` |
 | `RiryLog.FindUnusedAssets` | `Find Unused Assets`: its Console lines' tool name. | `Components/RiryLog.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
 

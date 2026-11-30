@@ -100,10 +100,10 @@ namespace Riry.RiryTools.Editor
 
         // Project-only tools, after a separator (priority gap) below Animator Tools.
         [MenuItem(FindUnusedAssetsProject, false, 2030)]
-        private static void FindUnusedAssetsItem() { FindUnusedAssetsWindow.Open(FindUnusedAssets.SelectedFolder()); }
+        private static void FindUnusedAssetsItem() { FindUnusedAssetsWindow.Open(FindUnusedAssetsScan.SelectedFolder()); }
 
         [MenuItem(FindUnusedAssetsProject, true)]
-        private static bool FindUnusedAssetsValid() { return !StopAllToolScripts.Active && FindUnusedAssets.SelectedFolder() != null; }
+        private static bool FindUnusedAssetsValid() { return !StopAllToolScripts.Active && FindUnusedAssetsScan.SelectedFolder() != null; }
 
         // Animator Tools/Find and Replace is 2010 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
 

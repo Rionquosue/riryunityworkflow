@@ -20,7 +20,7 @@ namespace Riry.RiryTools.Editor
             FindUnusedAssets.Result scanned;
             try
             {
-                scanned = FindUnusedAssets.Scan(folder,
+                scanned = FindUnusedAssetsScan.Scan(folder,
                     (message, progress) => EditorUtility.DisplayCancelableProgressBar(FindUnusedAssets.Title, message, progress));
             }
             finally
@@ -70,7 +70,7 @@ namespace Riry.RiryTools.Editor
             GUILayout.FlexibleSpace();
             moveTo = EditorGUILayout.TextField(new GUIContent("Move to", "A folder inside the project's Assets folder. " +
                 "Subfolders of " + result.Folder + " are kept below it."), moveTo);
-            string targetError = FindUnusedAssets.TargetError(moveTo);
+            string targetError = FindUnusedAssetsApply.TargetError(moveTo);
             if (targetError != null) EditorGUILayout.HelpBox(targetError, MessageType.Warning);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -88,13 +88,13 @@ namespace Riry.RiryTools.Editor
 
         private void MoveAll()
         {
-            int states = FindUnusedAssets.StatesToRemoveCount(result);
+            int states = FindUnusedAssetsApply.StatesToRemoveCount(result);
             if (states > 0 && !EditorUtility.DisplayDialog(FindUnusedAssets.Title,
                     "Move all also removes " + states + " unreached state(s) holding the listed clips from their controllers " +
                     "(one Ctrl+Z restores them). Continue?", "Move all", "Cancel"))
                 return;
-            List<string> removed = FindUnusedAssets.RemoveUnreachedStates(result);
-            List<string> errors = FindUnusedAssets.Move(result, moveTo);
+            List<string> removed = FindUnusedAssetsApply.RemoveUnreachedStates(result);
+            List<string> errors = FindUnusedAssetsApply.Move(result, moveTo);
             Report("Moved", FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/'), removed, errors);
         }
 
@@ -104,8 +104,8 @@ namespace Riry.RiryTools.Editor
                     "Move " + result.Unused.Count + " asset(s) to the system trash? Unity can't undo this; they can be restored " +
                     "from the trash.", "Delete all", "Cancel"))
                 return;
-            List<string> states = FindUnusedAssets.RemoveUnreachedStates(result);
-            List<string> errors = FindUnusedAssets.Trash(result);
+            List<string> states = FindUnusedAssetsApply.RemoveUnreachedStates(result);
+            List<string> errors = FindUnusedAssetsApply.Trash(result);
             Report("Moved to the trash", null, states, errors);
         }
 

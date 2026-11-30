@@ -187,9 +187,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Title` | Text shown through a variable (1, line 20: the menu entry and the popup's title) |
-| `DefaultTarget` | Text shown through a variable (1, line 23: the Move to field's starting value) |
-| `TargetError` | Text shown through a variable (3, lines 276-280: the Move to warning) |
+| `Title` | Text shown through a variable (1, line 13: the menu entry and the popup's title) |
+| `DefaultTarget` | Text shown through a variable (1, line 16: the Move to field's starting value) |
+
+### `Utilities/FindUnusedAssetsApply.cs`
+
+| Method | Text |
+|---|---|
+| `TargetError` | Text shown through a variable (3, lines 77-81: the Move to warning) |
 
 ## Invert Global Position
 

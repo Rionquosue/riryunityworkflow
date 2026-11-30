@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Riry.RiryTools.Editor
+{
+    /// <summary>
+    /// Find Unused Assets' changes: removes the unreached states holding the listed clips (only what that removal leaves is
+    /// purged), then moves the files or sends them to the system trash.
+    /// </summary>
+    internal static class FindUnusedAssetsApply
+    {
+        /// <summary>
+        /// Removes the unreached states holding the clips about to go, then purges only what that removal left unused
+        /// (Controller Cleaner, limited to those sub-assets). Controllers that are themselves going are skipped.
+        /// One Undo group. Returns the removed states as "controller: state".
+        /// </summary>
+        internal static List<string> RemoveUnreachedStates(FindUnusedAssets.Result result)
+        {
+            var removed = new List<string>();
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName(FindUnusedAssets.UndoName);
+            foreach (KeyValuePair<AnimatorController, List<AnimatorState>> entry in result.StatesToRemove)
+            {
+                AnimatorController controller = entry.Key;
+                if (controller == null || result.Unused.Contains(AssetDatabase.GetAssetPath(controller))) continue;
+                var before = new HashSet<Object>(ControllerCleanerScan.Scan(controller).Unused);
+
+                // Synced layers keep their own motion per state: clear it so the clip is not still referenced.
+                Undo.RecordObject(controller, FindUnusedAssets.UndoName);
+                AnimatorControllerLayer[] layers = controller.layers;
+                foreach (AnimatorControllerLayer layer in layers)
+                {
+                    if (layer.syncedLayerIndex < 0) continue;
+                    foreach (AnimatorState state in entry.Value) layer.SetOverrideMotion(state, null);
+                }
+                controller.layers = layers;
+
+                foreach (AnimatorState state in entry.Value)
+                {
+                    if (state == null) continue;
+                    foreach (AnimatorControllerLayer layer in controller.layers)
+                    {
+                        AnimatorStateMachine owner = AnimatorGraph.OwnerOf(layer.stateMachine, state);
+                        if (owner == null) continue;
+                        removed.Add(controller.name + ": " + state.name);
+                        owner.RemoveState(state);
+                        break;
+                    }
+                }
+
+                ControllerCleanerScan.Result after = ControllerCleanerScan.Scan(controller);
+                after.Unused.RemoveAll(item => before.Contains(item));
+                ControllerCleanerClean.Clean(after);
+            }
+            Undo.CollapseUndoOperations(group);
+            return removed;
+        }
+
+        /// <summary>How many states RemoveUnreachedStates would remove (controllers that are themselves going are skipped).</summary>
+        internal static int StatesToRemoveCount(FindUnusedAssets.Result result)
+        {
+            return result.StatesToRemove.Where(entry => entry.Key != null && !result.Unused.Contains(AssetDatabase.GetAssetPath(entry.Key)))
+                .Sum(entry => entry.Value.Count(state => state != null));
+        }
+
+        /// <summary>Why a Move to path (relative to Assets/) can't be used, or null.</summary>
+        internal static string TargetError(string relative)
+        {
+            string trimmed = (relative ?? "").Trim().Trim('/');
+            if (trimmed.Length == 0) return "Enter a folder to move to.";
+            if (trimmed.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || trimmed.IndexOfAny(new[] { ':', '*', '?', '"', '<', '>', '|', '\\' }) >= 0)
+                return "The folder name has characters that can't be used in a path.";
+            if (trimmed.Split('/').Any(part => part.Trim().Length == 0 || part == "." || part == ".."))
+                return "Each folder in the path needs a name (no empty, \".\" or \"..\" parts).";
+            return null;
+        }
+
+        /// <summary>
+        /// Moves every unused asset under Assets/relative, keeping its path inside the scanned folder. Returns one line
+        /// per asset that could not be moved.
+        /// </summary>
+        internal static List<string> Move(FindUnusedAssets.Result result, string relative)
+        {
+            var errors = new List<string>();
+            string target = FindUnusedAssets.AssetsRoot + relative.Trim().Trim('/');
+            foreach (string path in result.Unused)
+            {
+                if (path.StartsWith(target + "/", StringComparison.Ordinal)) continue;
+                string inside = path.Substring(result.Folder.Length).TrimStart('/');
+                string destination = target + "/" + inside;
+                string folder = Path.GetDirectoryName(destination).Replace('\\', '/');
+                string error = AssetFolders.Ensure(folder);
+                if (error == null)
+                {
+                    if (AssetDatabase.LoadMainAssetAtPath(destination) != null) destination = AssetDatabase.GenerateUniqueAssetPath(destination);
+                    error = AssetDatabase.MoveAsset(path, destination);
+                }
+                if (!string.IsNullOrEmpty(error)) errors.Add(path + ": " + error);
+            }
+            return errors;
+        }
+
+        /// <summary>Moves every unused asset to the system trash. Returns the paths that could not be.</summary>
+        internal static List<string> Trash(FindUnusedAssets.Result result)
+        {
+            var failed = new List<string>();
+            AssetDatabase.MoveAssetsToTrash(result.Unused.ToArray(), failed);
+            return failed;
+        }
+    }
+}
+
+// ============================================================================
+// GLOSSARY: FindUnusedAssetsApply
+//   RemoveUnreachedStates(result)  Clears synced override motions, removes the states, then runs Controller Cleaner's clean
+//                            on only the sub-assets that removal left unused. One Undo group.
+//   StatesToRemoveCount(result)  The states RemoveUnreachedStates would remove, for Move all's confirmation.
+//   TargetError(relative)    Why a Move to path can't be used, or null.
+//   Move(result, relative)   Moves each asset under Assets/relative, keeping its path inside the scanned folder (unique name
+//                            on a clash). Asset moves can't be undone.
+//   Trash(result)            AssetDatabase.MoveAssetsToTrash. Can't be undone in Unity; recoverable from the system trash.
+// ============================================================================
+// ============================================================================
