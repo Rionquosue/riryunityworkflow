@@ -354,8 +354,8 @@ Moving or renaming a file must move its `.meta` with it.
 |---|---|---|
 | `BehaviourFindReplace.RegexTimeout` | `200` ms: the longest Find and Replace's Regex match may run on one string. | `VRChat/AnimatorTools/BehaviourFindReplace.cs` |
 | `BlendshapeSyncJobList.WideRow` | `570`: window width below which a Main Menu Blendshape Sync job row puts its buttons on a second line. | `UI/BlendshapeSync/BlendshapeSyncJobList.cs` |
-| `BlendshapeSyncWindow.Interval` | `0.5` s: automatic sync period. | `UI/BlendshapeSync/BlendshapeSyncWindow.cs`, `UI/BlendshapeSync/BlendshapeSyncWindow.UI.cs`, `BlendshapeSync/BlendshapeSyncJob.cs` |
-| `BlendshapeSyncWindow.SyncUndoName` / `RestoreUndoName` | `Sync Blendshape Weights` / `Restore Original Blendshape Weights`: Undo names; also mark the tool's own Undo steps. | `UI/BlendshapeSync/BlendshapeSyncWindow.cs`, `BlendshapeSync/BlendshapeSyncWindow.Sync.cs` |
+| `BlendshapeSyncJob.Interval` | `0.5` s: automatic sync period. | `BlendshapeSync/BlendshapeSyncJob.cs` |
+| `BlendshapeSyncJob.SyncUndoName` / `RestoreUndoName` | `Sync Blendshape Weights` / `Restore Original Blendshape Weights`: Undo names; also mark the tool's own Undo steps. | `BlendshapeSync/BlendshapeSyncJob.cs`, `BlendshapeSync/BlendshapeSyncJob.Sync.cs` |
 | `BlendshapeNames.CurvePrefix` | `blendShape.`: what a blendshape curve's property name starts with. | `Components/BlendshapeNames.cs`, `AnimatorTools/CleanAnimationKeys.cs`, `AvatarMigrator/AvatarMigratorRetargetAnim.cs` |
 | `CleanAnimationKeys.BoneValueDecimalPlaces` | `3`: rounding for bone endpoint comparison. | `AnimatorTools/CleanAnimationKeys.cs` |
 | `ControllerCleanerWindow.Title` | `Controller Cleaner`: window title, dialogs and Undo name of Clean (one undo group per click, also for the clean offered after a GUID repair; `ControllerCleanerClean` records the controller, its state machines and states, and destroys unused sub-assets with Undo). | `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ControllerCleanerClean.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs` |

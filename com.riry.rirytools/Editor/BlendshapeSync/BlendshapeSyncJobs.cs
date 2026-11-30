@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Blendshape Sync jobs: each job is one Blendshape Sync window (a master and its
+    /// Blendshape Sync jobs: each job is one BlendshapeSyncJob (a master and its
     /// children), kept running unseen, so it keeps syncing after its popup closes. Jobs
     /// are saved per scene, for this user, in UserSettings/RiryTools/BlendshapeSync/
     /// &lt;scene GUID&gt;.json and come back when the scene opens. Jobs of an unsaved
@@ -23,7 +23,7 @@ namespace Riry.RiryTools.Editor
         [Serializable]
         private sealed class SavedJobs
         {
-            public List<BlendshapeSyncWindow.SavedJob> Jobs = new List<BlendshapeSyncWindow.SavedJob>();
+            public List<BlendshapeSyncJob.SavedJob> Jobs = new List<BlendshapeSyncJob.SavedJob>();
         }
 
         static BlendshapeSyncJobs()
@@ -42,43 +42,31 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Every job, oldest first.</summary>
-        internal static List<BlendshapeSyncWindow> All()
+        internal static List<BlendshapeSyncJob> All()
         {
-            var jobs = new List<BlendshapeSyncWindow>();
-            foreach (BlendshapeSyncWindow window in Resources.FindObjectsOfTypeAll<BlendshapeSyncWindow>())
+            var jobs = new List<BlendshapeSyncJob>();
+            foreach (BlendshapeSyncJob window in Resources.FindObjectsOfTypeAll<BlendshapeSyncJob>())
             {
-                // Jobs are numbered from 1; other unseen Blendshape Sync windows are not jobs.
+                // Jobs are numbered from 1.
                 if ((window.hideFlags & HideFlags.DontSave) != 0 && window.JobNumber > 0) jobs.Add(window);
             }
             jobs.Sort((left, right) => left.JobNumber.CompareTo(right.JobNumber));
             return jobs;
         }
 
-        /// <summary>Add Job: a new, empty job in its popup.</summary>
-        internal static void Add()
-        {
-            BlendshapeSyncJobWindow.Open(Create());
-        }
-
-        // The Hierarchy entry: a new job with the selected renderer as its master (when it can be one).
-        internal static void Add(SkinnedMeshRenderer master)
-        {
-            BlendshapeSyncWindow created = Create();
-            created.UseMaster(master);
-            BlendshapeSyncJobWindow.Open(created);
-        }
-
-        private static BlendshapeSyncWindow Create()
+        /// <summary>A new, empty job (Add Job); master, when given, is its master if it can be one.</summary>
+        internal static BlendshapeSyncJob Create(SkinnedMeshRenderer master = null)
         {
             int number = 0;
-            foreach (BlendshapeSyncWindow job in All()) number = Math.Max(number, job.JobNumber);
-            var created = ScriptableObject.CreateInstance<BlendshapeSyncWindow>();
+            foreach (BlendshapeSyncJob job in All()) number = Math.Max(number, job.JobNumber);
+            var created = ScriptableObject.CreateInstance<BlendshapeSyncJob>();
             created.hideFlags = HideFlags.HideAndDontSave;
             created.JobNumber = number + 1;
+            if (master != null) created.UseMaster(master);
             return created;
         }
 
-        internal static void Remove(BlendshapeSyncWindow job)
+        internal static void Remove(BlendshapeSyncJob job)
         {
             UnityEngine.Object.DestroyImmediate(job);
             SaveAll();
@@ -120,7 +108,7 @@ namespace Riry.RiryTools.Editor
             string file = FileFor(scene);
             if (file == null || !scene.isLoaded) return;
             var saved = new SavedJobs();
-            foreach (BlendshapeSyncWindow job in All())
+            foreach (BlendshapeSyncJob job in All())
             {
                 if (job.Master != null && job.Master.gameObject.scene == scene) saved.Jobs.Add(job.Save());
             }
@@ -155,9 +143,9 @@ namespace Riry.RiryTools.Editor
             if (file == null || !scene.isLoaded || !File.Exists(file)) return;
             SavedJobs saved = Read(file);
             if (saved == null || saved.Jobs == null) return;
-            List<BlendshapeSyncWindow> running = All();
+            List<BlendshapeSyncJob> running = All();
             int missingJobs = 0, missingChildren = 0;
-            foreach (BlendshapeSyncWindow.SavedJob job in saved.Jobs)
+            foreach (BlendshapeSyncJob.SavedJob job in saved.Jobs)
             {
                 if (job == null) continue;
                 SkinnedMeshRenderer master = SceneObjectId.Find<SkinnedMeshRenderer>(job.Master);
@@ -168,7 +156,7 @@ namespace Riry.RiryTools.Editor
                 }
                 // A job already running (after a script reload) is not loaded twice.
                 if (running.Exists(other => other.Master == master)) continue;
-                BlendshapeSyncWindow created = Create();
+                BlendshapeSyncJob created = Create();
                 missingChildren += created.Load(job, master);
                 running.Add(created);
             }
@@ -201,7 +189,7 @@ namespace Riry.RiryTools.Editor
         private static void Close(Scene scene)
         {
             Save(scene);
-            foreach (BlendshapeSyncWindow job in All())
+            foreach (BlendshapeSyncJob job in All())
             {
                 if (job.Master != null && job.Master.gameObject.scene == scene) UnityEngine.Object.DestroyImmediate(job);
             }
@@ -215,7 +203,8 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // BlendshapeSyncJobs (this file)
-//   All() / Add() / Remove(job)  The jobs: Blendshape Sync windows kept running unseen (HideAndDontSave).
+//   All() / Create(master) / Remove(job)  The jobs: BlendshapeSyncJob objects kept running unseen (HideAndDontSave);
+//                                the popup (Add Job, Edit) is BlendshapeSyncJobWindow.
 //   SaveSoon()                   Popup edits: SaveAll once no edit came for SaveDelay (1 s), not on every GUI event.
 //   SaveAll() / Load(scene)      UserSettings/RiryTools/BlendshapeSync/<scene GUID>.json, one file per scene;
 //                                loaded when the scene opens, saved when it is saved or closes, at a script

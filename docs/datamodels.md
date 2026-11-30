@@ -282,7 +282,7 @@ Location: `com.riry.ftemulator/Editor/FTEmulator/MappingSchemas/`
 
 ### Blendshape Sync Job
 
-Location: Serialized in `BlendshapeSyncJobs.cs` (Unity scene).
+Location: `UserSettings/RiryTools/BlendshapeSync/<scene GUID>.json`, one file per scene, written by `BlendshapeSyncJobs.cs` (`BlendshapeSyncJob.SavedJob`; links are `BlendshapeNameMatch.ManualLink`). The field names are unchanged, so existing files still load.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |

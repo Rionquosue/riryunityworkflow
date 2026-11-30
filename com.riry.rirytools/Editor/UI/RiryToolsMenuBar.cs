@@ -89,7 +89,7 @@ namespace Riry.RiryTools.Editor
         // ---- General Tools --------------------------------------------------
 
         [MenuItem(BlendshapeSync, false, 2000)]
-        private static void BlendshapeSyncItem() { BlendshapeSyncJobs.Add(); }
+        private static void BlendshapeSyncItem() { BlendshapeSyncJobWindow.OpenNew(); }
 
         [MenuItem(BlendshapeSync, true)]
         private static bool BlendshapeSyncValid() { return !StopAllToolScripts.Active; }
@@ -348,7 +348,7 @@ namespace Riry.RiryTools.Editor
 //
 // TOOLS DROPDOWN (Tools/RiryTools/...)
 //   Main Menu (1990)                               -> RiryToolsMainMenu.Open (Editor/UI/RiryToolsMainMenu.cs)
-//   General Tools/Blendshape Sync (2000)           -> BlendshapeSyncJobs.Add: a new job in its popup
+//   General Tools/Blendshape Sync (2000)           -> BlendshapeSyncJobWindow.OpenNew: a new job in its popup
 //   General Tools/Import Presets/Set Folder Import Presets (2010), Save Import Preset (2011), Open Import Preset Library (2012)
 //                                                   -> ImportPresetActions.ChooseFolderPreset / SaveToLibrary / OpenLibrary
 //   General Tools/Constraint Tools/Train (2020), Bezier (2021), Insertable prop (2022), Dual axis detector (2023), Three axis

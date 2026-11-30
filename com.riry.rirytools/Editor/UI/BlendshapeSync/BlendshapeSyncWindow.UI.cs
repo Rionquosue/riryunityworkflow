@@ -5,174 +5,170 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// What the Blendshape Sync window draws. Its menu entry is in RiryToolsMenuBar.cs;
-    /// state is in BlendshapeSyncWindow.cs, actions in Editor/BlendshapeSync/. A glossary is at
-    /// the bottom.
+    /// Draws one Blendshape Sync job (BlendshapeSyncJob) inside the job popup (BlendshapeSyncJobWindow); the job holds
+    /// the state and runs the passes. A glossary is at the bottom.
     /// </summary>
-    internal sealed partial class BlendshapeSyncWindow
+    internal static partial class BlendshapeSyncWindow
     {
-        // A new job's master from the Hierarchy entry; refused the same way as picking it in the field.
-        internal void UseMaster(SkinnedMeshRenderer renderer)
-        {
-            if (renderer == null || renderer == master || !CanAssign(renderer, -1)) return;
-            master = renderer;
-            CaptureOriginal(master);
-        }
-
-        internal static void Open()
-        {
-            GetWindow<BlendshapeSyncWindow>("Blendshape Sync");
-        }
-
-        private void OnGUI()
+        /// <summary>Draws one job in host (the job popup); scroll is the host's scroll position.</summary>
+        internal static void Draw(BlendshapeSyncJob job, EditorWindow host, ref Vector2 scroll)
         {
             if (RiryToolGUI.Stopped()) return;
-            string paused = GetPauseReason();
+            string paused = BlendshapeSyncJob.GetPauseReason();
             if (!string.IsNullOrEmpty(paused))
                 EditorGUILayout.HelpBox("Paused: " + paused, MessageType.Info);
 
-            using (new EditorGUI.DisabledScope(!string.IsNullOrEmpty(paused) || busy))
+            using (new EditorGUI.DisabledScope(!string.IsNullOrEmpty(paused) || job.Busy))
             {
                 scroll = EditorGUILayout.BeginScrollView(scroll);
                 EditorGUI.BeginChangeCheck();
                 // Blank keeps the default name, shown in grey.
-                string typed = EditorGUILayout.TextField(new GUIContent("Job name", "Blank uses the default: the master and its child count."), jobName ?? "");
+                string typed = EditorGUILayout.TextField(new GUIContent("Job name", "Blank uses the default: the master and its child count."), job.JobName);
                 if (string.IsNullOrEmpty(typed) && Event.current.type == EventType.Repaint)
                 {
                     Rect field = GUILayoutUtility.GetLastRect();
                     field.xMin += EditorGUIUtility.labelWidth + 2f;
-                    EditorGUI.LabelField(field, DisplayName, EditorStyles.centeredGreyMiniLabel);
+                    EditorGUI.LabelField(field, job.DisplayName, EditorStyles.centeredGreyMiniLabel);
                 }
-                if (typed != (jobName ?? ""))
+                if (typed != job.JobName)
                 {
-                    Undo.RecordObject(this, SettingsUndo);
-                    jobName = typed;
+                    Undo.RecordObject(job, BlendshapeSyncJob.SettingsUndo);
+                    job.JobName = typed;
                 }
                 SkinnedMeshRenderer selected = (SkinnedMeshRenderer)EditorGUILayout.ObjectField(
-                    "Master", master, typeof(SkinnedMeshRenderer), true);
-                if (selected != master && CanAssign(selected, -1))
+                    "Master", job.MasterRenderer, typeof(SkinnedMeshRenderer), true);
+                if (selected != job.MasterRenderer && Assign(job, host, selected, -1))
                 {
-                    Undo.RecordObject(this, SettingsUndo);
-                    master = selected;
-                    CaptureOriginal(master);
+                    Undo.RecordObject(job, BlendshapeSyncJob.SettingsUndo);
+                    job.MasterRenderer = selected;
+                    job.CaptureOriginal(selected);
                 }
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Children", EditorStyles.boldLabel);
-                EnsureChildRow();
+                job.EnsureChildRow();
                 int removeChild = -1;
                 // Render the current rows; add a new empty row after this layout.
+                List<BlendshapeSyncJob.ChildEntry> children = job.Children;
                 int rowCount = children.Count;
                 for (int i = 0; i < rowCount; i++)
                 {
-                    ChildEntry child = children[i];
+                    BlendshapeSyncJob.ChildEntry child = children[i];
                     using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                     {
                         using (new EditorGUILayout.HorizontalScope())
                         {
                             selected = (SkinnedMeshRenderer)EditorGUILayout.ObjectField(
                                 "Child " + (i + 1), child.Renderer, typeof(SkinnedMeshRenderer), true);
-                            if (selected != child.Renderer && CanAssign(selected, i))
+                            if (selected != child.Renderer && Assign(job, host, selected, i))
                             {
-                                Undo.RecordObject(this, SettingsUndo);
+                                Undo.RecordObject(job, BlendshapeSyncJob.SettingsUndo);
                                 child.Renderer = selected;
-                                CaptureOriginal(selected);
+                                job.CaptureOriginal(selected);
                             }
                             if (GUILayout.Button("Remove", GUILayout.Width(65))) removeChild = i;
                         }
                         child.Expanded = EditorGUILayout.Foldout(child.Expanded, "Manual link", true);
-                        if (child.Expanded) DrawManualLinks(child);
+                        if (child.Expanded) DrawManualLinks(job, child);
                     }
                 }
                 if (removeChild >= 0)
                 {
-                    Undo.RecordObject(this, SettingsUndo);
+                    Undo.RecordObject(job, BlendshapeSyncJob.SettingsUndo);
                     children.RemoveAt(removeChild);
                 }
-                EnsureChildRow();
-                if (EditorGUI.EndChangeCheck() || removeChild >= 0) InvalidatePlan();
+                job.EnsureChildRow();
+                if (EditorGUI.EndChangeCheck() || removeChild >= 0) job.InvalidatePlan();
                 EditorGUILayout.EndScrollView();
 
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    bool automatic = EditorGUILayout.ToggleLeft("Run automatically", runAutomatically);
-                    if (automatic != runAutomatically)
+                    bool automatic = EditorGUILayout.ToggleLeft("Run automatically", job.Auto);
+                    if (automatic != job.Auto)
                     {
-                        Undo.RecordObject(this, SettingsUndo);
-                        runAutomatically = automatic;
-                        nextTick = EditorApplication.timeSinceStartup + Interval;
+                        Undo.RecordObject(job, BlendshapeSyncJob.SettingsUndo);
+                        job.Auto = automatic;
                     }
-                    bool exact = GUILayout.Toggle(caseSensitive,
+                    bool exact = GUILayout.Toggle(job.CaseSensitive,
                         new GUIContent("Case-sensitive", "Match blendshape names exactly, including case."),
                         "Button", GUILayout.Width(100));
-                    if (exact != caseSensitive)
+                    if (exact != job.CaseSensitive)
                     {
-                        Undo.RecordObject(this, SettingsUndo);
-                        caseSensitive = exact;
-                        lastAmbiguity = null;
-                        InvalidatePlan();
+                        Undo.RecordObject(job, BlendshapeSyncJob.SettingsUndo);
+                        job.CaseSensitive = exact;
+                        job.InvalidatePlan();
                     }
                 }
-                EditorGUILayout.LabelField(caseSensitive
+                EditorGUILayout.LabelField(job.CaseSensitive
                     ? "Exact name matching, including case."
                     : "Literal name matching, ignoring case.", EditorStyles.miniLabel);
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("Sync Now")) SyncNow();
-                    using (new EditorGUI.DisabledScope(originals.Count == 0))
+                    if (GUILayout.Button("Sync Now")) job.SyncNow();
+                    using (new EditorGUI.DisabledScope(!job.HasOriginals))
                     {
-                        if (GUILayout.Button("Set All to Original")) RestoreOriginals();
+                        if (GUILayout.Button("Set All to Original")) job.RestoreOriginals();
                     }
                 }
             }
-            if (!string.IsNullOrEmpty(planError))
-                EditorGUILayout.HelpBox(planError, MessageType.Warning);
-            EditorGUILayout.HelpBox(result ?? "Assign meshes to begin.", MessageType.Info);
+            if (!string.IsNullOrEmpty(job.Problem))
+                EditorGUILayout.HelpBox(job.Problem, MessageType.Warning);
+            EditorGUILayout.HelpBox(job.Result ?? "Assign meshes to begin.", MessageType.Info);
             EditorGUILayout.LabelField(
                 "Original values are kept while this window remains open.", EditorStyles.miniLabel);
         }
 
-        private void DrawManualLinks(ChildEntry child)
+        // CanAssign, with its refusal shown as a notification in host.
+        private static bool Assign(BlendshapeSyncJob job, EditorWindow host, SkinnedMeshRenderer renderer, int childIndex)
         {
-            if (child.Links == null) child.Links = new List<ManualLink>();
-            EnsureLinkRow(child);
+            if (job.CanAssign(renderer, childIndex)) return true;
+            if (host != null && !string.IsNullOrEmpty(job.LastRefusal)) host.ShowNotification(new GUIContent(job.LastRefusal));
+            job.LastRefusal = null;
+            return false;
+        }
+
+        private static void DrawManualLinks(BlendshapeSyncJob job, BlendshapeSyncJob.ChildEntry child)
+        {
+            if (child.Links == null) child.Links = new List<BlendshapeNameMatch.ManualLink>();
+            BlendshapeSyncJob.EnsureLinkRow(child);
             int remove = -1;
             for (int i = 0; i < child.Links.Count; i++)
             {
-                ManualLink link = child.Links[i];
+                BlendshapeNameMatch.ManualLink link = child.Links[i];
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     using (new EditorGUILayout.VerticalScope())
                     {
                         EditorGUILayout.LabelField(new GUIContent("Source", "Name on the master."),
                             EditorStyles.miniLabel);
-                        link.Source = RiryToolGUI.Set(this, SettingsUndo, link.Source, EditorGUILayout.TextField(link.Source));
+                        link.Source = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Source, EditorGUILayout.TextField(link.Source));
                     }
                     using (new EditorGUILayout.VerticalScope())
                     {
                         EditorGUILayout.LabelField(new GUIContent("Destination", "Name on this child."),
                             EditorStyles.miniLabel);
-                        link.Destination = RiryToolGUI.Set(this, SettingsUndo, link.Destination, EditorGUILayout.TextField(link.Destination));
+                        link.Destination = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Destination, EditorGUILayout.TextField(link.Destination));
                     }
                     if (GUILayout.Button("X", GUILayout.Width(22))) remove = i;
                 }
             }
             if (remove >= 0)
             {
-                Undo.RecordObject(this, SettingsUndo);
+                Undo.RecordObject(job, BlendshapeSyncJob.SettingsUndo);
                 child.Links.RemoveAt(remove);
-                InvalidatePlan();
+                job.InvalidatePlan();
             }
-            EnsureLinkRow(child);
+            BlendshapeSyncJob.EnsureLinkRow(child);
         }
     }
 }
 
 // ============================================================================
 // GLOSSARY: Blendshape Sync window: drawing
-// BlendshapeSyncWindow is one partial class: UI/BlendshapeSync/BlendshapeSyncWindow(.UI).cs and BlendshapeSync/BlendshapeSyncWindow.*.cs, BlendshapeSyncJob.cs.
+// BlendshapeSyncWindow is a static drawing class: UI/BlendshapeSync/BlendshapeSyncWindow(.UI).cs.
 // ============================================================================
 //
 // BlendshapeSyncWindow (this part)
-//   Open()                     Opens the window (called from RiryToolsMenuBar).
-//   OnGUI()                    Master field, child rows, toggles, buttons and messages.
-//   DrawManualLinks(child)     Source/Destination rows for one child.
+//   Draw(job, host, scroll)    Job name, Master field, child rows, toggles, buttons and messages; edits are recorded on
+//                              the job for Undo.
+//   Assign(job, host, renderer, index)  BlendshapeSyncJob.CanAssign; a refusal becomes host's notification.
+//   DrawManualLinks(job, child) Source/Destination rows for one child.

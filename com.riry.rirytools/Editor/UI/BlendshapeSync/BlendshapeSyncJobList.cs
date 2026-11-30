@@ -12,11 +12,11 @@ namespace Riry.RiryTools.Editor
 
         internal static void Draw()
         {
-            List<BlendshapeSyncWindow> jobs = BlendshapeSyncJobs.All();
+            List<BlendshapeSyncJob> jobs = BlendshapeSyncJobs.All();
             if (jobs.Count == 0)
                 EditorGUILayout.HelpBox("No Blendshape Sync jobs. Add Job sets a master mesh and the meshes that follow it.",
                     MessageType.Info);
-            foreach (BlendshapeSyncWindow job in jobs)
+            foreach (BlendshapeSyncJob job in jobs)
             {
                 // Narrower than the row needs (a docked window can be any size): the name on one line
                 // and the buttons on the next, instead of cutting off Remove.
@@ -35,7 +35,7 @@ namespace Riry.RiryTools.Editor
                     bool auto = GUILayout.Toggle(job.Auto, new GUIContent("Auto", "Sync automatically."), GUILayout.Width(50f));
                     if (auto != job.Auto)
                     {
-                        Undo.RecordObject(job, BlendshapeSyncWindow.SettingsUndo);
+                        Undo.RecordObject(job, BlendshapeSyncJob.SettingsUndo);
                         job.Auto = auto;
                         BlendshapeSyncJobs.SaveAll();
                     }
@@ -57,7 +57,7 @@ namespace Riry.RiryTools.Editor
                 }
             }
             EditorGUILayout.Space(4f);
-            if (GUILayout.Button("Add Job", GUILayout.Height(24f))) BlendshapeSyncJobs.Add();
+            if (GUILayout.Button("Add Job", GUILayout.Height(24f))) BlendshapeSyncJobWindow.OpenNew();
         }
     }
 }

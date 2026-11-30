@@ -133,7 +133,7 @@ namespace Riry.RiryTools.Editor
         // =====================================================================
 
         [MenuItem(BlendshapeSyncHierarchy, false, 10)]
-        private static void BlendshapeSyncHierarchyItem() { BlendshapeSyncJobs.Add(SelectedRenderer()); }
+        private static void BlendshapeSyncHierarchyItem() { BlendshapeSyncJobWindow.OpenNew(SelectedRenderer()); }
 
         [MenuItem(BlendshapeSyncHierarchy, true)]
         private static bool BlendshapeSyncHierarchyValid() { return !StopAllToolScripts.Active && (SelectedRenderer() != null); }
@@ -235,7 +235,7 @@ namespace Riry.RiryTools.Editor
 //   Animator Tools/Extract Animations (2012)   -> ImportPresetExtractAnimationWindow.Open; only for a model with embedded animations
 //
 // HIERARCHY RIGHT-CLICK (GameObject/RiryTools/..., also in the GameObject menu)
-//   General Tools/Blendshape Sync (10)          -> BlendshapeSyncJobs.Add with the selected Skinned Mesh Renderer as the master
+//   General Tools/Blendshape Sync (10)          -> BlendshapeSyncJobWindow.OpenNew with the selected Skinned Mesh Renderer as the master
 //   General Tools/Constraint Tools/Train (11), Bezier (12), Insertable prop (13), Dual axis detector (14), Three axis detector (15)
 //                                                -> RiryToolsVRChatMenus.cs: that tab, filled from the selection
 //   General Tools/PopUp Tools/Avatar Migration Assistant (16) -> AvatarMigratorWindow.OpenPopup with the selection's avatar as Source

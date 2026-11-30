@@ -19,7 +19,7 @@
 4. **UI and feature logic.** Give UI and feature logic separate scripts and types. Put windows, panels, controls, dialogs, and progress displays in the owning assembly’s `UI/<ToolOrCategory>/` folder. Keep Main Menu and menu registration scripts directly under `UI/`, and put reusable controls in their own scripts under `UI/Components/`. UI scripts gather input, call feature operations, and present their results. Put feature state, operation validation, planning, execution, and persistence in the tool’s logic folder. Feature types must run without opening or depending on a UI type. Use inputs, results, and progress or cancellation callbacks where needed. A partial type follows the same rule across all its files.
 5. **Components.** Code reused by several tools, or by several subtools of one tool, goes in that assembly's `Components/` folder. Shared drawing code goes in `UI/Components/`.
 6. **One job per script.** Each script does one job, so no script becomes too large to maintain. Example: a tool that enumerates the avatar hierarchy into a searchable index, then applies changes based on a search of that index, has one script for the index and search, and another for applying the changes.
-7. **Names.** File names match the main type they hold. A class split over several files uses `Type.Role.cs` (`BlendshapeSyncWindow.UI.cs`). Every type and file carries its tool's code prefix (below). Exception: a type Unity stores by name in users' assets keeps its name (`IconGenerator`, a ScriptableObject saved as `.asset` files). Reserve `Window`, `Panel`, `Dialog`, `View`, and other UI names for types and files that implement UI. Name feature types for their job. For example, `BlendshapeSyncJob` runs the sync and `BlendshapeSyncWindow` displays and edits it.
+7. **Names.** File names match the main type they hold. A class split over several files uses `Type.Role.cs` (`BlendshapeSyncJob.Sync.cs`). Every type and file carries its tool's code prefix (below). Exception: a type Unity stores by name in users' assets keeps its name (`IconGenerator`, a ScriptableObject saved as `.asset` files). Reserve `Window`, `Panel`, `Dialog`, `View`, and other UI names for types and files that implement UI. Name feature types for their job. For example, `BlendshapeSyncJob` runs the sync and `BlendshapeSyncWindow` displays and edits it.
 8. **Moves.** Always move a file's `.meta` with it (`git mv` both) so its GUID is kept. New files get a `.meta` with a fresh GUID. The namespace is `Riry.RiryTools.Editor` in every folder and does not follow the folder.
 
 ### Tool names
@@ -59,7 +59,7 @@ Paths are relative to `com.riry.rirytools/Editor/`.
 - **Main Menu:** `UI/RiryToolsMainMenu.cs`. Hosts each tool's window in a tab. VRChat tools are handed to it by `VRChat/UI/RiryToolsVRChatMenus.cs`.
 - **Tools > RiryTools menu:** `UI/RiryToolsMenuBar.cs`; the VRChat entries are in `VRChat/UI/RiryToolsVRChatMenus.cs`.
 - **Right click menus (Hierarchy, Project):** `UI/RiryToolsRightClickMenu.cs`.
-- **Shared code:** `Components/` (logging, paths, project folder, asset folder creation, process arguments, fuzzy search, type lookup, hierarchy paths, avatar roots, serialized reference walks, scene object ids, blendshape names, referenced assets, Controller Cleaner's scan and clean (also used by GUID Tools), animator state-machine walks, Git runner and state, missing-SDK and missing-Git exceptions), `UI/Components/` (`RiryToolGUI`: shared drawing and Undo for window settings; `RiryToolUndoWindow`: the base of windows that refresh after Undo and Redo; `IRiryHostedTool`: tools hosted in a Main Menu tab; `PrefabReparentPrompt`: the Move in hierarchy? and Unpack prefabs? questions; `AssetCleanupResults`: Controller and Material Cleaner's scan buttons and result rows), `VRChat/Components/` (Constraint Tools' chains, sources, generated objects and logged status, shared by Train, Bezier and Insertable prop), `VRChat/UI/Components/` (`ConstraintChainSummary`: Train and Bezier's chain warning and bone list).
+- **Shared code:** `Components/` (logging, paths, project folder, asset folder creation, process arguments, fuzzy search, type lookup, hierarchy paths, avatar roots, serialized reference walks, scene object ids, blendshape names and name matching, referenced assets, Controller Cleaner's scan and clean (also used by GUID Tools), animator state-machine walks, Git runner and state, missing-SDK and missing-Git exceptions), `UI/Components/` (`RiryToolGUI`: shared drawing and Undo for window settings; `RiryToolUndoWindow`: the base of windows that refresh after Undo and Redo; `IRiryHostedTool`: tools hosted in a Main Menu tab; `PrefabReparentPrompt`: the Move in hierarchy? and Unpack prefabs? questions; `AssetCleanupResults`: Controller and Material Cleaner's scan buttons and result rows), `VRChat/Components/` (Constraint Tools' chains, sources, generated objects and logged status, shared by Train, Bezier and Insertable prop), `VRChat/UI/Components/` (`ConstraintChainSummary`: Train and Bezier's chain warning and bone list).
 - **A tool:** its logic folder and its `UI/<folder>/` window, per the table above.
 - **FTEmulator:** `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs` (lifecycle, one session), `FTEmulatorSession.cs` (the per-frame pipeline); its Gesture Manager output is `com.riry.ftemulator/Editor/FTEmulator/GestureManager/FTEmulatorGestureManager.cs`. Its data is JSON, found by folder GUID (`FTEmulatorCatalog`). Its windows are in `com.riry.ftemulator/Editor/UI/FTEmulator/`, its menu entry and Main Menu hosting in `com.riry.ftemulator/Editor/UI/FTEmulatorMenus.cs`.
 
@@ -107,15 +107,16 @@ com.riry.rirytools/
     │   ├── AvatarMigratorYaml.cs
     │   └── types.yml
     ├── BlendshapeSync/
+    │   ├── BlendshapeSyncJob.Checks.cs
+    │   ├── BlendshapeSyncJob.Plan.cs
+    │   ├── BlendshapeSyncJob.Sync.cs
     │   ├── BlendshapeSyncJob.cs
-    │   ├── BlendshapeSyncJobs.cs
-    │   ├── BlendshapeSyncWindow.Checks.cs
-    │   ├── BlendshapeSyncWindow.Plan.cs
-    │   └── BlendshapeSyncWindow.Sync.cs
+    │   └── BlendshapeSyncJobs.cs
     ├── Components/
     │   ├── AnimatorGraph.cs
     │   ├── AssetFolders.cs
     │   ├── AvatarRoot.cs
+    │   ├── BlendshapeNameMatch.cs
     │   ├── BlendshapeNames.cs
     │   ├── ControllerCleanerClean.cs
     │   ├── ControllerCleanerScan.cs

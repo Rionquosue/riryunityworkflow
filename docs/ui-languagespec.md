@@ -365,39 +365,49 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 24) |
-| `OnGUI` | Help boxes (2, lines 32-129), Field labels (1, line 39), Labels (1, line 60), Buttons (3, lines 80-123), Foldouts (1, line 82), Toggles (1, line 97), Tooltips (1, line 105) |
-| `DrawManualLinks` | Labels (2, lines 146-152) |
+| `Draw` | Help boxes (2, lines 19-115), Field labels (1, line 26), Labels (1, line 47), Buttons (3, lines 68-109), Foldouts (1, line 70), Toggles (1, line 85), Tooltips (1, line 92) |
+| `DrawManualLinks` | Labels (2, lines 141-147) |
 
 ### `UI/BlendshapeSync/BlendshapeSyncWindow.cs`
 
 | Method | Text |
 |---|---|
-| `IndexLink` | Text shown through a variable (1, line 100) |
-| `OnUndoRedo` | Text shown through a variable (1, line 161) |
-| `ShowAmbiguityDialog` | Dialogs (1, line 251) |
+| `AskCaseSensitive` | Dialogs (1, line 19) |
 
-### `BlendshapeSync/BlendshapeSyncWindow.Checks.cs`
+### `BlendshapeSync/BlendshapeSyncJob.cs`
+
+| Method | Text |
+|---|---|
+| `result` (field) | Text shown through a variable (1, line 84) |
+| `OnUndoRedo` | Text shown through a variable (1, line 142) |
+| `DisplayName` | Text shown through a variable (1, line 273: the default job name) |
+
+### `BlendshapeSync/BlendshapeSyncJob.Checks.cs`
 
 | Method | Text |
 |---|---|
 | `CanAssign` | Text shown through a variable (2, lines 22-26) |
-| `LoopError` | Text shown through a variable (1, line 57) |
-| `RendererError` | Text shown through a variable (5, lines 85-92) |
+| `LoopError` | Text shown through a variable (1, line 58) |
+| `RendererError` | Text shown through a variable (5, lines 86-93) |
 
-### `BlendshapeSync/BlendshapeSyncWindow.Plan.cs`
+### `BlendshapeSync/BlendshapeSyncJob.Plan.cs`
 
 | Method | Text |
 |---|---|
 | `BuildPlan` | Text shown through a variable (6, lines 45-95) |
-| `TryBuildLinks` | Text shown through a variable (5, lines 118-155) |
 
-### `BlendshapeSync/BlendshapeSyncWindow.Sync.cs`
+### `BlendshapeSync/BlendshapeSyncJob.Sync.cs`
 
 | Method | Text |
 |---|---|
 | `SyncNow` | Text shown through a variable (3, lines 39-83) |
-| `RestoreOriginals` | Text shown through a variable (2, lines 176-182) |
+| `RestoreOriginals` | Text shown through a variable (2, lines 175-181) |
+
+### `Components/BlendshapeNameMatch.cs`
+
+| Method | Text |
+|---|---|
+| `TryBuildLinks` | Text shown through a variable (5, lines 48-85) |
 
 ## Constraint Tools
 

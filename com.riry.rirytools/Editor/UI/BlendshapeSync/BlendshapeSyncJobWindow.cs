@@ -5,14 +5,15 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// The popup for one Blendshape Sync job (Add Job, Edit): it draws the job's own
-    /// Blendshape Sync window. Closing it keeps the job running (Editor/BlendshapeSync/BlendshapeSyncJobs.cs).
+    /// The popup for one Blendshape Sync job (Add Job, Edit): it draws the job (BlendshapeSyncWindow.Draw).
+    /// Closing it keeps the job running (Editor/BlendshapeSync/BlendshapeSyncJobs.cs).
     /// </summary>
     internal sealed class BlendshapeSyncJobWindow : EditorWindow
     {
-        [SerializeField] private BlendshapeSyncWindow job;
+        [SerializeField] private BlendshapeSyncJob job;
+        private Vector2 scroll;
 
-        internal static void Open(BlendshapeSyncWindow job)
+        internal static void Open(BlendshapeSyncJob job)
         {
             // One popup per job: Edit on an open job brings its popup forward.
             foreach (BlendshapeSyncJobWindow open in Resources.FindObjectsOfTypeAll<BlendshapeSyncJobWindow>())
@@ -28,6 +29,12 @@ namespace Riry.RiryTools.Editor
             window.ShowUtility();
         }
 
+        /// <summary>Add Job: a new job (with master as its master, when it can be one) in its popup.</summary>
+        internal static void OpenNew(SkinnedMeshRenderer master = null)
+        {
+            Open(BlendshapeSyncJobs.Create(master));
+        }
+
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
@@ -36,7 +43,7 @@ namespace Riry.RiryTools.Editor
                 Close();
                 return;
             }
-            RiryToolsMainMenu.Call(job, "OnGUI");
+            BlendshapeSyncWindow.Draw(job, this, ref scroll);
             if (GUI.changed) BlendshapeSyncJobs.SaveSoon();
         }
 
@@ -57,4 +64,4 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: Blendshape Sync job popup
 // ============================================================================
 //
-// BlendshapeSyncJobWindow (this file): the job popup (Add Job, Edit); draws the job's own window; closing keeps the job.
+// BlendshapeSyncJobWindow (this file): the job popup (Add Job: OpenNew; Edit: Open); draws the job; closing keeps the job.
