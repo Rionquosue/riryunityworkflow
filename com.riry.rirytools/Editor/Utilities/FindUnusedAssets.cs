@@ -124,7 +124,7 @@ namespace Riry.RiryTools.Editor
             var reached = new HashSet<AnimatorState>();
             var states = new List<AnimatorState>();
             foreach (AnimatorControllerLayer layer in controller.layers)
-                Reach(layer.stateMachine, true, reached, states, new HashSet<AnimatorStateMachine>());
+                Reach(layer.stateMachine, reached, states);
 
             var reachedClips = new HashSet<string>();
             var found = new Dictionary<string, List<AnimatorState>>();
@@ -147,25 +147,24 @@ namespace Riry.RiryTools.Editor
         }
 
         // A state is reached when it is a state machine's default or any transition leads to it.
-        private static void Reach(AnimatorStateMachine machine, bool root, HashSet<AnimatorState> reached, List<AnimatorState> states,
-            HashSet<AnimatorStateMachine> seen)
+        private static void Reach(AnimatorStateMachine root, HashSet<AnimatorState> reached, List<AnimatorState> states)
         {
-            if (machine == null || !seen.Add(machine)) return;
-            if (machine.defaultState != null) reached.Add(machine.defaultState);
-            Lead(machine.entryTransitions, reached);
-            // Unity only uses Any State transitions on a layer's own state machine.
-            if (root) Lead(machine.anyStateTransitions, reached);
-            foreach (ChildAnimatorState child in machine.states)
+            foreach (AnimatorStateMachine machine in AnimatorGraph.Machines(root))
             {
-                if (child.state == null) continue;
-                states.Add(child.state);
-                Lead(child.state.transitions, reached);
-            }
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines)
-            {
-                if (child.stateMachine == null) continue;
-                Lead(machine.GetStateMachineTransitions(child.stateMachine), reached);
-                Reach(child.stateMachine, false, reached, states, seen);
+                if (machine.defaultState != null) reached.Add(machine.defaultState);
+                Lead(machine.entryTransitions, reached);
+                // Unity only uses Any State transitions on a layer's own state machine.
+                if (machine == root) Lead(machine.anyStateTransitions, reached);
+                foreach (ChildAnimatorState child in machine.states)
+                {
+                    if (child.state == null) continue;
+                    states.Add(child.state);
+                    Lead(child.state.transitions, reached);
+                }
+                foreach (ChildAnimatorStateMachine child in machine.stateMachines)
+                {
+                    if (child.stateMachine != null) Lead(machine.GetStateMachineTransitions(child.stateMachine), reached);
+                }
             }
         }
 
@@ -234,7 +233,7 @@ namespace Riry.RiryTools.Editor
                     if (state == null) continue;
                     foreach (AnimatorControllerLayer layer in controller.layers)
                     {
-                        AnimatorStateMachine owner = Owner(layer.stateMachine, state);
+                        AnimatorStateMachine owner = AnimatorGraph.OwnerOf(layer.stateMachine, state);
                         if (owner == null) continue;
                         removed.Add(controller.name + ": " + state.name);
                         owner.RemoveState(state);
@@ -255,18 +254,6 @@ namespace Riry.RiryTools.Editor
         {
             return result.StatesToRemove.Where(entry => entry.Key != null && !result.Unused.Contains(AssetDatabase.GetAssetPath(entry.Key)))
                 .Sum(entry => entry.Value.Count(state => state != null));
-        }
-
-        private static AnimatorStateMachine Owner(AnimatorStateMachine machine, AnimatorState state)
-        {
-            if (machine == null) return null;
-            if (machine.states.Any(child => child.state == state)) return machine;
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines)
-            {
-                AnimatorStateMachine found = Owner(child.stateMachine, state);
-                if (found != null) return found;
-            }
-            return null;
         }
 
         /// <summary>Why a Move to path (relative to Assets/) can't be used, or null.</summary>
@@ -326,7 +313,7 @@ namespace Riry.RiryTools.Editor
 //   SelectedFolder()         The one selected Project folder, else null.
 //   Scan(folder, progress)   Reads every project asset's direct dependencies (AssetDatabase.GetDependencies) and lists the
 //                            folder's files nothing else references, or only the folder's controllers through unreached states.
-//   UnreachedClips / Reach / Lead / Clips / Collect   A controller's states nothing leads to (not a default, no transition
+//   UnreachedClips / Reach (AnimatorGraph) / Lead / Clips / Collect   A controller's states nothing leads to (not a default, no transition
 //                            target; Any State only on a layer's root) and the clips only they play, synced motions and
 //                            blend trees included.
 //   RemoveUnreachedStates(result)  Clears synced override motions, removes the states, then runs Controller Cleaner's clean

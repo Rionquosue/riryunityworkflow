@@ -254,15 +254,13 @@ namespace Riry.RiryTools.Editor
         }
 
         // Every state's motion and every blend tree child in the state machine, pointed at duplicated clips.
-        private void Relink(AnimatorStateMachine machine, Transform sourceRoot, Transform targetRoot, string controllerPath)
+        private void Relink(AnimatorStateMachine root, Transform sourceRoot, Transform targetRoot, string controllerPath)
         {
-            if (machine == null) return;
-            foreach (ChildAnimatorState child in machine.states)
+            foreach (AnimatorState state in AnimatorGraph.States(root))
             {
-                child.state.motion = RelinkMotion(child.state.motion, sourceRoot, targetRoot, controllerPath);
-                EditorUtility.SetDirty(child.state);
+                state.motion = RelinkMotion(state.motion, sourceRoot, targetRoot, controllerPath);
+                EditorUtility.SetDirty(state);
             }
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines) Relink(child.stateMachine, sourceRoot, targetRoot, controllerPath);
         }
 
         /// <summary>

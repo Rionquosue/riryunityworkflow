@@ -54,23 +54,25 @@ namespace Riry.RiryTools.Editor
             foreach (ChildAnimatorStateMachine child in machine.stateMachines) AddMachine(child.stateMachine, used, unused);
         }
 
-        private static void DropEmptyTransitions(AnimatorStateMachine machine)
+        private static void DropEmptyTransitions(AnimatorStateMachine root)
         {
-            machine.entryTransitions = machine.entryTransitions.Where(t => t != null).ToArray();
-            machine.anyStateTransitions = machine.anyStateTransitions.Where(t => t != null).ToArray();
-            foreach (ChildAnimatorState child in machine.states)
+            foreach (AnimatorStateMachine machine in AnimatorGraph.Machines(root))
             {
-                if (child.state == null) continue;
-                child.state.transitions = child.state.transitions.Where(t => t != null).ToArray();
-                EditorUtility.SetDirty(child.state);
+                machine.entryTransitions = machine.entryTransitions.Where(t => t != null).ToArray();
+                machine.anyStateTransitions = machine.anyStateTransitions.Where(t => t != null).ToArray();
+                foreach (ChildAnimatorState child in machine.states)
+                {
+                    if (child.state == null) continue;
+                    child.state.transitions = child.state.transitions.Where(t => t != null).ToArray();
+                    EditorUtility.SetDirty(child.state);
+                }
+                foreach (ChildAnimatorStateMachine child in machine.stateMachines)
+                {
+                    if (child.stateMachine == null) continue;
+                    machine.SetStateMachineTransitions(child.stateMachine, machine.GetStateMachineTransitions(child.stateMachine).Where(t => t != null).ToArray());
+                }
+                EditorUtility.SetDirty(machine);
             }
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines)
-            {
-                if (child.stateMachine == null) continue;
-                machine.SetStateMachineTransitions(child.stateMachine, machine.GetStateMachineTransitions(child.stateMachine).Where(t => t != null).ToArray());
-                DropEmptyTransitions(child.stateMachine);
-            }
-            EditorUtility.SetDirty(machine);
         }
     }
 }
