@@ -305,6 +305,7 @@ com.riry.rirytools/
     │   │   ├── MenuToolIconPreset.cs
     │   │   ├── MenuToolModel.cs
     │   │   ├── MenuToolPlan.cs
+    │   │   ├── MenuToolPlanChecks.cs
     │   │   ├── MenuToolPlanner.cs
     │   │   ├── MenuToolPreviewMenus.cs
     │   │   ├── MenuToolRichText.cs
