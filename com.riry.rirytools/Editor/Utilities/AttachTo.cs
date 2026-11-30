@@ -20,9 +20,8 @@ namespace Riry.RiryTools.Editor
 
     /// <summary>
     /// Attach To: snaps the selected objects to the global position of one of an avatar's
-    /// bones (rotation and scale are left alone), then asks "Move in hierarchy?"; Yes
-    /// reparents them to the bone, keeping their global position, rotation and scale.
-    /// A prefab is only unpacked after the Unpack prefabs? warning.
+    /// bones (rotation and scale are left alone) and can reparent them to the bone, keeping
+    /// their global position, rotation and scale. The questions are AttachToPrompts.
     /// </summary>
     internal static class AttachTo
     {
@@ -42,8 +41,6 @@ namespace Riry.RiryTools.Editor
         };
         // Bones added with Add bone, by HumanBodyBones name, comma separated.
         internal const string AddedBonesKey = "RiryTools.AttachTo.AddedBones";
-        // The most names a dialog lists before "and n more".
-        private const int DialogNames = 10;
 
         /// <summary>The common bones, then the ones added with Add bone.</summary>
         internal static List<HumanBodyBones> ListedBones()
@@ -87,66 +84,36 @@ namespace Riry.RiryTools.Editor
             return Selection.GetTransforms(SelectionMode.TopLevel).Where(each => each != null && !EditorUtility.IsPersistent(each)).ToList();
         }
 
-        /// <summary>
-        /// Snaps the objects to the bone's global position, asks Move in hierarchy?, and on Yes
-        /// reparents them to the bone. One Undo step. An object that is the bone or one of its
-        /// parents is left out.
-        /// </summary>
-        internal static void Attach(IList<Transform> objects, Transform bone, string boneLabel)
+        /// <summary>The objects that can attach to bone: not the bone itself or one of its parents.</summary>
+        internal static List<Transform> Targets(IList<Transform> objects, Transform bone)
         {
-            List<Transform> targets = objects.Where(each => each != null && !bone.IsChildOf(each)).ToList();
-            if (targets.Count == 0)
-            {
-                EditorUtility.DisplayDialog(UndoName, "An object can't be attached to itself or to a bone below it.", "OK");
-                return;
-            }
+            return objects.Where(each => each != null && !bone.IsChildOf(each)).ToList();
+        }
 
-            Undo.IncrementCurrentGroup();
-            int group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(UndoName + " " + boneLabel);
-
+        /// <summary>Moves the objects to the bone's global position (recorded for Undo; rotation and scale stay).</summary>
+        internal static void Snap(IEnumerable<Transform> targets, Transform bone)
+        {
             foreach (Transform target in targets)
             {
                 Undo.RecordObject(target, UndoName);
                 target.position = bone.position;
             }
+        }
 
-            bool move = EditorUtility.DisplayDialog("Move in hierarchy?",
-                "Move " + Names(targets.Select(each => each.name)) + " under " + bone.name + "?\n\n" +
-                "Their global position, rotation and scale stay the same; their local values change.",
-                "Yes", "No");
-            if (move)
+        /// <summary>
+        /// Reparents the objects to bone, keeping their global position, rotation and scale (Undo.SetTransformParent). Returns
+        /// those that are still inside a prefab instance and so were not moved.
+        /// </summary>
+        internal static List<Transform> Reparent(IEnumerable<Transform> targets, Transform bone)
+        {
+            var notMoved = new List<Transform>();
+            foreach (Transform target in targets)
             {
-                List<Transform> locked = targets.Where(NeedsUnpack).ToList();
-                if (locked.Count > 0)
-                {
-                    bool unpack = EditorUtility.DisplayDialog("Unpack prefabs?",
-                        "Moving these in the hierarchy unpacks the prefab they are part of:\n\n" +
-                        Names(locked.Select(each => each.name + " (in " + PrefabUtility.GetOutermostPrefabInstanceRoot(each.gameObject).name + ")")) +
-                        "\n\nSkip these leaves them snapped where they are.",
-                        "Unpack", "Skip these");
-                    if (unpack)
-                    {
-                        foreach (Transform target in locked) Unpack(target);
-                    }
-                    else
-                    {
-                        targets.RemoveAll(locked.Contains);
-                    }
-                }
-                foreach (Transform target in targets)
-                {
-                    // Undo.SetTransformParent keeps the global position, rotation and scale.
-                    if (target.parent == bone) continue;
-                    if (!NeedsUnpack(target)) Undo.SetTransformParent(target, bone, UndoName);
-                    else
-                        RiryLog.Warn(RiryLog.AttachTo, target.name + " was snapped to " + bone.name + " but not moved under it: its prefab " +
-                            "instance could not be unpacked (for example a variant's base in Prefab Mode).", target);
-                }
+                if (target.parent == bone) continue;
+                if (!NeedsUnpack(target)) Undo.SetTransformParent(target, bone, UndoName);
+                else notMoved.Add(target);
             }
-            Undo.CollapseUndoOperations(group);
-            RiryLog.Info(RiryLog.AttachTo, "Snapped " + Names(targets.Select(each => each.name)).Replace("\n", ", ") + " to " + bone.name +
-                (move ? " and moved them under it." : "."), bone);
+            return notMoved;
         }
 
         /// <summary>True when the object is inside a prefab instance and is not its outermost root, so it can't be reparented.</summary>
@@ -169,13 +136,6 @@ namespace Riry.RiryTools.Editor
                 PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.OutermostRoot, InteractionMode.UserAction);
             }
         }
-
-        private static string Names(IEnumerable<string> names)
-        {
-            List<string> all = names.ToList();
-            string shown = string.Join("\n", all.Take(DialogNames));
-            return all.Count > DialogNames ? shown + "\nand " + (all.Count - DialogNames) + " more" : shown;
-        }
     }
 }
 
@@ -193,8 +153,7 @@ namespace Riry.RiryTools.Editor
 //   RemoveBone / IsAdded    Forgets an added bone / true for a bone added with Add bone (never a common one).
 //   Label                   A bone's display name ("Left Upper Leg").
 //   Selected                The selected scene objects, top level only.
-//   Attach                  Snaps to the bone's global position, asks Move in hierarchy?; Yes reparents (keeping global
-//                           position, rotation and scale) after the Unpack prefabs? warning for objects inside a prefab
-//                           instance (Unpack or Skip these). Skips an object that is the bone or one of its parents.
+//   Targets                 The objects minus the bone and its parents.
+//   Snap / Reparent         To the bone's global position / under the bone keeping global values; Reparent returns those
+//                           still inside a prefab instance. The prompts are in UI/Utilities/AttachToPrompts.cs.
 //   NeedsUnpack / Unpack    Inside a prefab instance and not its outermost root / unpacks outermost roots until it is not.
-//   DialogNames             10: names a dialog lists before "and n more".

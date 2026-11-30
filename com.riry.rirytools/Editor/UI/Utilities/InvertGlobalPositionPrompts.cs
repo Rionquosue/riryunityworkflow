@@ -32,20 +32,11 @@ namespace Riry.RiryTools.Editor
                 Transform bone = InvertGlobalPosition.MirroredBone(target);
                 if (bone != null && target.parent != bone && !bone.IsChildOf(target)) reparent.Add(new KeyValuePair<Transform, Transform>(target, bone));
             }
-            if (reparent.Count > 0 && EditorUtility.DisplayDialog("Move in hierarchy?",
-                    "Move these under the bone on the other side?\n\n" + string.Join("\n", reparent.Select(p => p.Key.name + " → " + p.Value.name)) +
-                    "\n\nTheir global position, rotation and scale stay the same; their local values change.", "Yes", "No"))
+            var targets = reparent.Select(p => p.Key).ToList();
+            if (reparent.Count > 0 && PrefabReparentPrompt.Ask("Move these under the bone on the other side?\n\n" +
+                    string.Join("\n", reparent.Select(p => p.Key.name + " → " + p.Value.name)), targets, "mirrored", names => string.Join("\n", names)))
             {
-                List<Transform> locked = reparent.Select(p => p.Key).Where(AttachTo.NeedsUnpack).ToList();
-                if (locked.Count > 0)
-                {
-                    bool unpack = EditorUtility.DisplayDialog("Unpack prefabs?",
-                        "Moving these in the hierarchy unpacks the prefab they are part of:\n\n" +
-                        string.Join("\n", locked.Select(t => t.name + " (in " + PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject).name + ")")) +
-                        "\n\nSkip these leaves them mirrored where they are.", "Unpack", "Skip these");
-                    if (unpack) foreach (Transform target in locked) AttachTo.Unpack(target);
-                    else reparent.RemoveAll(p => locked.Contains(p.Key));
-                }
+                reparent.RemoveAll(p => !targets.Contains(p.Key));
                 foreach (KeyValuePair<Transform, Transform> pair in reparent)
                 {
                     if (!InvertGlobalPosition.MoveUnder(pair.Key, pair.Value))

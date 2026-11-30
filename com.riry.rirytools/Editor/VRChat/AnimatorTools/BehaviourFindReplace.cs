@@ -97,7 +97,7 @@ namespace Riry.RiryTools.Editor
                 for (int i = 0; i < layers.Length; i++)
                 {
                     if (layers[i].stateMachine == null) continue;
-                    Walk(layers[i].stateMachine, new List<AnimatorStateMachine> { layers[i].stateMachine }, (owner, machines, behaviour) =>
+                    Walk(layers[i].stateMachine, (owner, machines, behaviour) =>
                     {
                         if (behaviour == null) return;
                         var serialized = new SerializedObject(behaviour);
@@ -119,7 +119,7 @@ namespace Riry.RiryTools.Editor
                                 Search = text, Match = match
                             });
                         }
-                    }, new HashSet<AnimatorStateMachine>());
+                    });
                 }
             }
             return found;
@@ -168,18 +168,18 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        private static void Walk(AnimatorStateMachine machine, List<AnimatorStateMachine> machines, Action<Object, List<AnimatorStateMachine>, StateMachineBehaviour> visit,
-            HashSet<AnimatorStateMachine> seen)
+        // Each behaviour under root: a machine's own, then its states', then its sub-state machines' (AnimatorGraph order).
+        private static void Walk(AnimatorStateMachine root, Action<Object, List<AnimatorStateMachine>, StateMachineBehaviour> visit)
         {
-            if (machine == null || !seen.Add(machine)) return;
-            foreach (StateMachineBehaviour behaviour in machine.behaviours) visit(machine, machines, behaviour);
-            foreach (ChildAnimatorState child in machine.states)
+            AnimatorGraph.Walk(root, (machine, machines) =>
             {
-                if (child.state == null) continue;
-                foreach (StateMachineBehaviour behaviour in child.state.behaviours) visit(child.state, machines, behaviour);
-            }
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines)
-                Walk(child.stateMachine, new List<AnimatorStateMachine>(machines) { child.stateMachine }, visit, seen);
+                foreach (StateMachineBehaviour behaviour in machine.behaviours) visit(machine, machines, behaviour);
+                foreach (ChildAnimatorState child in machine.states)
+                {
+                    if (child.state == null) continue;
+                    foreach (StateMachineBehaviour behaviour in child.state.behaviours) visit(child.state, machines, behaviour);
+                }
+            });
         }
 
         /// <summary>Every behaviour of a controller, in a fixed order (layers, then each state machine's own, its states', its children).</summary>
@@ -191,9 +191,8 @@ namespace Riry.RiryTools.Editor
             {
                 if (layers[i].stateMachine == null) continue;
                 int layer = i;
-                Walk(layers[i].stateMachine, new List<AnimatorStateMachine> { layers[i].stateMachine },
-                    (owner, machines, behaviour) => places.Add(new Place { Layer = layer, Owner = owner, Machines = machines, Behaviour = behaviour }),
-                    new HashSet<AnimatorStateMachine>());
+                Walk(layers[i].stateMachine,
+                    (owner, machines, behaviour) => places.Add(new Place { Layer = layer, Owner = owner, Machines = machines, Behaviour = behaviour }));
             }
             return places;
         }

@@ -37,7 +37,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `RiryToolsMainMenu` | Tabs and toolbars (4, lines 26-33) |
+| `RiryToolsMainMenu` | Tabs and toolbars (4, lines 26-32) |
 | `Open` | Window titles (1, line 87) |
 | `OnGUI` | Buttons (1, line 131) |
 | `DrawTab` | Toggles (3, lines 158-231), Help boxes (5, lines 160-207), Buttons (12, lines 201-225: PopUp Tools' labels passed to `PopUpButton`) |
@@ -51,7 +51,6 @@ settings keys, file contents and other strings the user never sees as UI.
 | `VrcSdkMissing` | Dialogs (1, line 283) |
 | `FTEmulatorUnavailable` | Text shown through a variable (1, line 325) |
 | `FTEmulatorToolsItem` | Dialogs (1, line 335) |
-| `FTEmulatorToolsItem` | Dialogs (1, line 330) |
 
 ### `UI/RiryToolsRightClickMenu.cs`
 
@@ -87,7 +86,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawPreview` | Labels (1, line 196) |
 | `DrawAnimations` | Buttons (1, line 251) |
 | `DrawWhitelist` | Buttons (1, line 267) |
-| `Clean` | Dialogs (2, lines 347-360) |
+| `Clean` | Dialogs (2, lines 337-350) |
 
 ### `AnimatorTools/CleanAnimationKeys.cs`
 
@@ -100,13 +99,20 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Animator Tools: Controller Cleaner
 
+### `UI/Components/AssetCleanupResults.cs` (shared with Material Cleaner)
+
+| Method | Text |
+|---|---|
+| `Sources` | Buttons (1, line 26: Scan) |
+| `Results` | Buttons (2, lines 49-66: Clean all, Clean), Labels (1, line 63: "Clean" or "n unused") |
+
 ### `UI/AnimatorTools/ControllerCleanerWindow.cs`
 
 | Method | Text |
 |---|---|
 | `ControllerCleanerWindow` | Text shown through a variable (1, line 16) |
-| `OnGUI` | Field labels (1, line 36), Buttons (5, lines 39-67), Labels (2, lines 51-64) |
-| `Clean` | Dialogs (1, line 87) |
+| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 48-54) |
+| `Clean` | Dialogs (1, line 70) |
 
 ## Animator Tools: Find and Replace
 
@@ -140,7 +146,15 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Extract` | Dialogs (1, line 389) |
+| `Extract` | Dialogs (1, line 381) |
+
+## Prefab reparent prompt (Attach To and Invert Global Position)
+
+### `UI/Components/PrefabReparentPrompt.cs`
+
+| Method | Text |
+|---|---|
+| `Ask` | Dialogs (2, lines 22-30: "Move in hierarchy?" and "Unpack prefabs?") |
 
 ## Attach To
 
@@ -150,11 +164,11 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OnGUI` | Field labels (2, lines 43-98), Help boxes (3, lines 49-65), Buttons (1, line 85) |
 
-### `Utilities/AttachTo.cs`
+### `UI/Utilities/AttachToPrompts.cs`
 
 | Method | Text |
 |---|---|
-| `Attach` | Dialogs (3, lines 100-123) |
+| `Attach` | Dialogs (1, line 23), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 32) |
 
 ## Find scripts that reference this
 
@@ -171,13 +185,38 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Title` | Text shown through a variable (1, line 14: the menu entry and the popup's title) |
 
+## Find Unused Assets
+
+### `UI/Utilities/FindUnusedAssetsWindow.cs`
+
+| Method | Text |
+|---|---|
+| `Open` | Window titles (1, line 32, `FindUnusedAssets.Title`) |
+| `OnGUI` | Labels (2, lines 46-51), Links (1, lines 54-58: each asset, with a tooltip), Field labels (1, line 71), Tooltips (1, lines 71-72), Help boxes (1, line 74), Buttons (3, lines 77-84) |
+| `MoveAll` | Dialogs (1, lines 92-95) |
+| `DeleteAll` | Dialogs (1, lines 103-106) |
+| `Report` | Console lines (2, lines 117-120), Dialogs (1, line 121) |
+
+### `Utilities/FindUnusedAssets.cs`
+
+| Method | Text |
+|---|---|
+| `Title` | Text shown through a variable (1, line 13: the menu entry and the popup's title) |
+| `DefaultTarget` | Text shown through a variable (1, line 16: the Move to field's starting value) |
+
+### `Utilities/FindUnusedAssetsApply.cs`
+
+| Method | Text |
+|---|---|
+| `TargetError` | Text shown through a variable (3, lines 77-81: the Move to warning) |
+
 ## Invert Global Position
 
 ### `UI/Utilities/InvertGlobalPositionPrompts.cs`
 
 | Method | Text |
 |---|---|
-| `Run` | Dialogs (3, lines 24-42) |
+| `Run` | Dialogs (1, line 24), Dialog text passed to `PrefabReparentPrompt.Ask` (1, lines 36-37) |
 
 ### `Utilities/InvertGlobalPosition.cs`
 
@@ -248,6 +287,12 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Avatar Migration Assistant
 
+### `UI/AvatarMigrator/AvatarMigratorFolderPrompt.cs`
+
+| Method | Text |
+|---|---|
+| `Choose` | Dialogs (1, line 31) |
+
 ### `UI/AvatarMigrator/AvatarMigratorMatchWindow.cs`
 
 | Method | Text |
@@ -281,12 +326,14 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `AvatarMigratorWindow` | Text shown through a variable (2, lines 25-28) |
-| `OnGUI` | Buttons (2, lines 139-140) |
-| `DrawMatching` | Foldouts (1, line 150), Field labels (1, line 153), Toggles (1, line 156) |
-| `DrawCopy` | Foldouts (1, line 164), Labels (1, line 167) |
-| `DrawType` | Toggles (19, lines 227-260), Field labels (1, line 230) |
-| `DrawIgnore` | Foldouts (1, line 269), Notifications (1, line 279), Toggles (1, line 290) |
-| `DrawAnimations` | Foldouts (1, line 297), Labels (2, lines 302-318), Buttons (2, lines 304-331), Toggles (1, line 322) |
+| `OnGUI` | Buttons (2, lines 150-151) |
+| `DrawMatching` | Foldouts (1, line 161), Field labels (1, line 164), Toggles (1, line 167) |
+| `DrawCopy` | Foldouts (1, line 175), Labels (1, line 178) |
+| `DrawType` | Toggles (19, lines 238-271), Field labels (1, line 241) |
+| `DrawIgnore` | Foldouts (1, line 280), Notifications (1, line 290), Toggles (1, line 301) |
+| `DrawAnimations` | Foldouts (1, line 308), Labels (2, lines 313-329), Buttons (2, lines 315-342), Toggles (1, line 333) |
+| `Problem` | Text shown through a variable (2, lines 365-367) |
+| `ShowStep` | Progress bars (1, line 486: each run step's name) |
 
 ### `AvatarMigrator/AvatarMigratorCopyRun.UpgradeConstraints.cs`
 
@@ -300,12 +347,6 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `CopyTemplateIfMissing` | Text shown through a variable (1, line 155) |
 
-### `AvatarMigrator/AvatarMigratorMigratedFolder.cs`
-
-| Method | Text |
-|---|---|
-| `Choose` | Dialogs (1, line 37) |
-
 ## Blendshape Sync
 
 ### `UI/BlendshapeSync/BlendshapeSyncJobList.cs`
@@ -318,64 +359,97 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 26) |
+| `Open` | Window titles (1, line 27) |
 
 ### `UI/BlendshapeSync/BlendshapeSyncWindow.UI.cs`
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 16) |
-| `OnGUI` | Help boxes (2, lines 24-121), Field labels (1, line 31), Labels (1, line 52), Buttons (3, lines 72-115), Foldouts (1, line 74), Toggles (1, line 89), Tooltips (1, line 97) |
-| `DrawManualLinks` | Labels (2, lines 138-144) |
+| `Draw` | Help boxes (2, lines 19-115), Field labels (1, line 26), Labels (1, line 47), Buttons (3, lines 68-109), Foldouts (1, line 70), Toggles (1, line 85), Tooltips (1, line 92) |
+| `DrawManualLinks` | Labels (2, lines 141-147) |
 
 ### `UI/BlendshapeSync/BlendshapeSyncWindow.cs`
 
 | Method | Text |
 |---|---|
-| `IndexLink` | Text shown through a variable (1, line 100) |
-| `OnUndoRedo` | Text shown through a variable (1, line 161) |
-| `ShowAmbiguityDialog` | Dialogs (1, line 251) |
+| `AskCaseSensitive` | Dialogs (1, line 19) |
 
-### `BlendshapeSync/BlendshapeSyncWindow.Checks.cs`
+### `BlendshapeSync/BlendshapeSyncJob.cs`
+
+| Method | Text |
+|---|---|
+| `result` (field) | Text shown through a variable (1, line 84) |
+| `OnUndoRedo` | Text shown through a variable (1, line 142) |
+| `DisplayName` | Text shown through a variable (1, line 273: the default job name) |
+
+### `BlendshapeSync/BlendshapeSyncJob.Checks.cs`
 
 | Method | Text |
 |---|---|
 | `CanAssign` | Text shown through a variable (2, lines 22-26) |
-| `LoopError` | Text shown through a variable (1, line 57) |
-| `RendererError` | Text shown through a variable (5, lines 85-92) |
+| `LoopError` | Text shown through a variable (1, line 58) |
+| `RendererError` | Text shown through a variable (5, lines 86-93) |
 
-### `BlendshapeSync/BlendshapeSyncWindow.Plan.cs`
+### `BlendshapeSync/BlendshapeSyncJob.Plan.cs`
 
 | Method | Text |
 |---|---|
 | `BuildPlan` | Text shown through a variable (6, lines 45-95) |
-| `TryBuildLinks` | Text shown through a variable (5, lines 118-155) |
 
-### `BlendshapeSync/BlendshapeSyncWindow.Sync.cs`
+### `BlendshapeSync/BlendshapeSyncJob.Sync.cs`
 
 | Method | Text |
 |---|---|
 | `SyncNow` | Text shown through a variable (3, lines 39-83) |
-| `RestoreOriginals` | Text shown through a variable (2, lines 176-182) |
+| `RestoreOriginals` | Text shown through a variable (2, lines 175-181) |
+
+### `Components/BlendshapeNameMatch.cs`
+
+| Method | Text |
+|---|---|
+| `TryBuildLinks` | Text shown through a variable (5, lines 48-85) |
 
 ## Constraint Tools
+
+### `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainApply.cs`
+
+| Method | Text |
+|---|---|
+| `GenerationError` | Text shown through a variable (2, lines 23-25) |
+| `GenerateChain` | Text shown through a variable (2, lines 35-41) |
+| `ConstraintsToReplace` | Text shown through a variable (2, lines 66-79) |
+| `SetUpConstraints` | Text shown through a variable (1, line 133) |
+| `ClipError` | Text shown through a variable (1, line 165) |
+
+### `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs`
+
+| Method | Text |
+|---|---|
+| `ChainError` | Text shown through a variable (4, lines 46-53) |
+| `Generate` | Text shown through a variable (2, lines 101-209) |
+| `PlanRemove` | Text shown through a variable (2, lines 395-421) |
+| `Remove` | Text shown through a variable (1, line 442) |
+
+### `VRChat/UI/Components/ConstraintChainSummary.cs`
+
+| Method | Text |
+|---|---|
+| `Draw` | Labels (1, line 26) |
 
 ### `VRChat/UI/ConstraintTools/ConstraintBezierWindow.UI.cs`
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Help boxes (1, line 23) |
-| `DrawChain` | Labels (2, lines 42-60), Tooltips (2, lines 44-46) |
-| `DrawOptions` | Labels (1, line 65), Tooltips (5, lines 67-82) |
-| `DrawRig` | Labels (3, lines 88-105), Buttons (2, lines 113-117) |
+| `OnGUI` | Help boxes (1, line 22) |
+| `DrawChain` | Labels (1, line 41), Tooltips (2, lines 43-45) |
+| `DrawOptions` | Labels (1, line 52), Tooltips (5, lines 54-69) |
+| `DrawRig` | Labels (3, lines 75-92), Buttons (2, lines 100-104) |
 
 ### `VRChat/UI/ConstraintTools/ConstraintBezierWindow.cs`
 
 | Method | Text |
 |---|---|
-| `ChainError` | Text shown through a variable (4, lines 74-81) |
-| `Generate` | Text shown through a variable (2, lines 128-240) |
-| `RemoveRig` | Text shown through a variable (3, lines 407-461), Dialogs (1, line 441) |
+| `RemoveRig` | Dialogs (1, line 89), Text shown through a variable (1, line 93) |
 
 ### `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`
 
@@ -387,26 +461,23 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Help boxes (1, line 25) |
-| `DrawRealChain` | Labels (2, lines 46-69), Field labels (2, lines 47-48), Tooltips (1, line 52) |
-| `DrawTargets` | Labels (1, line 74), Field labels (1, line 75), Tooltips (3, lines 84-97), Buttons (1, line 124) |
-| `DrawChainRow` | Buttons (1, line 138) |
-| `DrawTiming` | Labels (1, line 148), Tooltips (2, lines 152-160), Buttons (1, line 154) |
-| `DrawPrefabSave` | Help boxes (2, lines 201-206), Buttons (2, lines 203-209) |
-| `DrawOutput` | Labels (1, line 214), Tooltips (1, line 216), Buttons (2, lines 220-221) |
+| `OnGUI` | Help boxes (1, line 24) |
+| `DrawRealChain` | Labels (1, line 45), Field labels (2, lines 46-47), Tooltips (1, line 51) |
+| `DrawTargets` | Labels (1, line 61), Field labels (1, line 62), Tooltips (3, lines 71-84), Buttons (1, line 111) |
+| `DrawChainRow` | Buttons (1, line 125) |
+| `DrawTiming` | Labels (1, line 135), Tooltips (2, lines 139-147), Buttons (1, line 141) |
+| `DrawPrefabSave` | Help boxes (2, lines 188-193), Buttons (2, lines 190-196) |
+| `DrawOutput` | Labels (1, line 201), Tooltips (1, line 203), Buttons (2, lines 207-208) |
 
 ### `VRChat/UI/ConstraintTools/ConstraintTrainWindow.cs`
 
 | Method | Text |
 |---|---|
-| `StartModes` | Popup options (3, line 49) |
-| `SaveToPrefab` | Text shown through a variable (4, lines 132-160), Dialogs (2, lines 135-149) |
-| `GenerationError` | Text shown through a variable (2, lines 182-184) |
-| `Generate` | Text shown through a variable (2, lines 193-199) |
-| `GenerateMissing` | Text shown through a variable (1, line 218) |
-| `TryGather` | Text shown through a variable (4, lines 235-292) |
-| `SetUpConstraints` | Dialogs (1, line 368), Text shown through a variable (1, line 416) |
-| `IsInImmutablePackage` | Text shown through a variable (2, lines 451-463), Dialogs (1, line 454) |
+| `SaveToPrefab` | Text shown through a variable (4, lines 115-143), Dialogs (2, lines 118-132) |
+| `GenerateMissing` | Text shown through a variable (1, line 176) |
+| `TryGather` | Text shown through a variable (4, lines 193-250) |
+| `SetUpConstraints` | Dialogs (1, line 304) |
+| `BuildAnimation` | Dialogs (1, line 338), Text shown through a variable (1, line 343) |
 
 ### `VRChat/UI/ConstraintTools/InsertablePropWindow.UI.cs`
 
@@ -423,11 +494,11 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `GenerateError` | Text shown through a variable (9, lines 114-127) |
-| `Generate` | Text shown through a variable (4, lines 143-175), Dialogs (1, line 149) |
-| `RemovePair` | Text shown through a variable (2, lines 188-208), Dialogs (1, line 194) |
-| `NewController` | Text shown through a variable (1, line 229) |
-| `NewParameters` | Text shown through a variable (1, line 242) |
+| `GenerateError` | Text shown through a variable (9, lines 93-106) |
+| `Generate` | Text shown through a variable (4, lines 122-154), Dialogs (1, line 128) |
+| `RemovePair` | Text shown through a variable (2, lines 167-187), Dialogs (1, line 173) |
+| `NewController` | Text shown through a variable (1, line 208) |
+| `NewParameters` | Text shown through a variable (1, line 221) |
 
 ### `VRChat/Components/ConstraintToolChains.cs`
 
@@ -446,7 +517,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Validate` | Text shown through a variable (5, lines 86-97) |
+| `Validate` | Text shown through a variable (5, lines 88-99) |
 
 ### `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainPrefabs.cs`
 
@@ -476,6 +547,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## FTEmulator
 
+### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorRecordingReader.cs`
+
+| Method | Text |
+|---|---|
+| `FullPath` | Text shown through a variable (2, lines 28-30) |
+| `ExtractAttachment` | Text shown through a variable (3, lines 91-98) |
+| `ReadJsonl` | Text shown through a variable (8, lines 117-164) |
+
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs`
 
 | Method | Text |
@@ -502,7 +581,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawControls` | Buttons (4, lines 243-278), Help boxes (1, line 260), Toggles (2, lines 266-270) |
 | `DrawOsc` | Labels (6, lines 285-298), Field labels (1, line 287), Toggles (1, line 289), Text shown through a variable (1, line 299), Buttons (2, lines 305-310) |
 | `DrawRecording` | Labels (5, lines 319-381), Field labels (2, lines 322-334), Buttons (5, lines 325-362), Dialogs (1, line 328), Toggles (3, lines 364-378) |
-| `DrawManual` | Labels (2, lines 408-415), Toggles (1, line 409) |
+| `DrawManual` | Labels (2, lines 402-409), Toggles (1, line 403) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs`
 
@@ -516,23 +595,23 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DriverText` | Text shown through a variable (4, lines 185-189) |
 | `FindManagerFor` | Text shown through a variable (4, lines 228-243) |
 | `StartChosen` | Text shown through a variable (3, lines 252-263) |
-| `AutoplayUpdate` | Text shown through a variable (2, lines 283-295) |
-| `Start` | Text shown through a variable (2, lines 308-316) |
-| `Shutdown` | Text shown through a variable (1, line 390) |
-| `Tick` | Text shown through a variable (2, lines 466-471) |
+| `AutoplayUpdate` | Text shown through a variable (2, lines 283-288) |
+| `Start` | Text shown through a variable (3, lines 301-315) |
+| `Shutdown` | Text shown through a variable (3, lines 383-396) |
+| `Tick` | Text shown through a variable (3, lines 459-464) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorCatalog.cs`
 
 | Method | Text |
 |---|---|
-| `LoadFromPackage` | Text shown through a variable (1, line 159) |
-| `Parse` | Text shown through a variable (4, lines 190-222) |
-| `Root` | Text shown through a variable (1, line 246) |
-| `Id` | Text shown through a variable (1, line 253) |
-| `Evidence` | Text shown through a variable (1, line 260) |
-| `ReadSchema` | Text shown through a variable (4, lines 280-291) |
-| `ReadHardware` | Text shown through a variable (10, lines 339-407) |
-| `ReadAvatar` | Text shown through a variable (10, lines 397-462) |
+| `LoadFromPackage` | Text shown through a variable (1, line 182) |
+| `Parse` | Text shown through a variable (3, lines 198-218) |
+| `Root` | Text shown through a variable (1, line 247) |
+| `Id` | Text shown through a variable (1, line 254) |
+| `Evidence` | Text shown through a variable (1, line 261) |
+| `ReadSchema` | Text shown through a variable (4, lines 281-292) |
+| `ReadHardware` | Text shown through a variable (10, lines 317-385) |
+| `ReadAvatar` | Text shown through a variable (10, lines 420-485) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorExpression.cs`
 
@@ -581,12 +660,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Status` | Text shown through a variable (3, lines 68-70) |
-| `Load` | Text shown through a variable (2, lines 77-79) |
-| `ExtractAttachment` | Text shown through a variable (7, lines 186-210) |
-| `Quote` | Text shown through a variable (1, line 217) |
-| `Check` | Text shown through a variable (7, lines 230-254) |
-| `Read` | Text shown through a variable (14, lines 292-339) |
+| `Status` | Text shown through a variable (3, lines 67-69) |
+| `Check` | Text shown through a variable (3, lines 186-198) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorSession.cs`
 
@@ -604,7 +679,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Bind` | Text shown through a variable (2, lines 48-49) |
+| `Bind` | Text shown through a variable (2, lines 54-55) |
 
 ## GUID Tools
 
@@ -640,13 +715,15 @@ settings keys, file contents and other strings the user never sees as UI.
 | `GuidToolClearReferenceCache` | Text shown through a variable (1, line 13) |
 | `Run` | Dialogs (4, lines 27-58) |
 
-### `UI/GuidTools/GuidToolRegenerate.Prompts.cs`
+### `UI/GuidTools/GuidToolRegeneratePrompts.cs`
 
 | Method | Text |
 |---|---|
-| `RegenerateSelectedGuids` | Dialogs (5, lines 42-103), Text shown through a variable (1, line 120), Progress bars (1, line 139) |
-| `ReconcileAfterRefresh` | Dialogs (1, line 211) |
-| `ConfirmUnusualFiles` | Dialogs (1, line 252) |
+| `Progress` | Progress bars (1, line 25) |
+| `RegenerateGuids` | Dialogs (5, lines 55-116), Text shown through a variable (1, line 133) |
+| `ApplyPatches` | Progress bars (2, lines 150-156) |
+| `ReconcileAfterRefresh` | Dialogs (1, line 228) |
+| `ConfirmUnusualFiles` | Dialogs (1, line 269) |
 
 ### `UI/GuidTools/GuidToolsWindow.cs`
 
@@ -681,30 +758,23 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `PromptOnOpen` | Dialogs (1, line 98) |
-| `Prompt` | Dialogs (1, line 119) |
+| `PromptOnOpen` | Dialogs (1, line 104) |
+| `Prompt` | Dialogs (1, line 125) |
 
 ### `GuidTools/GuidToolReferenceRepair.cs`
 
 | Method | Text |
 |---|---|
 | `DepthOf` | Text shown through a variable (1, line 139) |
-| `Scan` | Progress bars (1, line 196) |
-| `Restore` | Text shown through a variable (1, line 668) |
-| `FindInHistory` | Progress bars (1, line 952) |
+| `Scan` | Progress bars (1, line 202) |
+| `Restore` | Text shown through a variable (1, line 673) |
+| `FindInHistory` | Progress bars (1, line 963) |
 
 ### `GuidTools/GuidToolRegenerate.Patch.cs`
 
 | Method | Text |
 |---|---|
-| `ApplyPatches` | Progress bars (1, line 130) |
-| `EnsureWritable` | Text shown through a variable (1, line 279) |
-
-### `GuidTools/GuidToolRegenerate.Scan.cs`
-
-| Method | Text |
-|---|---|
-| `CachedOffsetsStillMatch` | Progress bars (1, line 143) |
+| `EnsureWritable` | Text shown through a variable (1, line 276) |
 
 ### `GuidTools/GuidToolRegenerate.cs`
 
@@ -789,6 +859,13 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Import Presets
 
+### `UI/ImportPresets/ImportPresetExportProgress.cs`
+
+| Method | Text |
+|---|---|
+| `Title` | Text shown through a variable (1, line 8) |
+| `Show` | Progress bars (1, line 13: "Blender is exporting <file>..." from ImportPresetBetterFBX) |
+
 ### `UI/ImportPresets/ImportPresetDragOverlay.cs`
 
 | Method | Text |
@@ -809,16 +886,16 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `LoadConfigurations` | Text shown through a variable (1, line 59) |
-| `Apply` | Text shown through a variable (2, lines 143-146) |
+| `Apply` | Text shown through a variable (2, lines 132-135) |
 
 ### `UI/ImportPresets/ImportPresetQuickWindow.cs`
 
 | Method | Text |
 |---|---|
 | `Open` | Window titles (1, line 42) |
-| `OnGUI` | Toggles (1, line 96), Buttons (2, lines 112-115) |
-| `DrawGroup` | Foldouts (1, line 135), Labels (1, line 139) |
-| `Apply` | Dialogs (1, line 183) |
+| `OnGUI` | Toggles (1, line 89), Buttons (2, lines 105-108) |
+| `DrawGroup` | Foldouts (1, line 128), Labels (1, line 132) |
+| `Apply` | Dialogs (1, line 176) |
 
 ### `UI/ImportPresets/ImportPresetSaveWindow.UI.cs`
 
@@ -839,7 +916,6 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OptionsError` | Text shown through a variable (1, line 92) |
 | `Export` | Text shown through a variable (3, lines 191-243) |
-| `Run` | Progress bars (1, line 269) |
 
 ### `ImportPresets/ImportPresetFolderRules.cs`
 
@@ -866,7 +942,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Field labels (1, line 40), Buttons (5, lines 43-73), Labels (2, lines 55-70) |
+| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 40-50), Help boxes (1, lines 55-56), Buttons (1, line 57), Tooltips (1, line 57) |
+| `CleanBroken` | Console lines (1, lines 68-69) |
 
 ### `Utilities/MaterialCleaner.cs`
 
@@ -875,6 +952,14 @@ settings keys, file contents and other strings the user never sees as UI.
 | `MaterialCleaner` | Text shown through a variable (1, line 15) |
 
 ## Menu Tools
+
+### `VRChat/UI/MenuTool/MenuToolChangeOrderWindow.cs`
+
+| Method | Text |
+|---|---|
+| `Title` / `DestructiveTitle` | Text shown through a variable (2, lines 16-17: the popup titles and the radial entries) |
+| `OnGUI` | Labels (1, line 51), Help boxes (1, line 53), Buttons (2, lines 64-67) |
+| `MakeList` | Labels (4, lines 88-104: "Page n", slot numbers, each control's name with its source as tooltip, the greyed "Next (made by VRCFury)") |
 
 ### `VRChat/UI/MenuTool/MenuToolAddMenuDialog.cs`
 
@@ -887,33 +972,33 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `MenuToolWindow` | Text shown through a variable (1, line 21), Tabs and toolbars (1, line 22) |
-| `AddMoveItems` | Context menu items (6, lines 343-369) |
-| `OnRadialContext` | Context menu items (9, lines 410-442) |
-| `DrawWindow` | Help boxes (2, lines 523-544) |
-| `DrawHeader` | Buttons (2, lines 603-604) |
-| `DrawBudget` | Help boxes (1, line 618), Labels (1, line 623) |
-| `DrawSummary` | Labels (2, lines 633-643), Help boxes (1, line 634), Foldouts (1, line 646) |
-| `DrawShared` | Foldouts (1, line 673), Tooltips (1, line 678), Buttons (1, line 685) |
-| `DrawBlocks` | Foldouts (1, line 692), Labels (1, line 703), Buttons (1, line 707) |
-| `DrawMenuChecks` | Foldouts (2, lines 722-752: the two warning boxes' titles), Labels (2, lines 729-755), Links (1, line 737: each asset's name, with a tooltip), Buttons (1, line 757) |
-| `ApplyIconPreset` | Dialogs (1, line 767) |
-| `DrawNotes` | Foldouts (1, line 790) |
-| `DrawManager` | Help boxes (1, line 816), Buttons (3, lines 822-827), Labels (1, line 832) |
-| `DrawPlan` | Labels (1, line 848) |
-| `ChangePlan` | Buttons (1, line 881) |
-| `DrawRadial` | Help boxes (1, line 942), Labels (1, line 964) |
-| `DrawBits` | Labels (2, lines 991-1002), Foldouts (1, line 1004) |
-| `DrawEntryState` | Buttons (3, lines 1020-1031) |
-| `Discard` | Dialogs (1, line 1106) |
-| `ApplyPlan` | Text shown through a variable (1, line 1119), Dialogs (2, lines 1124-1139) |
+| `AddMoveItems` | Context menu items (6, lines 350-376) |
+| `OnRadialContext` | Context menu items (11, lines 417-459: with Change order… and Destructive Change order… from `MenuToolChangeOrderWindow.Title` / `DestructiveTitle`, lines 425-429) |
+| `DrawWindow` | Help boxes (2, lines 547-568) |
+| `DrawHeader` | Buttons (2, lines 627-628) |
+| `DrawBudget` | Help boxes (1, line 642), Labels (1, line 647) |
+| `DrawSummary` | Labels (2, lines 657-667), Help boxes (1, line 658), Foldouts (1, line 670) |
+| `DrawShared` | Foldouts (1, line 697), Tooltips (1, line 702), Buttons (1, line 709) |
+| `DrawBlocks` | Foldouts (1, line 716), Labels (1, line 727), Buttons (1, line 731) |
+| `DrawMenuChecks` | Foldouts (2, lines 746-776: the two warning boxes' titles), Labels (2, lines 753-779), Links (1, line 761: each asset's name, with a tooltip), Buttons (1, line 781) |
+| `ApplyIconPreset` | Dialogs (1, line 791) |
+| `DrawNotes` | Foldouts (1, line 814) |
+| `DrawManager` | Help boxes (1, line 840), Buttons (3, lines 846-851), Labels (1, line 856) |
+| `DrawPlan` | Labels (1, line 872) |
+| `ChangePlan` | Buttons (1, line 905) |
+| `DrawRadial` | Help boxes (1, line 966), Labels (1, line 988) |
+| `DrawBits` | Labels (2, lines 1015-1026), Foldouts (1, line 1028) |
+| `DrawEntryState` | Buttons (3, lines 1044-1055) |
+| `Discard` | Dialogs (1, line 1130) |
+| `ApplyPlan` | Text shown through a variable (1, line 1143), Dialogs (2, lines 1148-1163) |
 
 ### `VRChat/MenuTool/MenuToolApply.cs`
 
 | Method | Text |
 |---|---|
-| `Repath` | Text shown through a variable (1, line 313) |
-| `NewRule` | Text shown through a variable (1, line 465) |
-| `NewMaObject` | Text shown through a variable (1, line 496) |
+| `Repath` | Text shown through a variable (1, line 341) |
+| `NewRule` | Text shown through a variable (1, line 485) |
+| `NewMaObject` | Text shown through a variable (1, line 516) |
 
 ### `VRChat/MenuTool/MenuToolBudget.cs`
 
@@ -928,12 +1013,13 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Check` | Text shown through a variable (2, lines 90-100) |
 | `CheckIcon` | Text shown through a variable (1, line 150) |
 | `CheckRename` | Text shown through a variable (1, line 238) |
-| `Decide` | Text shown through a variable (2, lines 264-341) |
-| `CheckAdd` | Text shown through a variable (3, lines 289-306) |
-| `CheckNewItem` | Text shown through a variable (2, lines 366-367) |
-| `Ownership` | Text shown through a variable (1, line 418) |
-| `IsInstallRoot` | Text shown through a variable (2, lines 446-455) |
-| `Destructive` | Text shown through a variable (4, lines 495-523) |
+| `Decide` | Text shown through a variable (1, line 319: the default "choose one" warning) |
+| `CheckAdd` | Text shown through a variable (3, lines 284-289: messages passed to Decide) |
+| `CheckAddControl` | Text shown through a variable (1, line 313: passed to Decide) |
+| `CheckNewItem` | Text shown through a variable (2, lines 344-345) |
+| `Ownership` | Text shown through a variable (1, line 396) |
+| `IsInstallRoot` | Text shown through a variable (2, lines 424-433) |
+| `Destructive` | Text shown through a variable (7, lines 474-515: Destructive Change order's two, then Destructive Move's) |
 
 ### `VRChat/MenuTool/MenuToolScanner.ModularAvatar.cs`
 

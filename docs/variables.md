@@ -56,7 +56,7 @@ Example:
   - Refresh Scripts
   - Stop Auto Game
 
-  File, folder and document names follow them per ./instructions~ files.
+  File, folder and document names follow them per the docs/instructions files.
 
 ## Stored settings
 
@@ -142,6 +142,7 @@ Not stored, but named like settings keys.
 
 | Name | Use | Scripts |
 |---|---|---|
+| `docs/instructions/tools/` | Repository doc tools (not in the package): `uispec_scan.py` (UI text per script), `uispec_renumber.py` (ui-languagespec line numbers), `filestructure_tree.py` (the filestructure tree), `classes_and_components.py` (writes `docs/classes_and_components.md`, the type glossary). Run with `python3` from anywhere. | `docs/instructions/tools/*.py` |
 | `.gitignore`, `.gitattributes` | Copied from a template by **Sync** (new repository) and **Configuration**. Built by `AutoSyncGitActions.CopyTemplate`. | `AutoSync/AutoSyncGitActions.cs`, `UI/AutoSync/AutoSyncGitConfigureWindow.cs` |
 | `<main prefab folder>/<prefab> Variant.prefab`, `<controller> Variant.controller` | Find and Replace **Apply to child prefab**: the child prefab (a Prefab Variant of the main prefab) and the copied controllers it uses, next to the main prefab; unique names (Unity numbers them). | `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs` |
 | `<export folder>/.iconcap.json` | IconCap jobs of the folder (entries with camera, objects as GlobalObjectIds, settings, effect stack); hidden on Windows. Named by `IconCapFiles.JobFileName`. | `IconCap/IconCapFiles.cs` |
@@ -161,9 +162,9 @@ Not stored, but named like settings keys.
 | `Library/RiryTools/GuidTools/` | `restore` and `restore-meta` while a Git backup is written. | `GuidTools/GuidToolReferenceRepair.cs` |
 | `Library/RiryTools/ImportPresets/` | `owned.txt` (path, size, write time and, for a clip, its model GUID), `Pending/<sha1>.txt`, `better_fbx_export.py`, `previous.fbx`. | `ImportPresets/ImportPresetOwnedFiles.cs`, `ImportPresets/ImportPresetAnimations.cs`, `ImportPresets/ImportPresetBetterFBX.cs`, `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs` |
 | `Logs/RiryTools/GuidTools/` | `guid-tools.log` and `archive/guid-tools_<UTC time>.log`. Path is `GuidToolRegenerate.LogDirectoryPath`. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolLog.cs`, `GuidTools/GuidToolReferenceRepair.cs`, `UI/GuidTools/GuidToolsWindow.cs` |
-| `ProjectSettings/RiryToolsGuidRemap.tsv` | GUID remap ledger; keep it in version control. Path is `GuidToolRemapLedger.RelativePath`. | `GuidTools/GuidToolReferenceRepair.cs`, `GuidTools/GuidToolRemapLedger.cs`, `UI/GuidTools/GuidToolRegenerate.Prompts.cs` |
+| `ProjectSettings/RiryToolsGuidRemap.tsv` | GUID remap ledger; keep it in version control. Path is `GuidToolRemapLedger.RelativePath`. | `GuidTools/GuidToolReferenceRepair.cs`, `GuidTools/GuidToolRemapLedger.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs` |
 | `UserSettings/RiryTools/BlendshapeSync/<scene GUID>.json` | Blendshape Sync jobs of a scene (renderers as GlobalObjectIds; `Name`, the job's name, blank for the default "<master> > N children"). | `BlendshapeSync/BlendshapeSyncJobs.cs`, `BlendshapeSync/BlendshapeSyncJob.cs`, `UI/BlendshapeSync/BlendshapeSyncJobWindow.cs` |
-| `UserSettings/RiryTools/MenuTool/<avatar key>.json` | Menu Tools' pathing JSON: the planned moves of one avatar (`Avatar`, `Key`, `Moves`: `From`, `To`, `Index`, `Choice`, `NewMenu` for a menu planned with **Add menu**; `NewControl`, `ControlType`, `Parameter`, `Value`, `Icon` (texture GUID) for **Add New Control**; `AssignIcon` with `From` and `Icon` for **Assign Menu Icon**; `Remove` with `From` for **Delete Menu Entry**; `ToNull` with `From` for **Move to… > <NULL>**; `Rename` (the new name) with `From` for **Rename Menu Entry**; `Destructive` for **Destructive Move**, which edits the item's own source inside its menu root). Deleted when empty. | `VRChat/MenuTool/MenuToolPlan.cs`, `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
+| `UserSettings/RiryTools/MenuTool/<avatar key>.json` | Menu Tools' pathing JSON: the planned moves of one avatar (`Avatar`, `Key`, `Moves`: `From`, `To`, `Index`, `Choice`, `NewMenu` for a menu planned with **Add menu**; `NewControl`, `ControlType`, `Parameter`, `Value`, `Icon` (texture GUID) for **Add New Control**; `AssignIcon` with `From` and `Icon` for **Assign Menu Icon**; `Remove` with `From` for **Delete Menu Entry**; `ToNull` with `From` for **Move to… > <NULL>**; `Rename` (the new name) with `From` for **Rename Menu Entry**; `Destructive` for **Destructive Move**, which edits the item's own source inside its menu root; **Change order** plans same-submenu moves with `Index` (`-1` the end), with `Destructive` for **Destructive Change order**, which reorders the control's own menu asset). Deleted when empty. | `VRChat/MenuTool/MenuToolPlan.cs`, `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `UserSettings/RiryTools/MenuTool/avatars.json` | The GUID stamped on each avatar Menu Tools planned for (`Object`: its GlobalObjectId, `Key`); nothing is written on the avatar. | `VRChat/MenuTool/MenuToolAvatarKeys.cs` |
 
 ### In the user's Documents folder
@@ -220,7 +221,7 @@ Moving or renaming a file must move its `.meta` with it.
 | Assembly `Riry.RiryTools.Editor` | Editor only, auto-referenced. All tools except the VRChat window. | `Riry.RiryTools.Editor.asmdef` |
 | Assembly `Riry.RiryTools.Editor.FTEmulator` | FTEmulator, in its own package `com.riry.ftemulator`: logic, windows and its menu entry. Editor only; references `Riry.RiryTools.Editor`, `VRCSDK3A.dll` and `VRCSDKBase.dll`; needs `RIRYTOOLS_VRC_CONSTRAINTS`. | `com.riry.ftemulator/Editor/Riry.RiryTools.Editor.FTEmulator.asmdef` |
 | Assembly `Riry.RiryTools.Editor.FTEmulator.GestureManager` | FTEmulator's output `FTEmulatorGestureManager`, built against Gesture Manager 3.9.9. Editor only; references `Riry.RiryTools.Editor`, `Riry.RiryTools.Editor.FTEmulator`, Gesture Manager's assemblies, `VRCSDK3A.dll` and `VRCSDKBase.dll`; needs `RIRYTOOLS_VRC_CONSTRAINTS` and `RIRYTOOLS_GESTURE_MANAGER`. | `com.riry.ftemulator/Editor/FTEmulator/GestureManager/Riry.RiryTools.Editor.FTEmulator.GestureManager.asmdef` |
-| Assembly `Riry.RiryTools.Editor.GestureManager` | `GestureManagerRadial`, built against Gesture Manager 3.9.9. Editor only; references Gesture Manager's assemblies, `VRCSDK3A.dll` and `VRCSDKBase.dll`; needs `RIRYTOOLS_VRC_CONSTRAINTS` and `RIRYTOOLS_GESTURE_MANAGER`. | `VRChat/MenuTool/GestureManager/Riry.RiryTools.Editor.GestureManager.asmdef`, `com.riry.ftemulator/Editor/FTEmulator/GestureManager/Riry.RiryTools.Editor.GestureManager.asmref` |
+| Assembly `Riry.RiryTools.Editor.GestureManager` | `GestureManagerRadial`, built against Gesture Manager 3.9.9. Editor only; references Gesture Manager's assemblies, `VRCSDK3A.dll` and `VRCSDKBase.dll`; needs `RIRYTOOLS_VRC_CONSTRAINTS` and `RIRYTOOLS_GESTURE_MANAGER`. | `VRChat/MenuTool/GestureManager/Riry.RiryTools.Editor.GestureManager.asmdef` |
 | Assembly `Riry.RiryTools.Editor.VRChat` | Constraint Tools window (Train, Bezier and Insertable prop tabs), Menu Tools, and their menus. Editor only; needs `VRC.Dynamics.dll`, `VRC.SDK3.Dynamics.Constraint.dll`, `VRC.SDK3.Dynamics.Contact.dll`, `VRC.SDK3.Dynamics.PhysBone.dll`, `VRCSDK3A.dll` and `VRCSDKBase.dll`. | `VRChat/Riry.RiryTools.Editor.VRChat.asmdef` |
 | `e173195361fc4488ba7d04cd43776d4a` | GUID of the folder `com.riry.ftemulator/Editor/FTEmulator/AvatarProfiles`: FTEmulator's avatar profiles (`FTEmulatorCatalog.AvatarFolderGuid`). | `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorCatalog.cs` |
 | `InternalsVisibleTo("Riry.RiryTools.Editor.FTEmulator")` | Lets FTEmulator's package use RiryTools' logging, paths, Main Menu host, menu paths and Stop all tool scripts. | `AssemblyInfo.cs` |
@@ -269,9 +270,9 @@ Moving or renaming a file must move its `.meta` with it.
 | `GuidToolReferenceRepair.Title` | `Broken References`: window and dialog title. | `GuidTools/GuidToolReferenceRepair.cs`, `GuidTools/GuidToolBrokenReferenceMonitor.cs`, `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `UI/GuidTools/GuidToolBrokenSaveWindow.cs` |
 | `GuidToolRegenerate.GuidLength` | `32`: hex digits in a GUID. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolRegenerate.Scan.cs`, `GuidTools/GuidToolRegenerate.Patch.cs`, `GuidTools/GuidToolReferenceCache.cs`, `GuidTools/GuidToolReferenceRepair.cs`, `GuidTools/GuidToolRemapLedger.cs` |
 | `GuidToolRegenerate.MaxDirectoryDepth` | `64`: stops symbolic link loops. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolRegenerate.Scan.cs` |
-| `GuidToolRegenerate.ScanBlockSize` | 256 KiB: read block for scanning. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolRegenerate.Scan.cs`, `GuidTools/GuidToolReferenceRepair.cs`, `UI/GuidTools/GuidToolRegenerate.Prompts.cs` |
+| `GuidToolRegenerate.ScanBlockSize` | 256 KiB: read block for scanning. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolRegenerate.Scan.cs`, `GuidTools/GuidToolReferenceRepair.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs` |
 | `GuidToolRegenerate.TextExtensions` | List of files scanned for references. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolRegenerate.Scan.cs` |
-| `GuidToolRegenerate.UnitySerializedExtensions` | List of files that must be text to be patched. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolRegenerate.Scan.cs`, `GuidTools/GuidToolReferenceRepair.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `UI/GuidTools/GuidToolRegenerate.Prompts.cs` |
+| `GuidToolRegenerate.UnitySerializedExtensions` | List of files that must be text to be patched. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolRegenerate.Scan.cs`, `GuidTools/GuidToolReferenceRepair.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs` |
 | `GuidToolRemapLedger.MaxChain` | `64`: longest old-to-new GUID chain followed. | `GuidTools/GuidToolRemapLedger.cs` |
 
 ### Import Presets and Better FBX
@@ -294,7 +295,7 @@ Moving or renaming a file must move its `.meta` with it.
 
 | Name | Use | Scripts |
 |---|---|---|
-| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Find and Replace, Find Null references, FTEmulator, GUID Tools, IconCap, Import Presets, Material Cleaner, Menu Mockup, Menu Tools, Script Load Guard, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
+| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Find and Replace, Find Null References, FTEmulator, GUID Tools, IconCap, Import Presets, Material Cleaner, Menu Mockup, Menu Tools, Script Load Guard, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
 | `RiryToolsMainMenu.TabBorder` / `SubTabGap` / `TopMargin` | `2` / `2` / `2` px: tab outline thickness; space between a tab strip and the sub-tab strip under it; space above the main tabs. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `RiryToolsMainMenu.MainTabs` / `SubTabs` / `ToolTabs` | `0` / `1` / `2`: tab strip levels (`TabStrip`'s `level`). MainTabs: the Main Menu's tabs. SubTabs: General Tools' and Animator Tools' sub-tabs, Menu Tools' tabs, FTEmulator debug window's tabs, Menu Mockup's Tabs block. ToolTabs: Import Presets' sub-tabs and Constraint Tools' tabs (hosted or in its own window). | `UI/RiryToolsMainMenu.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`, `UI/Debug/MenuMockupPreview.cs`, `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs` |
 | `RiryToolsMainMenu.TabMinHeights` | `48` / `36` / `24` px: minimum tab height per level; a strip whose names need two lines at `TabMinWidth` grows to fit. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs` |
@@ -308,7 +309,7 @@ Moving or renaming a file must move its `.meta` with it.
 | Name | Use | Scripts |
 |---|---|---|
 | `AttachTo.CommonBones` | Head, Chest, Hips, Left/Right Hand, Left/Right Foot, Left/Right Upper Leg: bones listed before any added with **Add bone**. | `Utilities/AttachTo.cs` |
-| `AttachTo.DialogNames` | `10`: names a dialog lists before "and n more". | `Utilities/AttachTo.cs` |
+| `AttachToPrompts.DialogNames` | `10`: names a dialog lists before "and n more". | `UI/Utilities/AttachToPrompts.cs` |
 | `AttachTo.UndoName` | `Attach To`: popup title; Undo group `Attach To <bone>`. | `Utilities/AttachTo.cs`, `UI/Utilities/AttachToWindow.cs` |
 | `AttachToBones.CentreNames` / `SidedNames` | e.g. `chest`, `head`, `hips`/`pelvis`; `hand`/`wrist`, `upperleg`/`thigh`, `foot`: name matching from a name without its side (`L`, `R`, `Left`, `Right`) to its bone. | `Utilities/AttachToBones.cs` |
 | `AttachToBones.IgnoredParts` | `j`, `bip`, `c`, `def`, `mixamorig`, `bone`: name parts dropped before name matching. | `Utilities/AttachToBones.cs` |
@@ -318,7 +319,7 @@ Moving or renaming a file must move its `.meta` with it.
 | Name | Use | Scripts |
 |---|---|---|
 | `InvertGlobalPosition.UndoName` | `Invert Global Position`: the undo step, the dialogs' title and the menu entry's name. | `Utilities/InvertGlobalPosition.cs`, `UI/Utilities/InvertGlobalPositionPrompts.cs`, `UI/RiryToolsRightClickMenu.cs` |
-| `InvertGlobalPosition.DescriptorType` | `VRC.SDK3.Avatars.Components.VRCAvatarDescriptor`: found by name to pick the avatar root (else the nearest Animator). | `Utilities/InvertGlobalPosition.cs` |
+| `AvatarRoot.DescriptorType` | `VRC.SDK3.Avatars.Components.VRCAvatarDescriptor`: found by name to pick the avatar root (else the nearest Animator), for Invert Global Position, Find scripts that reference this, Menu Tools and Avatar Migration. | `Components/AvatarRoot.cs` |
 | `RiryLog.InvertGlobalPosition` | `Invert Global Position`: its Console lines' tool name. | `Components/RiryLog.cs`, `UI/Utilities/InvertGlobalPositionPrompts.cs` |
 
 ### Find scripts that reference this
@@ -327,6 +328,16 @@ Moving or renaming a file must move its `.meta` with it.
 |---|---|---|
 | `FindReferencingScripts.Title` | `Find scripts that reference this`: the menu entry's name and the popup's title. | `Utilities/FindReferencingScripts.cs`, `UI/Utilities/FindReferencingScriptsWindow.cs`, `UI/RiryToolsRightClickMenu.cs` |
 | `RiryLog.FindReferencingScripts` | `Find scripts that reference this`: its Console lines' tool name. | `Components/RiryLog.cs` |
+
+### Find Unused Assets
+
+| Name | Use | Scripts |
+|---|---|---|
+| `FindUnusedAssets.Title` / `UndoName` | `Find Unused Assets`: the menu entry's name, the popup's title and the Undo group of the controller edits. | `Utilities/FindUnusedAssets.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs`, `UI/RiryToolsRightClickMenu.cs` |
+| `FindUnusedAssets.AssetsRoot` / `DefaultTarget` | `Assets/` (not shown in the Move to field) / `unused/`: Move all's default folder is `Assets/unused/`. | `Utilities/FindUnusedAssets.cs`, `Utilities/FindUnusedAssetsApply.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
+| `FindUnusedAssetsScan.SkippedExtensions` | `.cs`, `.shader`, `.cginc`, `.hlsl`, `.asmdef`, `.asmref`, `.dll`: never listed, nor anything under an `Editor` folder. | `Utilities/FindUnusedAssetsScan.cs` |
+| `FindUnusedAssetsWindow.ListHeight` | `240`: height of the unused assets scroll box. | `UI/Utilities/FindUnusedAssetsWindow.cs` |
+| `RiryLog.FindUnusedAssets` | `Find Unused Assets`: its Console lines' tool name. | `Components/RiryLog.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
 
 ### Avatar Migration Assistant
 
@@ -344,8 +355,8 @@ Moving or renaming a file must move its `.meta` with it.
 |---|---|---|
 | `BehaviourFindReplace.RegexTimeout` | `200` ms: the longest Find and Replace's Regex match may run on one string. | `VRChat/AnimatorTools/BehaviourFindReplace.cs` |
 | `BlendshapeSyncJobList.WideRow` | `570`: window width below which a Main Menu Blendshape Sync job row puts its buttons on a second line. | `UI/BlendshapeSync/BlendshapeSyncJobList.cs` |
-| `BlendshapeSyncWindow.Interval` | `0.5` s: automatic sync period. | `UI/BlendshapeSync/BlendshapeSyncWindow.cs`, `UI/BlendshapeSync/BlendshapeSyncWindow.UI.cs`, `BlendshapeSync/BlendshapeSyncJob.cs` |
-| `BlendshapeSyncWindow.SyncUndoName` / `RestoreUndoName` | `Sync Blendshape Weights` / `Restore Original Blendshape Weights`: Undo names; also mark the tool's own Undo steps. | `UI/BlendshapeSync/BlendshapeSyncWindow.cs`, `BlendshapeSync/BlendshapeSyncWindow.Sync.cs` |
+| `BlendshapeSyncJob.Interval` | `0.5` s: automatic sync period. | `BlendshapeSync/BlendshapeSyncJob.cs` |
+| `BlendshapeSyncJob.SyncUndoName` / `RestoreUndoName` | `Sync Blendshape Weights` / `Restore Original Blendshape Weights`: Undo names; also mark the tool's own Undo steps. | `BlendshapeSync/BlendshapeSyncJob.cs`, `BlendshapeSync/BlendshapeSyncJob.Sync.cs` |
 | `BlendshapeNames.CurvePrefix` | `blendShape.`: what a blendshape curve's property name starts with. | `Components/BlendshapeNames.cs`, `AnimatorTools/CleanAnimationKeys.cs`, `AvatarMigrator/AvatarMigratorRetargetAnim.cs` |
 | `CleanAnimationKeys.BoneValueDecimalPlaces` | `3`: rounding for bone endpoint comparison. | `AnimatorTools/CleanAnimationKeys.cs` |
 | `ControllerCleanerWindow.Title` | `Controller Cleaner`: window title, dialogs and Undo name of Clean (one undo group per click, also for the clean offered after a GUID repair; `ControllerCleanerClean` records the controller, its state machines and states, and destroys unused sub-assets with Undo). | `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ControllerCleanerClean.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs` |
@@ -365,16 +376,16 @@ Moving or renaming a file must move its `.meta` with it.
 | Axis detector collision tag | `RiryTilt_<8 hex>`: one per Build, shared by its sender and receivers (receivers take only the same avatar's contacts). | `VRChat/ConstraintTools/TiltDetector/TiltDetectorBuilder.cs` |
 | Axis detector objects | `TiltDetector_<source>` under Relative to (the receivers: `Right`, `Up`, or `Top`, `BottomLeft`, `BottomRight`) and `TiltSender_<source>` under Source (the sender). Names are `TiltDetectorBuilder.RootPrefix` / `SenderPrefix`. | `VRChat/ConstraintTools/TiltDetector/TiltDetectorBuilder.cs` |
 | Axis detector parameters | `Tilt/Right`, `Tilt/Up` (Dual axis) or `Tilt/Top`, `Tilt/BottomLeft`, `Tilt/BottomRight` (Three axis): the Proximity receivers' parameters, `TiltDetectorBuilder.ParameterPrefix` + the receiver name; the axis detector templates read them. | `VRChat/ConstraintTools/TiltDetector/TiltDetectorBuilder.cs`, `VRChat/UI/ConstraintTools/TiltDetectorWindow.cs` |
-| Bezier rig objects | `Anchor Start`, `Anchor End`, `Handle Start`, `Handle End`, `Samples/Sample NN`, `Twist/Twist NN`: children of `BezierRig_<start>` (handles under their anchors with **Handles follow anchors**). | `VRChat/UI/ConstraintTools/ConstraintBezierWindow.cs`, `VRChat/UI/ConstraintTools/ConstraintBezierWindow.UI.cs` |
+| Bezier rig objects | `Anchor Start`, `Anchor End`, `Handle Start`, `Handle End`, `Samples/Sample NN`, `Twist/Twist NN`: children of `BezierRig_<start>` (handles under their anchors with **Handles follow anchors**). | `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs` |
 | `ConstraintBezierCurve.ArcSteps` / `FitRounds` / `Regularization` | `256` / `4` / `1e-6`: length table steps, fit rounds, and the pull of P1/P2 to straight-line handles. | `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierCurve.cs` |
-| `ConstraintBezierWindow.MinAimDistance` | `1e-5`: shorter directions are not aimed along. | `VRChat/UI/ConstraintTools/ConstraintBezierWindow.cs`, `VRChat/UI/ConstraintTools/ConstraintBezierWindow.UI.cs` |
-| `ConstraintBezierWindow.RigPrefix` / `MechanismPrefix` | `BezierRig_` / `Bezier_`: the rig object and the mechanism chain, each a sibling of the chain start named prefix + its name. | `VRChat/UI/ConstraintTools/ConstraintBezierWindow.cs`, `VRChat/UI/ConstraintTools/ConstraintBezierWindow.UI.cs` |
-| `ConstraintBezierWindow.UndoName` | `Bezier rig`: Undo group of Generate rig; Remove rig is `Remove Bezier rig`. | `VRChat/UI/ConstraintTools/ConstraintBezierWindow.cs`, `VRChat/UI/ConstraintTools/ConstraintBezierWindow.UI.cs` |
+| `ConstraintBezierRig.MinAimDistance` | `1e-5`: shorter directions are not aimed along. | `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs` |
+| `ConstraintBezierRig.RigPrefix` / `MechanismPrefix` | `BezierRig_` / `Bezier_`: the rig object and the mechanism chain, each a sibling of the chain start named prefix + its name. | `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs`, `VRChat/UI/ConstraintTools/ConstraintBezierWindow.UI.cs` |
+| `ConstraintBezierRig.UndoName` | `Bezier rig`: Undo group of Generate rig; Remove rig is `Remove Bezier rig`. | `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs` |
 | `ConstraintToolWindow.Title` / `Tabs` | `Constraint Tools` / `Train`, `Bezier`, `Insertable prop`, `Dual axis detector`, `Three axis detector`: the Constraint Tools window and its tabs (the Main Menu hosts this window, so these are the only tab list); minSize 420 x 500. | `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs` |
 | `ConstraintTrainChains.RestPrefix` / `ChainPrefix(n)`, `ConstraintToolChains.EndpointSuffix` | `Rest_` / `Phys<n>_` / `_End`: generated chain names (`Rest_` chains are no longer generated, only still recognised as generated). | `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainChains.cs`, `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainPrefabs.cs`, `VRChat/Components/ConstraintToolChains.cs`, `VRChat/UI/ConstraintTools/ConstraintTrainWindow.cs`, `VRChat/UI/ConstraintTools/ConstraintTrainWindow.UI.cs` |
 | `ConstraintTrainPlanner.MaxChains` | `5`: physics chains. | `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainPlanner.cs`, `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainPrefabs.cs`, `VRChat/UI/ConstraintTools/ConstraintTrainWindow.cs`, `VRChat/UI/ConstraintTools/ConstraintTrainWindow.UI.cs` |
 | `ConstraintTrainWindow.StartNone` / `StartAll` / `StartPerBone`, `StartModes` | `0` / `1` / `2`, `None`, `All`, `Per bone`: the Start position dropdown. None leaves out source 0 and animates `GlobalWeight` from 0 (rest) as the bone leaves rest; All uses one object for every bone; Per bone one object per moving bone. | `VRChat/UI/ConstraintTools/ConstraintTrainWindow.cs`, `VRChat/UI/ConstraintTools/ConstraintTrainWindow.UI.cs`, `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainPlanner.cs` |
-| `ConstraintTrainWindow.UndoName` | `Constraint Train`: Undo group name. | `VRChat/UI/ConstraintTools/ConstraintTrainWindow.cs`, `VRChat/UI/ConstraintTools/ConstraintTrainWindow.UI.cs` |
+| `ConstraintTrainApply.UndoName` | `Constraint Train`: Undo group name. | `VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainApply.cs`, `VRChat/UI/ConstraintTools/ConstraintTrainWindow.cs` |
 | Insertable prop layers | `IP_<id> Decide`, `Pose`, `Hand`, `Blend`: appended to the chosen controller, else the avatar's FX. | `VRChat/ConstraintTools/InsertableProp/InsertablePropAnimator.cs` |
 | Insertable prop objects | `IP_<id>/Prop`, `Rig/Anchor/End`, `Rig/GripSense/Marker`, `Rig/Frame Remote`, `Frame Wearer L`, `Frame Wearer R`, `Frame Sheath`, `Rig/HandFrame`, `Rig/Hand`, `World/Body`, `World/Follower` (PC), `Drop/RayOrigin`, `Landed`, `DropYaw/Lying` (Android); on the prop `IP Grip`, `IP Tip`; on the socket `IP_<id> Seat`, `Opening`, `Entry`. Generated by `InsertablePropRig.Build`. | `VRChat/ConstraintTools/InsertableProp/InsertablePropRig.cs`, `VRChat/UI/ConstraintTools/InsertablePropWindow.cs` |
 | Insertable prop parameters | `IP_<id>_IsGrabbed`, `IP_<id>_Grip_SenderType`, `_SenderLocalPositionX/Y/Z`, `_PointSeparation`, `_CollisionTag_FingerLittleL/R`, `IP_<id>_Sheath`, `IP_<id>_State` (synced Int: Seated 0, Held 1, Inserting 2, Dropped 3), `IP_<id>_One`: Animator and Expression parameters. | `VRChat/ConstraintTools/InsertableProp/InsertablePropAnimator.cs` |
@@ -382,7 +393,7 @@ Moving or renaming a file must move its `.meta` with it.
 | `InsertablePropMath.MaxStretch` / `AnchorLength` / `EntryMargin` / `SettledFraction` | `5` / `1.7` m / `0.03` m / `0.99`: PhysBone stretch cap (SDK), root-to-end rest distance (reach about 10 m), entry point margin, slide step end. | `VRChat/ConstraintTools/InsertableProp/InsertablePropMath.cs`, `VRChat/ConstraintTools/InsertableProp/InsertablePropRig.cs`, `VRChat/ConstraintTools/InsertableProp/InsertablePropAnimator.cs` |
 | `InsertablePropRig.RootPrefix` / pair ID | `IP_` / `<avatar>_<prop>` (non-alphanumerics as `_`): names of the pair's objects, contact tag (`IP_<id>_Tip`), parameters, layers and clip folder. | `VRChat/ConstraintTools/InsertableProp/InsertablePropRig.cs`, `VRChat/ConstraintTools/InsertableProp/InsertablePropAnimator.cs`, `VRChat/UI/ConstraintTools/InsertablePropWindow.cs` |
 | `InsertablePropRig.TipRadius` / `GripReceiverRadius` / `GrabRadius` / `PickupLayer` | `0.01` / `0.15` / `0.06` m / `13`: tip sender, grip receiver, PhysBone grab radius, body layer. | `VRChat/ConstraintTools/InsertableProp/InsertablePropRig.cs`, `VRChat/ConstraintTools/InsertableProp/InsertablePropAnimator.cs` |
-| `InsertablePropWindow.Settings` defaults | Capture radius `0.05` m, grip smoothing `0.08` s, insert smoothing `0.15` s, stiffness `1500`: Insertable prop tab options. | `VRChat/UI/ConstraintTools/InsertablePropWindow.cs`, `VRChat/ConstraintTools/InsertableProp/InsertablePropRig.cs` |
+| `InsertablePropSettings` defaults | Capture radius `0.05` m, grip smoothing `0.08` s, insert smoothing `0.15` s, stiffness `1500`: Insertable prop tab options. | `VRChat/ConstraintTools/InsertableProp/InsertablePropSettings.cs` |
 | `TiltDetectorBuilder.DefaultOffset` / `RadiusScale` / `SenderRadius` | `0.05` m / `2` / `0.001` m: receiver distance from Source's rest position, receiver radius as a multiple of it (so each reads 0.5 at rest), and the sender's radius. | `VRChat/ConstraintTools/TiltDetector/TiltDetectorBuilder.cs` |
 | `TiltDetectorBuilder.UndoName` | `Axis detector`: Build's undo step. | `VRChat/ConstraintTools/TiltDetector/TiltDetectorBuilder.cs` |
 
@@ -408,7 +419,8 @@ Moving or renaming a file must move its `.meta` with it.
 | `MenuToolCompressor.BatchTime` | `0.1` s: VRCFury's time per compressed batch, used to pick between control type sets (a later set only if it halves the sync time). | `VRChat/MenuTool/MenuToolCompressor.cs` |
 | `MenuToolCompressor.MaxCost()` | `256` (`MAX_PARAMETER_COST`), less `19` with DexProtect: VRCFury's limit for compression. | `VRChat/MenuTool/MenuToolCompressor.cs`, `VRChat/MenuTool/MenuToolBudget.cs` |
 | `MenuToolIconPreset.MaxSize` / `PresetName` | `256` / `menu_icon`: the largest icon the VRChat SDK uploads, and the import preset that sets oversized icons' max size. | `VRChat/MenuTool/MenuToolIconPreset.cs`, `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolPlanner.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
-| `MenuToolScanner.MaxControls` | `8`: controls per menu (VRChat's limit); more are paged by VRCFury, otherwise flagged. | `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolPlanner.cs`, `VRChat/MenuTool/MenuToolPreviewMenus.cs` |
+| `MenuToolScanner.MaxControls` | `8`: controls per menu (VRChat's limit); more are paged by VRCFury (7 per page and a Next), otherwise flagged. | `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolPlanner.cs`, `VRChat/MenuTool/MenuToolPreviewMenus.cs`, `VRChat/MenuTool/MenuToolChangeOrder.cs`, `VRChat/UI/MenuTool/MenuToolChangeOrderWindow.cs` |
+| `MenuToolChangeOrderWindow.Title` / `DestructiveTitle` | `Change order` / `Destructive Change order`: the radial right-click entries (with "…") and the popup titles. | `VRChat/UI/MenuTool/MenuToolChangeOrderWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `MenuToolWindow.AvatarFilter` / `PickerButton` | `t:VRCAvatarDescriptor` / `19`: the target field's object picker search (Hierarchy objects with a VRC Avatar Descriptor) and the width of the picker button it replaces. | `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `MenuToolWindow.IconPicker` | `0x52694963`: control ID of the Assign Menu Icon object picker. | `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `MenuToolWindow.MinWidth` / `MinHeight` | `640` / `760`: Menu Tools' own window; the Menu manager asks for this width in the Main Menu too. | `VRChat/UI/MenuTool/MenuToolWindow.cs` |
@@ -435,7 +447,7 @@ Moving or renaming a file must move its `.meta` with it.
 | `FTEmulatorOscQuery` timing | Announce every `15` s (three times a second apart at first), ask for tracking apps every `3` s, `30` s once one answered, HOST_INFO at most every `5` s per app, at most `8` apps. | `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorOscQuery.cs` |
 | `FTEmulatorOscReceiver.MaxAddresses` | `2048`: parameter addresses kept pending between reads; the newest value per address wins. | `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorOscReceiver.cs` |
 | `FTEmulatorParameterStore.GraceSeconds` / `FadeSeconds` | `0.25` s a Live value stays after input stops, then `0.2` s to fade to neutral; after that it is not driven. | `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorParameterStore.cs` |
-| `FTEmulatorRecording.MaxPackets` / `Speeds` | `2000000`: the most packets a recording loads. `0.25`, `0.5`, `1`, `1.5`, `2`: the **Speed** buttons. An `.mkv` recording's attachment is copied out by the `ffmpeg` on PATH into `<temp>/RiryTools.FTEmulator.<guid>/recording.ftrec.jsonl`, deleted after reading. | `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorRecording.cs` |
+| `FTEmulatorRecording.MaxPackets` / `Speeds` | `2000000`: the most packets a recording loads. `0.25`, `0.5`, `1`, `1.5`, `2`: the **Speed** buttons. An `.mkv` recording's attachment is copied out by the `ffmpeg` on PATH into `<temp>/RiryTools.FTEmulator.<guid>/recording.ftrec.jsonl`, deleted after reading. | `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorRecording.cs`, `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorRecordingReader.cs` |
 | `FTEmulatorSession.UserFaceTracking` / `UserEyeTracking` | The native status parameters, set by the session. `VerifyEvery` 30 frames and `VerifyTolerance` 0.02: written parameters read back. | `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorSession.cs` |
 
 ## Menu paths
@@ -477,7 +489,7 @@ Laid out like the Main Menu's tabs.
 | `Tools/RiryTools/Animator Tools/Controller Cleaner` | (2072) The Controller Cleaner window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Animator Tools/Extract Animations` | (2073) The Extract Animation window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Refresh Scripts` | (2080) `RefreshScripts.Run`: `AssetDatabase.Refresh`, closes open RiryTools windows, `EditorUtility.RequestScriptReload`, reopens them at their old positions. | `UI/RiryToolsMenuBar.cs` |
-| `Tools/RiryTools/Debug Tools/Find Null references` | (2081) Reads the Console's NullReferenceException entries once and lists the references involved. | `UI/RiryToolsMenuBar.cs` |
+| `Tools/RiryTools/Debug Tools/Find Null References` | (2081) Reads the Console's NullReferenceException entries once and lists the references involved. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Menu Mockup` | (2082) Opens the Edit and Components windows. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Delete GUID Reference Cache` | (2083) `GuidToolClearReferenceCache.Run`. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Stop Auto Game` | (2084) Turns Stop Auto Game on or off; check mark. | `UI/RiryToolsMenuBar.cs` |
@@ -499,6 +511,7 @@ Laid out like the Main Menu's tabs.
 | `Assets/RiryTools/Animator Tools/Find and Replace` | (2010) The Find and Replace popup with the selected animator controller. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `Assets/RiryTools/Animator Tools/Clean Animation Keys` | (2011) Clean Animation Keys on the selected clips. | `UI/RiryToolsRightClickMenu.cs` |
 | `Assets/RiryTools/Animator Tools/Extract Animations` | (2012) The Extract Animation window with the selected model; only for a model with embedded animations. | `UI/RiryToolsRightClickMenu.cs` |
+| `Assets/RiryTools/Find Unused Assets` | (2030) The Find Unused Assets popup for the one selected folder; only for a single folder. Project right-click only. | `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
 
 ### Hierarchy right-click
 

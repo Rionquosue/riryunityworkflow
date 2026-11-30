@@ -190,14 +190,6 @@ namespace Riry.RiryTools.Editor
             return null;
         }
 
-        private static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) return;
-            string parent = ImportPresetMarker.ParentFolder(folder);
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
-        }
-
         private static List<AnimationClip> Clips(string modelPath)
         {
             var clips = new List<AnimationClip>();
@@ -253,7 +245,7 @@ namespace Riry.RiryTools.Editor
             if (settings != null && settings.Destination.Length > 0 && DestinationProblem(settings.Destination) != null)
                 RiryLog.Warn(RiryLog.ImportPresets, settings.Destination + " is not a folder in Assets; extracting " +
                     modelPath + " to " + folder + ".");
-            EnsureFolder(folder);
+            AssetFolders.Ensure(folder);
 
             string modelName = Path.GetFileNameWithoutExtension(modelPath);
             string modelGuid = AssetDatabase.AssetPathToGUID(modelPath);

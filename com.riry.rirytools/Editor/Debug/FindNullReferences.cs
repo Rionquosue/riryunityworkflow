@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Find Null references: reads the Console's NullReferenceException entries, shows where each was thrown (the first
+    /// Find Null References: reads the Console's NullReferenceException entries, shows where each was thrown (the first
     /// frame in a project or package file), and scans the open scenes' components of the types that error's frames were
     /// handed for empty or missing references. If the log gives nothing, it scans every component in the open scenes.
     /// Runs once; its popup is Editor/UI/Debug/FindNullReferencesWindow.cs.
@@ -204,13 +204,10 @@ namespace Riry.RiryTools.Editor
             }
 
             var serializedObject = new SerializedObject(component);
-            SerializedProperty property = serializedObject.GetIterator();
-            while (property.Next(true))
+            foreach (SerializedProperty property in SerializedReferences.Each(serializedObject, SerializedReferences.ObjectLinks))
             {
-                if (property.propertyType != SerializedPropertyType.ObjectReference || property.objectReferenceValue != null) continue;
-                if (property.name == "m_Script" || property.name == "m_GameObject" || property.name == "m_PrefabInstance"
-                    || property.name == "m_PrefabAsset" || property.name == "m_CorrespondingSourceObject") continue;
-                bool missing = property.objectReferenceInstanceIDValue != 0;
+                if (property.objectReferenceValue != null) continue;
+                bool missing = SerializedReferences.IsMissing(property);
                 if (!missing && (!empty || UnderDefault(serializedObject, property.propertyPath))) continue;
                 hits.Add(owner + " > " + Label(serializedObject, property.propertyPath) + (missing ? ": missing" : ": empty"));
             }
@@ -273,7 +270,7 @@ namespace Riry.RiryTools.Editor
 }
 
 // ============================================================================
-// GLOSSARY: Find Null references
+// GLOSSARY: Find Null References
 // ============================================================================
 //
 // FindNullReferences        Popup: Run() reads the Console once and shows the reports.

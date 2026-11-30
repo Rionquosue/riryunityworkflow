@@ -10,9 +10,9 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// Blendshape Sync passes: copies the master's weights to the children, and restores the captured originals.
     /// </summary>
-    internal sealed partial class BlendshapeSyncWindow
+    internal sealed partial class BlendshapeSyncJob
     {
-        private void CaptureOriginal(SkinnedMeshRenderer renderer)
+        internal void CaptureOriginal(SkinnedMeshRenderer renderer)
         {
             if (renderer == null || renderer.sharedMesh == null || GetPauseReason() != null) return;
             Mesh mesh = renderer.sharedMesh;
@@ -28,7 +28,7 @@ namespace Riry.RiryTools.Editor
             });
         }
 
-        private void SyncNow()
+        internal void SyncNow()
         {
             if (busy || GetPauseReason() != null) return;
             busy = true;
@@ -57,7 +57,7 @@ namespace Riry.RiryTools.Editor
                 foreach (ChildPlan plan in plans)
                 {
                     CaptureOriginal(plan.Renderer);
-                    foreach (IndexLink link in plan.Links)
+                    foreach (BlendshapeNameMatch.IndexLink link in plan.Links)
                     {
                         // NaN or Infinity on the master must not spread to every child.
                         if (float.IsNaN(sourceWeights[link.Source]) || float.IsInfinity(sourceWeights[link.Source]))
@@ -87,7 +87,6 @@ namespace Riry.RiryTools.Editor
             {
                 changes.Clear();
                 busy = false;
-                Repaint();
             }
         }
 
@@ -151,7 +150,7 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        private void RestoreOriginals()
+        internal void RestoreOriginals()
         {
             if (busy || GetPauseReason() != null) return;
             runAutomatically = false;
@@ -186,7 +185,6 @@ namespace Riry.RiryTools.Editor
             {
                 changes.Clear();
                 busy = false;
-                Repaint();
             }
         }
 

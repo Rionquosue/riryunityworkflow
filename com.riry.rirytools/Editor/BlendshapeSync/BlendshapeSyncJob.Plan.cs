@@ -10,7 +10,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// Blendshape Sync plan: matches the master's blendshape names to each child's indices.
     /// </summary>
-    internal sealed partial class BlendshapeSyncWindow
+    internal sealed partial class BlendshapeSyncJob
     {
         private bool PlanIsCurrent()
         {
@@ -68,7 +68,7 @@ namespace Riry.RiryTools.Editor
                 // Jobs saved before this check, or loaded together, may still clash.
                 if (error == null)
                 {
-                    foreach (BlendshapeSyncWindow other in BlendshapeSyncJobs.All())
+                    foreach (BlendshapeSyncJob other in BlendshapeSyncJobs.All())
                     {
                         if (other != this && other.children.Exists(entry => entry.Renderer == plan.Renderer))
                             error = "It is also a child in job " + other.JobNumber + "; two jobs would overwrite each other.";
@@ -81,7 +81,7 @@ namespace Riry.RiryTools.Editor
                     return false;
                 }
                 bool collision;
-                if (!TryBuildLinks(sources, plan.Names, plan.Entry.Links, caseSensitive,
+                if (!BlendshapeNameMatch.TryBuildLinks(sources, plan.Names, plan.Entry.Links, caseSensitive,
                     plan.Links, out error, out collision))
                 {
                     ambiguous = collision;
@@ -97,89 +97,6 @@ namespace Riry.RiryTools.Editor
             }
             lastAmbiguity = null;
             return true;
-        }
-
-        internal static bool TryBuildLinks(string[] sources, string[] destinations,
-            List<ManualLink> manual, bool exact, List<IndexLink> links,
-            out string error, out bool collision)
-        {
-            links.Clear();
-            error = null;
-            collision = false;
-            HashSet<int> overriddenSources = new HashSet<int>();
-            HashSet<int> claimedDestinations = new HashSet<int>();
-            if (manual != null)
-            {
-                foreach (ManualLink link in manual)
-                {
-                    if (link == null || IsBlank(link)) continue;
-                    if (string.IsNullOrEmpty(link.Source) || string.IsNullOrEmpty(link.Destination))
-                    {
-                        error = "Complete both Source and Destination for each manual link.";
-                        return false;
-                    }
-                    int source = FindUnique(sources, link.Source, exact);
-                    int destination = FindUnique(destinations, link.Destination, exact);
-                    if (source == -2 || destination == -2)
-                    {
-                        collision = !exact;
-                        error = "Multiple names match manual link '" + link.Source + "' -> '" +
-                            link.Destination + "'. Turn on Case-sensitive and use exact names.";
-                        return false;
-                    }
-                    if (source < 0 || destination < 0)
-                    {
-                        error = "Manual link not found: '" + link.Source + "' -> '" +
-                            link.Destination + "'. Check the names on both meshes.";
-                        return false;
-                    }
-                    if (!claimedDestinations.Add(destination))
-                    {
-                        error = "More than one manual link writes destination '" +
-                            destinations[destination] + "'. Remove the conflicting link.";
-                        return false;
-                    }
-                    overriddenSources.Add(source);
-                    links.Add(new IndexLink(source, destination));
-                }
-            }
-            for (int i = 0; i < sources.Length; i++)
-            {
-                if (overriddenSources.Contains(i)) continue;
-                int destination = FindUnique(destinations, sources[i], exact);
-                if (destination == -1) continue;
-                if (destination >= 0 && claimedDestinations.Contains(destination)) continue;
-                if (destination == -2 || FindUnique(sources, sources[i], exact) == -2)
-                {
-                    collision = !exact;
-                    error = "Multiple names match source '" + sources[i] +
-                        "'. Turn on Case-sensitive and use exact names.";
-                    return false;
-                }
-                claimedDestinations.Add(destination);
-                links.Add(new IndexLink(i, destination));
-            }
-            return true;
-        }
-
-        private static int FindUnique(string[] names, string name, bool exact)
-        {
-            // Whole-name literal comparison: never a pattern, substring or prefix search.
-            StringComparison comparison = exact
-                ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-            int match = -1;
-            for (int i = 0; i < names.Length; i++)
-            {
-                if (!string.Equals(names[i], name, comparison)) continue;
-                if (match >= 0) return -2;
-                match = i;
-            }
-            return match;
-        }
-
-        private static bool IsBlank(ManualLink link)
-        {
-            return string.IsNullOrEmpty(link.Source) && string.IsNullOrEmpty(link.Destination);
         }
 
         private static bool NamesAreCurrent(Mesh mesh, string[] names)
@@ -199,6 +116,5 @@ namespace Riry.RiryTools.Editor
 //
 // BlendshapeSyncWindow (this part)
 //   PlanIsCurrent()            The plan still matches the master and children (meshes, names, counts).
-//   BuildPlan() / TryBuildLinks(...)  Match blendshape names to indices (manual links first, then names; FindUnique).
-//   IsBlank(link)              A manual link row with neither name set.
+//   BuildPlan()                Match blendshape names to indices (BlendshapeNameMatch.TryBuildLinks).
 //   NamesAreCurrent(mesh, names)  Whether a mesh's blendshape names (BlendshapeNames.Of) are unchanged.

@@ -22,6 +22,17 @@
     3. Edits to a prefab or asset that Modular Avatar or VRCFury use.
     4. Wrong keys, such as identifying an avatar by name instead of GUID.
     5. Data loss on apply, anything irreversible.
+    6. A planned position that means different things to the planner and the applier (an insert index before removal versus a final position).
+
+    Shared code (S)
+    1. The same block exists in two places.
+    2. A feature type uses a UI type or a UI call.
+    3. A tool calls another tool's type for generic work.
+
+    Docs drift (R)
+    1. A path, file name or folder in docs or comments that no longer exists.
+    2. A ui-languagespec line number that no longer points at the text.
+    3. A rule in one instruction file that contradicts another.
 
     Log issues (L)
     1. Any action that does not generate a log
@@ -39,6 +50,12 @@
 
     (D)
         Any destructive bugs should be fixed. Prefabs should never be unpacked, a vrcfury prefab should not be directly edited but a new child prefab made from that prefab where our edits are applied, or apply edits as scene overrides instead. If a destructive edit is inevitable due to the nature of a tool, before the script executes a warning should be issued. If GIT is enabled, check that a previous version of that file is cached and notify the user they can use GIT to roll back to that version but CTRL-Z will not function as they expect.
+
+    (S)
+        Extract to `Components/` (or a UI component under `UI/Components/`), keeping each caller's own checks and messages. Check `docs/classes_and_components.md` first for an existing one.
+
+    (R)
+        Fix in the same commit. `docs/instructions/tools/` rebuilds the filestructure tree and the class glossary, and brings ui-languagespec line numbers up to date.
 
     (L)
         Any tool executing should generate a single log entry for the script execution, and completion with a summary of what was changed. If an error can be generated without creating a log entry treat that as a critical bug and immediately rectify so that it can be traced back. Any tool should only generate execution and completion, repeating job scripts such as git sync and blendshape sync should only generate once they are turned on or when an exception has occurred. This avoids the log being overcrowded with non contextual information.

@@ -115,13 +115,13 @@ namespace Riry.RiryTools.Editor
         /// Builds or rebuilds the pair. Handles that exist keep their poses; on the first run they
         /// start at the socket (Seat, Opening), the prop's root (Grip) and its top (Tip).
         /// </summary>
-        internal static Rig Build(InsertablePropWindow.Inputs inputs, InsertablePropWindow.Settings settings, string undoName)
+        internal static Rig Build(InsertablePropInputs inputs, InsertablePropSettings settings, string undoName)
         {
             var rig = new Rig
             {
                 Id = PairId(inputs.Avatar.gameObject, inputs.PropPrefab),
                 AvatarRoot = inputs.Avatar.transform,
-                Android = settings.platform == InsertablePropWindow.Platform.Android,
+                Android = settings.platform == InsertablePropPlatform.Android,
                 Smoothing = settings.insertSmoothing
             };
             int layer = inputs.Socket.gameObject.layer;
@@ -215,7 +215,7 @@ namespace Riry.RiryTools.Editor
             return rig;
         }
 
-        private static void BuildGrab(Rig rig, InsertablePropWindow.Inputs inputs, InsertablePropWindow.Settings settings,
+        private static void BuildGrab(Rig rig, InsertablePropInputs inputs, InsertablePropSettings settings,
             Transform dropGrip, int layer, string undoName)
         {
             Transform folder = Create(RigName, rig.Root, layer, undoName);
@@ -337,7 +337,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // PC: a dynamic body with the collider, tied by a ConfigurableJoint to a light follower on the hand.
-        private static void BuildPhysics(Rig rig, InsertablePropWindow.Inputs inputs, InsertablePropWindow.Settings settings, Bounds bounds,
+        private static void BuildPhysics(Rig rig, InsertablePropInputs inputs, InsertablePropSettings settings, Bounds bounds,
             Vector3 gripPosition, Quaternion gripRotation, Vector3 offsetPosition, Vector3 offsetEuler, int layer, string undoName,
             out Transform dropTarget, out Transform dropGrip)
         {

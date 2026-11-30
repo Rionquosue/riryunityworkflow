@@ -4,8 +4,8 @@
 
 | Access | Location | Item |
 | --- | --- | --- |
-| Menu bar | RiryTools > Debug Tools > Find Null references | |
-| Main Menu | Debug Tools | Find Null references |
+| Menu bar | RiryTools > Debug Tools > Find Null References | |
+| Main Menu | Debug Tools | Find Null References |
 
 ## 2. Brief description
 

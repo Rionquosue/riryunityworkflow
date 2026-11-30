@@ -287,7 +287,7 @@ namespace Riry.RiryTools.Editor
             {
                 var names = new HashSet<string>();
                 var added = new HashSet<string>();
-                if (layer.stateMachine != null) Collect(layer.stateMachine, names, added, new HashSet<AnimatorStateMachine>());
+                if (layer.stateMachine != null) Collect(layer.stateMachine, names, added);
                 var entry = new MenuToolLayerUsage { Name = layer.name };
                 entry.Parameters.AddRange(names.Select(n => rename != null ? rename(n) : n).Where(n => !BuiltIn.Contains(n)).OrderBy(n => n));
                 usage.Layers.Add(entry);
@@ -297,28 +297,30 @@ namespace Riry.RiryTools.Editor
         }
 
         // added: the parameters Parameter Drivers change with Add.
-        private static void Collect(AnimatorStateMachine machine, HashSet<string> names, HashSet<string> added, HashSet<AnimatorStateMachine> seen)
+        private static void Collect(AnimatorStateMachine root, HashSet<string> names, HashSet<string> added)
         {
-            if (machine == null || !seen.Add(machine)) return;
-            foreach (AnimatorStateTransition transition in machine.anyStateTransitions) Conditions(transition, names);
-            foreach (AnimatorTransition transition in machine.entryTransitions) Conditions(transition, names);
-            Behaviours(machine.behaviours, names, added);
-            foreach (ChildAnimatorState child in machine.states)
+            foreach (AnimatorStateMachine machine in AnimatorGraph.Machines(root))
             {
-                AnimatorState state = child.state;
-                if (state == null) continue;
-                foreach (AnimatorStateTransition transition in state.transitions) Conditions(transition, names);
-                if (state.speedParameterActive) names.Add(state.speedParameter);
-                if (state.timeParameterActive) names.Add(state.timeParameter);
-                if (state.mirrorParameterActive) names.Add(state.mirrorParameter);
-                if (state.cycleOffsetParameterActive) names.Add(state.cycleOffsetParameter);
-                Motion(state.motion, names, new HashSet<BlendTree>());
-                Behaviours(state.behaviours, names, added);
-            }
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines)
-            {
-                foreach (AnimatorTransition transition in machine.GetStateMachineTransitions(child.stateMachine)) Conditions(transition, names);
-                Collect(child.stateMachine, names, added, seen);
+                foreach (AnimatorStateTransition transition in machine.anyStateTransitions) Conditions(transition, names);
+                foreach (AnimatorTransition transition in machine.entryTransitions) Conditions(transition, names);
+                Behaviours(machine.behaviours, names, added);
+                foreach (ChildAnimatorState child in machine.states)
+                {
+                    AnimatorState state = child.state;
+                    if (state == null) continue;
+                    foreach (AnimatorStateTransition transition in state.transitions) Conditions(transition, names);
+                    if (state.speedParameterActive) names.Add(state.speedParameter);
+                    if (state.timeParameterActive) names.Add(state.timeParameter);
+                    if (state.mirrorParameterActive) names.Add(state.mirrorParameter);
+                    if (state.cycleOffsetParameterActive) names.Add(state.cycleOffsetParameter);
+                    Motion(state.motion, names, new HashSet<BlendTree>());
+                    Behaviours(state.behaviours, names, added);
+                }
+                foreach (ChildAnimatorStateMachine child in machine.stateMachines)
+                {
+                    if (child.stateMachine == null) continue;
+                    foreach (AnimatorTransition transition in machine.GetStateMachineTransitions(child.stateMachine)) Conditions(transition, names);
+                }
             }
         }
 

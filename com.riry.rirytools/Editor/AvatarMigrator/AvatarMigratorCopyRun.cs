@@ -36,6 +36,8 @@ namespace Riry.RiryTools.Editor
         private readonly Dictionary<Object, Object> alias = new Dictionary<Object, Object>();
 
         private readonly AvatarMigratorRunReport report = new AvatarMigratorRunReport();
+        // Told each step's name (the window's progress bar); may be null.
+        private Action<string> progress;
 
         private AvatarMigratorCopyRun(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, AvatarMigratorPreFlightAnswers answers, HashSet<Transform> ignored)
         {
@@ -51,9 +53,9 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>Runs the copy and shows the report. Returns the report.</summary>
         internal static AvatarMigratorRunReport Execute(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, AvatarMigratorPreFlightAnswers answers,
-            HashSet<Transform> ignored)
+            HashSet<Transform> ignored, Action<string> progress = null)
         {
-            var run = new AvatarMigratorCopyRun(map, settings, answers, ignored);
+            var run = new AvatarMigratorCopyRun(map, settings, answers, ignored) { progress = progress };
             run.Run();
             return run.report;
         }
@@ -63,14 +65,14 @@ namespace Riry.RiryTools.Editor
         /// what Copy would copy, repoint and drop while the target is left as it was.
         /// </summary>
         internal static AvatarMigratorRunReport DryRun(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, AvatarMigratorPreFlightAnswers answers,
-            HashSet<Transform> ignored)
+            HashSet<Transform> ignored, Action<string> progress = null)
         {
             Undo.IncrementCurrentGroup();
             int before = Undo.GetCurrentGroup();
             AvatarMigratorRunReport report;
             try
             {
-                report = Execute(map, settings, answers, ignored);
+                report = Execute(map, settings, answers, ignored, progress);
             }
             finally
             {
@@ -108,7 +110,6 @@ namespace Riry.RiryTools.Editor
             finally
             {
                 Step("Removing the temporary constraint copy", RemoveConstraintCopy);
-                EditorUtility.ClearProgressBar();
                 EditorUtility.SetDirty(targetRoot.gameObject);
                 EditorSceneManager.MarkSceneDirty(targetRoot.gameObject.scene);
                 Undo.CollapseUndoOperations(group);
@@ -119,7 +120,7 @@ namespace Riry.RiryTools.Editor
         // One step: logged and reported on failure, the run goes on.
         private void Step(string name, Action step)
         {
-            AvatarMigratorStep.Run(name, step, report, targetRoot);
+            AvatarMigratorStep.Run(name, step, report, targetRoot, progress);
         }
 
         private void CopyStep(AvatarMigratorCopyType type, AvatarMigratorTypeSettings typeSettings)

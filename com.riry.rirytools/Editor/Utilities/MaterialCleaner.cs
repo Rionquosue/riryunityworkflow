@@ -19,6 +19,8 @@ namespace Riry.RiryTools.Editor
             internal Material Material;
             // The texture, float and color entries the shader does not have, as "name (kind)".
             internal readonly List<string> Stale = new List<string>();
+            // Texture slots whose texture's GUID no longer exists in the project, by slot name.
+            internal readonly List<string> Broken = new List<string>();
         }
 
         // The saved property lists cleaned, with the word shown after each name.
@@ -28,7 +30,17 @@ namespace Riry.RiryTools.Editor
         internal static Result Scan(Material material)
         {
             var result = new Result { Material = material };
-            Shader shader = ShaderOf(material);
+            if (material == null) return result;
+            using (var serialized = new SerializedObject(material))
+            {
+                SerializedProperty textures = serialized.FindProperty(Lists[0]);
+                for (int i = 0; textures != null && i < textures.arraySize; i++)
+                {
+                    if (IsBroken(textures.GetArrayElementAtIndex(i)))
+                        result.Broken.Add(textures.GetArrayElementAtIndex(i).FindPropertyRelative("first")?.stringValue);
+                }
+            }
+            Shader shader = MaterialShaderProperties.ShaderOf(material);
             if (shader == null) return result;
             using (var serialized = new SerializedObject(material))
             {
@@ -38,7 +50,7 @@ namespace Riry.RiryTools.Editor
                     for (int i = 0; slots != null && i < slots.arraySize; i++)
                     {
                         string name = slots.GetArrayElementAtIndex(i).FindPropertyRelative("first")?.stringValue;
-                        if (!string.IsNullOrEmpty(name) && shader.FindPropertyIndex(name) < 0) result.Stale.Add(name + " (" + Kinds[list] + ")");
+                        if (!string.IsNullOrEmpty(name) && !MaterialShaderProperties.Has(shader, name)) result.Stale.Add(name + " (" + Kinds[list] + ")");
                     }
                 }
             }
@@ -49,7 +61,7 @@ namespace Riry.RiryTools.Editor
         internal static List<string> Clean(Result result)
         {
             var removed = new List<string>();
-            Shader shader = ShaderOf(result.Material);
+            Shader shader = MaterialShaderProperties.ShaderOf(result.Material);
             if (shader == null) return removed;
             using (var serialized = new SerializedObject(result.Material))
             {
@@ -60,7 +72,7 @@ namespace Riry.RiryTools.Editor
                     for (int i = slots != null ? slots.arraySize - 1 : -1; i >= 0; i--)
                     {
                         string name = slots.GetArrayElementAtIndex(i).FindPropertyRelative("first")?.stringValue;
-                        if (string.IsNullOrEmpty(name) || shader.FindPropertyIndex(name) >= 0) continue;
+                        if (string.IsNullOrEmpty(name) || MaterialShaderProperties.Has(shader, name)) continue;
                         slots.DeleteArrayElementAtIndex(i);
                         fromList.Add(name + " (" + Kinds[list] + ")");
                     }
@@ -74,11 +86,33 @@ namespace Riry.RiryTools.Editor
             return removed;
         }
 
-        // The material's shader, or null when it is missing (Unity's error shader stands in for it).
-        private static Shader ShaderOf(Material material)
+        /// <summary>Clears the texture of each broken slot to None (recorded for Undo); returns the slot names.</summary>
+        internal static List<string> CleanBroken(Result result)
         {
-            if (material == null || material.shader == null) return null;
-            return material.shader.name == "Hidden/InternalErrorShader" ? null : material.shader;
+            var cleared = new List<string>();
+            if (result.Material == null) return cleared;
+            using (var serialized = new SerializedObject(result.Material))
+            {
+                SerializedProperty textures = serialized.FindProperty(Lists[0]);
+                for (int i = 0; textures != null && i < textures.arraySize; i++)
+                {
+                    SerializedProperty slot = textures.GetArrayElementAtIndex(i);
+                    if (!IsBroken(slot)) continue;
+                    slot.FindPropertyRelative("second.m_Texture").objectReferenceValue = null;
+                    cleared.Add(slot.FindPropertyRelative("first")?.stringValue);
+                }
+                serialized.ApplyModifiedProperties();
+            }
+            result.Broken.Clear();
+            if (cleared.Count > 0) EditorUtility.SetDirty(result.Material);
+            return cleared;
+        }
+
+        // A texture reference Unity can't load but still holds (shown as Missing): its GUID is not in the project.
+        private static bool IsBroken(SerializedProperty slot)
+        {
+            SerializedProperty texture = slot.FindPropertyRelative("second.m_Texture");
+            return texture != null && SerializedReferences.IsMissing(texture);
         }
     }
 }
@@ -92,3 +126,6 @@ namespace Riry.RiryTools.Editor
 //   Result                   A material and its Stale texture slots (names the shader does not have).
 //   Scan(material)           The stale slots; none when the shader is missing.
 //   Clean(result)            Deletes them (SerializedObject, so Ctrl+Z undoes it); returns the names removed.
+//   Result.Broken            Texture slots whose texture is missing (GUID not in the project); scanned even when the shader is missing.
+//   CleanBroken(result)      Sets those textures to None, keeping the slots (Ctrl+Z undoes it); returns the slot names.
+//   IsBroken(slot)           objectReferenceValue null with a nonzero instance ID: a reference Unity shows as Missing.

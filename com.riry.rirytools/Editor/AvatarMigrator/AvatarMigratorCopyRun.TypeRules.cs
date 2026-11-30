@@ -197,16 +197,16 @@ namespace Riry.RiryTools.Editor
             if (source.sharedMesh == null || target.sharedMesh == null) return;
             string[] sourceNames = BlendshapeNames.Of(source.sharedMesh);
             string[] targetNames = BlendshapeNames.Of(target.sharedMesh);
-            var links = new List<BlendshapeSyncWindow.IndexLink>();
+            var links = new List<BlendshapeNameMatch.IndexLink>();
             string error;
             bool collision;
-            if (!BlendshapeSyncWindow.TryBuildLinks(sourceNames, targetNames, null, true, links, out error, out collision))
+            if (!BlendshapeNameMatch.TryBuildLinks(sourceNames, targetNames, null, true, links, out error, out collision))
             {
                 report.NotCopied.Add("Blendshapes of " + Describe(source) + ": " + error);
                 return;
             }
             var linked = new HashSet<int>();
-            foreach (BlendshapeSyncWindow.IndexLink link in links)
+            foreach (BlendshapeNameMatch.IndexLink link in links)
             {
                 target.SetBlendShapeWeight(link.Destination, source.GetBlendShapeWeight(link.Source));
                 linked.Add(link.Source);
@@ -509,7 +509,7 @@ namespace Riry.RiryTools.Editor
 //   CopyActiveTagLayer       Tag and layer, active state on each matched object but the root (Transforms sub-options).
 //   CopyMeshRenderers        Only MeshRenderers with a MeshFilter, copied with it.
 //   CopySkinnedMeshRenderers The target's own: settings (SkinnedSettingNames), materials, bounds when the up-front check
-//                            said so; blendshape values by exact name (BlendshapeSyncWindow.TryBuildLinks).
+//                            said so; blendshape values by exact name (BlendshapeNameMatch.TryBuildLinks).
 //   CopyAvatarDescriptor     Groups: viewpoint, lip sync and visemes (LipSyncNames), playable layers, eye look, expressions,
 //                            colliders; CopyBlueprintId (PipelineManager blueprintId); avatar scale moves the viewpoint.
 //   FixDescriptorBlendshapes  After re-pointing: eyelid blendshapes (indices) looked up again by name on the new eyelid

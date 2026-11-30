@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
-using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -53,20 +52,8 @@ namespace Riry.RiryTools.Editor
                     "Defaults to the outermost Animator above the chain."),
                 avatarRoot, typeof(Transform), true));
 
-            string error;
             if (realStart == null || realEnd == null) return;
-            if (!ConstraintToolChains.TryCollectChain(realStart, realEnd, realBones, out error))
-            {
-                EditorGUILayout.HelpBox(error, MessageType.Warning);
-                return;
-            }
-            var names = new StringBuilder();
-            for (int i = 0; i < realBones.Count; i++)
-            {
-                if (i > 0) names.Append(" > ");
-                names.Append(realBones[i].name);
-            }
-            EditorGUILayout.LabelField(realBones.Count + " bones: " + names, EditorStyles.wordWrappedMiniLabel);
+            ConstraintChainSummary.Draw(realStart, realEnd, realBones);
         }
 
         private void DrawTargets(List<Transform> realBones)
@@ -84,7 +71,7 @@ namespace Riry.RiryTools.Editor
                 new GUIContent("Add endpoints", "Generated physics chains get an extra end bone that " +
                     "repeats the offset between the last two real bones."), addEndpoints));
 
-            bool canGenerate = realBones.Count > 0 && GenerationError(realBones) == null;
+            bool canGenerate = realBones.Count > 0 && ConstraintTrainApply.GenerationError(realBones) == null;
             startMode = RiryToolGUI.Set(this, SettingsUndo, startMode, EditorGUILayout.Popup(
                 new GUIContent("Start position", "Where each bone is constrained until the train reaches it. None: the bone stays at " +
                     "rest, then blends from rest onto physics chain 1. All: one object for every bone. Per bone: one object each."),
@@ -124,7 +111,7 @@ namespace Riry.RiryTools.Editor
                 if (GUILayout.Button("Generate all missing chains")) Act(() => GenerateMissing(realBones));
             }
             if (realBones.Count > 0 && !canGenerate)
-                EditorGUILayout.HelpBox(GenerationError(realBones), MessageType.Warning);
+                EditorGUILayout.HelpBox(ConstraintTrainApply.GenerationError(realBones), MessageType.Warning);
         }
 
         private Transform DrawChainRow(string label, Transform start, List<Transform> realBones,
@@ -270,7 +257,7 @@ namespace Riry.RiryTools.Editor
 //                                  puts back the chain, slots, timing, curves and clip; generating also fills slots undoably.
 //   SaveToPrefab()                 Applies overrides to the prefab, or saves a _ROOT variant.
 //   CurrentSettings(boneCount)     Planner settings from the timing fields.
-//   GenerationError(realBones)     Why chains cannot be generated, or null.
+//   ConstraintTrainApply.GenerationError(realBones)     Why chains cannot be generated, or null.
 //   Generate(realBones, prefix, endpoint)  Creates (or reuses) one chain; returns its start.
 //   GenerateMissing(realBones)     Generates every empty Rest/Physics slot.
 //   TryGather(out plan, out error) Validates everything and builds a Plan.

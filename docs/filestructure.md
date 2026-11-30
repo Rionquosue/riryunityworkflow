@@ -2,9 +2,9 @@
 
 ## Repository
 
-`~` folders are hidden from Unity and the VPM build. `.meta` files are not listed.
+`.meta` files are not listed.
 
-- `.instructions~/`: Working instructions for LLMs while maintaining this repo. Start with `for_agents.md`.
+- `docs/instructions/`: Working instructions for LLMs while maintaining this repo. Start with `for_agents.md`.
 - `.github/workflows/notify-vpm.yml`: starts the VPM build of `com.riry.rirytools` in `rirytools_vpm` on pushes to `main` and `beta` that change `com.riry.rirytools/`.
 - `.github/workflows/notify-vpm-ftemulator.yml`: the same for `com.riry.ftemulator`, on pushes that change `com.riry.ftemulator/`.
 - `docs/`: not shipped. `variables.md` (every key, path, GUID, symbol, menu path), `ui-languagespec.md` (where each UI element's text lives), `About/` (`Tools.md`, `CHANGELOG.md`, and a page per tool in `About/Tools/`), `tutorials/` (a page per tool, and a folder per tool with a page per subtool, such as `tutorials/constrainttool/` with `train-rig.md`, `bezier-rig.md`, `Insertable-prop.md`, `dual-axis-detector.md` and `three-axis-detector.md`).
@@ -19,7 +19,7 @@
 4. **UI and feature logic.** Give UI and feature logic separate scripts and types. Put windows, panels, controls, dialogs, and progress displays in the owning assembly’s `UI/<ToolOrCategory>/` folder. Keep Main Menu and menu registration scripts directly under `UI/`, and put reusable controls in their own scripts under `UI/Components/`. UI scripts gather input, call feature operations, and present their results. Put feature state, operation validation, planning, execution, and persistence in the tool’s logic folder. Feature types must run without opening or depending on a UI type. Use inputs, results, and progress or cancellation callbacks where needed. A partial type follows the same rule across all its files.
 5. **Components.** Code reused by several tools, or by several subtools of one tool, goes in that assembly's `Components/` folder. Shared drawing code goes in `UI/Components/`.
 6. **One job per script.** Each script does one job, so no script becomes too large to maintain. Example: a tool that enumerates the avatar hierarchy into a searchable index, then applies changes based on a search of that index, has one script for the index and search, and another for applying the changes.
-7. **Names.** File names match the main type they hold. A class split over several files uses `Type.Role.cs` (`BlendshapeSyncWindow.UI.cs`). Every type and file carries its tool's code prefix (below). Exception: a type Unity stores by name in users' assets keeps its name (`IconGenerator`, a ScriptableObject saved as `.asset` files). Reserve `Window`, `Panel`, `Dialog`, `View`, and other UI names for types and files that implement UI. Name feature types for their job. For example, `BlendshapeSyncJob` runs the sync and `BlendshapeSyncWindow` displays and edits it.
+7. **Names.** File names match the main type they hold. A class split over several files uses `Type.Role.cs` (`BlendshapeSyncJob.Sync.cs`). Every type and file carries its tool's code prefix (below). Exception: a type Unity stores by name in users' assets keeps its name (`IconGenerator`, a ScriptableObject saved as `.asset` files). Reserve `Window`, `Panel`, `Dialog`, `View`, and other UI names for types and files that implement UI. Name feature types for their job. For example, `BlendshapeSyncJob` runs the sync and `BlendshapeSyncWindow` displays and edits it.
 8. **Moves.** Always move a file's `.meta` with it (`git mv` both) so its GUID is kept. New files get a `.meta` with a fresh GUID. The namespace is `Riry.RiryTools.Editor` in every folder and does not follow the folder.
 
 ### Tool names
@@ -28,9 +28,10 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 
 | Display name | Folder | Code prefix |
 | --- | --- | --- |
-| Attach To | `Utilities/` | `AttachTo` |
+| Attach To | `Utilities/` | `AttachTo`, `AttachToPrompts` |
 | Invert Global Position | `Utilities/` | `InvertGlobalPosition` |
 | Find scripts that reference this | `Utilities/` | `FindReferencingScripts` |
+| Find Unused Assets | `Utilities/` | `FindUnusedAssets`, `FindUnusedAssetsScan`, `FindUnusedAssetsApply` |
 | AutoSync | `AutoSync/` | `AutoSync` |
 | Avatar Migration Assistant | `AvatarMigrator/` | `AvatarMigrator` |
 | Blendshape Sync | `BlendshapeSync/` | `BlendshapeSync` |
@@ -38,7 +39,7 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 | Controller Cleaner | `AnimatorTools/` | `ControllerCleaner` |
 | Constraint Tools (Train, Bezier, Insertable prop, Dual and Three axis detector) | `VRChat/ConstraintTools/` | `ConstraintTool`, `ConstraintTrain`, `ConstraintBezier`, `InsertableProp`, `TiltDetector` |
 | Find and Replace | `VRChat/AnimatorTools/` | `BehaviourFindReplace` |
-| Find Null references | `Debug/` | `FindNullReferences` |
+| Find Null References | `Debug/` | `FindNullReferences` |
 | FTEmulator | `com.riry.ftemulator/Editor/FTEmulator/` | `FTEmulator` |
 | GUID Tools | `GuidTools/` | `GuidTool` |
 | IconCap | `IconCap/` | `IconCap` |
@@ -58,7 +59,7 @@ Paths are relative to `com.riry.rirytools/Editor/`.
 - **Main Menu:** `UI/RiryToolsMainMenu.cs`. Hosts each tool's window in a tab. VRChat tools are handed to it by `VRChat/UI/RiryToolsVRChatMenus.cs`.
 - **Tools > RiryTools menu:** `UI/RiryToolsMenuBar.cs`; the VRChat entries are in `VRChat/UI/RiryToolsVRChatMenus.cs`.
 - **Right click menus (Hierarchy, Project):** `UI/RiryToolsRightClickMenu.cs`.
-- **Shared code:** `Components/` (logging, paths, project folder, fuzzy search, type lookup, hierarchy paths, scene object ids, blendshape names, referenced assets, Controller Cleaner's scan and clean (also used by GUID Tools), Git runner and state, missing-SDK and missing-Git exceptions), `UI/Components/` (`RiryToolGUI`: shared drawing and Undo for window settings; `RiryToolUndoWindow`: the base of windows that refresh after Undo and Redo; `IRiryHostedTool`: tools hosted in a Main Menu tab), `VRChat/Components/` (Constraint Tools' chains, sources, generated objects and logged status, shared by Train, Bezier and Insertable prop).
+- **Shared code:** `Components/` (logging, paths, project folder, asset folder creation, process arguments, fuzzy search, type lookup, hierarchy paths, avatar roots, serialized reference walks, scene object ids, blendshape names and name matching, referenced assets, Controller Cleaner's scan and clean (also used by GUID Tools), animator state-machine walks, Git runner and state, missing-SDK and missing-Git exceptions), `UI/Components/` (`RiryToolGUI`: shared drawing and Undo for window settings; `RiryToolUndoWindow`: the base of windows that refresh after Undo and Redo; `IRiryHostedTool`: tools hosted in a Main Menu tab; `PrefabReparentPrompt`: the Move in hierarchy? and Unpack prefabs? questions; `AssetCleanupResults`: Controller and Material Cleaner's scan buttons and result rows), `VRChat/Components/` (Constraint Tools' chains, sources, generated objects and logged status, shared by Train, Bezier and Insertable prop), `VRChat/UI/Components/` (`ConstraintChainSummary`: Train and Bezier's chain warning and bone list).
 - **A tool:** its logic folder and its `UI/<folder>/` window, per the table above.
 - **FTEmulator:** `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs` (lifecycle, one session), `FTEmulatorSession.cs` (the per-frame pipeline); its Gesture Manager output is `com.riry.ftemulator/Editor/FTEmulator/GestureManager/FTEmulatorGestureManager.cs`. Its data is JSON, found by folder GUID (`FTEmulatorCatalog`). Its windows are in `com.riry.ftemulator/Editor/UI/FTEmulator/`, its menu entry and Main Menu hosting in `com.riry.ftemulator/Editor/UI/FTEmulatorMenus.cs`.
 
@@ -83,34 +84,39 @@ com.riry.rirytools/
     ├── AvatarMigrator/
     │   ├── AvatarMigratorCopyRun.CorrectRotation.cs
     │   ├── AvatarMigratorCopyRun.CorrectScale.cs
-    │   ├── AvatarMigratorCopyRun.cs
     │   ├── AvatarMigratorCopyRun.Prefabs.cs
     │   ├── AvatarMigratorCopyRun.RepackPrefabs.cs
     │   ├── AvatarMigratorCopyRun.RepointReferences.cs
     │   ├── AvatarMigratorCopyRun.TypeRules.cs
     │   ├── AvatarMigratorCopyRun.UpgradeConstraints.cs
     │   ├── AvatarMigratorCopyRun.VrcSources.cs
+    │   ├── AvatarMigratorCopyRun.cs
     │   ├── AvatarMigratorCopyTypes.cs
     │   ├── AvatarMigratorIgnoreList.cs
     │   ├── AvatarMigratorMatchObjects.cs
     │   ├── AvatarMigratorMigratedFolder.cs
-    │   ├── AvatarMigratorPrefabScope.cs
     │   ├── AvatarMigratorPreFlightAnswers.cs
+    │   ├── AvatarMigratorPrefabScope.cs
+    │   ├── AvatarMigratorReferenceRemapper.cs
     │   ├── AvatarMigratorRepack.cs
-    │   ├── AvatarMigratorRetargetAnim.cs
     │   ├── AvatarMigratorRetargetAnim.VRCFuryMover.cs
+    │   ├── AvatarMigratorRetargetAnim.cs
     │   ├── AvatarMigratorRunReport.cs
     │   ├── AvatarMigratorSettings.cs
     │   ├── AvatarMigratorStep.cs
     │   ├── AvatarMigratorYaml.cs
     │   └── types.yml
     ├── BlendshapeSync/
+    │   ├── BlendshapeSyncJob.Checks.cs
+    │   ├── BlendshapeSyncJob.Plan.cs
+    │   ├── BlendshapeSyncJob.Sync.cs
     │   ├── BlendshapeSyncJob.cs
-    │   ├── BlendshapeSyncJobs.cs
-    │   ├── BlendshapeSyncWindow.Checks.cs
-    │   ├── BlendshapeSyncWindow.Plan.cs
-    │   └── BlendshapeSyncWindow.Sync.cs
+    │   └── BlendshapeSyncJobs.cs
     ├── Components/
+    │   ├── AnimatorGraph.cs
+    │   ├── AssetFolders.cs
+    │   ├── AvatarRoot.cs
+    │   ├── BlendshapeNameMatch.cs
     │   ├── BlendshapeNames.cs
     │   ├── ControllerCleanerClean.cs
     │   ├── ControllerCleanerScan.cs
@@ -120,12 +126,15 @@ com.riry.rirytools/
     │   ├── GitRunner.cs
     │   ├── GitState.cs
     │   ├── HierarchyPath.cs
+    │   ├── MaterialShaderProperties.cs
+    │   ├── ProcessArguments.cs
     │   ├── ReferencedAssets.cs
     │   ├── RiryLog.cs
     │   ├── RiryToolsPaths.cs
     │   ├── RiryToolsProjectFolder.cs
     │   ├── RiryToolsTypes.cs
     │   ├── SceneObjectId.cs
+    │   ├── SerializedReferences.cs
     │   ├── StopAllToolScripts.cs
     │   └── VrcSdkNotFoundException.cs
     ├── Debug/
@@ -140,20 +149,21 @@ com.riry.rirytools/
     │   ├── GuidToolBrokenReferenceMonitor.cs
     │   ├── GuidToolBrokenReferenceSaveGuard.cs
     │   ├── GuidToolBytes.cs
-    │   ├── GuidToolLog.cs
     │   ├── GuidToolIgnoredReferences.cs
     │   ├── GuidToolInactiveReferences.cs
-    │   ├── GuidToolReferenceLocation.cs
-    │   ├── GuidToolPrefabStageRepair.cs
-    │   ├── GuidToolUnusedOverrides.cs
+    │   ├── GuidToolLog.cs
     │   ├── GuidToolMetaHistoryParser.cs
+    │   ├── GuidToolPrefabStageRepair.cs
     │   ├── GuidToolReferenceCache.cs
+    │   ├── GuidToolReferenceLocation.cs
     │   ├── GuidToolReferenceRepair.cs
-    │   ├── GuidToolRegenerate.cs
     │   ├── GuidToolRegenerate.Patch.cs
     │   ├── GuidToolRegenerate.Rollback.cs
     │   ├── GuidToolRegenerate.Scan.cs
-    │   └── GuidToolRemapLedger.cs
+    │   ├── GuidToolRegenerate.cs
+    │   ├── GuidToolRemapLedger.cs
+    │   ├── GuidToolUnusedOverrides.cs
+    │   └── GuidToolYamlDocument.cs
     ├── IconCap/
     │   ├── Shaders/
     │   │   ├── IconCapDraw.shader
@@ -174,7 +184,8 @@ com.riry.rirytools/
     │   ├── ImportPresetMarker.cs
     │   ├── ImportPresetOwnedFiles.cs
     │   ├── ImportPresetPostprocessor.cs
-    │   └── ImportPresetPreferences.cs
+    │   ├── ImportPresetPreferences.cs
+    │   └── ImportPresetSelection.cs
     ├── UI/
     │   ├── AnimatorTools/
     │   │   ├── CleanAnimationKeysButton.cs
@@ -183,11 +194,12 @@ com.riry.rirytools/
     │   │   └── ControllerCleanerWindow.cs
     │   ├── AutoSync/
     │   │   ├── AutoSyncConflictNotice.cs
-    │   │   ├── AutoSyncGitConfigureWindow.cs
     │   │   ├── AutoSyncGitConfigureWindow.UI.cs
-    │   │   ├── AutoSyncGitLargeFilesWindow.cs
-    │   │   └── AutoSyncGitLargeFilesWindow.UI.cs
+    │   │   ├── AutoSyncGitConfigureWindow.cs
+    │   │   ├── AutoSyncGitLargeFilesWindow.UI.cs
+    │   │   └── AutoSyncGitLargeFilesWindow.cs
     │   ├── AvatarMigrator/
+    │   │   ├── AvatarMigratorFolderPrompt.cs
     │   │   ├── AvatarMigratorMatchWindow.cs
     │   │   ├── AvatarMigratorPreFlightWindow.cs
     │   │   ├── AvatarMigratorRunReportWindow.cs
@@ -196,10 +208,12 @@ com.riry.rirytools/
     │   ├── BlendshapeSync/
     │   │   ├── BlendshapeSyncJobList.cs
     │   │   ├── BlendshapeSyncJobWindow.cs
-    │   │   ├── BlendshapeSyncWindow.cs
-    │   │   └── BlendshapeSyncWindow.UI.cs
+    │   │   ├── BlendshapeSyncWindow.UI.cs
+    │   │   └── BlendshapeSyncWindow.cs
     │   ├── Components/
+    │   │   ├── AssetCleanupResults.cs
     │   │   ├── IRiryHostedTool.cs
+    │   │   ├── PrefabReparentPrompt.cs
     │   │   ├── RiryToolGUI.cs
     │   │   └── RiryToolUndoWindow.cs
     │   ├── Debug/
@@ -211,30 +225,33 @@ com.riry.rirytools/
     │   │   ├── MenuMockupTextWindow.cs
     │   │   └── ScriptLoadGuardFailureWindow.cs
     │   ├── GuidTools/
-    │   │   ├── GuidToolBrokenReferenceWindow.cs
     │   │   ├── GuidToolBrokenReferenceWindow.UI.cs
+    │   │   ├── GuidToolBrokenReferenceWindow.cs
     │   │   ├── GuidToolBrokenSaveWindow.cs
     │   │   ├── GuidToolClearReferenceCache.cs
     │   │   ├── GuidToolPrefabCleanerWindow.cs
-    │   │   ├── GuidToolRegenerate.Prompts.cs
+    │   │   ├── GuidToolRegeneratePrompts.cs
     │   │   ├── GuidToolTargetsWindow.cs
     │   │   └── GuidToolsWindow.cs
     │   ├── IconCap/
     │   │   ├── IconCapEffectStackGUI.cs
     │   │   ├── IconCapNamePrompt.cs
-    │   │   ├── IconCapWindow.cs
-    │   │   └── IconCapWindow.UI.cs
+    │   │   ├── IconCapWindow.UI.cs
+    │   │   └── IconCapWindow.cs
     │   ├── ImportPresets/
     │   │   ├── ImportPresetDragOverlay.cs
+    │   │   ├── ImportPresetExportProgress.cs
     │   │   ├── ImportPresetExtractAnimationWindow.cs
-    │   │   ├── ImportPresetFolderWindow.cs
     │   │   ├── ImportPresetFolderWindow.UI.cs
+    │   │   ├── ImportPresetFolderWindow.cs
     │   │   ├── ImportPresetQuickWindow.cs
-    │   │   ├── ImportPresetSaveWindow.cs
-    │   │   └── ImportPresetSaveWindow.UI.cs
+    │   │   ├── ImportPresetSaveWindow.UI.cs
+    │   │   └── ImportPresetSaveWindow.cs
     │   ├── Utilities/
+    │   │   ├── AttachToPrompts.cs
     │   │   ├── AttachToWindow.cs
     │   │   ├── FindReferencingScriptsWindow.cs
+    │   │   ├── FindUnusedAssetsWindow.cs
     │   │   ├── InvertGlobalPositionPrompts.cs
     │   │   └── MaterialCleanerWindow.cs
     │   ├── RiryToolsMainMenu.cs
@@ -245,6 +262,9 @@ com.riry.rirytools/
     │   ├── AttachToAvatarTracker.cs
     │   ├── AttachToBones.cs
     │   ├── FindReferencingScripts.cs
+    │   ├── FindUnusedAssets.cs
+    │   ├── FindUnusedAssetsApply.cs
+    │   ├── FindUnusedAssetsScan.cs
     │   ├── InvertGlobalPosition.cs
     │   ├── MaterialCleaner.cs
     │   ├── MaterialCleanerSources.cs
@@ -263,15 +283,19 @@ com.riry.rirytools/
     │   │   └── ConstraintToolStatus.cs
     │   ├── ConstraintTools/
     │   │   ├── ConstraintBezier/
-    │   │   │   └── ConstraintBezierCurve.cs
+    │   │   │   ├── ConstraintBezierCurve.cs
+    │   │   │   └── ConstraintBezierRig.cs
     │   │   ├── ConstraintTrain/
+    │   │   │   ├── ConstraintTrainApply.cs
     │   │   │   ├── ConstraintTrainChains.cs
+    │   │   │   ├── ConstraintTrainPlan.cs
     │   │   │   ├── ConstraintTrainPlanner.cs
     │   │   │   └── ConstraintTrainPrefabs.cs
     │   │   ├── InsertableProp/
     │   │   │   ├── InsertablePropAnimator.cs
     │   │   │   ├── InsertablePropMath.cs
-    │   │   │   └── InsertablePropRig.cs
+    │   │   │   ├── InsertablePropRig.cs
+    │   │   │   └── InsertablePropSettings.cs
     │   │   └── TiltDetector/
     │   │       └── TiltDetectorBuilder.cs
     │   ├── MenuTool/
@@ -284,34 +308,39 @@ com.riry.rirytools/
     │   │   ├── MenuToolApply.cs
     │   │   ├── MenuToolAvatarKeys.cs
     │   │   ├── MenuToolBudget.cs
+    │   │   ├── MenuToolChangeOrder.cs
     │   │   ├── MenuToolCompressor.cs
     │   │   ├── MenuToolEntryState.cs
     │   │   ├── MenuToolIconPreset.cs
     │   │   ├── MenuToolModel.cs
     │   │   ├── MenuToolPlan.cs
+    │   │   ├── MenuToolPlanChecks.cs
     │   │   ├── MenuToolPlanner.cs
     │   │   ├── MenuToolPreviewMenus.cs
     │   │   ├── MenuToolRichText.cs
-    │   │   ├── MenuToolScanner.cs
     │   │   ├── MenuToolScanner.ModularAvatar.cs
     │   │   ├── MenuToolScanner.Native.cs
     │   │   ├── MenuToolScanner.VRCFury.cs
+    │   │   ├── MenuToolScanner.cs
     │   │   └── MenuToolVrcfuryMenu.cs
     │   ├── UI/
     │   │   ├── AnimatorTools/
     │   │   │   └── BehaviourFindReplaceWindow.cs
+    │   │   ├── Components/
+    │   │   │   └── ConstraintChainSummary.cs
     │   │   ├── ConstraintTools/
-    │   │   │   ├── ConstraintBezierWindow.cs
     │   │   │   ├── ConstraintBezierWindow.UI.cs
+    │   │   │   ├── ConstraintBezierWindow.cs
     │   │   │   ├── ConstraintToolWindow.cs
-    │   │   │   ├── ConstraintTrainWindow.cs
     │   │   │   ├── ConstraintTrainWindow.UI.cs
-    │   │   │   ├── InsertablePropWindow.cs
+    │   │   │   ├── ConstraintTrainWindow.cs
     │   │   │   ├── InsertablePropWindow.UI.cs
+    │   │   │   ├── InsertablePropWindow.cs
     │   │   │   └── TiltDetectorWindow.cs
     │   │   ├── MenuTool/
     │   │   │   ├── MenuToolAddMenuDialog.cs
     │   │   │   ├── MenuToolBudgetTree.cs
+    │   │   │   ├── MenuToolChangeOrderWindow.cs
     │   │   │   ├── MenuToolIcons.cs
     │   │   │   ├── MenuToolManagerTree.cs
     │   │   │   └── MenuToolWindow.cs
@@ -347,6 +376,7 @@ com.riry.ftemulator/
     │   ├── MappingSchemas/
     │   │   └── unified-expressions.json
     │   ├── FTEmulator.cs
+    │   ├── FTEmulatorAvatarFinder.cs
     │   ├── FTEmulatorAvatarScanner.cs
     │   ├── FTEmulatorBlendshapeWriter.cs
     │   ├── FTEmulatorCatalog.cs
@@ -363,7 +393,9 @@ com.riry.ftemulator/
     │   ├── FTEmulatorOscQuery.cs
     │   ├── FTEmulatorOscReceiver.cs
     │   ├── FTEmulatorParameterStore.cs
+    │   ├── FTEmulatorProfileLoader.cs
     │   ├── FTEmulatorRecording.cs
+    │   ├── FTEmulatorRecordingReader.cs
     │   ├── FTEmulatorSession.cs
     │   ├── FTEmulatorSettings.cs
     │   ├── FTEmulatorTemplateResolver.cs

@@ -20,7 +20,7 @@ internal static partial class GuidToolRegenerate
     /// After the change: files under UserSettings/RiryTools named by an old GUID (Blendshape Sync's
     /// per-scene jobs) are renamed to the new one. A failure only warns: the references are already done.
     /// </summary>
-    private static void RenameGuidNamedFiles(List<Target> targets, string projectRoot, GuidToolLog log)
+    internal static void RenameGuidNamedFiles(List<Target> targets, string projectRoot, GuidToolLog log)
     {
         string folder = Path.Combine(projectRoot, "UserSettings", "RiryTools");
         if (!Directory.Exists(folder)) return;
@@ -113,7 +113,8 @@ internal static partial class GuidToolRegenerate
     internal static void ApplyPatches(
         List<FilePatch> patches,
         List<WrittenOperation> written,
-        GuidToolLog log)
+        GuidToolLog log,
+        Func<string, float, bool> progress = null)
     {
         var check = new byte[GuidLength];
 
@@ -123,14 +124,10 @@ internal static partial class GuidToolRegenerate
             for (int patchIndex = 0; patchIndex < patches.Count; patchIndex++)
             {
                 FilePatch patch = patches[patchIndex];
-                float progress = patches.Count == 0
+                float done = patches.Count == 0
                     ? 0.65f
                     : 0.62f + 0.22f * patchIndex / patches.Count;
-
-                EditorUtility.DisplayProgressBar(
-                    "Regenerating GUIDs",
-                    "Updating " + patch.File.RelativePath,
-                    progress);
+                if (progress != null) progress("Updating " + patch.File.RelativePath, done);
 
                 log.Write("Patching file: " + patch.File.RelativePath +
                           " | operations: " + patch.Operations.Count);
@@ -179,7 +176,7 @@ internal static partial class GuidToolRegenerate
 
     }
 
-    private static void VerifyNewGuids(List<Target> targets, GuidToolLog log)
+    internal static void VerifyNewGuids(List<Target> targets, GuidToolLog log)
     {
         foreach (Target target in targets)
         {
@@ -193,7 +190,7 @@ internal static partial class GuidToolRegenerate
         }
     }
 
-    private static Dictionary<string, FileState> CapturePatchedFileStates(List<FilePatch> patches)
+    internal static Dictionary<string, FileState> CapturePatchedFileStates(List<FilePatch> patches)
     {
         var result = new Dictionary<string, FileState>(StringComparer.OrdinalIgnoreCase);
         foreach (FilePatch patch in patches)
@@ -210,7 +207,7 @@ internal static partial class GuidToolRegenerate
         return result;
     }
 
-    private static void ReconcileAfterRefresh(
+    internal static void ReconcileAfterRefresh(
         List<Target> targets,
         List<FileState> preScanFiles,
         Dictionary<string, FileState> postWriteStates,
@@ -311,7 +308,7 @@ internal static partial class GuidToolRegenerate
 
 // ============================================================================
 // GLOSSARY: GUID regeneration: patch
-// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs and Editor/UI/GuidTools/GuidToolRegenerate.Prompts.cs.
+// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs; its prompts are Editor/UI/GuidTools/GuidToolRegeneratePrompts.cs.
 // ============================================================================
 //
 // GuidToolRegenerate (this part)

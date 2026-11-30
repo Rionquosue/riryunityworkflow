@@ -283,16 +283,9 @@ namespace Riry.RiryTools.Editor
                 autoplayProblem = "Autoplay needs the VRCFT OSC input: recordings play through the OSC receiver.";
                 return;
             }
-            try
+            if (!FTEmulatorRecording.TryPlay(FTEmulatorSettings.RecordingPath, true, out string problem))
             {
-                FTEmulatorRecording.Load(FTEmulatorSettings.RecordingPath);
-                FTEmulatorRecording.Stop();
-                FTEmulatorRecording.Play();
-            }
-            catch (Exception exception) when (exception is System.IO.IOException || exception is System.IO.InvalidDataException ||
-                                              exception is UnauthorizedAccessException || exception is ArgumentException || exception is NotSupportedException)
-            {
-                autoplayProblem = "Recording not played: " + exception.Message;
+                autoplayProblem = "Recording not played: " + problem;
                 RiryLog.Warn(RiryLog.FTEmulator, autoplayProblem);
             }
         }

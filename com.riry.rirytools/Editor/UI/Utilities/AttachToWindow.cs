@@ -77,7 +77,7 @@ namespace Riry.RiryTools.Editor
                 if (GUILayout.Button(new GUIContent(label, found.name)))
                 {
                     List<Transform> attaching = objects.ToList();
-                    AttachTo.Attach(attaching, found, label);
+                    AttachToPrompts.Attach(attaching, found, label);
                     Close();
                     GUIUtility.ExitGUI();
                 }
@@ -110,6 +110,6 @@ namespace Riry.RiryTools.Editor
 //   objects            [SerializeField] The top-level scene objects selected when it opened; the ones attached.
 //   bones / bonesFor   AttachToBones.Find's result and the avatar it was found for; cleared when the hierarchy changes.
 //   Bone buttons       One per AttachTo.ListedBones() bone the avatar has; the tooltip is the bone's object name.
-//                      Clicking runs AttachTo.Attach, then closes the popup.
+//                      Clicking runs AttachToPrompts.Attach, then closes the popup.
 //   Remove             Beside each bone added with Add bone (RemoveWidth 64): takes it off the list (AttachTo.RemoveBone).
 //   Add bone           Every found bone not listed yet; picking one adds it for good (AttachTo.AddBone).

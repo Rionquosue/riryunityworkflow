@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEditor;
 using UnityEngine;
 
@@ -45,19 +44,7 @@ namespace Riry.RiryTools.Editor
             chainEnd = RiryToolGUI.Set(this, SettingsUndo, chainEnd, (Transform)EditorGUILayout.ObjectField(
                 new GUIContent("End", "Last bone of the chain: the curve ends here (Anchor End)."), chainEnd, typeof(Transform), true));
             if (chainStart == null || chainEnd == null) return;
-            string error;
-            if (!ConstraintToolChains.TryCollectChain(chainStart, chainEnd, bones, out error))
-            {
-                EditorGUILayout.HelpBox(error, MessageType.Warning);
-                return;
-            }
-            var names = new StringBuilder();
-            for (int i = 0; i < bones.Count; i++)
-            {
-                if (i > 0) names.Append(" > ");
-                names.Append(bones[i].name);
-            }
-            EditorGUILayout.LabelField(bones.Count + " bones: " + names, EditorStyles.wordWrappedMiniLabel);
+            ConstraintChainSummary.Draw(chainStart, chainEnd, bones);
         }
 
         private void DrawOptions()
@@ -66,15 +53,15 @@ namespace Riry.RiryTools.Editor
             handlesFollowAnchors = RiryToolGUI.Set(this, SettingsUndo, handlesFollowAnchors, EditorGUILayout.Toggle(
                 new GUIContent("Handles follow anchors", "On: each handle is a child of its anchor, so moving or rotating " +
                     "an anchor carries its handle. Off: the handles are separate objects."), handlesFollowAnchors));
-            mode = (Mode)RiryToolGUI.Set(this, SettingsUndo, (int)mode, EditorGUILayout.Popup(
+            mode = (ConstraintBezierRig.Mode)RiryToolGUI.Set(this, SettingsUndo, (int)mode, EditorGUILayout.Popup(
                 new GUIContent("Mode", "Stretch: every bone is held on the curve, and stretches when the curve is longer. " +
                     "Keep length: only the first bone is held on the curve; the rest aim along it and keep their lengths."),
                 (int)mode, ModeNames));
-            target = (Target)RiryToolGUI.Set(this, SettingsUndo, (int)target, EditorGUILayout.Popup(
+            target = (ConstraintBezierRig.Target)RiryToolGUI.Set(this, SettingsUndo, (int)target, EditorGUILayout.Popup(
                 new GUIContent("Constrain", "Deform bones: the curve's constraints go on the bones. Mechanism chain: they go on a " +
-                    MechanismPrefix + " copy of the chain, and each bone follows its copy by a VRC Parent Constraint."),
+                    ConstraintBezierRig.MechanismPrefix + " copy of the chain, and each bone follows its copy by a VRC Parent Constraint."),
                 (int)target, TargetNames));
-            spacing = (Spacing)RiryToolGUI.Set(this, SettingsUndo, (int)spacing, EditorGUILayout.Popup(
+            spacing = (ConstraintBezierRig.Spacing)RiryToolGUI.Set(this, SettingsUndo, (int)spacing, EditorGUILayout.Popup(
                 new GUIContent("Spacing", "Where each bone sits along the curve, from the distances between the bones. " +
                     "Existing: at its own distance along the chain. Even: at equal distances."),
                 (int)spacing, SpacingNames));
@@ -87,22 +74,22 @@ namespace Riry.RiryTools.Editor
         {
             EditorGUILayout.LabelField("Rig", EditorStyles.boldLabel);
             if (bones.Count == 0) return;
-            string error = ChainError(bones);
+            string error = ConstraintBezierRig.ChainError(bones);
             if (error != null)
             {
                 EditorGUILayout.HelpBox(error, MessageType.Warning);
                 return;
             }
-            bool rigged = RigRoots(bones[0]).Count > 0;
+            bool rigged = ConstraintBezierRig.RigRoots(bones[0]).Count > 0;
             if (rigged)
             {
                 // Constraint report of the rig in the scene.
-                EditorGUILayout.LabelField("This rig: " + Report(bones) + ".", EditorStyles.wordWrappedLabel);
+                EditorGUILayout.LabelField("This rig: " + ConstraintBezierRig.Report(bones) + ".", EditorStyles.wordWrappedLabel);
             }
             else
             {
                 DrawRestFit(bones);
-                EditorGUILayout.LabelField(new GUIContent("Generate adds " + PlannedConstraints(bones.Count) + " constraints.",
+                EditorGUILayout.LabelField(new GUIContent("Generate adds " + ConstraintBezierRig.PlannedConstraints(Options, bones.Count) + " constraints.",
                     "Depth is reported once the rig is made: the longest run of constraints that wait on each other."),
                     EditorStyles.wordWrappedLabel);
             }
@@ -122,7 +109,7 @@ namespace Riry.RiryTools.Editor
         // Rest fit error: how far the bones are from the curve fitted to them.
         private void DrawRestFit(List<Transform> bones)
         {
-            ConstraintBezierCurve.Fit fit = ConstraintBezierCurve.FitTo(RestPositions(bones), spacing == Spacing.Even);
+            ConstraintBezierCurve.Fit fit = ConstraintBezierCurve.FitTo(ConstraintBezierRig.RestPositions(bones), spacing == ConstraintBezierRig.Spacing.Even);
             int worst = 0;
             float total = 0f;
             for (int i = 0; i < fit.Error.Length; i++)
@@ -132,7 +119,7 @@ namespace Riry.RiryTools.Editor
             }
             string distances = "largest " + fit.Error[worst].ToString("0.####") + " m (" + bones[worst].name + "), average " +
                 (total / fit.Error.Length).ToString("0.####") + " m";
-            EditorGUILayout.LabelField(mode == Mode.Stretch
+            EditorGUILayout.LabelField(mode == ConstraintBezierRig.Mode.Stretch
                     ? "Rest fit: bones move onto the curve by " + distances + "."
                     : "Rest fit: no bone moves at rest; the curve passes the bones at " + distances + ".",
                 EditorStyles.wordWrappedLabel);

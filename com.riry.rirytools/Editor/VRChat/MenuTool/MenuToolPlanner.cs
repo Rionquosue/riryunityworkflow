@@ -249,7 +249,8 @@ namespace Riry.RiryTools.Editor
         }
 
         // The edit: the user's Choice when it fits, else preferred (the only candidate when there is one); none is Invalid.
-        private static void Decide(MenuToolMoveCheck check, MenuToolMoveEdit preferred, string none)
+        private static void Decide(MenuToolMoveCheck check, MenuToolMoveEdit preferred, string none,
+            string ambiguous = "More than one source could make this: choose one.")
         {
             if (check.Candidates.Count == 0)
             {
@@ -261,7 +262,7 @@ namespace Riry.RiryTools.Editor
             MenuToolMoveEdit chosen;
             if (!string.IsNullOrEmpty(check.Move.Choice) && Enum.TryParse(check.Move.Choice, out chosen) && check.Candidates.Contains(chosen)) check.Edit = chosen;
             else check.Edit = preferred;
-            if (check.Edit == MenuToolMoveEdit.Ambiguous) check.Warnings.Add("More than one source could make this: choose one.");
+            if (check.Edit == MenuToolMoveEdit.Ambiguous) check.Warnings.Add(ambiguous);
         }
 
         // Add menu / Add New Control: the parent must still be a submenu with room and no item of that name; then who owns
@@ -269,56 +270,33 @@ namespace Riry.RiryTools.Editor
         private static MenuToolMoveCheck CheckAdd(MenuToolScan scan, MenuToolEntry root, MenuToolPlannedMove move)
         {
             if (move.IsAddControl) return CheckAddControl(scan, root, move);
-            string name = move.NewMenu.Trim();
-            string parentName = string.IsNullOrEmpty(move.To) ? "the root menu" : move.To;
-            var check = new MenuToolMoveCheck { Move = move, Before = "New menu" };
-            check.Destination = root.Find(move.To ?? "");
-            check.After = (string.IsNullOrEmpty(move.To) ? "" : move.To + "/") + name;
-            if (!CheckNewItem(check, "menu", name, parentName)) return check;
-            int count = check.Destination.Children.Count + 1;
-            CheckCapacity(scan, check, parentName, count);
+            MenuToolMoveCheck check;
+            if (!MenuToolPlanChecks.NewItem(scan, root, move, "New menu", "menu", move.NewMenu.Trim(), out check, out string parentName)) return check;
             MenuToolEntry parent = check.Destination;
             if (CanAddNative(scan, parent)) check.Candidates.Add(MenuToolMoveEdit.NewMenuAsset);
 #if RIRYTOOLS_MENUTOOL_MA
             if (CanAddMa(scan, parent)) check.Candidates.Add(MenuToolMoveEdit.NewMaItem);
 #endif
-            if (check.Candidates.Count == 0)
-            {
-                check.Edit = MenuToolMoveEdit.Invalid;
-#if RIRYTOOLS_MENUTOOL_MA
-                check.Errors.Add("No supported edit adds a menu to " + parentName + " (it needs a menu asset, or Modular Avatar; VRCFury cannot make an empty submenu).");
-#else
-                check.Errors.Add("No supported edit adds a menu to " + parentName + " (it needs a menu asset; VRCFury cannot make an empty submenu).");
-#endif
-                return check;
-            }
             // Who owns the parent: a native menu gets a menu asset, an MA children submenu an MA item; the user chooses otherwise.
-            MenuToolMoveEdit preferred = check.Candidates.Count == 1 ? check.Candidates[0]
-                : parent.Origin == MenuToolOrigin.Native && check.Candidates.Contains(MenuToolMoveEdit.NewMenuAsset) ? MenuToolMoveEdit.NewMenuAsset
+            Decide(check, parent.Origin == MenuToolOrigin.Native && check.Candidates.Contains(MenuToolMoveEdit.NewMenuAsset) ? MenuToolMoveEdit.NewMenuAsset
 #if RIRYTOOLS_MENUTOOL_MA
-                : MaChildren(parent) ? MenuToolMoveEdit.NewMaItem : MenuToolMoveEdit.Ambiguous;
+                : MaChildren(parent) ? MenuToolMoveEdit.NewMaItem : MenuToolMoveEdit.Ambiguous,
+                "No supported edit adds a menu to " + parentName + " (it needs a menu asset, or Modular Avatar; VRCFury cannot make an empty submenu).",
 #else
-                : MenuToolMoveEdit.Ambiguous;
+                : MenuToolMoveEdit.Ambiguous,
+                "No supported edit adds a menu to " + parentName + " (it needs a menu asset; VRCFury cannot make an empty submenu).",
 #endif
-            MenuToolMoveEdit chosen;
-            if (!string.IsNullOrEmpty(move.Choice) && Enum.TryParse(move.Choice, out chosen) && check.Candidates.Contains(chosen)) check.Edit = chosen;
-            else check.Edit = preferred;
-            if (check.Edit == MenuToolMoveEdit.Ambiguous) check.Warnings.Add("More than one source could add this menu: choose one.");
+                "More than one source could add this menu: choose one.");
+            if (check.Errors.Count > 0) return check;
             Affected(scan, check);
             return check;
         }
 
         private static MenuToolMoveCheck CheckAddControl(MenuToolScan scan, MenuToolEntry root, MenuToolPlannedMove move)
         {
-            string name = move.NewControl.Trim();
             var type = (VRCExpressionsMenu.Control.ControlType)move.ControlType;
-            string parentName = string.IsNullOrEmpty(move.To) ? "the root menu" : move.To;
-            var check = new MenuToolMoveCheck { Move = move, Before = "New control" };
-            check.Destination = root.Find(move.To ?? "");
-            check.After = (string.IsNullOrEmpty(move.To) ? "" : move.To + "/") + name;
-            if (!CheckNewItem(check, "control", name, parentName)) return check;
-            int count = check.Destination.Children.Count + 1;
-            CheckCapacity(scan, check, parentName, count);
+            MenuToolMoveCheck check;
+            if (!MenuToolPlanChecks.NewItem(scan, root, move, "New control", "control", move.NewControl.Trim(), out check, out string parentName)) return check;
             MenuToolEntry parent = check.Destination;
             if (CanAddNative(scan, parent)) check.Candidates.Add(MenuToolMoveEdit.NewControlAsset);
 #if RIRYTOOLS_MENUTOOL_MA
@@ -352,7 +330,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // Over MaxControls: a warning when VRCFury pages the rest, else an error. menuName starts the message.
-        private static void CheckCapacity(MenuToolScan scan, MenuToolMoveCheck check, string menuName, int count)
+        internal static void CheckCapacity(MenuToolScan scan, MenuToolMoveCheck check, string menuName, int count)
         {
             if (count <= MenuToolScanner.MaxControls) return;
             if (scan.VrcfuryInstalled) check.Warnings.Add(menuName + " will hold " + count + " controls: VRCFury pages the rest into a Next submenu.");
@@ -361,7 +339,7 @@ namespace Riry.RiryTools.Editor
 
         // Add menu / Add New Control: a usable name, the parent (check.Destination) still a submenu, and no item of that name
         // there. kind ("menu" or "control") names the item in the message. False with the first problem in check.Errors.
-        private static bool CheckNewItem(MenuToolMoveCheck check, string kind, string name, string parentName)
+        internal static bool CheckNewItem(MenuToolMoveCheck check, string kind, string name, string parentName)
         {
             if (name.Length == 0 || name.Contains("/")) check.Errors.Add("A " + kind + " name cannot be empty or contain /.");
             else if (check.Destination == null || !check.Destination.IsSubMenu) check.Errors.Add("The parent " + parentName + " is no longer a submenu.");
@@ -488,6 +466,20 @@ namespace Riry.RiryTools.Editor
         private static void Destructive(MenuToolScan scan, MenuToolMoveCheck check)
         {
             MenuToolEntry entry = check.Entry, destination = check.Destination;
+            if (entry.Parent == destination)
+            {
+                // Destructive Change order: the control's own menu asset is reordered in place.
+                if (!MenuToolChangeOrder.CanMove(entry, true))
+                {
+                    check.Errors.Add(entry.Name + " is not in a menu asset (a VRCFury Toggle, say): use Change order instead.");
+                    return;
+                }
+                check.Edit = MenuToolMoveEdit.DestructiveAsset;
+                check.Candidates.Add(check.Edit);
+                check.Affected.Add(entry.OwnerMenu);
+                check.Warnings.Add("Edits " + AssetDatabase.GetAssetPath(entry.OwnerMenu) + " in place: everything that uses it changes.");
+                return;
+            }
             MenuToolEntry root = MenuRoot(entry, out VRCExpressionsMenu rootAsset);
             if (root == null)
             {

@@ -65,15 +65,8 @@ namespace Riry.RiryTools.Editor
         private static Group NewGroup(List<string> folders)
         {
             var group = new Group { Folders = new List<string>(folders) };
-            foreach (string folder in folders)
-            {
-                foreach (ImportPresetMarker.TypeRule rule in ImportPresetFolderRules.Read(folder).TypeRules)
-                {
-                    if (group.Picks.Exists(pick => string.Equals(pick.Label, rule.Label, StringComparison.OrdinalIgnoreCase))) continue;
-                    group.Picks.Add(new ImportPresetFolderRules.Pick { Label = rule.Label, Configuration = rule.Configuration, Preset = rule.Preset });
-                    if (group.Configuration == null) group.Configuration = rule.Configuration;
-                }
-            }
+            group.Picks.AddRange(ImportPresetSelection.FromFolders(folders, out string configuration));
+            group.Configuration = configuration;
             return group;
         }
 

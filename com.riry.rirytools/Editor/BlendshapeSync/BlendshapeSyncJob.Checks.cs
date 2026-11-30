@@ -10,9 +10,9 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// Blendshape Sync checks: which renderers a job may use, within the job and across jobs.
     /// </summary>
-    internal sealed partial class BlendshapeSyncWindow
+    internal sealed partial class BlendshapeSyncJob
     {
-        private bool CanAssign(SkinnedMeshRenderer renderer, int childIndex)
+        internal bool CanAssign(SkinnedMeshRenderer renderer, int childIndex)
         {
             if (renderer == null) return true;
             string error = RendererError(renderer);
@@ -33,7 +33,8 @@ namespace Riry.RiryTools.Editor
                 }
             }
             if (error == null) return true;
-            ShowNotification(new GUIContent(error));
+            // The drawing shows it as a notification.
+            LastRefusal = error;
             result = error;
             return false;
         }
@@ -44,7 +45,7 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         private string CrossJobError(SkinnedMeshRenderer from, SkinnedMeshRenderer to)
         {
-            foreach (BlendshapeSyncWindow other in BlendshapeSyncJobs.All())
+            foreach (BlendshapeSyncJob other in BlendshapeSyncJobs.All())
             {
                 if (other != this && other.children.Exists(child => child.Renderer == to))
                     return to.name + " is already a child in job " + other.JobNumber + "; two jobs would overwrite each other.";
@@ -60,7 +61,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>Whether <paramref name="goal"/> is synced from <paramref name="start"/> through any job (master to children).</summary>
         private static bool Reaches(SkinnedMeshRenderer start, SkinnedMeshRenderer goal)
         {
-            List<BlendshapeSyncWindow> jobs = BlendshapeSyncJobs.All();
+            List<BlendshapeSyncJob> jobs = BlendshapeSyncJobs.All();
             var seen = new HashSet<SkinnedMeshRenderer> { start };
             var queue = new Queue<SkinnedMeshRenderer>();
             queue.Enqueue(start);
@@ -68,7 +69,7 @@ namespace Riry.RiryTools.Editor
             {
                 SkinnedMeshRenderer current = queue.Dequeue();
                 if (current == goal) return true;
-                foreach (BlendshapeSyncWindow job in jobs)
+                foreach (BlendshapeSyncJob job in jobs)
                 {
                     if (job.master != current) continue;
                     foreach (ChildEntry child in job.children)
@@ -101,7 +102,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // BlendshapeSyncWindow (this part)
-//   CanAssign(renderer, index) Refuses invalid or duplicate renderers (shows a notification).
+//   CanAssign(renderer, index) Refuses invalid or duplicate renderers (LastRefusal says why, for a notification).
 //   RendererError(renderer)    Why a renderer can't be used.
 //   CrossJobError / Reaches / LoopError  Across jobs: a renderer may be a child in one job only, and no job may sync a
 //                              renderer that (through any jobs) syncs its master. Checked on assigning (CanAssign) and in

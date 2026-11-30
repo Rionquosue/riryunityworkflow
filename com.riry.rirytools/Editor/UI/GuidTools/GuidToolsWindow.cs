@@ -29,7 +29,7 @@ namespace Riry.RiryTools.Editor
             {
                 if (GUILayout.Button("Regenerate GUID", GUILayout.Height(30f)))
                 {
-                    GuidToolRegenerate.RegenerateSelectedGuids();
+                    GuidToolRegeneratePrompts.RegenerateSelectedGuids();
                     RiryToolGUI.ExitAfterModal();
                 }
                 if (GUILayout.Button("Repair Missing GUID References", GUILayout.Height(24f)))
@@ -79,7 +79,7 @@ namespace Riry.RiryTools.Editor
 //
 // Called from the window
 //   GuidToolRegenerate.HasValidSelection()       Any asset or folder under Assets is selected.
-//   GuidToolRegenerate.RegenerateSelectedGuids() New GUIDs for the selection, references updated (Assets, ProjectSettings,
+//   GuidToolRegeneratePrompts.RegenerateSelectedGuids() New GUIDs for the selection, references updated (Assets, ProjectSettings,
 //                                            Packages, UserSettings/RiryTools). ConfirmUnusualFiles lists non-reference
 //                                            and Packages files before writing; RenameGuidNamedFiles renames
 //                                            UserSettings/RiryTools files named by an old GUID afterwards.

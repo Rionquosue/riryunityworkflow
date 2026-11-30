@@ -69,7 +69,7 @@ Where to find it:
 
 ## Menu Tools
 
-Menu Tools: traces expression menu controls to their sources (avatar descriptor, VRCFury; Modular Avatar is not read for now). The Parameter budget tab compares synced parameter cost with and without VRCFury's Parameter Compressor. The Menu manager tab warns about controls sharing a name in one submenu and icons over the 256 px the SDK uploads (Apply menu_icon sets their max size with the menu_icon import preset), and previews the assembled radial menu in Edit Mode with Gesture Manager's radial, and plans moves, new menus, new controls, icons, renames and deletes, plus Move to <NULL> (a VRCFury Move Menu Item to a blank path). Apply makes them through the system owning each control, as one undo step: menu assets are edited in place, and VRCFury paths inside a moved or renamed submenu follow it. The radial's state can be replayed when Gesture Manager starts Play Mode.
+Menu Tools: traces expression menu controls to their sources (avatar descriptor, VRCFury; Modular Avatar is not read for now). The Parameter budget tab compares synced parameter cost with and without VRCFury's Parameter Compressor. The Menu manager tab warns about controls sharing a name in one submenu and icons over the 256 px the SDK uploads (Apply menu_icon sets their max size with the menu_icon import preset), and previews the assembled radial menu in Edit Mode with Gesture Manager's radial, and plans moves, Change order (slots page by page, with a destructive variant that reorders the menu assets themselves), new menus, new controls, icons, renames and deletes, plus Move to <NULL> (a VRCFury Move Menu Item to a blank path). Apply makes them through the system owning each control, as one undo step: menu assets are edited in place, and VRCFury paths inside a moved or renamed submenu follow it. The radial's state can be replayed when Gesture Manager starts Play Mode.
 
 Where to find it:
 
@@ -133,7 +133,7 @@ Where to find it:
 
 ## Material Cleaner
 
-Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture slots, floats and colors its current shader doesn't have, and removes them, with the textures they reference, on Clean. A material whose shader is missing is skipped. Also in the Project window's right-click menu (with the selected material) and the Broken References window. Each Clean is one undo step and is logged.
+Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture slots, floats and colors its current shader doesn't have, and removes them, with the textures they reference, on Clean. A material whose shader is missing is skipped. Also in the Project window's right-click menu (with the selected material) and the Broken References window. Each Clean is one undo step and is logged. After scanning the one material in the Material field, **Clean broken overrides** appears at the bottom when its texture slots reference textures that no longer exist in the project, and sets those textures to None.
 
 Where to find it:
 
@@ -165,6 +165,14 @@ Find scripts that reference this (Hierarchy right-click): a popup listing the co
 Where to find it:
 
 - **Right-click (Hierarchy):** RiryTools > Find scripts that reference this
+
+## Find Unused Assets
+
+Find Unused Assets (Project right-click on a folder): lists the files in the folder, recursively, that nothing in the project references by GUID, plus clips of the folder's controllers that only sit in states nothing transitions to. Move all moves them under a folder in Assets (default `Assets/unused/`); Delete all moves them to the system trash. Unreached states holding those clips are removed from their controllers first.
+
+Where to find it:
+
+- **Right-click (Project):** RiryTools > Find Unused Assets
 
 ## Refresh Scripts
 
@@ -208,8 +216,8 @@ Find Null References: reads the Console's NullReferenceException entries, shows 
 
 Where to find it:
 
-- **Menu bar:** Tools > RiryTools > Debug Tools > Find Null references
-- **Main Menu:** Debug Tools tab (Find Null references)
+- **Menu bar:** Tools > RiryTools > Debug Tools > Find Null References
+- **Main Menu:** Debug Tools tab (Find Null References)
 
 ## Extract Animations
 

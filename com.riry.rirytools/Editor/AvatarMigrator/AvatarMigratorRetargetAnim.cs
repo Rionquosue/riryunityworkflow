@@ -36,6 +36,8 @@ namespace Riry.RiryTools.Editor
         // Original controller or clip to its duplicate.
         private readonly Dictionary<Object, Object> duplicates = new Dictionary<Object, Object>();
         private Dictionary<string, Transform> chosenTargets = new Dictionary<string, Transform>(StringComparer.Ordinal);
+        // Told each step's name (the window's progress bar); may be null.
+        private Action<string> progress;
 
         private AvatarMigratorRetargetAnim(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, HashSet<Transform> includedPrefabs, AvatarMigratorRunReport report)
         {
@@ -45,16 +47,20 @@ namespace Riry.RiryTools.Editor
             this.report = report;
         }
 
-        /// <summary>Retargets the target's animations; false when cancelled in Manual matching (nothing changed).</summary>
-        internal static bool Run(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, HashSet<Transform> includedPrefabs, AvatarMigratorRunReport report)
+        /// <summary>
+        /// Retargets the target's animations; false when review returns null (cancelled in Manual matching; nothing changed).
+        /// review gets the paths no target was found for and returns the targets the user picked. progress may be null.
+        /// </summary>
+        internal static bool Run(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, HashSet<Transform> includedPrefabs, AvatarMigratorRunReport report,
+            Func<List<string>, Dictionary<string, Transform>> review, Action<string> progress = null)
         {
-            var retarget = new AvatarMigratorRetargetAnim(map, settings, includedPrefabs, report);
+            var retarget = new AvatarMigratorRetargetAnim(map, settings, includedPrefabs, report) { progress = progress };
             retarget.Collect();
             var unresolved = new List<string>(retarget.Unresolved());
             if (unresolved.Count > 0)
             {
-                Dictionary<string, Transform> chosen;
-                if (!AvatarMigratorMatchWindow.Review(map, false, unresolved, out chosen)) return false;
+                Dictionary<string, Transform> chosen = review(unresolved);
+                if (chosen == null) return false;
                 retarget.chosenTargets = chosen;
             }
             Undo.IncrementCurrentGroup();
@@ -68,7 +74,6 @@ namespace Riry.RiryTools.Editor
             }
             finally
             {
-                EditorUtility.ClearProgressBar();
                 Undo.CollapseUndoOperations(group);
             }
             return true;
@@ -76,7 +81,7 @@ namespace Riry.RiryTools.Editor
 
         private void Step(string name, Action step)
         {
-            AvatarMigratorStep.Run(name, step, report, map.TargetRoot);
+            AvatarMigratorStep.Run(name, step, report, map.TargetRoot, progress);
         }
 
         // ---- Controllers in use -----------------------------------------------------
@@ -254,15 +259,13 @@ namespace Riry.RiryTools.Editor
         }
 
         // Every state's motion and every blend tree child in the state machine, pointed at duplicated clips.
-        private void Relink(AnimatorStateMachine machine, Transform sourceRoot, Transform targetRoot, string controllerPath)
+        private void Relink(AnimatorStateMachine root, Transform sourceRoot, Transform targetRoot, string controllerPath)
         {
-            if (machine == null) return;
-            foreach (ChildAnimatorState child in machine.states)
+            foreach (AnimatorState state in AnimatorGraph.States(root))
             {
-                child.state.motion = RelinkMotion(child.state.motion, sourceRoot, targetRoot, controllerPath);
-                EditorUtility.SetDirty(child.state);
+                state.motion = RelinkMotion(state.motion, sourceRoot, targetRoot, controllerPath);
+                EditorUtility.SetDirty(state);
             }
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines) Relink(child.stateMachine, sourceRoot, targetRoot, controllerPath);
         }
 
         /// <summary>

@@ -175,7 +175,7 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         private static readonly HashSet<string> runFailures = new HashSet<string>(StringComparer.Ordinal);
 
-        internal static string Export(string blendPath, bool force, out string message)
+        internal static string Export(string blendPath, bool force, out string message, Func<string, float, bool> progress = null)
         {
             bool upToDate;
             message = BlockedReason(blendPath, out upToDate);
@@ -213,7 +213,7 @@ namespace Riry.RiryTools.Editor
                 {
                     "--background", Path.GetFullPath(blendPath), "--python-exit-code", "3",
                     "--python", script, "--", Path.GetFullPath(fbx), options
-                }, blendPath, out output);
+                }, blendPath, progress, out output);
                 succeeded = exitCode == 0 && output.Contains(SuccessMarker) && File.Exists(fbx);
                 if (!succeeded)
                 {
@@ -244,9 +244,10 @@ namespace Riry.RiryTools.Editor
             return fbx;
         }
 
-        private static int Run(string executable, string[] arguments, string label, out string output)
+        // progress (may be null) gets a message and 0..1 while Blender runs and returns true to cancel.
+        private static int Run(string executable, string[] arguments, string label, Func<string, float, bool> progress, out string output)
         {
-            var info = new ProcessStartInfo(executable, JoinArguments(arguments))
+            var info = new ProcessStartInfo(executable, ProcessArguments.Join(arguments))
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -262,63 +263,22 @@ namespace Riry.RiryTools.Editor
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
                 var timer = Stopwatch.StartNew();
-                try
+                while (!process.WaitForExit(200))
                 {
-                    while (!process.WaitForExit(200))
+                    bool cancelled = progress != null &&
+                        progress("Blender is exporting " + label + "...", (float)(timer.Elapsed.TotalSeconds / TimeoutSeconds));
+                    if (cancelled || timer.Elapsed.TotalSeconds > TimeoutSeconds)
                     {
-                        bool cancelled = EditorUtility.DisplayCancelableProgressBar("Better FBX export",
-                            "Blender is exporting " + label + "...", (float)(timer.Elapsed.TotalSeconds / TimeoutSeconds));
-                        if (cancelled || timer.Elapsed.TotalSeconds > TimeoutSeconds)
-                        {
-                            try { process.Kill(); } catch (InvalidOperationException) { }
-                            process.WaitForExit();
-                            lock (text) output = text + (cancelled ? "\nCancelled." : "\nTimed out.");
-                            return -1;
-                        }
+                        try { process.Kill(); } catch (InvalidOperationException) { }
+                        process.WaitForExit();
+                        lock (text) output = text + (cancelled ? "\nCancelled." : "\nTimed out.");
+                        return -1;
                     }
-                    process.WaitForExit();
                 }
-                finally
-                {
-                    EditorUtility.ClearProgressBar();
-                }
+                process.WaitForExit();
                 lock (text) output = text.ToString();
                 return process.ExitCode;
             }
-        }
-
-        /// <summary>Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly.</summary>
-        internal static string JoinArguments(IEnumerable<string> arguments)
-        {
-            var line = new StringBuilder();
-            foreach (string argument in arguments)
-            {
-                if (line.Length > 0) line.Append(' ');
-                line.Append(QuoteArgument(argument ?? ""));
-            }
-            return line.ToString();
-        }
-
-        internal static string QuoteArgument(string argument)
-        {
-            if (argument.Length > 0 && argument.IndexOfAny(new[] { ' ', '\t', '\n', '\v', '"' }) < 0) return argument;
-            var quoted = new StringBuilder("\"");
-            int backslashes = 0;
-            foreach (char character in argument)
-            {
-                if (character == '\\')
-                {
-                    backslashes++;
-                    continue;
-                }
-                // Backslashes before a quote are doubled, then the quote is escaped.
-                quoted.Append('\\', character == '"' ? backslashes * 2 + 1 : backslashes);
-                backslashes = 0;
-                quoted.Append(character);
-            }
-            // Backslashes before the closing quote are doubled.
-            quoted.Append('\\', backslashes * 2).Append('"');
-            return quoted.ToString();
         }
 
         private static string Tail(string text, int length)

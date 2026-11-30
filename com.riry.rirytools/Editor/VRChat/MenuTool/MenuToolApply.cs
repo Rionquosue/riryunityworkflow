@@ -11,13 +11,13 @@ using Object = UnityEngine.Object;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Applies a menu plan to its sources as one undo step: native controls move between menu assets (a menu asset other
-    /// places also use is copied first and this avatar relinked to the copy), VRCFury entries get an avatar-level Move Menu
+    /// Applies a menu plan to its sources as one undo step: native controls move between menu assets (edited in place),
+    /// VRCFury entries get an avatar-level Move Menu
     /// Item rule (an existing rule that put the entry where it is now is updated instead), Modular Avatar items are
     /// reparented or their installer retargeted. A planned new menu (Add menu) becomes a new menu asset linked from its
     /// parent's menu asset, or a new object with a Modular Avatar Menu Item. Each move is checked again on a fresh scan just
-    /// before it is made, and the result is verified on a scan afterwards. Ctrl+Z undoes every change; copied and new menu
-    /// assets stay as files.
+    /// before it is made, and the result is verified on a scan afterwards. Ctrl+Z undoes every change; new menu assets stay as
+    /// files.
     /// </summary>
     internal static class MenuToolApply
     {
@@ -149,8 +149,12 @@ namespace Riry.RiryTools.Editor
                     switch (check.Edit)
                     {
                         case MenuToolMoveEdit.NativeAssets:
-                            MoveNative(scan, entry, destination, move.Index, report);
-                            RepathVrcfury(scan, entry, destination, report);
+                            if (entry.Parent == destination) ReorderIn(entry.OwnerMenu ?? Owned(scan, entry.Parent), entry, move.Index);
+                            else
+                            {
+                                MoveNative(scan, entry, destination, move.Index, report);
+                                RepathVrcfury(scan, entry, destination, report);
+                            }
                             break;
                         case MenuToolMoveEdit.VrcfuryRule:
                             // Paths as VRCFury reads them: a slash inside a name written "\/".
@@ -161,8 +165,12 @@ namespace Riry.RiryTools.Editor
                         case MenuToolMoveEdit.MaReparent: Reparent(entry, destination, move.Index); break;
 #endif
                         case MenuToolMoveEdit.DestructiveAsset:
-                            MoveInPlace(entry, destination, move.Index);
-                            RepathVrcfury(scan, entry, destination, report);
+                            if (entry.Parent == destination) ReorderIn(entry.OwnerMenu, entry, move.Index);
+                            else
+                            {
+                                MoveInPlace(entry, destination, move.Index);
+                                RepathVrcfury(scan, entry, destination, report);
+                            }
                             break;
                         case MenuToolMoveEdit.DestructivePath: Repath(entry, destination); break;
 #if RIRYTOOLS_MENUTOOL_MA
@@ -200,7 +208,6 @@ namespace Riry.RiryTools.Editor
             // changes in that one place.
             VRCExpressionsMenu from = Owned(scan, entry.Parent);
             VRCExpressionsMenu to = Owned(scan, destination);
-            // Owning may have copied the source menu: find the control in the menu now used.
             MoveControl(from, to, entry.OwnerIndex, at);
         }
 
@@ -211,6 +218,27 @@ namespace Riry.RiryTools.Editor
             MenuToolEntry root = MenuToolPlanner.MenuRoot(entry, out VRCExpressionsMenu rootAsset);
             VRCExpressionsMenu to = destination == root ? rootAsset : destination.SubMenuAsset;
             MoveControl(from, to, entry.OwnerIndex, at);
+        }
+
+        /// <summary>
+        /// Change order inside one menu asset: index is the planned place among the submenu's children (an insert index
+        /// counted before the control is taken out; -1 the end), which a submenu that also shows other sources' controls
+        /// turns into "before the next control from the same asset".
+        /// </summary>
+        private static void ReorderIn(VRCExpressionsMenu asset, MenuToolEntry entry, int index)
+        {
+            List<MenuToolEntry> children = entry.Parent.Children;
+            int current = children.IndexOf(entry);
+            var siblings = children.Where(child => child != entry).ToList();
+            int place = index < 0 ? siblings.Count : index > current ? index - 1 : index;
+            int at = -1;
+            for (int i = Math.Max(0, place); i < siblings.Count; i++)
+            {
+                if (siblings[i].OwnerMenu != asset || siblings[i].OwnerIndex < 0) continue;
+                at = siblings[i].OwnerIndex;
+                break;
+            }
+            MoveControl(asset, asset, entry.OwnerIndex, at);
         }
 
         // Takes the control at index out of one menu asset and puts it in another (or the same one) at a place; -1, or a
@@ -319,7 +347,7 @@ namespace Riry.RiryTools.Editor
         {
             VRCExpressionsMenu holder = Owned(scan, parent);
             string folder = "Assets/RiryTools/MenuTool/" + Safe(scan.Avatar.name);
-            EnsureFolder(folder);
+            AssetFolders.Ensure(folder);
             string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + Safe(name) + ".asset");
             var menu = ScriptableObject.CreateInstance<VRCExpressionsMenu>();
             menu.controls = new List<VRCExpressionsMenu.Control>();
@@ -356,7 +384,7 @@ namespace Riry.RiryTools.Editor
             EditorUtility.SetDirty(holder);
         }
 
-        // Remove Menu Item from a menu asset: the control leaves the menu its slot shows (a copy when shared).
+        // Remove Menu Item from a menu asset: the control leaves the menu its slot shows, edited in place.
         private static void RemoveNative(MenuToolScan scan, MenuToolEntry entry, Report report)
         {
             VRCExpressionsMenu holder = Owned(scan, entry.Parent);
@@ -413,14 +441,6 @@ namespace Riry.RiryTools.Editor
         {
             foreach (char invalid in Path.GetInvalidFileNameChars()) name = name.Replace(invalid, '_');
             return name;
-        }
-
-        private static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) return;
-            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
 
         // ---- VRCFury -----------------------------------------------------------------
@@ -557,20 +577,13 @@ namespace Riry.RiryTools.Editor
 //   Apply(target, plan)      One undo group ("Apply menu layout", CollapseUndoOperations). For each planned move or new menu: a
 //                            fresh scan, the move checked alone (MenuToolPlanner), then its edit; afterwards a scan verifies each
 //                            moved entry's path, type, icon and parameters, and each new menu's path (Report.Problems). Logged
-//                            under Menu Tools, with copied (CopiedAssets) and new (CreatedAssets) menu assets.
+//                            under Menu Tools, with new menu assets (CreatedAssets).
 //   Index                    The ReferenceIndex, built on first need once per Apply.
 //   MoveNative               Removes the control from its menu asset and inserts it in the destination's (RecordObject both).
 //   NewMenuAsset             Add menu: a new empty VRCExpressionsMenu at Assets/RiryTools/MenuTool/<avatar>/<name>.asset (unique
 //                            path; a file Ctrl+Z leaves), and a SubMenu control for it at the end of the parent's menu (Owned).
-//   Owned(scan, uses, slot)  The menu one slot shows (the moved entry's submenu or the destination; the root's is the
-//                            descriptor's), copied to Assets/RiryTools/MenuTool/<avatar>/ (Report.CopiedAssets) when anything else
-//                            uses it, and relinked in that slot only (the holding menu made safe first). Copies are files:
-//                            Ctrl+Z leaves them.
-//   MenuUses.Shared          Anything else using the menu: another slot of this avatar, a Modular Avatar or VRCFury contribution,
-//                            a package, another avatar in an open scene, or any other .asset / .prefab / .unity file in the project
-//                            (ReferenceIndex, built once per Apply for every native menu of the avatar: a text search for each
-//                            GUID, AssetDatabase.GetDependencies for binary files; copies made by this Apply are Made), apart
-//                            from the file holding this avatar (HolderFile) and this avatar's own native menus.
+//   Owned(scan, slot)        The menu one slot shows (the moved entry's submenu or the destination; the root's is the
+//                            descriptor's), edited in place.
 //   AddRule / NewRule        VRCFury on the avatar object: updates a Move Menu Item whose toPath is the entry's path
 //                            (MenuToolVrcfuryMenu.SamePath), else adds one (content set through SerializedObject); a set index
 //                            adds a Reorder Menu Item. Paths are written as VRCFury reads them (PathOf / Escape: "\/" in names).

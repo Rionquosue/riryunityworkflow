@@ -74,13 +74,10 @@ namespace Riry.RiryTools.Editor
                     {
                         // A missing script shows as a null component; scripts are not in scope yet.
                         if (component == null) continue;
-                        SerializedProperty property = new SerializedObject(component).GetIterator();
-                        while (property.Next(true))
+                        foreach (SerializedProperty property in SerializedReferences.Each(new SerializedObject(component), SerializedReferences.Script))
                         {
                             // A reference to an asset that is gone keeps its instance ID but has no object.
-                            if (property.propertyType != SerializedPropertyType.ObjectReference || property.name == "m_Script" ||
-                                property.objectReferenceValue != null || property.objectReferenceInstanceIDValue == 0)
-                                continue;
+                            if (!SerializedReferences.IsMissing(property)) continue;
                             string guid;
                             if (!PointsAtMissingAsset(property.objectReferenceInstanceIDValue, path, ref fileNamesMissing, out guid)) continue;
                             broken.Add(new BrokenReference

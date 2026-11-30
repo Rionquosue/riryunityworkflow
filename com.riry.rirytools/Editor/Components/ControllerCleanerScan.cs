@@ -26,10 +26,11 @@ namespace Riry.RiryTools.Editor
             AnimatorControllerLayer[] layers = controller.layers;
             foreach (AnimatorControllerLayer layer in layers)
             {
-                if (layer.stateMachine != null) Machine(layer.stateMachine, true, used);
+                if (layer.stateMachine != null) Layer(layer.stateMachine, used);
                 // A synced layer reuses another layer's states with its own motions and behaviours.
-                if (layer.syncedLayerIndex < 0 || layer.syncedLayerIndex >= layers.Length || layers[layer.syncedLayerIndex].stateMachine == null) continue;
-                foreach (AnimatorState state in States(layers[layer.syncedLayerIndex].stateMachine))
+                AnimatorStateMachine synced = AnimatorGraph.SyncedMachine(layers, layer);
+                if (synced == null) continue;
+                foreach (AnimatorState state in AnimatorGraph.States(synced))
                 {
                     Tree(layer.GetOverrideMotion(state) as BlendTree, used);
                     foreach (StateMachineBehaviour behaviour in layer.GetOverrideBehaviours(state)) used.Add(behaviour);
@@ -47,27 +48,28 @@ namespace Riry.RiryTools.Editor
             return item is AnimatorStateMachine || item is AnimatorState || item is AnimatorTransitionBase || item is StateMachineBehaviour || item is BlendTree;
         }
 
-        private static void Machine(AnimatorStateMachine machine, bool root, HashSet<Object> used)
+        private static void Layer(AnimatorStateMachine root, HashSet<Object> used)
         {
-            if (machine == null || !used.Add(machine)) return;
-            foreach (StateMachineBehaviour behaviour in machine.behaviours) used.Add(behaviour);
-            foreach (ChildAnimatorState child in machine.states)
+            foreach (AnimatorStateMachine machine in AnimatorGraph.Machines(root))
             {
-                AnimatorState state = child.state;
-                if (state == null) continue;
-                used.Add(state);
-                Tree(state.motion as BlendTree, used);
-                Transitions(state.transitions, used);
-                foreach (StateMachineBehaviour behaviour in state.behaviours) used.Add(behaviour);
-            }
-            Transitions(machine.entryTransitions, used);
-            // Unity only uses Any State transitions on a layer's own state machine.
-            if (root) Transitions(machine.anyStateTransitions, used);
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines)
-            {
-                if (child.stateMachine == null) continue;
-                Transitions(machine.GetStateMachineTransitions(child.stateMachine), used);
-                Machine(child.stateMachine, false, used);
+                used.Add(machine);
+                foreach (StateMachineBehaviour behaviour in machine.behaviours) used.Add(behaviour);
+                foreach (ChildAnimatorState child in machine.states)
+                {
+                    AnimatorState state = child.state;
+                    if (state == null) continue;
+                    used.Add(state);
+                    Tree(state.motion as BlendTree, used);
+                    Transitions(state.transitions, used);
+                    foreach (StateMachineBehaviour behaviour in state.behaviours) used.Add(behaviour);
+                }
+                Transitions(machine.entryTransitions, used);
+                // Unity only uses Any State transitions on a layer's own state machine.
+                if (machine == root) Transitions(machine.anyStateTransitions, used);
+                foreach (ChildAnimatorStateMachine child in machine.stateMachines)
+                {
+                    if (child.stateMachine != null) Transitions(machine.GetStateMachineTransitions(child.stateMachine), used);
+                }
             }
         }
 
@@ -85,19 +87,6 @@ namespace Riry.RiryTools.Editor
         {
             if (tree == null || !used.Add(tree)) return;
             foreach (ChildMotion child in tree.children) Tree(child.motion as BlendTree, used);
-        }
-
-        internal static IEnumerable<AnimatorState> States(AnimatorStateMachine machine)
-        {
-            foreach (ChildAnimatorState child in machine.states)
-            {
-                if (child.state != null) yield return child.state;
-            }
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines)
-            {
-                if (child.stateMachine == null) continue;
-                foreach (AnimatorState state in States(child.stateMachine)) yield return state;
-            }
         }
     }
 }

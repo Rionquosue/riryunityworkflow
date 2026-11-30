@@ -132,7 +132,7 @@ internal static partial class GuidToolRegenerate
         return false;
     }
 
-    private static List<string> CollectSelectedAssetPaths(UnityEngine.Object[] items)
+    internal static List<string> CollectSelectedAssetPaths(UnityEngine.Object[] items)
     {
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -217,7 +217,7 @@ internal static partial class GuidToolRegenerate
         }
     }
 
-    private static List<Target> BuildTargets(
+    internal static List<Target> BuildTargets(
         List<string> assetPaths,
         string projectRoot,
         GuidToolLog log)
@@ -300,7 +300,7 @@ internal static partial class GuidToolRegenerate
 
 // ============================================================================
 // GLOSSARY: GUID regeneration: data and setup
-// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs and Editor/UI/GuidTools/GuidToolRegenerate.Prompts.cs.
+// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs; its prompts are Editor/UI/GuidTools/GuidToolRegeneratePrompts.cs.
 // ============================================================================
 //
 // GuidToolRegenerate (this part)

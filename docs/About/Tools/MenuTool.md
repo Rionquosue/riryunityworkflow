@@ -24,6 +24,8 @@ Shows an avatar's assembled expression menu and parameters, traced to their sour
 - **Parameter budget** compares synced parameter cost with and without VRCFury's Parameter Compressor, estimated; for exact numbers, build a VRCFury test copy.
 - **Menu manager** previews the assembled radial menu in Edit Mode with Gesture Manager's radial, and a list of every entry.
 - Planned changes: moves (drag, or **Move to…**), Destructive Move, new menus and controls, **Assign Menu Icon**, **Rename Menu Entry** (radial right-click or triple-click in the list), **Delete Menu Entry** (radial right-click or Delete key) and **Move to… > <NULL>** (a VRCFury Move Menu Item to a blank path). Nothing changes until Apply; the plan is saved per avatar.
+- **Change order…** (radial right-click) opens the submenu the control is in, or the page shown, as numbered slots. When VRCFury pages it (over 8 controls), each page shows slots 1-7 and a greyed slot 8 for VRCFury's Next; controls can be dragged across pages. **Plan order** plans the moves: a VRCFury Reorder Menu Item for VRCFury controls, the control moved within its menu asset for native ones. Dragging rows in the menu list still plans single moves as before.
+- **Destructive Change order…** reorders the menu assets themselves: native menus and the menu a VRCFury Full Controller adds. Controls with no menu asset (VRCFury Toggles) are greyed and keep their place among the others; Modular Avatar items are left out for now.
 - **Apply** makes each change through the system owning the control, as one undo step: menu assets are edited in place, VRCFury items get VRCFury rules, and VRCFury paths inside a moved or renamed submenu follow it.
 - The radial's parameter writes and submenu can be replayed when Gesture Manager starts Play Mode.
 - Rich text tags in control names (such as `<b>` or `<color=#DDDDDD>`) are left out wherever Menu Tools shows a name (the menu list, Move to…, the path bar, the plan and its messages, the same-name box and the Parameter budget); renaming (triple-click, or Rename Menu Entry) shows and edits the name with its tags.
@@ -36,7 +38,7 @@ Shows an avatar's assembled expression menu and parameters, traced to their sour
 flowchart TD
     A[Pick avatar] --> B[Scan: descriptor menu and parameters, VRCFury features and rules]
     B --> C[Assembled menu and parameter budget]
-    C --> D[Plan changes: move, rename, delete, NULL, icon, add]
+    C --> D[Plan changes: move, change order, rename, delete, NULL, icon, add]
     D --> E[Preview planned layout in the radial]
     E --> F{Apply}
     F --> G[Per change: menu asset edit or VRCFury rule]

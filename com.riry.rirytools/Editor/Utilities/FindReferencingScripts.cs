@@ -22,7 +22,7 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>
-        /// Every field, in the components under the object's avatar root (InvertGlobalPosition.AvatarRoot; the top of its
+        /// Every field, in the components under the object's avatar root (AvatarRoot.Of; the top of its
         /// hierarchy when it is in no avatar), that points at the object or one of its components. A component's own
         /// GameObject and Transform hierarchy links are not counted.
         /// </summary>
@@ -30,7 +30,7 @@ namespace Riry.RiryTools.Editor
         {
             var results = new List<Result>();
             if (target == null) return results;
-            Transform root = InvertGlobalPosition.AvatarRoot(target.transform);
+            Transform root = AvatarRoot.Of(target.transform);
             if (root == null) root = target.transform.root;
             var targets = new HashSet<Object> { target };
             foreach (Component component in target.GetComponents<Component>())
@@ -43,10 +43,8 @@ namespace Riry.RiryTools.Editor
                 if (component == null || component is Transform) continue;
                 using (var serialized = new SerializedObject(component))
                 {
-                    SerializedProperty property = serialized.GetIterator();
-                    while (property.Next(true))
+                    foreach (SerializedProperty property in SerializedReferences.Each(serialized, new[] { "m_GameObject" }))
                     {
-                        if (property.propertyType != SerializedPropertyType.ObjectReference || property.propertyPath == "m_GameObject") continue;
                         Object value = property.objectReferenceValue;
                         if (value == null || !targets.Contains(value)) continue;
                         results.Add(new Result { Source = component, Field = property.propertyPath.Replace(".Array.data[", "["), Target = value });

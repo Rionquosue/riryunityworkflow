@@ -43,6 +43,7 @@ namespace Riry.RiryTools.Editor
         private const string AttachToHierarchy = "GameObject/RiryTools/Attach To";
         private const string InvertGlobalPositionHierarchy = "GameObject/RiryTools/" + InvertGlobalPosition.UndoName;
         private const string FindReferencingScriptsHierarchy = "GameObject/RiryTools/" + FindReferencingScripts.Title;
+        private const string FindUnusedAssetsProject = "Assets/RiryTools/" + FindUnusedAssets.Title;
 
         // ---- VRChat tools (also used by RiryToolsVRChatMenus.cs) ------------
         internal const string ConstraintTrainHierarchy = GeneralToolsHierarchy + "Constraint Tools/Train";
@@ -86,7 +87,7 @@ namespace Riry.RiryTools.Editor
         private static bool PrefabCleanerAssetsValid() { return !StopAllToolScripts.Active && (GuidToolRegenerate.HasValidSelection()); }
 
         [MenuItem(GuidRegeneratorAssets, false, 2004)]
-        private static void GuidRegeneratorItem() { GuidToolRegenerate.RegenerateSelectedGuids(); }
+        private static void GuidRegeneratorItem() { GuidToolRegeneratePrompts.RegenerateSelectedGuids(); }
 
         [MenuItem(GuidRegeneratorAssets, true)]
         private static bool GuidRegeneratorValid() { return !StopAllToolScripts.Active && (GuidToolRegenerate.HasValidSelection()); }
@@ -96,6 +97,13 @@ namespace Riry.RiryTools.Editor
 
         [MenuItem(GuidRepairAssets, true)]
         private static bool GuidRepairValid() { return !StopAllToolScripts.Active && (GuidToolRegenerate.HasValidSelection()); }
+
+        // Project-only tools, after a separator (priority gap) below Animator Tools.
+        [MenuItem(FindUnusedAssetsProject, false, 2030)]
+        private static void FindUnusedAssetsItem() { FindUnusedAssetsWindow.Open(FindUnusedAssetsScan.SelectedFolder()); }
+
+        [MenuItem(FindUnusedAssetsProject, true)]
+        private static bool FindUnusedAssetsValid() { return !StopAllToolScripts.Active && FindUnusedAssetsScan.SelectedFolder() != null; }
 
         // Animator Tools/Find and Replace is 2010 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
 
@@ -125,7 +133,7 @@ namespace Riry.RiryTools.Editor
         // =====================================================================
 
         [MenuItem(BlendshapeSyncHierarchy, false, 10)]
-        private static void BlendshapeSyncHierarchyItem() { BlendshapeSyncJobs.Add(SelectedRenderer()); }
+        private static void BlendshapeSyncHierarchyItem() { BlendshapeSyncJobWindow.OpenNew(SelectedRenderer()); }
 
         [MenuItem(BlendshapeSyncHierarchy, true)]
         private static bool BlendshapeSyncHierarchyValid() { return !StopAllToolScripts.Active && (SelectedRenderer() != null); }
@@ -220,14 +228,14 @@ namespace Riry.RiryTools.Editor
 //   General Tools/Import Presets/Save Import Preset (2001) -> ImportPresetActions.SaveToLibrary; enabled for an asset with an importer
 //   General Tools/PopUp Tools/Material Cleaner (2002) -> MaterialCleanerWindow.Open with the selected material
 //   General Tools/PopUp Tools/Prefab Cleaner (2003) -> GuidToolBrokenReferenceWindow.ScrubUnusedOverrides on the selected files (asks first)
-//   General Tools/PopUp Tools/GUID Regenerator (2004) -> GuidToolRegenerate.RegenerateSelectedGuids on the selection
+//   General Tools/PopUp Tools/GUID Regenerator (2004) -> GuidToolRegeneratePrompts.RegenerateSelectedGuids on the selection
 //   General Tools/PopUp Tools/GUID Repair (2005) -> GuidToolReferenceRepair.RepairSelected -> GuidToolBrokenReferenceWindow
 //   Animator Tools/Find and Replace (2010)     -> RiryToolsVRChatMenus.cs, for an animator controller
 //   Animator Tools/Clean Animation Keys (2011) -> CleanAnimationKeysWindow.Open with the selected clips
 //   Animator Tools/Extract Animations (2012)   -> ImportPresetExtractAnimationWindow.Open; only for a model with embedded animations
 //
 // HIERARCHY RIGHT-CLICK (GameObject/RiryTools/..., also in the GameObject menu)
-//   General Tools/Blendshape Sync (10)          -> BlendshapeSyncJobs.Add with the selected Skinned Mesh Renderer as the master
+//   General Tools/Blendshape Sync (10)          -> BlendshapeSyncJobWindow.OpenNew with the selected Skinned Mesh Renderer as the master
 //   General Tools/Constraint Tools/Train (11), Bezier (12), Insertable prop (13), Dual axis detector (14), Three axis detector (15)
 //                                                -> RiryToolsVRChatMenus.cs: that tab, filled from the selection
 //   General Tools/PopUp Tools/Avatar Migration Assistant (16) -> AvatarMigratorWindow.OpenPopup with the selection's avatar as Source
