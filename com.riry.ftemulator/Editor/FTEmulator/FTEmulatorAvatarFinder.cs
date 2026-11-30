@@ -20,7 +20,7 @@ namespace Riry.RiryTools.Editor
         {
             Chosen = avatar;
             FTEmulatorSettings.AvatarName = avatar != null ? avatar.name : "";
-            FTEmulatorSettings.AvatarPath = avatar != null ? PathOf(avatar.transform) : "";
+            FTEmulatorSettings.AvatarPath = avatar != null ? HierarchyPath.Of(avatar.transform) : "";
         }
 
         internal static bool HasChoice
@@ -33,7 +33,7 @@ namespace Riry.RiryTools.Editor
         {
             if (Chosen != null && Chosen.activeInHierarchy) return Chosen;
             string name = Chosen != null ? Chosen.name : FTEmulatorSettings.AvatarName;
-            string path = Chosen != null ? PathOf(Chosen.transform) : FTEmulatorSettings.AvatarPath;
+            string path = Chosen != null ? HierarchyPath.Of(Chosen.transform) : FTEmulatorSettings.AvatarPath;
             if (string.IsNullOrEmpty(name)) return null;
             string wanted = Normalize(name);
             GameObject best = null;
@@ -42,7 +42,7 @@ namespace Riry.RiryTools.Editor
             {
                 GameObject candidate = descriptor.gameObject;
                 int score;
-                if (PathOf(candidate.transform) == path) score = 0;
+                if (HierarchyPath.Of(candidate.transform) == path) score = 0;
                 else if (candidate.name == name) score = 2;
                 else
                 {
@@ -66,7 +66,7 @@ namespace Riry.RiryTools.Editor
         internal static bool Same(GameObject a, GameObject b)
         {
             if (a == null || b == null) return false;
-            if (a == b || PathOf(a.transform) == PathOf(b.transform)) return true;
+            if (a == b || HierarchyPath.Of(a.transform) == HierarchyPath.Of(b.transform)) return true;
             string x = Normalize(a.name), y = Normalize(b.name);
             return x.Length > 0 && (x == y || x.Contains(y) || y.Contains(x));
         }
@@ -84,13 +84,6 @@ namespace Riry.RiryTools.Editor
             string text = result.ToString();
             if (text.EndsWith("clone")) text = text.Substring(0, text.Length - 5);
             return text.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-        }
-
-        private static string PathOf(Transform transform)
-        {
-            var parts = new List<string>();
-            for (Transform at = transform; at != null; at = at.parent) parts.Insert(0, at.name);
-            return string.Join("/", parts);
         }
     }
 }
