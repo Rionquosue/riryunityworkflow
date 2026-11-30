@@ -13,7 +13,7 @@ this repository contains two major components.
 Install it from the VRChat Creator Companion: **Settings > Packages > Add Repository** and enter
 `https://rionquosue.github.io/rirytools_vpm/index.json`.
 
-All documentation in this directory is stored as markdown and will be used to publish more readable documentation [here](`https://github.com/Rionquosue/rirytools_vpm`)
+All documentation in this directory is stored as markdown and will be used to publish more readable documentation [here](https://github.com/Rionquosue/rirytools_vpm)
 
 Related repositiories:
 [VPM Repo](https://github.com/Rionquosue/rirytools_vpm)
