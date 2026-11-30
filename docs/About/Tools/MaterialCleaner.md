@@ -23,7 +23,7 @@ Removes texture, float and color entries a material's current shader doesn't hav
 - A material whose shader is missing is skipped.
 - Each row shows the count with a **Clean** button; **Clean all** cleans every listed material.
 - After scanning the one material in the Material field, if any of its texture slots references a texture whose GUID no longer exists in the project (shown as Missing), a warning listing them and a **Clean broken overrides** button appear at the bottom. It sets those textures to None and keeps the slots (scale and offset stay), as one undo step, and logs the slots. It is not offered after scanning scene or project materials, so many materials aren't changed at once. Materials with a missing shader are still checked.
-- Clean removes the texture slots (and the textures they reference), floats and colors that the shader doesn't have. Each Clean is one undo step, and the log lists what was removed.
+- Clean removes the texture slots (and the textures they reference), floats and colors that the shader doesn't have. Each Clean is one undo step, and the log lists what was removed. Cleaned materials are saved to disk right away, so the GUID broken reference checker sees the change on Rescan; Ctrl+Z restores the material, written on the next save.
 - Opened from **Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner** or the Main Menu's General Tools > PopUp Tools sub-tab.
 
 ## 5. Flow chart
