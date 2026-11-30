@@ -1,0 +1,268 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Threading.Tasks;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Riry.RiryTools.Editor
+{
+    /// <summary>
+    /// Pipeline Manager Detach and Re-attach: every VRChat Pipeline Manager in the open scenes has its avatar ID (blueprintId)
+    /// saved to UserSettings/RiryTools/PipelineManager/&lt;scene GUID&gt;.json and then cleared, so a scene can be shared
+    /// without them. Re-attach checks each saved ID with VRChat (it exists and belongs to the logged-in account) and puts the
+    /// valid ones back; the rest are reported for the user to fix by hand. The SDK is reached by type name, so this works
+    /// without a compile-time reference. The prompts are UI/Debug/PipelineManagerAttachPrompts.cs.
+    /// </summary>
+    internal static class PipelineManagerAttach
+    {
+        internal const string DetachTitle = "Pipeline Manager Detach";
+        internal const string ReattachTitle = "Pipeline Manager Re-attach";
+        private const string PipelineManagerType = "VRC.Core.PipelineManager";
+        private const string IdField = "blueprintId";
+        private const string ApiType = "VRC.SDKBase.Editor.Api.VRCApi";
+        private const string UserType = "VRC.Core.APIUser";
+
+        [Serializable]
+        internal sealed class SavedEntry
+        {
+            // The Pipeline Manager's GameObject as a GlobalObjectId string, its hierarchy path (for messages) and the ID.
+            public string Object = "";
+            public string Path = "";
+            public string BlueprintId = "";
+        }
+
+        [Serializable]
+        private sealed class SavedScene
+        {
+            public List<SavedEntry> Entries = new List<SavedEntry>();
+        }
+
+        /// <summary>A saved entry and what Re-attach found for it: null Problem means it can be put back (or already is).</summary>
+        internal sealed class Check
+        {
+            internal string ScenePath;
+            internal SavedEntry Entry;
+            internal Component Manager;
+            internal string Problem;
+            // Its Pipeline Manager already has this same ID (re-attached before): nothing to do, not a problem.
+            internal bool AlreadyAttached;
+        }
+
+        /// <summary>Whether the VRChat SDK's Pipeline Manager type is in the project.</summary>
+        internal static bool SdkPresent
+        {
+            get { return RiryToolsTypes.Named(PipelineManagerType) != null; }
+        }
+
+        private static string FileFor(Scene scene)
+        {
+            string guid = string.IsNullOrEmpty(scene.path) ? "" : AssetDatabase.AssetPathToGUID(scene.path);
+            return guid.Length == 0 ? null
+                : System.IO.Path.Combine(RiryToolsPaths.ProjectRoot, "UserSettings", "RiryTools", "PipelineManager", guid + ".json");
+        }
+
+        private static List<Component> Managers(Scene scene)
+        {
+            var found = new List<Component>();
+            Type type = RiryToolsTypes.Named(PipelineManagerType);
+            if (type == null || !scene.isLoaded) return found;
+            foreach (GameObject root in scene.GetRootGameObjects())
+                found.AddRange(root.GetComponentsInChildren(type, true));
+            return found;
+        }
+
+        private static string IdOf(Component manager)
+        {
+            SerializedProperty id = new SerializedObject(manager).FindProperty(IdField);
+            return id != null ? id.stringValue ?? "" : "";
+        }
+
+        private static void SetId(Component manager, string value, string undoName)
+        {
+            var serialized = new SerializedObject(manager);
+            SerializedProperty id = serialized.FindProperty(IdField);
+            if (id == null) return;
+            Undo.RecordObject(manager, undoName);
+            id.stringValue = value;
+            serialized.ApplyModifiedProperties();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(manager);
+            EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
+        }
+
+        private static SavedScene Read(string file)
+        {
+            if (file == null || !File.Exists(file)) return new SavedScene();
+            return JsonUtility.FromJson<SavedScene>(File.ReadAllText(file)) ?? new SavedScene();
+        }
+
+        private static void Write(string file, SavedScene saved)
+        {
+            if (saved.Entries.Count == 0)
+            {
+                if (File.Exists(file)) File.Delete(file);
+                return;
+            }
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file));
+            File.WriteAllText(file, JsonUtility.ToJson(saved, true));
+        }
+
+        /// <summary>
+        /// Saves every attached Pipeline Manager's ID in each open scene's file, then clears the IDs (one Undo step). An ID
+        /// is cleared only after its file is written. Entries saved by an earlier Detach whose manager is still detached are
+        /// kept. Returns one line per scene; unsaved scenes are skipped (they have no GUID to save under).
+        /// </summary>
+        internal static List<string> Detach()
+        {
+            var lines = new List<string>();
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName(DetachTitle);
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                List<Component> managers = Managers(scene);
+                var attached = managers.FindAll(manager => IdOf(manager).Length > 0);
+                if (attached.Count == 0) continue;
+                string file = FileFor(scene);
+                if (file == null)
+                {
+                    lines.Add(scene.name + ": not saved yet, so its " + attached.Count + " Pipeline Manager(s) were left attached. Save the scene first.");
+                    continue;
+                }
+                SavedScene saved = Read(file);
+                foreach (Component manager in attached)
+                {
+                    string id = SceneObjectId.Of(manager.gameObject);
+                    saved.Entries.RemoveAll(entry => entry.Object == id);
+                    saved.Entries.Add(new SavedEntry { Object = id, Path = HierarchyPath.Of(manager.transform), BlueprintId = IdOf(manager) });
+                }
+                Write(file, saved);
+                foreach (Component manager in attached) SetId(manager, "", DetachTitle);
+                lines.Add(scene.name + ": detached " + attached.Count + " Pipeline Manager(s); their IDs are saved in " + file + ".");
+            }
+            Undo.CollapseUndoOperations(group);
+            return lines;
+        }
+
+        /// <summary>
+        /// The saved entries of every open scene, each checked: its object still has a detached Pipeline Manager, and VRChat
+        /// says the avatar exists and belongs to the logged-in account. Null with error when nobody is logged in to the SDK.
+        /// </summary>
+        internal static async Task<List<Check>> CheckSaved()
+        {
+            object user = CurrentUser();
+            string userId = user != null ? Member(user, "id") as string : null;
+            var checks = new List<Check>();
+            if (string.IsNullOrEmpty(userId)) return null;
+            MethodInfo getAvatar = RiryToolsTypes.Named(ApiType)?.GetMethod("GetAvatar", BindingFlags.Public | BindingFlags.Static);
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                string file = FileFor(scene);
+                if (file == null || !File.Exists(file)) continue;
+                foreach (SavedEntry entry in Read(file).Entries)
+                {
+                    var check = new Check { ScenePath = scene.path, Entry = entry };
+                    checks.Add(check);
+                    GameObject owner = SceneObjectId.Find<GameObject>(entry.Object);
+                    Type type = RiryToolsTypes.Named(PipelineManagerType);
+                    check.Manager = owner != null && type != null ? owner.GetComponent(type) : null;
+                    if (check.Manager == null)
+                    {
+                        check.Problem = "its object is no longer in the scene";
+                        continue;
+                    }
+                    if (IdOf(check.Manager) == entry.BlueprintId)
+                    {
+                        check.AlreadyAttached = true;
+                        continue;
+                    }
+                    if (IdOf(check.Manager).Length > 0)
+                    {
+                        check.Problem = "it is already attached to " + IdOf(check.Manager);
+                        continue;
+                    }
+                    if (getAvatar == null)
+                    {
+                        check.Problem = "the VRChat SDK's avatar lookup was not found";
+                        continue;
+                    }
+                    try
+                    {
+                        // GetAvatar(id, forceRefresh, cancellationToken): the ID, a fresh lookup, the rest left at their defaults.
+                        ParameterInfo[] parameters = getAvatar.GetParameters();
+                        var arguments = new object[parameters.Length];
+                        for (int p = 0; p < parameters.Length; p++)
+                            arguments[p] = p == 0 ? entry.BlueprintId : parameters[p].ParameterType == typeof(bool) ? (object)true : Type.Missing;
+                        var task = (Task)getAvatar.Invoke(null, BindingFlags.OptionalParamBinding, null, arguments, null);
+                        await task;
+                        object avatar = task.GetType().GetProperty("Result")?.GetValue(task);
+                        string author = avatar != null ? Member(avatar, "AuthorId") as string : null;
+                        if (avatar == null) check.Problem = "VRChat did not find this avatar";
+                        else if (author != userId) check.Problem = "the avatar belongs to another account";
+                    }
+                    catch (Exception exception)
+                    {
+                        Exception inner = exception is TargetInvocationException && exception.InnerException != null ? exception.InnerException : exception;
+                        check.Problem = "VRChat did not find this avatar (" + inner.Message + ")";
+                    }
+                }
+            }
+            return checks;
+        }
+
+        /// <summary>
+        /// Puts the valid checks' IDs back (one Undo step). The saved files keep every entry, so a Ctrl+Z after Re-attach
+        /// loses nothing; the next Detach replaces them. Returns how many were re-attached.
+        /// </summary>
+        internal static int Reattach(List<Check> checks)
+        {
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName(ReattachTitle);
+            int done = 0;
+            foreach (Check check in checks)
+            {
+                if (check.Problem != null || check.AlreadyAttached || check.Manager == null) continue;
+                SetId(check.Manager, check.Entry.BlueprintId, ReattachTitle);
+                done++;
+            }
+            Undo.CollapseUndoOperations(group);
+            return done;
+        }
+
+        // The VRChat SDK's logged-in user (VRC.Core.APIUser.CurrentUser), or null.
+        private static object CurrentUser()
+        {
+            Type type = RiryToolsTypes.Named(UserType);
+            PropertyInfo property = type?.GetProperty("CurrentUser", BindingFlags.Public | BindingFlags.Static);
+            return property?.GetValue(null);
+        }
+
+        private static object Member(object target, string name)
+        {
+            Type type = target.GetType();
+            PropertyInfo property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+            if (property != null) return property.GetValue(target);
+            FieldInfo field = type.GetField(name, BindingFlags.Public | BindingFlags.Instance);
+            return field?.GetValue(target);
+        }
+    }
+}
+
+// ============================================================================
+// GLOSSARY: PipelineManagerAttach
+//   DetachTitle / ReattachTitle  "Pipeline Manager Detach" / "Pipeline Manager Re-attach": menu entries, Undo groups, logs.
+//   SavedEntry / SavedScene  The saved file: the manager's GameObject (GlobalObjectId), its path and its blueprintId.
+//   Check                    A saved entry, its Pipeline Manager now, why it can't be re-attached (null when it can), and
+//                            AlreadyAttached when it already has that ID.
+//   SdkPresent               VRC.Core.PipelineManager is in the project.
+//   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
+//   CheckSaved()             Each saved entry checked (object present and detached; VRCApi.GetAvatar finds the avatar and
+//                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
+//   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces them).
+// ============================================================================

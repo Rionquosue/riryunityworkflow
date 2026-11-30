@@ -164,6 +164,7 @@ Not stored, but named like settings keys.
 | `Logs/RiryTools/GuidTools/` | `guid-tools.log` and `archive/guid-tools_<UTC time>.log`. Path is `GuidToolRegenerate.LogDirectoryPath`. | `GuidTools/GuidToolRegenerate.cs`, `GuidTools/GuidToolLog.cs`, `GuidTools/GuidToolReferenceRepair.cs`, `UI/GuidTools/GuidToolsWindow.cs` |
 | `ProjectSettings/RiryToolsGuidRemap.tsv` | GUID remap ledger; keep it in version control. Path is `GuidToolRemapLedger.RelativePath`. | `GuidTools/GuidToolReferenceRepair.cs`, `GuidTools/GuidToolRemapLedger.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs` |
 | `UserSettings/RiryTools/BlendshapeSync/<scene GUID>.json` | Blendshape Sync jobs of a scene (renderers as GlobalObjectIds; `Name`, the job's name, blank for the default "<master> > N children"). | `BlendshapeSync/BlendshapeSyncJobs.cs`, `BlendshapeSync/BlendshapeSyncJob.cs`, `UI/BlendshapeSync/BlendshapeSyncJobWindow.cs` |
+| `UserSettings/RiryTools/PipelineManager/<scene GUID>.json` | Pipeline Manager Detach's saved avatar IDs, one file per scene: `Entries` of `Object` (the Pipeline Manager's GameObject as a GlobalObjectId string), `Path` (hierarchy path, for messages) and `BlueprintId`. Re-attach keeps every entry (so Ctrl+Z after it loses nothing); the next Detach replaces them per object. Deleted when empty. | `Debug/PipelineManagerAttach.cs` |
 | `UserSettings/RiryTools/MenuTool/<avatar key>.json` | Menu Tools' pathing JSON: the planned moves of one avatar (`Avatar`, `Key`, `Moves`: `From`, `To`, `Index`, `Choice`, `NewMenu` for a menu planned with **Add menu**; `NewControl`, `ControlType`, `Parameter`, `Value`, `Icon` (texture GUID) for **Add New Control**; `AssignIcon` with `From` and `Icon` for **Assign Menu Icon**; `Remove` with `From` for **Delete Menu Entry**; `ToNull` with `From` for **Move to… > <NULL>**; `Rename` (the new name) with `From` for **Rename Menu Entry**; `Destructive` for **Destructive Move**, which edits the item's own source inside its menu root; **Change order** plans same-submenu moves with `Index` (`-1` the end), with `Destructive` for **Destructive Change order**, which reorders the control's own menu asset). Deleted when empty. | `VRChat/MenuTool/MenuToolPlan.cs`, `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `UserSettings/RiryTools/MenuTool/avatars.json` | The GUID stamped on each avatar Menu Tools planned for (`Object`: its GlobalObjectId, `Key`); nothing is written on the avatar. | `VRChat/MenuTool/MenuToolAvatarKeys.cs` |
 
@@ -295,7 +296,7 @@ Moving or renaming a file must move its `.meta` with it.
 
 | Name | Use | Scripts |
 |---|---|---|
-| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Find and Replace, Find Null References, FTEmulator, GUID Tools, IconCap, Import Presets, Material Cleaner, Menu Mockup, Menu Tools, Script Load Guard, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
+| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Find and Replace, Find Null References, FTEmulator, GUID Tools, IconCap, Import Presets, Material Cleaner, Menu Mockup, Menu Tools, Pipeline Manager, Script Load Guard, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
 | `RiryToolsMainMenu.TabBorder` / `SubTabGap` / `TopMargin` | `2` / `2` / `2` px: tab outline thickness; space between a tab strip and the sub-tab strip under it; space above the main tabs. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `RiryToolsMainMenu.MainTabs` / `SubTabs` / `ToolTabs` | `0` / `1` / `2`: tab strip levels (`TabStrip`'s `level`). MainTabs: the Main Menu's tabs. SubTabs: General Tools' and Animator Tools' sub-tabs, Menu Tools' tabs, FTEmulator debug window's tabs, Menu Mockup's Tabs block. ToolTabs: Import Presets' sub-tabs and Constraint Tools' tabs (hosted or in its own window). | `UI/RiryToolsMainMenu.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`, `UI/Debug/MenuMockupPreview.cs`, `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs` |
 | `RiryToolsMainMenu.TabMinHeights` | `48` / `36` / `24` px: minimum tab height per level; a strip whose names need two lines at `TabMinWidth` grows to fit. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs` |
@@ -328,6 +329,14 @@ Moving or renaming a file must move its `.meta` with it.
 |---|---|---|
 | `FindReferencingScripts.Title` | `Find scripts that reference this`: the menu entry's name and the popup's title. | `Utilities/FindReferencingScripts.cs`, `UI/Utilities/FindReferencingScriptsWindow.cs`, `UI/RiryToolsRightClickMenu.cs` |
 | `RiryLog.FindReferencingScripts` | `Find scripts that reference this`: its Console lines' tool name. | `Components/RiryLog.cs` |
+
+### Pipeline Manager Detach and Re-attach
+
+| Name | Use | Scripts |
+|---|---|---|
+| `PipelineManagerAttach.DetachTitle` / `ReattachTitle` | `Pipeline Manager Detach` / `Pipeline Manager Re-attach`: the menu entries, Main Menu buttons, dialog titles and Undo groups. | `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`, `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs` |
+| `PipelineManagerAttach` SDK names | `VRC.Core.PipelineManager` (field `blueprintId`), `VRC.SDKBase.Editor.Api.VRCApi.GetAvatar` (the avatar's `AuthorId`), `VRC.Core.APIUser.CurrentUser` (`id`): found by name, so no compile-time SDK reference. | `Debug/PipelineManagerAttach.cs` |
+| `RiryLog.PipelineManager` | `Pipeline Manager`: its Console lines' tool name. | `Components/RiryLog.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs` |
 
 ### Find Unused Assets
 
@@ -492,9 +501,11 @@ Laid out like the Main Menu's tabs.
 | `Tools/RiryTools/Debug Tools/Find Null References` | (2081) Reads the Console's NullReferenceException entries once and lists the references involved. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Menu Mockup` | (2082) Opens the Edit and Components windows. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Delete GUID Reference Cache` | (2083) `GuidToolClearReferenceCache.Run`. | `UI/RiryToolsMenuBar.cs` |
-| `Tools/RiryTools/Debug Tools/Stop Auto Game` | (2084) Turns Stop Auto Game on or off; check mark. | `UI/RiryToolsMenuBar.cs` |
-| `Tools/RiryTools/Debug Tools/Script Load Guard` | (2085) Turns Script Load Guard on or off; check mark. | `UI/RiryToolsMenuBar.cs` |
-| `Tools/RiryTools/Debug Tools/Stop all tool scripts` | (2086) [check mark] `StopAllToolScripts.Set`: the emergency stop; works while stopped. | `UI/RiryToolsMenuBar.cs` |
+| `Tools/RiryTools/Debug Tools/Pipeline Manager Detach` | (2084) `PipelineManagerAttachPrompts.Detach`: saves every attached Pipeline Manager's avatar ID in the open scenes, then clears them. Also a Main Menu Debug Tools button. | `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs` |
+| `Tools/RiryTools/Debug Tools/Pipeline Manager Re-attach` | (2085) `PipelineManagerAttachPrompts.Reattach`: puts back the saved IDs VRChat confirms belong to the logged-in account and lists the rest. Also a Main Menu Debug Tools button. | `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs` |
+| `Tools/RiryTools/Debug Tools/Stop Auto Game` | (2086) Turns Stop Auto Game on or off; check mark. | `UI/RiryToolsMenuBar.cs` |
+| `Tools/RiryTools/Debug Tools/Script Load Guard` | (2087) Turns Script Load Guard on or off; check mark. | `UI/RiryToolsMenuBar.cs` |
+| `Tools/RiryTools/Debug Tools/Stop all tool scripts` | (2088) [check mark] `StopAllToolScripts.Set`: the emergency stop; works while stopped. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/FTEmulator` | (2090) The FTEmulator window (`FTEmulatorWindow.Open`). No right-click entry. Path is `RiryToolsMenuBar.FTEmulatorTools`. Without the VRChat SDK or the `com.riry.ftemulator` package: a popup saying which is missing. | `com.riry.ftemulator/Editor/UI/FTEmulatorMenus.cs`, `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Documentation` | (2100) Opens `RiryToolsMenuBar.DocumentationLink`. | `UI/RiryToolsMenuBar.cs` |
 

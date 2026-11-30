@@ -23,6 +23,7 @@ namespace Riry.RiryTools.Editor
         internal const string FindReplace = "Find and Replace";
         internal const string FindReferencingScripts = "Find scripts that reference this";
         internal const string FindUnusedAssets = "Find Unused Assets";
+        internal const string PipelineManager = "Pipeline Manager";
         internal const string FTEmulator = "FTEmulator";
         internal const string ConstraintTool = "Constraint Tools";
         internal const string GuidTools = "GUID Tools";
