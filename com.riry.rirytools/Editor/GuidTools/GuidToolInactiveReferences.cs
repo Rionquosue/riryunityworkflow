@@ -57,20 +57,10 @@ namespace Riry.RiryTools.Editor
             return classId == 1001 ? !liveNested : !live.Contains(document);
         }
 
-        // The class and file ID of the YAML document ("--- !u!<class> &<id>") the offset is in.
+        // The class and file ID of the YAML document the offset is in.
         private bool Document(int offset, out int classId, out long id)
         {
-            classId = 0;
-            id = 0;
-            for (int i = Math.Min(offset, bytes.Length - 1); i >= 0; i--)
-            {
-                if (bytes[i] != (byte)'-' || (i > 0 && bytes[i - 1] != (byte)'\n') || i + 3 > bytes.Length || bytes[i + 1] != (byte)'-' || bytes[i + 2] != (byte)'-') continue;
-                int end = i;
-                while (end < bytes.Length && bytes[end] != (byte)'\n') end++;
-                Match match = Regex.Match(Encoding.ASCII.GetString(bytes, i, end - i), @"^--- !u!(\d+) &(-?\d+)");
-                return match.Success && int.TryParse(match.Groups[1].Value, out classId) && long.TryParse(match.Groups[2].Value, out id);
-            }
-            return false;
+            return GuidToolYamlDocument.At(bytes, offset, out classId, out id);
         }
 
         // A texture slot (m_SavedProperties.m_TexEnvs) the material's shader does not have. A missing shader keeps everything.

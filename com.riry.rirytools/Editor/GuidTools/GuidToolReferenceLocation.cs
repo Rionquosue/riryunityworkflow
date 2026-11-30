@@ -16,7 +16,6 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed class GuidToolReferenceLocation
     {
-        private static readonly Regex Header = new Regex(@"^--- !u!(\d+) &(-?\d+)");
         private static readonly Regex TargetLine = new Regex(@"^\s*-\s+target:\s*\{fileID:\s*(-?\d+)");
         private static readonly Regex SlotIndex = new Regex(@"^m_Materials(?:\.Array\.data)?\[(\d+)\]$");
 
@@ -38,7 +37,7 @@ namespace Riry.RiryTools.Editor
             var location = new GuidToolReferenceLocation { File = file };
             List<string> lines = LinesUpTo(bytes, offset, out int headerAt);
             if (headerAt < 0) return location;
-            Match header = Header.Match(lines[headerAt]);
+            Match header = GuidToolYamlDocument.Header.Match(lines[headerAt]);
             int.TryParse(header.Groups[1].Value, out location.classId);
             long.TryParse(header.Groups[2].Value, out location.document);
             if (headerAt + 1 < lines.Count) location.Type = lines[headerAt + 1].Trim().TrimEnd(':');
@@ -105,24 +104,13 @@ namespace Riry.RiryTools.Editor
         private static List<string> LinesUpTo(byte[] bytes, int offset, out int headerAt)
         {
             int end = Math.Min(offset, bytes.Length);
-            int start = end;
             headerAt = -1;
             // Back to the document header's line ("--- !u!"), or the start of the file.
-            while (start > 0)
-            {
-                int lineStart = start;
-                while (lineStart > 0 && bytes[lineStart - 1] != (byte)'\n') lineStart--;
-                if (lineStart + 3 <= bytes.Length && bytes[lineStart] == (byte)'-' && bytes[lineStart + 1] == (byte)'-' && bytes[lineStart + 2] == (byte)'-')
-                {
-                    start = lineStart;
-                    break;
-                }
-                start = lineStart == 0 ? 0 : lineStart - 1;
-            }
+            int start = Math.Max(0, GuidToolYamlDocument.HeaderStart(bytes, offset));
             var lines = Encoding.UTF8.GetString(bytes, start, end - start).Split('\n').Select(line => line.TrimEnd('\r')).ToList();
             for (int i = 0; i < lines.Count; i++)
             {
-                if (Header.IsMatch(lines[i])) headerAt = i;
+                if (GuidToolYamlDocument.Header.IsMatch(lines[i])) headerAt = i;
             }
             return lines;
         }
