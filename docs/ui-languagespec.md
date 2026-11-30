@@ -944,6 +944,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Menu Tools
 
+### `VRChat/UI/MenuTool/MenuToolChangeOrderWindow.cs`
+
+| Method | Text |
+|---|---|
+| `Title` / `DestructiveTitle` | Text shown through a variable (2, lines 16-17: the popup titles and the radial entries) |
+| `OnGUI` | Labels (1, line 51), Help boxes (1, line 53), Buttons (2, lines 64-67) |
+| `MakeList` | Labels (4, lines 88-104: "Page n", slot numbers, each control's name with its source as tooltip, the greyed "Next (made by VRCFury)") |
+
 ### `VRChat/UI/MenuTool/MenuToolAddMenuDialog.cs`
 
 | Method | Text |
@@ -955,25 +963,25 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `MenuToolWindow` | Text shown through a variable (1, line 21), Tabs and toolbars (1, line 22) |
-| `AddMoveItems` | Context menu items (6, lines 343-369) |
-| `OnRadialContext` | Context menu items (9, lines 410-442) |
-| `DrawWindow` | Help boxes (2, lines 523-544) |
-| `DrawHeader` | Buttons (2, lines 603-604) |
-| `DrawBudget` | Help boxes (1, line 618), Labels (1, line 623) |
-| `DrawSummary` | Labels (2, lines 633-643), Help boxes (1, line 634), Foldouts (1, line 646) |
-| `DrawShared` | Foldouts (1, line 673), Tooltips (1, line 678), Buttons (1, line 685) |
-| `DrawBlocks` | Foldouts (1, line 692), Labels (1, line 703), Buttons (1, line 707) |
-| `DrawMenuChecks` | Foldouts (2, lines 722-752: the two warning boxes' titles), Labels (2, lines 729-755), Links (1, line 737: each asset's name, with a tooltip), Buttons (1, line 757) |
-| `ApplyIconPreset` | Dialogs (1, line 767) |
-| `DrawNotes` | Foldouts (1, line 790) |
-| `DrawManager` | Help boxes (1, line 816), Buttons (3, lines 822-827), Labels (1, line 832) |
-| `DrawPlan` | Labels (1, line 848) |
-| `ChangePlan` | Buttons (1, line 881) |
-| `DrawRadial` | Help boxes (1, line 942), Labels (1, line 964) |
-| `DrawBits` | Labels (2, lines 991-1002), Foldouts (1, line 1004) |
-| `DrawEntryState` | Buttons (3, lines 1020-1031) |
-| `Discard` | Dialogs (1, line 1106) |
-| `ApplyPlan` | Text shown through a variable (1, line 1119), Dialogs (2, lines 1124-1139) |
+| `AddMoveItems` | Context menu items (6, lines 350-376) |
+| `OnRadialContext` | Context menu items (11, lines 417-459: with Change order… and Destructive Change order… from `MenuToolChangeOrderWindow.Title` / `DestructiveTitle`, lines 425-429) |
+| `DrawWindow` | Help boxes (2, lines 547-568) |
+| `DrawHeader` | Buttons (2, lines 627-628) |
+| `DrawBudget` | Help boxes (1, line 642), Labels (1, line 647) |
+| `DrawSummary` | Labels (2, lines 657-667), Help boxes (1, line 658), Foldouts (1, line 670) |
+| `DrawShared` | Foldouts (1, line 697), Tooltips (1, line 702), Buttons (1, line 709) |
+| `DrawBlocks` | Foldouts (1, line 716), Labels (1, line 727), Buttons (1, line 731) |
+| `DrawMenuChecks` | Foldouts (2, lines 781-811: the two warning boxes' titles), Labels (2, lines 788-814), Links (1, line 796: each asset's name, with a tooltip), Buttons (1, line 816) |
+| `ApplyIconPreset` | Dialogs (1, line 791) |
+| `DrawNotes` | Foldouts (1, line 814) |
+| `DrawManager` | Help boxes (1, line 840), Buttons (3, lines 846-851), Labels (1, line 856) |
+| `DrawPlan` | Labels (1, line 872) |
+| `ChangePlan` | Buttons (1, line 905) |
+| `DrawRadial` | Help boxes (1, line 966), Labels (1, line 988) |
+| `DrawBits` | Labels (2, lines 1015-1026), Foldouts (1, line 1028) |
+| `DrawEntryState` | Buttons (3, lines 1044-1055) |
+| `Discard` | Dialogs (1, line 1130) |
+| `ApplyPlan` | Text shown through a variable (1, line 1143), Dialogs (2, lines 1148-1163) |
 
 ### `VRChat/MenuTool/MenuToolApply.cs`
 
@@ -996,12 +1004,13 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Check` | Text shown through a variable (2, lines 90-100) |
 | `CheckIcon` | Text shown through a variable (1, line 150) |
 | `CheckRename` | Text shown through a variable (1, line 238) |
-| `Decide` | Text shown through a variable (2, lines 264-341) |
-| `CheckAdd` | Text shown through a variable (3, lines 289-306) |
-| `CheckNewItem` | Text shown through a variable (2, lines 366-367) |
-| `Ownership` | Text shown through a variable (1, line 418) |
-| `IsInstallRoot` | Text shown through a variable (2, lines 446-455) |
-| `Destructive` | Text shown through a variable (4, lines 495-523) |
+| `Decide` | Text shown through a variable (1, line 253: the default "choose one" warning) |
+| `CheckAdd` | Text shown through a variable (3, lines 284-289: messages passed to Decide) |
+| `CheckAddControl` | Text shown through a variable (1, line 313: passed to Decide) |
+| `CheckNewItem` | Text shown through a variable (2, lines 344-345) |
+| `Ownership` | Text shown through a variable (1, line 396) |
+| `IsInstallRoot` | Text shown through a variable (2, lines 424-433) |
+| `Destructive` | Text shown through a variable (7, lines 474-515: Destructive Change order's two, then Destructive Move's) |
 
 ### `VRChat/MenuTool/MenuToolScanner.ModularAvatar.cs`
 

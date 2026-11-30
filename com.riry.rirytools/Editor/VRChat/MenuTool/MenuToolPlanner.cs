@@ -466,6 +466,20 @@ namespace Riry.RiryTools.Editor
         private static void Destructive(MenuToolScan scan, MenuToolMoveCheck check)
         {
             MenuToolEntry entry = check.Entry, destination = check.Destination;
+            if (entry.Parent == destination)
+            {
+                // Destructive Change order: the control's own menu asset is reordered in place.
+                if (!MenuToolChangeOrder.CanMove(entry, true))
+                {
+                    check.Errors.Add(entry.Name + " is not in a menu asset (a VRCFury Toggle, say): use Change order instead.");
+                    return;
+                }
+                check.Edit = MenuToolMoveEdit.DestructiveAsset;
+                check.Candidates.Add(check.Edit);
+                check.Affected.Add(entry.OwnerMenu);
+                check.Warnings.Add("Edits " + AssetDatabase.GetAssetPath(entry.OwnerMenu) + " in place: everything that uses it changes.");
+                return;
+            }
             MenuToolEntry root = MenuRoot(entry, out VRCExpressionsMenu rootAsset);
             if (root == null)
             {

@@ -307,6 +307,7 @@ com.riry.rirytools/
     │   │   ├── MenuToolApply.cs
     │   │   ├── MenuToolAvatarKeys.cs
     │   │   ├── MenuToolBudget.cs
+    │   │   ├── MenuToolChangeOrder.cs
     │   │   ├── MenuToolCompressor.cs
     │   │   ├── MenuToolEntryState.cs
     │   │   ├── MenuToolIconPreset.cs
@@ -338,6 +339,7 @@ com.riry.rirytools/
     │   │   ├── MenuTool/
     │   │   │   ├── MenuToolAddMenuDialog.cs
     │   │   │   ├── MenuToolBudgetTree.cs
+    │   │   │   ├── MenuToolChangeOrderWindow.cs
     │   │   │   ├── MenuToolIcons.cs
     │   │   │   ├── MenuToolManagerTree.cs
     │   │   │   └── MenuToolWindow.cs

@@ -149,8 +149,12 @@ namespace Riry.RiryTools.Editor
                     switch (check.Edit)
                     {
                         case MenuToolMoveEdit.NativeAssets:
-                            MoveNative(scan, entry, destination, move.Index, report);
-                            RepathVrcfury(scan, entry, destination, report);
+                            if (entry.Parent == destination) ReorderIn(entry.OwnerMenu ?? Owned(scan, entry.Parent), entry, move.Index);
+                            else
+                            {
+                                MoveNative(scan, entry, destination, move.Index, report);
+                                RepathVrcfury(scan, entry, destination, report);
+                            }
                             break;
                         case MenuToolMoveEdit.VrcfuryRule:
                             // Paths as VRCFury reads them: a slash inside a name written "\/".
@@ -161,8 +165,12 @@ namespace Riry.RiryTools.Editor
                         case MenuToolMoveEdit.MaReparent: Reparent(entry, destination, move.Index); break;
 #endif
                         case MenuToolMoveEdit.DestructiveAsset:
-                            MoveInPlace(entry, destination, move.Index);
-                            RepathVrcfury(scan, entry, destination, report);
+                            if (entry.Parent == destination) ReorderIn(entry.OwnerMenu, entry, move.Index);
+                            else
+                            {
+                                MoveInPlace(entry, destination, move.Index);
+                                RepathVrcfury(scan, entry, destination, report);
+                            }
                             break;
                         case MenuToolMoveEdit.DestructivePath: Repath(entry, destination); break;
 #if RIRYTOOLS_MENUTOOL_MA
@@ -210,6 +218,27 @@ namespace Riry.RiryTools.Editor
             MenuToolEntry root = MenuToolPlanner.MenuRoot(entry, out VRCExpressionsMenu rootAsset);
             VRCExpressionsMenu to = destination == root ? rootAsset : destination.SubMenuAsset;
             MoveControl(from, to, entry.OwnerIndex, at);
+        }
+
+        /// <summary>
+        /// Change order inside one menu asset: index is the planned place among the submenu's children (an insert index
+        /// counted before the control is taken out; -1 the end), which a submenu that also shows other sources' controls
+        /// turns into "before the next control from the same asset".
+        /// </summary>
+        private static void ReorderIn(VRCExpressionsMenu asset, MenuToolEntry entry, int index)
+        {
+            List<MenuToolEntry> children = entry.Parent.Children;
+            int current = children.IndexOf(entry);
+            var siblings = children.Where(child => child != entry).ToList();
+            int place = index < 0 ? siblings.Count : index > current ? index - 1 : index;
+            int at = -1;
+            for (int i = Math.Max(0, place); i < siblings.Count; i++)
+            {
+                if (siblings[i].OwnerMenu != asset || siblings[i].OwnerIndex < 0) continue;
+                at = siblings[i].OwnerIndex;
+                break;
+            }
+            MoveControl(asset, asset, entry.OwnerIndex, at);
         }
 
         // Takes the control at index out of one menu asset and puts it in another (or the same one) at a place; -1, or a

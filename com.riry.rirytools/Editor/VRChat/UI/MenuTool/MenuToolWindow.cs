@@ -417,6 +417,16 @@ namespace Riry.RiryTools.Editor
             else menu.AddDisabledItem(new GUIContent("Move to… (not a menu control)"));
             // New items go in the right-clicked submenu, or the page it is on.
             string into = entry != null && entry.IsSubMenu ? entry.Path : shownPath;
+            // Change order: the submenu the right-clicked control is in, or the page shown.
+            MenuToolEntry ordered = entry != null && entry.Parent != null ? entry.Parent : planned != null ? planned.Find(shownPath) : null;
+            bool vrcfury = scan != null && scan.VrcfuryInstalled;
+            menu.AddSeparator("");
+            if (ordered != null && ordered.Children.Count > 1)
+                menu.AddItem(new GUIContent(MenuToolChangeOrderWindow.Title + "…"), false, () => OpenChangeOrder(ordered, vrcfury, false));
+            else menu.AddDisabledItem(new GUIContent(MenuToolChangeOrderWindow.Title + "…"));
+            if (ordered != null && ordered.Children.Count(child => MenuToolChangeOrder.CanMove(child, true)) > 1)
+                menu.AddItem(new GUIContent(MenuToolChangeOrderWindow.DestructiveTitle + "…"), false, () => OpenChangeOrder(ordered, vrcfury, true));
+            else menu.AddDisabledItem(new GUIContent(MenuToolChangeOrderWindow.DestructiveTitle + "…"));
             menu.AddSeparator("");
             menu.AddItem(new GUIContent("Add New Control…"), false, () => AddControl(into));
             menu.AddItem(new GUIContent("Add Submenu…"), false, () => AddMenu(into));
@@ -449,6 +459,13 @@ namespace Riry.RiryTools.Editor
                 menu.AddDisabledItem(new GUIContent("Delete Menu Entry"));
             }
             menu.ShowAsContext();
+        }
+
+        // Change order: the popup's moves are planned as one plan change (one Ctrl+Z).
+        private void OpenChangeOrder(MenuToolEntry ordered, bool vrcfury, bool destructive)
+        {
+            MenuToolChangeOrderWindow.Open(ordered, vrcfury, destructive, moves =>
+                ChangePlan(destructive ? "Plan a destructive order" : "Plan an order", planMoves => planMoves.AddRange(moves)));
         }
 
         // Assign Menu Icon: the object picker's choice, when it closes, is planned for the entry it was opened on.
