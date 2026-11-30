@@ -40,7 +40,7 @@ namespace Riry.RiryTools.Editor
                         result.Broken.Add(textures.GetArrayElementAtIndex(i).FindPropertyRelative("first")?.stringValue);
                 }
             }
-            Shader shader = ShaderOf(material);
+            Shader shader = MaterialShaderProperties.ShaderOf(material);
             if (shader == null) return result;
             using (var serialized = new SerializedObject(material))
             {
@@ -50,7 +50,7 @@ namespace Riry.RiryTools.Editor
                     for (int i = 0; slots != null && i < slots.arraySize; i++)
                     {
                         string name = slots.GetArrayElementAtIndex(i).FindPropertyRelative("first")?.stringValue;
-                        if (!string.IsNullOrEmpty(name) && shader.FindPropertyIndex(name) < 0) result.Stale.Add(name + " (" + Kinds[list] + ")");
+                        if (!string.IsNullOrEmpty(name) && !MaterialShaderProperties.Has(shader, name)) result.Stale.Add(name + " (" + Kinds[list] + ")");
                     }
                 }
             }
@@ -61,7 +61,7 @@ namespace Riry.RiryTools.Editor
         internal static List<string> Clean(Result result)
         {
             var removed = new List<string>();
-            Shader shader = ShaderOf(result.Material);
+            Shader shader = MaterialShaderProperties.ShaderOf(result.Material);
             if (shader == null) return removed;
             using (var serialized = new SerializedObject(result.Material))
             {
@@ -72,7 +72,7 @@ namespace Riry.RiryTools.Editor
                     for (int i = slots != null ? slots.arraySize - 1 : -1; i >= 0; i--)
                     {
                         string name = slots.GetArrayElementAtIndex(i).FindPropertyRelative("first")?.stringValue;
-                        if (string.IsNullOrEmpty(name) || shader.FindPropertyIndex(name) >= 0) continue;
+                        if (string.IsNullOrEmpty(name) || MaterialShaderProperties.Has(shader, name)) continue;
                         slots.DeleteArrayElementAtIndex(i);
                         fromList.Add(name + " (" + Kinds[list] + ")");
                     }
@@ -113,13 +113,6 @@ namespace Riry.RiryTools.Editor
         {
             SerializedProperty texture = slot.FindPropertyRelative("second.m_Texture");
             return texture != null && SerializedReferences.IsMissing(texture);
-        }
-
-        // The material's shader, or null when it is missing (Unity's error shader stands in for it).
-        private static Shader ShaderOf(Material material)
-        {
-            if (material == null || material.shader == null) return null;
-            return material.shader.name == "Hidden/InternalErrorShader" ? null : material.shader;
         }
     }
 }

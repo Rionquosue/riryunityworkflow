@@ -123,6 +123,7 @@ com.riry.rirytools/
     │   ├── GitRunner.cs
     │   ├── GitState.cs
     │   ├── HierarchyPath.cs
+    │   ├── MaterialShaderProperties.cs
     │   ├── ProcessArguments.cs
     │   ├── ReferencedAssets.cs
     │   ├── RiryLog.cs
@@ -158,7 +159,8 @@ com.riry.rirytools/
     │   ├── GuidToolRegenerate.Scan.cs
     │   ├── GuidToolRegenerate.cs
     │   ├── GuidToolRemapLedger.cs
-    │   └── GuidToolUnusedOverrides.cs
+    │   ├── GuidToolUnusedOverrides.cs
+    │   └── GuidToolYamlDocument.cs
     ├── IconCap/
     │   ├── Shaders/
     │   │   ├── IconCapDraw.shader

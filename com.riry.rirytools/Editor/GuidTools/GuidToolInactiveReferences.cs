@@ -80,8 +80,7 @@ namespace Riry.RiryTools.Editor
             {
                 loaded = true;
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-                shader = material != null ? material.shader : null;
-                if (shader != null && shader.name == "Hidden/InternalErrorShader") shader = null;
+                shader = MaterialShaderProperties.ShaderOf(material);
             }
             if (shader == null) return false;
             string name = null;
@@ -98,7 +97,7 @@ namespace Riry.RiryTools.Editor
                     if (match.Success) name = match.Groups[1].Value;
                 }
                 else if (trimmed.EndsWith(":", StringComparison.Ordinal) && !trimmed.StartsWith("-", StringComparison.Ordinal))
-                    return trimmed == "m_TexEnvs:" && shader.FindPropertyIndex(name) < 0;
+                    return trimmed == "m_TexEnvs:" && !MaterialShaderProperties.Has(shader, name);
                 if (trimmed.StartsWith("---", StringComparison.Ordinal)) return false;
                 end = start - 1;
             }
