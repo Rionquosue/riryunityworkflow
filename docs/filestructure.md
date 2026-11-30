@@ -28,7 +28,7 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 
 | Display name | Folder | Code prefix |
 | --- | --- | --- |
-| Attach To | `Utilities/` | `AttachTo` |
+| Attach To | `Utilities/` | `AttachTo`, `AttachToPrompts` |
 | Invert Global Position | `Utilities/` | `InvertGlobalPosition` |
 | Find scripts that reference this | `Utilities/` | `FindReferencingScripts` |
 | Find Unused Assets | `Utilities/` | `FindUnusedAssets`, `FindUnusedAssetsScan`, `FindUnusedAssetsApply` |
@@ -59,7 +59,7 @@ Paths are relative to `com.riry.rirytools/Editor/`.
 - **Main Menu:** `UI/RiryToolsMainMenu.cs`. Hosts each tool's window in a tab. VRChat tools are handed to it by `VRChat/UI/RiryToolsVRChatMenus.cs`.
 - **Tools > RiryTools menu:** `UI/RiryToolsMenuBar.cs`; the VRChat entries are in `VRChat/UI/RiryToolsVRChatMenus.cs`.
 - **Right click menus (Hierarchy, Project):** `UI/RiryToolsRightClickMenu.cs`.
-- **Shared code:** `Components/` (logging, paths, project folder, asset folder creation, process arguments, fuzzy search, type lookup, hierarchy paths, avatar roots, serialized reference walks, scene object ids, blendshape names, referenced assets, Controller Cleaner's scan and clean (also used by GUID Tools), animator state-machine walks, Git runner and state, missing-SDK and missing-Git exceptions), `UI/Components/` (`RiryToolGUI`: shared drawing and Undo for window settings; `RiryToolUndoWindow`: the base of windows that refresh after Undo and Redo; `IRiryHostedTool`: tools hosted in a Main Menu tab), `VRChat/Components/` (Constraint Tools' chains, sources, generated objects and logged status, shared by Train, Bezier and Insertable prop).
+- **Shared code:** `Components/` (logging, paths, project folder, asset folder creation, process arguments, fuzzy search, type lookup, hierarchy paths, avatar roots, serialized reference walks, scene object ids, blendshape names, referenced assets, Controller Cleaner's scan and clean (also used by GUID Tools), animator state-machine walks, Git runner and state, missing-SDK and missing-Git exceptions), `UI/Components/` (`RiryToolGUI`: shared drawing and Undo for window settings; `RiryToolUndoWindow`: the base of windows that refresh after Undo and Redo; `IRiryHostedTool`: tools hosted in a Main Menu tab; `PrefabReparentPrompt`: the Move in hierarchy? and Unpack prefabs? questions), `VRChat/Components/` (Constraint Tools' chains, sources, generated objects and logged status, shared by Train, Bezier and Insertable prop).
 - **A tool:** its logic folder and its `UI/<folder>/` window, per the table above.
 - **FTEmulator:** `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs` (lifecycle, one session), `FTEmulatorSession.cs` (the per-frame pipeline); its Gesture Manager output is `com.riry.ftemulator/Editor/FTEmulator/GestureManager/FTEmulatorGestureManager.cs`. Its data is JSON, found by folder GUID (`FTEmulatorCatalog`). Its windows are in `com.riry.ftemulator/Editor/UI/FTEmulator/`, its menu entry and Main Menu hosting in `com.riry.ftemulator/Editor/UI/FTEmulatorMenus.cs`.
 
@@ -209,6 +209,7 @@ com.riry.rirytools/
     │   │   └── BlendshapeSyncWindow.cs
     │   ├── Components/
     │   │   ├── IRiryHostedTool.cs
+    │   │   ├── PrefabReparentPrompt.cs
     │   │   ├── RiryToolGUI.cs
     │   │   └── RiryToolUndoWindow.cs
     │   ├── Debug/
@@ -242,6 +243,7 @@ com.riry.rirytools/
     │   │   ├── ImportPresetSaveWindow.UI.cs
     │   │   └── ImportPresetSaveWindow.cs
     │   ├── Utilities/
+    │   │   ├── AttachToPrompts.cs
     │   │   ├── AttachToWindow.cs
     │   │   ├── FindReferencingScriptsWindow.cs
     │   │   ├── FindUnusedAssetsWindow.cs

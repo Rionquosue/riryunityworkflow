@@ -142,6 +142,14 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Extract` | Dialogs (1, line 389) |
 
+## Prefab reparent prompt (Attach To and Invert Global Position)
+
+### `UI/Components/PrefabReparentPrompt.cs`
+
+| Method | Text |
+|---|---|
+| `Ask` | Dialogs (2, lines 22-30: "Move in hierarchy?" and "Unpack prefabs?") |
+
 ## Attach To
 
 ### `UI/Utilities/AttachToWindow.cs`
@@ -150,11 +158,11 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OnGUI` | Field labels (2, lines 43-98), Help boxes (3, lines 49-65), Buttons (1, line 85) |
 
-### `Utilities/AttachTo.cs`
+### `UI/Utilities/AttachToPrompts.cs`
 
 | Method | Text |
 |---|---|
-| `Attach` | Dialogs (3, lines 100-123) |
+| `Attach` | Dialogs (1, line 23), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 32) |
 
 ## Find scripts that reference this
 
@@ -202,7 +210,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Run` | Dialogs (3, lines 24-42) |
+| `Run` | Dialogs (1, line 24), Dialog text passed to `PrefabReparentPrompt.Ask` (1, lines 36-37) |
 
 ### `Utilities/InvertGlobalPosition.cs`
 

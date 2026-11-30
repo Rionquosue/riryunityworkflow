@@ -308,7 +308,7 @@ Moving or renaming a file must move its `.meta` with it.
 | Name | Use | Scripts |
 |---|---|---|
 | `AttachTo.CommonBones` | Head, Chest, Hips, Left/Right Hand, Left/Right Foot, Left/Right Upper Leg: bones listed before any added with **Add bone**. | `Utilities/AttachTo.cs` |
-| `AttachTo.DialogNames` | `10`: names a dialog lists before "and n more". | `Utilities/AttachTo.cs` |
+| `AttachToPrompts.DialogNames` | `10`: names a dialog lists before "and n more". | `UI/Utilities/AttachToPrompts.cs` |
 | `AttachTo.UndoName` | `Attach To`: popup title; Undo group `Attach To <bone>`. | `Utilities/AttachTo.cs`, `UI/Utilities/AttachToWindow.cs` |
 | `AttachToBones.CentreNames` / `SidedNames` | e.g. `chest`, `head`, `hips`/`pelvis`; `hand`/`wrist`, `upperleg`/`thigh`, `foot`: name matching from a name without its side (`L`, `R`, `Left`, `Right`) to its bone. | `Utilities/AttachToBones.cs` |
 | `AttachToBones.IgnoredParts` | `j`, `bip`, `c`, `def`, `mixamorig`, `bone`: name parts dropped before name matching. | `Utilities/AttachToBones.cs` |
