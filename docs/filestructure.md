@@ -383,6 +383,7 @@ com.riry.ftemulator/
     │   ├── FTEmulatorOscQuery.cs
     │   ├── FTEmulatorOscReceiver.cs
     │   ├── FTEmulatorParameterStore.cs
+    │   ├── FTEmulatorProfileLoader.cs
     │   ├── FTEmulatorRecording.cs
     │   ├── FTEmulatorSession.cs
     │   ├── FTEmulatorSettings.cs

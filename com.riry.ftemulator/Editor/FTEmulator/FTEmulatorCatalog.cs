@@ -223,33 +223,11 @@ namespace Riry.RiryTools.Editor
                 catalog.Problems.Add("No tracking key schema could be read, so no profile was loaded.");
                 return catalog;
             }
-            foreach (KeyValuePair<string, string> file in hardware)
-            {
-                try
-                {
-                    FTEmulatorHardwareProfile profile = catalog.ReadHardware(Root(file.Value));
-                    if (catalog.GetHardware(profile.Id) != null) throw new FormatException("the id \"" + profile.Id + "\" is used by another hardware profile");
-                    catalog.Hardware.Add(profile);
-                }
-                catch (FormatException exception)
-                {
-                    catalog.Problems.Add(file.Key + ": " + exception.Message);
-                }
-            }
+            FTEmulatorProfileLoader.Load(hardware, text => catalog.ReadHardware(Root(text)), profile => profile.Id, catalog.GetHardware,
+                catalog.Hardware.Add, "hardware", catalog.Problems);
             catalog.Hardware.Sort((a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : string.CompareOrdinal(a.Id, b.Id));
-            foreach (KeyValuePair<string, string> file in avatars)
-            {
-                try
-                {
-                    FTEmulatorAvatarProfile profile = catalog.ReadAvatar(Root(file.Value));
-                    if (catalog.GetAvatarProfile(profile.Id) != null) throw new FormatException("the id \"" + profile.Id + "\" is used by another avatar profile");
-                    catalog.Avatars.Add(profile);
-                }
-                catch (FormatException exception)
-                {
-                    catalog.Problems.Add(file.Key + ": " + exception.Message);
-                }
-            }
+            FTEmulatorProfileLoader.Load(avatars, text => catalog.ReadAvatar(Root(text)), profile => profile.Id, catalog.GetAvatarProfile,
+                catalog.Avatars.Add, "avatar", catalog.Problems);
             // A template that names a parameter set needs that set.
             foreach (FTEmulatorAvatarProfile profile in catalog.Avatars.ToList())
             {
