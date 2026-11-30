@@ -385,6 +385,7 @@ com.riry.ftemulator/
     │   ├── FTEmulatorParameterStore.cs
     │   ├── FTEmulatorProfileLoader.cs
     │   ├── FTEmulatorRecording.cs
+    │   ├── FTEmulatorRecordingReader.cs
     │   ├── FTEmulatorSession.cs
     │   ├── FTEmulatorSettings.cs
     │   ├── FTEmulatorTemplateResolver.cs

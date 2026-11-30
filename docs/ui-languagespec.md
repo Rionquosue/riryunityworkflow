@@ -522,6 +522,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## FTEmulator
 
+### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorRecordingReader.cs`
+
+| Method | Text |
+|---|---|
+| `FullPath` | Text shown through a variable (2, lines 28-30) |
+| `ExtractAttachment` | Text shown through a variable (3, lines 91-98) |
+| `ReadJsonl` | Text shown through a variable (8, lines 117-164) |
+
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs`
 
 | Method | Text |
@@ -627,12 +635,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Status` | Text shown through a variable (3, lines 68-70) |
-| `Load` | Text shown through a variable (2, lines 77-79) |
-| `ExtractAttachment` | Text shown through a variable (7, lines 186-210) |
-| `Quote` | Text shown through a variable (1, line 217) |
-| `Check` | Text shown through a variable (7, lines 230-254) |
-| `Read` | Text shown through a variable (14, lines 292-339) |
+| `Status` | Text shown through a variable (3, lines 67-69) |
+| `Check` | Text shown through a variable (4, lines 164-182) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorSession.cs`
 
