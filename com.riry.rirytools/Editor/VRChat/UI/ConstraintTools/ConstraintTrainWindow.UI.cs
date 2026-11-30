@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
-using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -53,20 +52,8 @@ namespace Riry.RiryTools.Editor
                     "Defaults to the outermost Animator above the chain."),
                 avatarRoot, typeof(Transform), true));
 
-            string error;
             if (realStart == null || realEnd == null) return;
-            if (!ConstraintToolChains.TryCollectChain(realStart, realEnd, realBones, out error))
-            {
-                EditorGUILayout.HelpBox(error, MessageType.Warning);
-                return;
-            }
-            var names = new StringBuilder();
-            for (int i = 0; i < realBones.Count; i++)
-            {
-                if (i > 0) names.Append(" > ");
-                names.Append(realBones[i].name);
-            }
-            EditorGUILayout.LabelField(realBones.Count + " bones: " + names, EditorStyles.wordWrappedMiniLabel);
+            ConstraintChainSummary.Draw(realStart, realEnd, realBones);
         }
 
         private void DrawTargets(List<Transform> realBones)

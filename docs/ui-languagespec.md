@@ -400,14 +400,20 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Constraint Tools
 
+### `VRChat/UI/Components/ConstraintChainSummary.cs`
+
+| Method | Text |
+|---|---|
+| `Draw` | Labels (1, line 26) |
+
 ### `VRChat/UI/ConstraintTools/ConstraintBezierWindow.UI.cs`
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Help boxes (1, line 23) |
-| `DrawChain` | Labels (2, lines 42-60), Tooltips (2, lines 44-46) |
-| `DrawOptions` | Labels (1, line 65), Tooltips (5, lines 67-82) |
-| `DrawRig` | Labels (3, lines 88-105), Buttons (2, lines 113-117) |
+| `OnGUI` | Help boxes (1, line 22) |
+| `DrawChain` | Labels (1, line 41), Tooltips (2, lines 43-45) |
+| `DrawOptions` | Labels (1, line 52), Tooltips (5, lines 54-69) |
+| `DrawRig` | Labels (3, lines 75-92), Buttons (2, lines 100-104) |
 
 ### `VRChat/UI/ConstraintTools/ConstraintBezierWindow.cs`
 
@@ -427,13 +433,13 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Help boxes (1, line 25) |
-| `DrawRealChain` | Labels (2, lines 46-69), Field labels (2, lines 47-48), Tooltips (1, line 52) |
-| `DrawTargets` | Labels (1, line 74), Field labels (1, line 75), Tooltips (3, lines 84-97), Buttons (1, line 124) |
-| `DrawChainRow` | Buttons (1, line 138) |
-| `DrawTiming` | Labels (1, line 148), Tooltips (2, lines 152-160), Buttons (1, line 154) |
-| `DrawPrefabSave` | Help boxes (2, lines 201-206), Buttons (2, lines 203-209) |
-| `DrawOutput` | Labels (1, line 214), Tooltips (1, line 216), Buttons (2, lines 220-221) |
+| `OnGUI` | Help boxes (1, line 24) |
+| `DrawRealChain` | Labels (1, line 45), Field labels (2, lines 46-47), Tooltips (1, line 51) |
+| `DrawTargets` | Labels (1, line 61), Field labels (1, line 62), Tooltips (3, lines 71-84), Buttons (1, line 111) |
+| `DrawChainRow` | Buttons (1, line 125) |
+| `DrawTiming` | Labels (1, line 135), Tooltips (2, lines 139-147), Buttons (1, line 141) |
+| `DrawPrefabSave` | Help boxes (2, lines 188-193), Buttons (2, lines 190-196) |
+| `DrawOutput` | Labels (1, line 201), Tooltips (1, line 203), Buttons (2, lines 207-208) |
 
 ### `VRChat/UI/ConstraintTools/ConstraintTrainWindow.cs`
 

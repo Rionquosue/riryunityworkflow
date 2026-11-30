@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEditor;
 using UnityEngine;
 
@@ -45,19 +44,7 @@ namespace Riry.RiryTools.Editor
             chainEnd = RiryToolGUI.Set(this, SettingsUndo, chainEnd, (Transform)EditorGUILayout.ObjectField(
                 new GUIContent("End", "Last bone of the chain: the curve ends here (Anchor End)."), chainEnd, typeof(Transform), true));
             if (chainStart == null || chainEnd == null) return;
-            string error;
-            if (!ConstraintToolChains.TryCollectChain(chainStart, chainEnd, bones, out error))
-            {
-                EditorGUILayout.HelpBox(error, MessageType.Warning);
-                return;
-            }
-            var names = new StringBuilder();
-            for (int i = 0; i < bones.Count; i++)
-            {
-                if (i > 0) names.Append(" > ");
-                names.Append(bones[i].name);
-            }
-            EditorGUILayout.LabelField(bones.Count + " bones: " + names, EditorStyles.wordWrappedMiniLabel);
+            ConstraintChainSummary.Draw(chainStart, chainEnd, bones);
         }
 
         private void DrawOptions()
