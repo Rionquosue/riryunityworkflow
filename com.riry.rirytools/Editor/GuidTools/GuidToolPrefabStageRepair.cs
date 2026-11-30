@@ -24,13 +24,10 @@ namespace Riry.RiryTools.Editor
             {
                 if (component == null) continue;
                 var serialized = new SerializedObject(component);
-                SerializedProperty property = serialized.GetIterator();
                 bool changed = false;
-                while (property.Next(true))
+                foreach (SerializedProperty property in SerializedReferences.Each(serialized, SerializedReferences.Script))
                 {
-                    if (property.propertyType != SerializedPropertyType.ObjectReference || property.name == "m_Script" ||
-                        property.objectReferenceValue != null || property.objectReferenceInstanceIDValue == 0)
-                        continue;
+                    if (!SerializedReferences.IsMissing(property)) continue;
                     if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(property.objectReferenceInstanceIDValue, out string guid, out long localId) ||
                         string.IsNullOrEmpty(guid) || !redirects.TryGetValue(guid, out string target))
                         continue;

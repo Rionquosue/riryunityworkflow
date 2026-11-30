@@ -168,12 +168,9 @@ namespace Riry.RiryTools.Editor
         {
             using (var serialized = new SerializedObject(item))
             {
-                SerializedProperty property = serialized.GetIterator();
-                while (property.Next(true))
+                foreach (SerializedProperty property in SerializedReferences.Each(serialized))
                 {
-                    if (property.propertyType == SerializedPropertyType.ObjectReference && property.objectReferenceValue == null &&
-                        property.objectReferenceInstanceIDValue != 0)
-                        return true;
+                    if (SerializedReferences.IsMissing(property)) return true;
                 }
             }
             return false;

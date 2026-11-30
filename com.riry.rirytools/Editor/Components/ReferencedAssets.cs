@@ -32,10 +32,8 @@ namespace Riry.RiryTools.Editor
                     foreach (Component component in root.GetComponentsInChildren<Component>(true))
                     {
                         if (component == null) continue;
-                        SerializedProperty property = new SerializedObject(component).GetIterator();
-                        while (property.Next(true))
+                        foreach (SerializedProperty property in SerializedReferences.Each(new SerializedObject(component)))
                         {
-                            if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
                             T asset = pick(property.objectReferenceValue);
                             if (asset != null) found.Add(asset);
                         }

@@ -43,10 +43,8 @@ namespace Riry.RiryTools.Editor
                 if (component == null || component is Transform) continue;
                 using (var serialized = new SerializedObject(component))
                 {
-                    SerializedProperty property = serialized.GetIterator();
-                    while (property.Next(true))
+                    foreach (SerializedProperty property in SerializedReferences.Each(serialized, new[] { "m_GameObject" }))
                     {
-                        if (property.propertyType != SerializedPropertyType.ObjectReference || property.propertyPath == "m_GameObject") continue;
                         Object value = property.objectReferenceValue;
                         if (value == null || !targets.Contains(value)) continue;
                         results.Add(new Result { Source = component, Field = property.propertyPath.Replace(".Array.data[", "["), Target = value });

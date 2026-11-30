@@ -112,7 +112,7 @@ namespace Riry.RiryTools.Editor
         private static bool IsBroken(SerializedProperty slot)
         {
             SerializedProperty texture = slot.FindPropertyRelative("second.m_Texture");
-            return texture != null && texture.objectReferenceValue == null && texture.objectReferenceInstanceIDValue != 0;
+            return texture != null && SerializedReferences.IsMissing(texture);
         }
 
         // The material's shader, or null when it is missing (Unity's error shader stands in for it).

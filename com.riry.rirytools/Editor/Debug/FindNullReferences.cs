@@ -204,13 +204,10 @@ namespace Riry.RiryTools.Editor
             }
 
             var serializedObject = new SerializedObject(component);
-            SerializedProperty property = serializedObject.GetIterator();
-            while (property.Next(true))
+            foreach (SerializedProperty property in SerializedReferences.Each(serializedObject, SerializedReferences.ObjectLinks))
             {
-                if (property.propertyType != SerializedPropertyType.ObjectReference || property.objectReferenceValue != null) continue;
-                if (property.name == "m_Script" || property.name == "m_GameObject" || property.name == "m_PrefabInstance"
-                    || property.name == "m_PrefabAsset" || property.name == "m_CorrespondingSourceObject") continue;
-                bool missing = property.objectReferenceInstanceIDValue != 0;
+                if (property.objectReferenceValue != null) continue;
+                bool missing = SerializedReferences.IsMissing(property);
                 if (!missing && (!empty || UnderDefault(serializedObject, property.propertyPath))) continue;
                 hits.Add(owner + " > " + Label(serializedObject, property.propertyPath) + (missing ? ": missing" : ": empty"));
             }
