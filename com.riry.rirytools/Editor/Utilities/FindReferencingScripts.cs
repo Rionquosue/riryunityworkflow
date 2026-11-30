@@ -22,7 +22,7 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>
-        /// Every field, in the components under the object's avatar root (InvertGlobalPosition.AvatarRoot; the top of its
+        /// Every field, in the components under the object's avatar root (AvatarRoot.Of; the top of its
         /// hierarchy when it is in no avatar), that points at the object or one of its components. A component's own
         /// GameObject and Transform hierarchy links are not counted.
         /// </summary>
@@ -30,7 +30,7 @@ namespace Riry.RiryTools.Editor
         {
             var results = new List<Result>();
             if (target == null) return results;
-            Transform root = InvertGlobalPosition.AvatarRoot(target.transform);
+            Transform root = AvatarRoot.Of(target.transform);
             if (root == null) root = target.transform.root;
             var targets = new HashSet<Object> { target };
             foreach (Component component in target.GetComponents<Component>())

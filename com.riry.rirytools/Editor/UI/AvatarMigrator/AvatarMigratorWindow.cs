@@ -68,7 +68,7 @@ namespace Riry.RiryTools.Editor
             AvatarMigratorWindow window = GetWindow<AvatarMigratorWindow>(true, Title);
             if (source != null && !EditorUtility.IsPersistent(source))
             {
-                Transform root = InvertGlobalPosition.AvatarRoot(source.transform);
+                Transform root = AvatarRoot.Of(source.transform);
                 window.source = root != null ? root.gameObject : source;
             }
             window.minSize = new Vector2(420f, 360f);

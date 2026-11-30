@@ -318,7 +318,7 @@ Moving or renaming a file must move its `.meta` with it.
 | Name | Use | Scripts |
 |---|---|---|
 | `InvertGlobalPosition.UndoName` | `Invert Global Position`: the undo step, the dialogs' title and the menu entry's name. | `Utilities/InvertGlobalPosition.cs`, `UI/Utilities/InvertGlobalPositionPrompts.cs`, `UI/RiryToolsRightClickMenu.cs` |
-| `InvertGlobalPosition.DescriptorType` | `VRC.SDK3.Avatars.Components.VRCAvatarDescriptor`: found by name to pick the avatar root (else the nearest Animator). | `Utilities/InvertGlobalPosition.cs` |
+| `AvatarRoot.DescriptorType` | `VRC.SDK3.Avatars.Components.VRCAvatarDescriptor`: found by name to pick the avatar root (else the nearest Animator), for Invert Global Position, Find scripts that reference this, Menu Tools and Avatar Migration. | `Components/AvatarRoot.cs` |
 | `RiryLog.InvertGlobalPosition` | `Invert Global Position`: its Console lines' tool name. | `Components/RiryLog.cs`, `UI/Utilities/InvertGlobalPositionPrompts.cs` |
 
 ### Find scripts that reference this

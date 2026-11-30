@@ -14,23 +14,6 @@ namespace Riry.RiryTools.Editor
     internal static class InvertGlobalPosition
     {
         internal const string UndoName = "Invert Global Position";
-        private const string DescriptorType = "VRC.SDK3.Avatars.Components.VRCAvatarDescriptor";
-
-        /// <summary>The avatar root: the nearest parent (or the object) with a VRC Avatar Descriptor, else the nearest with an
-        /// Animator; null when there is neither.</summary>
-        internal static Transform AvatarRoot(Transform target)
-        {
-            for (Transform each = target; each != null; each = each.parent)
-            {
-                foreach (Component component in each.GetComponents<Component>())
-                {
-                    if (component != null && component.GetType().FullName == DescriptorType) return each;
-                }
-            }
-            Animator animator = target.GetComponentInParent<Animator>(true);
-            return animator != null ? animator.transform : null;
-        }
-
         /// <summary>
         /// Mirrors each object that has an avatar root (and is not that root) across the root's left/right axis, as part of
         /// the current undo group. Returns the objects moved; the rest are left as they are.
@@ -40,7 +23,7 @@ namespace Riry.RiryTools.Editor
             var moved = new List<Transform>();
             foreach (Transform target in objects)
             {
-                Transform root = target != null ? AvatarRoot(target) : null;
+                Transform root = target != null ? AvatarRoot.Of(target) : null;
                 if (root == null || root == target) continue;
                 Undo.RecordObject(target, UndoName);
                 Vector3 local = root.InverseTransformPoint(target.position);
@@ -61,7 +44,7 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         internal static Transform MirroredBone(Transform target)
         {
-            Transform root = AvatarRoot(target);
+            Transform root = AvatarRoot.Of(target);
             Animator animator = root != null ? root.GetComponent<Animator>() : null;
             if (animator == null || !animator.isHuman) return null;
             var bones = new Dictionary<Transform, HumanBodyBones>();
@@ -98,7 +81,6 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: InvertGlobalPosition
 //   UndoName                 "Invert Global Position": the undo step and the dialogs' title.
-//   AvatarRoot(target)       Nearest parent (or itself) with a VRC Avatar Descriptor (found by type name), else with an Animator.
 //   Mirror(objects)          Position mirrored across the avatar root's local X (through its position); rotation reflected the
 //                            same way (in the root's space, x kept, y and z negated). Objects without a root, or the root itself,
 //                            are skipped. Records undo; the caller groups it.
