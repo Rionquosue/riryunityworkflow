@@ -216,8 +216,8 @@ Find Null References: reads the Console's NullReferenceException entries, shows 
 
 Where to find it:
 
-- **Menu bar:** Tools > RiryTools > Debug Tools > Find Null references
-- **Main Menu:** Debug Tools tab (Find Null references)
+- **Menu bar:** Tools > RiryTools > Debug Tools > Find Null References
+- **Main Menu:** Debug Tools tab (Find Null References)
 
 ## Extract Animations
 

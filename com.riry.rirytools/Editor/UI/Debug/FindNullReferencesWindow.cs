@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Riry.RiryTools.Editor
 {
-    /// <summary>The Find Null references popup: runs FindNullReferences once and lists its reports.</summary>
+    /// <summary>The Find Null References popup: runs FindNullReferences once and lists its reports.</summary>
     internal sealed class FindNullReferencesWindow : EditorWindow
     {
         private List<FindNullReferences.Report> reports = new List<FindNullReferences.Report>();
@@ -13,7 +13,7 @@ namespace Riry.RiryTools.Editor
         internal static void Run()
         {
             var window = CreateInstance<FindNullReferencesWindow>();
-            window.titleContent = new GUIContent("Find Null references");
+            window.titleContent = new GUIContent("Find Null References");
             window.reports = FindNullReferences.Find();
             window.minSize = new Vector2(480f, 240f);
             window.ShowUtility();

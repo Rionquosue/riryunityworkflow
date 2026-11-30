@@ -93,7 +93,7 @@ Laid out like the Main Menu's tabs (General Tools, Menu Tools, Animator Tools), 
         * Extract Animations
     * Debug Tools >
         * Refresh Scripts
-        * Find Null references
+        * Find Null References
         * Menu Mockup
         * Delete GUID Reference Cache
         * [ ] Stop Auto Game
@@ -265,7 +265,7 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 | General Tools | Menu Tools | Animator Tools | [Debug Tools] | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | Refresh Scripts |  |  |  |  |  |
-| Find Null references |  |  |  |  |  |
+| Find Null References |  |  |  |  |  |
 | Menu Mockup |  |  |  |  |  |
 | Delete GUID Reference Cache |  |  |  |  |  |
 | ☐ Stop Auto Game |  |  |  |  |  |

@@ -294,7 +294,7 @@ Moving or renaming a file must move its `.meta` with it.
 
 | Name | Use | Scripts |
 |---|---|---|
-| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Find and Replace, Find Null references, FTEmulator, GUID Tools, IconCap, Import Presets, Material Cleaner, Menu Mockup, Menu Tools, Script Load Guard, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
+| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Find and Replace, Find Null References, FTEmulator, GUID Tools, IconCap, Import Presets, Material Cleaner, Menu Mockup, Menu Tools, Script Load Guard, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
 | `RiryToolsMainMenu.TabBorder` / `SubTabGap` / `TopMargin` | `2` / `2` / `2` px: tab outline thickness; space between a tab strip and the sub-tab strip under it; space above the main tabs. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `RiryToolsMainMenu.MainTabs` / `SubTabs` / `ToolTabs` | `0` / `1` / `2`: tab strip levels (`TabStrip`'s `level`). MainTabs: the Main Menu's tabs. SubTabs: General Tools' and Animator Tools' sub-tabs, Menu Tools' tabs, FTEmulator debug window's tabs, Menu Mockup's Tabs block. ToolTabs: Import Presets' sub-tabs and Constraint Tools' tabs (hosted or in its own window). | `UI/RiryToolsMainMenu.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`, `UI/Debug/MenuMockupPreview.cs`, `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs` |
 | `RiryToolsMainMenu.TabMinHeights` | `48` / `36` / `24` px: minimum tab height per level; a strip whose names need two lines at `TabMinWidth` grows to fit. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs` |
@@ -488,7 +488,7 @@ Laid out like the Main Menu's tabs.
 | `Tools/RiryTools/Animator Tools/Controller Cleaner` | (2072) The Controller Cleaner window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Animator Tools/Extract Animations` | (2073) The Extract Animation window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Refresh Scripts` | (2080) `RefreshScripts.Run`: `AssetDatabase.Refresh`, closes open RiryTools windows, `EditorUtility.RequestScriptReload`, reopens them at their old positions. | `UI/RiryToolsMenuBar.cs` |
-| `Tools/RiryTools/Debug Tools/Find Null references` | (2081) Reads the Console's NullReferenceException entries once and lists the references involved. | `UI/RiryToolsMenuBar.cs` |
+| `Tools/RiryTools/Debug Tools/Find Null References` | (2081) Reads the Console's NullReferenceException entries once and lists the references involved. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Menu Mockup` | (2082) Opens the Edit and Components windows. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Delete GUID Reference Cache` | (2083) `GuidToolClearReferenceCache.Run`. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Stop Auto Game` | (2084) Turns Stop Auto Game on or off; check mark. | `UI/RiryToolsMenuBar.cs` |

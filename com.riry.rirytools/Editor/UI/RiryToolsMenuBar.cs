@@ -43,7 +43,7 @@ namespace Riry.RiryTools.Editor
         private const string ControllerCleanerMenu = "Tools/RiryTools/Animator Tools/Controller Cleaner";
         private const string ExtractAnimationsTools = "Tools/RiryTools/Animator Tools/Extract Animations";
         private const string RefreshScriptsMenu = "Tools/RiryTools/Debug Tools/" + RefreshScripts.DisplayName;
-        private const string FindNullReferencesMenu = "Tools/RiryTools/Debug Tools/Find Null references";
+        private const string FindNullReferencesMenu = "Tools/RiryTools/Debug Tools/Find Null References";
         private const string MenuMockupMenu = "Tools/RiryTools/Debug Tools/Menu Mockup";
         private const string DeleteGuidCacheMenu = "Tools/RiryTools/Debug Tools/Delete GUID Reference Cache";
         private const string StopAutoGameMenu = "Tools/RiryTools/Debug Tools/Stop Auto Game";
@@ -363,7 +363,7 @@ namespace Riry.RiryTools.Editor
 //   Menu Tools (2060), menu key E                  -> MenuToolWindow.Open (entry in RiryToolsVRChatMenus.cs)
 //   Animator Tools/Find and Replace (2070, RiryToolsVRChatMenus.cs), Clean Animation Keys (2071), Controller Cleaner (2072),
 //                                                   Extract Animations (2073)
-//   Debug Tools/Refresh Scripts (2080), Find Null references (2081), Menu Mockup (2082), Delete GUID Reference Cache (2083),
+//   Debug Tools/Refresh Scripts (2080), Find Null References (2081), Menu Mockup (2082), Delete GUID Reference Cache (2083),
 //                                                   Stop Auto Game (2084) [check mark], Script Load Guard (2085) [check mark], Stop all
 //                                                   tool scripts (2086) [check mark, works while stopped]
 //   FTEmulator (2090)                              -> in com.riry.ftemulator (Editor/UI/FTEmulatorMenus.cs); without it or the VRChat SDK,

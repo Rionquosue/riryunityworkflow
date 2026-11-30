@@ -19,7 +19,7 @@ namespace Riry.RiryTools.Editor
         internal const string ControllerCleaner = "Controller Cleaner";
         internal const string MaterialCleaner = "Material Cleaner";
         internal const string StopAllToolScripts = "Stop all tool scripts";
-        internal const string FindNullReferences = "Find Null references";
+        internal const string FindNullReferences = "Find Null References";
         internal const string FindReplace = "Find and Replace";
         internal const string FindReferencingScripts = "Find scripts that reference this";
         internal const string FindUnusedAssets = "Find Unused Assets";

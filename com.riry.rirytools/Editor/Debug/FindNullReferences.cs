@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Find Null references: reads the Console's NullReferenceException entries, shows where each was thrown (the first
+    /// Find Null References: reads the Console's NullReferenceException entries, shows where each was thrown (the first
     /// frame in a project or package file), and scans the open scenes' components of the types that error's frames were
     /// handed for empty or missing references. If the log gives nothing, it scans every component in the open scenes.
     /// Runs once; its popup is Editor/UI/Debug/FindNullReferencesWindow.cs.
@@ -270,7 +270,7 @@ namespace Riry.RiryTools.Editor
 }
 
 // ============================================================================
-// GLOSSARY: Find Null references
+// GLOSSARY: Find Null References
 // ============================================================================
 //
 // FindNullReferences        Popup: Run() reads the Console once and shows the reports.

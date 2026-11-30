@@ -39,7 +39,7 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 | Controller Cleaner | `AnimatorTools/` | `ControllerCleaner` |
 | Constraint Tools (Train, Bezier, Insertable prop, Dual and Three axis detector) | `VRChat/ConstraintTools/` | `ConstraintTool`, `ConstraintTrain`, `ConstraintBezier`, `InsertableProp`, `TiltDetector` |
 | Find and Replace | `VRChat/AnimatorTools/` | `BehaviourFindReplace` |
-| Find Null references | `Debug/` | `FindNullReferences` |
+| Find Null References | `Debug/` | `FindNullReferences` |
 | FTEmulator | `com.riry.ftemulator/Editor/FTEmulator/` | `FTEmulator` |
 | GUID Tools | `GuidTools/` | `GuidTool` |
 | IconCap | `IconCap/` | `IconCap` |
