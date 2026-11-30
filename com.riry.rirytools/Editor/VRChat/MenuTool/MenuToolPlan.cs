@@ -135,7 +135,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>How a planned move would be applied, from who owns the entry and the destination.</summary>
     internal enum MenuToolMoveEdit
     {
-        // Move the control between menu assets (copying shared ones first).
+        // Move the control between menu assets.
         NativeAssets,
         // Add or update an avatar-level VRCFury Move Menu Item (or Reorder Menu Item) rule.
         VrcfuryRule,
@@ -145,7 +145,7 @@ namespace Riry.RiryTools.Editor
         // Retarget the Modular Avatar installer of the whole installed block.
         MaRetarget,
 #endif
-        // Add menu: a new menu asset, linked by a SubMenu control in the parent's menu asset (copying a shared one first).
+        // Add menu: a new menu asset, linked by a SubMenu control in the parent's menu asset.
         NewMenuAsset,
 #if RIRYTOOLS_MENUTOOL_MA
         // Add menu: a new object with a Modular Avatar Menu Item (SubMenu, children from its own object), under the parent's
@@ -164,11 +164,11 @@ namespace Riry.RiryTools.Editor
 #if RIRYTOOLS_MENUTOOL_MA
         IconMa,
 #endif
-        // Delete Menu Entry: the control deleted from its menu asset (copying a shared one first). Move to… > <NULL>: a VRCFury
+        // Delete Menu Entry: the control deleted from its menu asset. Move to… > <NULL>: a VRCFury
         // Move Menu Item rule with a blank destination.
         RemoveAsset,
         RemoveVrcfury,
-        // Rename Menu Entry: the control's name in its menu asset (copying a shared one first), or a VRCFury Move Menu Item
+        // Rename Menu Entry: the control's name in its menu asset, or a VRCFury Move Menu Item
         // rule to the same submenu under the new name.
         RenameAsset,
         RenameVrcfury,
