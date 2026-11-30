@@ -97,6 +97,7 @@ com.riry.rirytools/
     │   ├── AvatarMigratorMigratedFolder.cs
     │   ├── AvatarMigratorPreFlightAnswers.cs
     │   ├── AvatarMigratorPrefabScope.cs
+    │   ├── AvatarMigratorReferenceRemapper.cs
     │   ├── AvatarMigratorRepack.cs
     │   ├── AvatarMigratorRetargetAnim.VRCFuryMover.cs
     │   ├── AvatarMigratorRetargetAnim.cs

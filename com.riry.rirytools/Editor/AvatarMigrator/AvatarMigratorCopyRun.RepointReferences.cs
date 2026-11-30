@@ -18,13 +18,6 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed partial class AvatarMigratorCopyRun
     {
-        // Properties that are Unity's own links, never re-pointed or compared.
-        private static readonly HashSet<string> LinkProperties = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "m_Script", "m_GameObject", "m_PrefabInstance", "m_PrefabAsset", "m_CorrespondingSourceObject", "m_PrefabInternal",
-            "m_PrefabParentObject", "m_Father", "m_Children", "m_ObjectHideFlags", "m_EditorHideFlags", "m_EditorClassIdentifier"
-        };
-
         private IEnumerable<Component> Written()
         {
             var seen = new HashSet<Component>();
@@ -42,21 +35,12 @@ namespace Riry.RiryTools.Editor
         {
             foreach (Component written in new List<Component>(Written()))
             {
-                var serialized = new SerializedObject(written);
-                SerializedProperty property = serialized.GetIterator();
-                bool changed = false;
-                while (property.Next(true))
-                {
-                    if (property.propertyType != SerializedPropertyType.ObjectReference || LinkProperties.Contains(property.name)) continue;
-                    Object value = property.objectReferenceValue;
-                    if (value == null || !InSource(value)) continue;
-                    Object resolved = Resolve(value);
-                    property.objectReferenceValue = resolved;
-                    changed = true;
-                    if (resolved == null)
-                        report.ReferencesCleared.Add(Describe(written) + " > " + property.propertyPath + ": " + value.name + " has no match on the target.");
-                }
-                if (changed) serialized.ApplyModifiedProperties();
+                AvatarMigratorReferenceRemapper.Remap(written, value => value == null || !InSource(value) ? value : Resolve(value),
+                    (path, value, resolved) =>
+                    {
+                        if (resolved == null)
+                            report.ReferencesCleared.Add(Describe(written) + " > " + path + ": " + value.name + " has no match on the target.");
+                    });
             }
         }
 
@@ -130,19 +114,11 @@ namespace Riry.RiryTools.Editor
             foreach (Component written in new List<Component>(Written()))
             {
                 if (duplicates.ContainsKey(written)) continue;
-                var serialized = new SerializedObject(written);
-                SerializedProperty property = serialized.GetIterator();
-                bool changed = false;
-                while (property.Next(true))
+                AvatarMigratorReferenceRemapper.Remap(written, value =>
                 {
-                    if (property.propertyType != SerializedPropertyType.ObjectReference || LinkProperties.Contains(property.name)) continue;
-                    var value = property.objectReferenceValue as Component;
                     Component kept;
-                    if (value == null || !duplicates.TryGetValue(value, out kept)) continue;
-                    property.objectReferenceValue = kept;
-                    changed = true;
-                }
-                if (changed) serialized.ApplyModifiedProperties();
+                    return value is Component component && duplicates.TryGetValue(component, out kept) ? kept : value;
+                });
             }
             foreach (KeyValuePair<Component, Component> duplicate in duplicates)
             {
@@ -165,7 +141,7 @@ namespace Riry.RiryTools.Editor
             while (property.Next(enter))
             {
                 enter = false;
-                if (LinkProperties.Contains(property.name)) continue;
+                if (AvatarMigratorReferenceRemapper.LinkProperties.Contains(property.name)) continue;
                 SerializedProperty other = rightObject.FindProperty(property.propertyPath);
                 if (other == null || !SerializedProperty.DataEquals(property, other)) return false;
             }
