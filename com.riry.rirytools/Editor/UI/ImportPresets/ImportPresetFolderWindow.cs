@@ -111,18 +111,8 @@ namespace Riry.RiryTools.Editor
                 allFolders = new List<string>();
                 AddFolders("Assets");
             }
-            var scored = new List<KeyValuePair<int, string>>();
-            foreach (string path in allFolders)
-            {
-                int score = Math.Max(FuzzyMatch.Score(Path.GetFileName(path), typed), FuzzyMatch.Score(path, typed));
-                if (score > 0) scored.Add(new KeyValuePair<int, string>(score, path));
-            }
-            scored.Sort((left, right) => left.Key != right.Key
-                ? right.Key.CompareTo(left.Key)
-                : string.Compare(left.Value, right.Value, StringComparison.OrdinalIgnoreCase));
-            var result = new List<string>();
-            for (int i = 0; i < scored.Count && i < MaxSuggestions; i++) result.Add(scored[i].Value);
-            return result;
+            return FuzzyMatch.Ranked(allFolders,
+                path => Math.Max(FuzzyMatch.Score(Path.GetFileName(path), typed), FuzzyMatch.Score(path, typed)), MaxSuggestions);
         }
 
         private void AddFolders(string parent)

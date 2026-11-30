@@ -400,25 +400,20 @@ namespace Riry.RiryTools.Editor
             string oldName = Path.GetFileNameWithoutExtension(oldPath);
             string oldExtension = Path.GetExtension(oldPath);
             if (oldName.Length == 0) return;
-            var scored = new List<KeyValuePair<int, string>>();
-            foreach (string asset in assets)
+            List<string> ranked = FuzzyMatch.Ranked(assets, asset =>
             {
                 if (!asset.StartsWith("Assets/", StringComparison.Ordinal) || AssetDatabase.IsValidFolder(asset) ||
                     asset.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || asset.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
-                    continue;
+                    return 0;
                 string name = Path.GetFileNameWithoutExtension(asset);
                 int score = string.Equals(name, oldName, StringComparison.OrdinalIgnoreCase) ? 4
                     : Math.Max(FuzzyMatch.Score(name, oldName), FuzzyMatch.Score(oldName, name));
-                if (score < 2) continue;
-                if (string.Equals(Path.GetExtension(asset), oldExtension, StringComparison.OrdinalIgnoreCase)) score += 10;
-                scored.Add(new KeyValuePair<int, string>(score, asset));
-            }
-            scored.Sort((left, right) => left.Key != right.Key
-                ? right.Key.CompareTo(left.Key)
-                : string.Compare(left.Value, right.Value, StringComparison.OrdinalIgnoreCase));
-            for (int i = 0; i < scored.Count && i < MaxNameMatches; i++)
+                if (score < 2) return 0;
+                return string.Equals(Path.GetExtension(asset), oldExtension, StringComparison.OrdinalIgnoreCase) ? score + 10 : score;
+            }, MaxNameMatches, 2);
+            foreach (string match in ranked)
             {
-                string target = AssetDatabase.AssetPathToGUID(scored[i].Value);
+                string target = AssetDatabase.AssetPathToGUID(match);
                 if (target != guid) AddRedirect(found, target, "Name match: \"" + Path.GetFileName(oldPath) + "\"");
             }
         }

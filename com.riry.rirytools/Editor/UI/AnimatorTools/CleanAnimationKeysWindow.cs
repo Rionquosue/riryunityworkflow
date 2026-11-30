@@ -319,17 +319,7 @@ namespace Riry.RiryTools.Editor
         // Names containing the typed letters in order, best first: whole-word start, then substring, then scattered.
         private IEnumerable<string> Suggestions(string typed)
         {
-            var scored = new List<KeyValuePair<int, string>>();
-            foreach (string name in keyedNames)
-            {
-                if (whitelist.Contains(name)) continue;
-                int score = FuzzyMatch.Score(name, typed);
-                if (score > 0) scored.Add(new KeyValuePair<int, string>(score, name));
-            }
-            scored.Sort((left, right) => left.Key != right.Key
-                ? right.Key.CompareTo(left.Key)
-                : string.Compare(left.Value, right.Value, StringComparison.OrdinalIgnoreCase));
-            for (int i = 0; i < scored.Count && i < MaxSuggestions; i++) yield return scored[i].Value;
+            return FuzzyMatch.Ranked(keyedNames, name => whitelist.Contains(name) ? 0 : FuzzyMatch.Score(name, typed), MaxSuggestions);
         }
 
         private void Clean()
