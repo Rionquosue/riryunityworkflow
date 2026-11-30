@@ -10,7 +10,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// The GUID Regenerator and GUID Repair popups (the Main Menu's General Tools > PopUp Tools): a list of assets and
     /// folders under Assets, filled from the Project window's selection when opened, then Regenerate GUID
-    /// (GuidToolRegenerate.RegenerateGuids) or Repair (GuidToolReferenceRepair.Repair) on them.
+    /// (GuidToolRegeneratePrompts.RegenerateGuids) or Repair (GuidToolReferenceRepair.Repair) on them.
     /// </summary>
     internal sealed class GuidToolTargetsWindow : EditorWindow
     {
@@ -76,7 +76,7 @@ namespace Riry.RiryTools.Editor
                 {
                     // Next editor update, outside this GUI pass: both show dialogs, and Repair opens its window.
                     if (repair) EditorApplication.delayCall += () => GuidToolReferenceRepair.Repair(valid);
-                    else EditorApplication.delayCall += () => GuidToolRegenerate.RegenerateGuids(valid);
+                    else EditorApplication.delayCall += () => GuidToolRegeneratePrompts.RegenerateGuids(valid);
                     Close();
                     GUIUtility.ExitGUI();
                 }

@@ -581,7 +581,11 @@ namespace Riry.RiryTools.Editor
                     patches.Add(patch);
                 }
 
-                GuidToolRegenerate.ApplyPatches(patches, written, log);
+                GuidToolRegenerate.ApplyPatches(patches, written, log, (message, done) =>
+                {
+                    EditorUtility.DisplayProgressBar("Regenerating GUIDs", message, done);
+                    return false;
+                });
                 AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
                 committed = true;
                 GuidToolRegenerate.ReloadScenes(sceneSetup, log);

@@ -87,7 +87,7 @@ namespace Riry.RiryTools.Editor
         private static bool PrefabCleanerAssetsValid() { return !StopAllToolScripts.Active && (GuidToolRegenerate.HasValidSelection()); }
 
         [MenuItem(GuidRegeneratorAssets, false, 2004)]
-        private static void GuidRegeneratorItem() { GuidToolRegenerate.RegenerateSelectedGuids(); }
+        private static void GuidRegeneratorItem() { GuidToolRegeneratePrompts.RegenerateSelectedGuids(); }
 
         [MenuItem(GuidRegeneratorAssets, true)]
         private static bool GuidRegeneratorValid() { return !StopAllToolScripts.Active && (GuidToolRegenerate.HasValidSelection()); }
@@ -228,7 +228,7 @@ namespace Riry.RiryTools.Editor
 //   General Tools/Import Presets/Save Import Preset (2001) -> ImportPresetActions.SaveToLibrary; enabled for an asset with an importer
 //   General Tools/PopUp Tools/Material Cleaner (2002) -> MaterialCleanerWindow.Open with the selected material
 //   General Tools/PopUp Tools/Prefab Cleaner (2003) -> GuidToolBrokenReferenceWindow.ScrubUnusedOverrides on the selected files (asks first)
-//   General Tools/PopUp Tools/GUID Regenerator (2004) -> GuidToolRegenerate.RegenerateSelectedGuids on the selection
+//   General Tools/PopUp Tools/GUID Regenerator (2004) -> GuidToolRegeneratePrompts.RegenerateSelectedGuids on the selection
 //   General Tools/PopUp Tools/GUID Repair (2005) -> GuidToolReferenceRepair.RepairSelected -> GuidToolBrokenReferenceWindow
 //   Animator Tools/Find and Replace (2010)     -> RiryToolsVRChatMenus.cs, for an animator controller
 //   Animator Tools/Clean Animation Keys (2011) -> CleanAnimationKeysWindow.Open with the selected clips

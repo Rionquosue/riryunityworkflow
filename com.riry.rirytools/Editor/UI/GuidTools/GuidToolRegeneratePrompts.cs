@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using static Riry.RiryTools.Editor.GuidToolRegenerate;
 
 namespace Riry.RiryTools.Editor
 {
@@ -16,8 +17,14 @@ namespace Riry.RiryTools.Editor
 /// the scan (GuidToolRegenerate.Scan.cs), patch (GuidToolRegenerate.Patch.cs) and rollback (GuidToolRegenerate.Rollback.cs)
 /// in Editor/GuidTools/.
 /// </summary>
-internal static partial class GuidToolRegenerate
+internal static class GuidToolRegeneratePrompts
 {
+    // The progress bar for the scan and the writes; true when the user cancels.
+    private static bool Progress(string message, float done)
+    {
+        return EditorUtility.DisplayCancelableProgressBar("Regenerating GUIDs", message, done);
+    }
+
     internal static void RegenerateSelectedGuids()
     {
         RegenerateGuids(Selection.objects);
@@ -119,7 +126,7 @@ internal static partial class GuidToolRegenerate
             files = EnumerateProjectTextFiles(projectRoot);
             log.Write("Eligible project text files: " + files.Count);
             scanBuffer = new byte[ScanBlockSize + GuidLength - 1];
-            ScanReferences(targets, files, scanBuffer, log);
+            ScanReferences(targets, files, scanBuffer, log, Progress);
             patches = BuildPatches(targets, files, log);
 
             if (patches.Count == 0)
@@ -138,7 +145,11 @@ internal static partial class GuidToolRegenerate
             reloadLocked = true;
 
             written = new List<WrittenOperation>();
-            ApplyPatches(patches, written, log);
+            ApplyPatches(patches, written, log, (message, done) =>
+            {
+                EditorUtility.DisplayProgressBar("Regenerating GUIDs", message, done);
+                return false;
+            });
 
             Dictionary<string, FileState> postWriteStates = CapturePatchedFileStates(patches);
 
@@ -267,10 +278,10 @@ internal static partial class GuidToolRegenerate
 
 // ============================================================================
 // GLOSSARY: GUID regeneration: prompts and progress
-// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs and Editor/UI/GuidTools/GuidToolRegenerate.Prompts.cs.
+// GuidToolRegeneratePrompts runs GuidToolRegenerate (Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs).
 // ============================================================================
 //
-// GuidToolRegenerate (this part)
+// GuidToolRegeneratePrompts (this file)
 //   RegenerateSelectedGuids()       The run: checks the selection and saved scenes, confirms, scans, lists unusual files
 //                                   (ConfirmUnusualFiles: non-reference and Packages files) before writing, applies with a
 //                                   progress bar, saves the caches, reloads scenes; rolls back and reports on failure.

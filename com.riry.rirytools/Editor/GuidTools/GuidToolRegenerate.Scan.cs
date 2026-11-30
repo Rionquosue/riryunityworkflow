@@ -16,7 +16,7 @@ namespace Riry.RiryTools.Editor
 /// </summary>
 internal static partial class GuidToolRegenerate
 {
-    private static List<FileState> EnumerateProjectTextFiles(string projectRoot)
+    internal static List<FileState> EnumerateProjectTextFiles(string projectRoot)
     {
         string[] roots =
         {
@@ -97,7 +97,8 @@ internal static partial class GuidToolRegenerate
         List<Target> targets,
         List<FileState> files,
         byte[] scanBuffer,
-        GuidToolLog log)
+        GuidToolLog log,
+        Func<string, float, bool> progress = null)
     {
         int reusedReferences = 0;
         int scannedFiles = 0;
@@ -139,11 +140,9 @@ internal static partial class GuidToolRegenerate
 
             if ((fileIndex & 31) == 0)
             {
-                float progress = files.Count == 0 ? 0.1f : 0.05f + 0.55f * fileIndex / files.Count;
-                if (EditorUtility.DisplayCancelableProgressBar(
-                        "Regenerating GUIDs",
-                        "Scanning " + file.RelativePath,
-                        progress))
+                // progress returns true when the user cancels.
+                float done = files.Count == 0 ? 0.1f : 0.05f + 0.55f * fileIndex / files.Count;
+                if (progress != null && progress("Scanning " + file.RelativePath, done))
                     throw new OperationCanceledException();
             }
 
@@ -364,7 +363,7 @@ internal static partial class GuidToolRegenerate
         return false;
     }
 
-    private static int CountReferenceFiles(List<Target> targets)
+    internal static int CountReferenceFiles(List<Target> targets)
     {
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (Target target in targets)
@@ -379,7 +378,7 @@ internal static partial class GuidToolRegenerate
 
 // ============================================================================
 // GLOSSARY: GUID regeneration: scan
-// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs and Editor/UI/GuidTools/GuidToolRegenerate.Prompts.cs.
+// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs; its prompts are Editor/UI/GuidTools/GuidToolRegeneratePrompts.cs.
 // ============================================================================
 //
 // GuidToolRegenerate (this part)

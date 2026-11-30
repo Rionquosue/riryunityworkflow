@@ -228,7 +228,7 @@ com.riry.rirytools/
     │   │   ├── GuidToolBrokenSaveWindow.cs
     │   │   ├── GuidToolClearReferenceCache.cs
     │   │   ├── GuidToolPrefabCleanerWindow.cs
-    │   │   ├── GuidToolRegenerate.Prompts.cs
+    │   │   ├── GuidToolRegeneratePrompts.cs
     │   │   ├── GuidToolTargetsWindow.cs
     │   │   └── GuidToolsWindow.cs
     │   ├── IconCap/

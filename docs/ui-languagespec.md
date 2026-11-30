@@ -704,13 +704,15 @@ settings keys, file contents and other strings the user never sees as UI.
 | `GuidToolClearReferenceCache` | Text shown through a variable (1, line 13) |
 | `Run` | Dialogs (4, lines 27-58) |
 
-### `UI/GuidTools/GuidToolRegenerate.Prompts.cs`
+### `UI/GuidTools/GuidToolRegeneratePrompts.cs`
 
 | Method | Text |
 |---|---|
-| `RegenerateSelectedGuids` | Dialogs (5, lines 42-103), Text shown through a variable (1, line 120), Progress bars (1, line 139) |
-| `ReconcileAfterRefresh` | Dialogs (1, line 211) |
-| `ConfirmUnusualFiles` | Dialogs (1, line 252) |
+| `Progress` | Progress bars (1, line 25) |
+| `RegenerateGuids` | Dialogs (5, lines 55-116), Text shown through a variable (1, line 133) |
+| `ApplyPatches` | Progress bars (2, lines 150-156) |
+| `ReconcileAfterRefresh` | Dialogs (1, line 228) |
+| `ConfirmUnusualFiles` | Dialogs (1, line 269) |
 
 ### `UI/GuidTools/GuidToolsWindow.cs`
 
@@ -761,14 +763,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `ApplyPatches` | Progress bars (1, line 130) |
-| `EnsureWritable` | Text shown through a variable (1, line 279) |
-
-### `GuidTools/GuidToolRegenerate.Scan.cs`
-
-| Method | Text |
-|---|---|
-| `CachedOffsetsStillMatch` | Progress bars (1, line 143) |
+| `EnsureWritable` | Text shown through a variable (1, line 276) |
 
 ### `GuidTools/GuidToolRegenerate.cs`
 

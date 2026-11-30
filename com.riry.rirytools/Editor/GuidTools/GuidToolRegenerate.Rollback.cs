@@ -113,7 +113,7 @@ internal static partial class GuidToolRegenerate
                 failures);
     }
 
-    private static void ClearTemporaryData(
+    internal static void ClearTemporaryData(
         List<Target> targets,
         List<FileState> files,
         List<FilePatch> patches,
@@ -156,7 +156,7 @@ internal static partial class GuidToolRegenerate
 
 // ============================================================================
 // GLOSSARY: GUID regeneration: rollback
-// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs and Editor/UI/GuidTools/GuidToolRegenerate.Prompts.cs.
+// GuidToolRegenerate is one partial class: Editor/GuidTools/GuidToolRegenerate(.Scan/.Patch/.Rollback).cs; its prompts are Editor/UI/GuidTools/GuidToolRegeneratePrompts.cs.
 // ============================================================================
 //
 // GuidToolRegenerate (this part)
