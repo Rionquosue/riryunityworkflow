@@ -74,7 +74,7 @@ namespace Riry.RiryTools.Editor
                     {
                         // A missing script shows as a null component; scripts are not in scope yet.
                         if (component == null) continue;
-                        List<KeyValuePair<string, long?>> documents = null;
+                        List<KeyValuePair<string, long>> documents = null;
                         foreach (SerializedProperty property in SerializedReferences.Each(new SerializedObject(component), SerializedReferences.Script))
                         {
                             // A reference to an asset that is gone keeps its instance ID but has no object.
@@ -104,14 +104,14 @@ namespace Riry.RiryTools.Editor
         /// that GUID is then the one reported. A reference to a scene object is saved without a
         /// GUID, so it never does.
         /// </summary>
-        private static bool PointsAtMissingAsset(SerializedProperty property, List<KeyValuePair<string, long?>> documents,
+        private static bool PointsAtMissingAsset(SerializedProperty property, List<KeyValuePair<string, long>> documents,
             Dictionary<string, GuidToolMissingFields> files, out string guid)
         {
             long localId;
             if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(property.objectReferenceInstanceIDValue, out guid, out localId) && !string.IsNullOrEmpty(guid))
                 return GuidToolReferenceRepair.IsMissing(guid);
             string field = GuidToolMissingFields.FieldKey(property.propertyPath);
-            foreach (KeyValuePair<string, long?> document in documents)
+            foreach (KeyValuePair<string, long> document in documents)
             {
                 if (!files.TryGetValue(document.Key, out GuidToolMissingFields file)) files[document.Key] = file = GuidToolMissingFields.Read(document.Key);
                 guid = file.Find(document.Value, field);
@@ -123,28 +123,91 @@ namespace Riry.RiryTools.Editor
         /// <summary>
         /// Where the component's data is saved: its own document in the scene, or the scene's PrefabInstance document when it
         /// comes from a prefab; then, for each prefab it comes from (nested ones too), its document there and that level's
-        /// PrefabInstance document. In Prefab Mode the prefab's own objects are matched in any document of the prefab file.
+        /// PrefabInstance document. In Prefab Mode, the matching object in the saved prefab asset (SavedCounterpart) stands in
+        /// for the component.
         /// </summary>
-        private static List<KeyValuePair<string, long?>> DocumentsOf(Component component, string path)
+        private static List<KeyValuePair<string, long>> DocumentsOf(Component component, string path)
         {
-            var documents = new List<KeyValuePair<string, long?>>();
+            var documents = new List<KeyValuePair<string, long>>();
             if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
             {
                 GlobalObjectId id = GlobalObjectId.GetGlobalObjectIdSlow(component);
-                documents.Add(new KeyValuePair<string, long?>(path, (long)(id.targetPrefabId != 0 ? id.targetPrefabId : id.targetObjectId)));
+                documents.Add(new KeyValuePair<string, long>(path, unchecked((long)(id.targetPrefabId != 0 ? id.targetPrefabId : id.targetObjectId))));
             }
-            else documents.Add(new KeyValuePair<string, long?>(path, null));
+            else
+            {
+                // Prefab Mode: the stage holds a loaded copy with no link to the file's IDs, so the matching object in the
+                // prefab asset gives the document. An object added since the last save has none yet and is skipped.
+                Component saved = SavedCounterpart(component);
+                if (saved != null) AddAssetDocuments(documents, saved);
+            }
             for (Object source = PrefabUtility.GetCorrespondingObjectFromSource(component); source != null;
                  source = PrefabUtility.GetCorrespondingObjectFromSource(source))
             {
-                if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string sourceGuid, out long sourceId)) break;
-                string sourcePath = AssetDatabase.GUIDToAssetPath(sourceGuid);
-                documents.Add(new KeyValuePair<string, long?>(sourcePath, sourceId));
-                Object handle = PrefabUtility.GetPrefabInstanceHandle(source);
-                if (handle != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(handle, out string handleGuid, out long handleId))
-                    documents.Add(new KeyValuePair<string, long?>(AssetDatabase.GUIDToAssetPath(handleGuid), handleId));
+                if (!AddAssetDocuments(documents, source)) break;
             }
             return documents;
+        }
+
+        // An asset object's own document, and, when it comes from a nested prefab, the PrefabInstance document in that file
+        // that holds its overrides. False when the object is not in an asset.
+        private static bool AddAssetDocuments(List<KeyValuePair<string, long>> documents, Object asset)
+        {
+            if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out string guid, out long id)) return false;
+            documents.Add(new KeyValuePair<string, long>(AssetDatabase.GUIDToAssetPath(guid), id));
+            Object handle = PrefabUtility.GetPrefabInstanceHandle(asset);
+            if (handle != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(handle, out string handleGuid, out long handleId))
+                documents.Add(new KeyValuePair<string, long>(AssetDatabase.GUIDToAssetPath(handleGuid), handleId));
+            return true;
+        }
+
+        /// <summary>
+        /// The component in the saved prefab asset that a Prefab Mode component is a copy of: the object at the same path
+        /// from the root (by name, and by order among siblings of the same name), and the same index among its components of
+        /// that type. Null when there is none, such as an object or component added since the last save.
+        /// </summary>
+        private static Component SavedCounterpart(Component component)
+        {
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            var asset = stage != null ? AssetDatabase.LoadAssetAtPath<GameObject>(stage.assetPath) : null;
+            if (asset == null) return null;
+            Transform root = stage.prefabContentsRoot.transform;
+            var steps = new List<Transform>();
+            Transform walk = component.transform;
+            for (; walk != null && walk != root; walk = walk.parent) steps.Insert(0, walk);
+            if (walk == null) return null;
+            Transform at = asset.transform;
+            foreach (Transform step in steps)
+            {
+                at = SameNamedChild(at, step.name, SameNamedIndex(step));
+                if (at == null) return null;
+            }
+            int index = Array.IndexOf(component.GetComponents(component.GetType()), component);
+            Component[] saved = at.GetComponents(component.GetType());
+            return index >= 0 && index < saved.Length ? saved[index] : null;
+        }
+
+        // How many earlier siblings share the transform's name.
+        private static int SameNamedIndex(Transform transform)
+        {
+            int count = 0;
+            for (int i = 0; i < transform.GetSiblingIndex(); i++)
+            {
+                if (transform.parent.GetChild(i).name == transform.name) count++;
+            }
+            return count;
+        }
+
+        // The parent's nth child with that name, or null.
+        private static Transform SameNamedChild(Transform parent, string name, int nth)
+        {
+            foreach (Transform child in parent)
+            {
+                if (child.name != name) continue;
+                if (nth == 0) return child;
+                nth--;
+            }
+            return null;
         }
 
         // The prefab asset a prefab instance came from, read from its instance's source reference.
@@ -199,6 +262,7 @@ namespace Riry.RiryTools.Editor
 //   Prefab Mode prefab with broken asset references (FindBroken: empty references whose GUID is missing; one
 //   with no GUID, which a missing scene object also is, only when the component's saved data (DocumentsOf: its
 //   scene document or PrefabInstance, then each prefab it comes from) holds a missing GUID under the same field,
-//   GuidToolMissingFields, and that GUID is reported, so it can be named and ignored),
+//   GuidToolMissingFields, and that GUID is reported, so it can be named and ignored; in Prefab Mode the matching
+//   object in the saved prefab asset (SavedCounterpart) gives the document),
 //   listing each as "<last known name> in <object > component > field> (GUID:...)";
 //   CONTINUE ANYWAY needs three clicks ([2], [1]). Skipped while GuidToolBrokenReferenceMonitor.Loading.
