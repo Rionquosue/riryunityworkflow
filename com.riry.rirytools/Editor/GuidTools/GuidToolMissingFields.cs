@@ -42,16 +42,10 @@ namespace Riry.RiryTools.Editor
             return result;
         }
 
-        /// <summary>The missing GUID under the field in that document (any document when fileId is null), or null.</summary>
-        internal string Find(long? fileId, string field)
+        /// <summary>The missing GUID under the field in that document, or null.</summary>
+        internal string Find(long fileId, string field)
         {
-            if (fileId != null)
-                return documents.TryGetValue(fileId.Value, out Dictionary<string, string> fields) && fields.TryGetValue(field, out string guid) ? guid : null;
-            foreach (Dictionary<string, string> each in documents.Values)
-            {
-                if (each.TryGetValue(field, out string guid)) return guid;
-            }
-            return null;
+            return documents.TryGetValue(fileId, out Dictionary<string, string> fields) && fields.TryGetValue(field, out string guid) ? guid : null;
         }
 
         /// <summary>
@@ -100,7 +94,7 @@ namespace Riry.RiryTools.Editor
 // GuidToolMissingFields (this file)
 //   Read(assetPath)          Every missing GUID in the file on disk (FindGuidReferences, IsMissing), by its YAML document
 //                            (GuidToolYamlDocument.At) and field (FieldAt); empty for a missing or binary file.
-//   Find(fileId, field)      The missing GUID under the field in that document, or in any document when fileId is null.
+//   Find(fileId, field)      The missing GUID under the field in that document, or null.
 //   FieldKey(propertyPath)   The last field of a property path with array elements dropped.
 //   FieldAt(text, index)     The line's key; for a list item the key above it; for a prefab override's objectReference
 //                            the field its propertyPath ends in.
