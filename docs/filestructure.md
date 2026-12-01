@@ -163,6 +163,7 @@ com.riry.rirytools/
     │   ├── GuidToolInactiveReferences.cs
     │   ├── GuidToolLog.cs
     │   ├── GuidToolMetaHistoryParser.cs
+    │   ├── GuidToolMissingFields.cs
     │   ├── GuidToolPrefabStageRepair.cs
     │   ├── GuidToolReferenceCache.cs
     │   ├── GuidToolReferenceLocation.cs

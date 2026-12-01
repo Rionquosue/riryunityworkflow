@@ -348,6 +348,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `GuidToolMetaHistoryParser` (class, `GuidToolMetaHistoryParser.cs`): Reads `git log -p` output for .meta files, newest first, and keeps the most recent project path that held each wanted GUID, with a commit that has it.
     - `Hit` (struct, `GuidToolMetaHistoryParser.cs`)
 
+- `GuidToolMissingFields` (class, `GuidToolMissingFields.cs`): The missing asset GUIDs an asset file on disk holds, by YAML document and field name: "renderer: {fileID: 0}" holds none, "material: {fileID: 2100000, guid: <gone>}" holds one.
+
 - `GuidToolPrefabStageRepair` (class, `GuidToolPrefabStageRepair.cs`): Broken References' repair of the prefab open in Prefab Mode, in memory: each empty reference whose missing GUID has a redirect is pointed at the object with the same file ID in the redirect's asset, as one undo step, and
 
 - `GuidToolReferenceCache` (class, `GuidToolReferenceCache.cs`): The GUID reference cache in Library/RiryTools/GuidReferenceCache: one .rguiddb file per regenerated asset, listing the files and offsets that referenced its GUID, so the next regeneration of that asset only rescans chang
