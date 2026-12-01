@@ -228,9 +228,9 @@ namespace Riry.RiryTools.Editor
             if (component is VRCAvatarDescriptor) return component.transform;
             if (component.GetType().FullName == "VF.Model.VRCFury")
             {
-                foreach (SerializedProperty feature in MenuToolScanner.Features(new SerializedObject(component)))
+                foreach (SerializedProperty feature in VrcfuryFeatures.Of(new SerializedObject(component)))
                 {
-                    if (MenuToolScanner.FeatureName(feature) != "FullController") continue;
+                    if (VrcfuryFeatures.Name(feature) != "FullController") continue;
                     SerializedProperty list = feature.FindPropertyRelative("controllers");
                     bool holds = false;
                     for (int i = 0; list != null && i < list.arraySize; i++)

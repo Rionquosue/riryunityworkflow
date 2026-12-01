@@ -42,6 +42,7 @@ namespace Riry.RiryTools.Editor
         private const string CleanAnimationKeysMenu = "Tools/RiryTools/Animator Tools/Clean Animation Keys";
         private const string ControllerCleanerMenu = "Tools/RiryTools/Animator Tools/Controller Cleaner";
         private const string ExtractAnimationsTools = "Tools/RiryTools/Animator Tools/Extract Animations";
+        private const string AnimationPathRepairMenu = "Tools/RiryTools/Animator Tools/" + AnimationPathRepair.Title;
         private const string RefreshScriptsMenu = "Tools/RiryTools/Debug Tools/" + RefreshScripts.DisplayName;
         private const string FindNullReferencesMenu = "Tools/RiryTools/Debug Tools/Find Null References";
         private const string MenuMockupMenu = "Tools/RiryTools/Debug Tools/Menu Mockup";
@@ -69,6 +70,7 @@ namespace Riry.RiryTools.Editor
         internal const string InsertablePropTools = ConstraintTool + "Insertable prop";
         internal const string DualAxisTools = ConstraintTool + "Dual axis detector";
         internal const string ThreeAxisTools = ConstraintTool + "Three axis detector";
+        internal const string PhysBoneOverviewTools = GeneralTools + RiryLog.PhysBoneOverview;
         // "&e" makes E its menu key (M is Main Menu's).
         internal const string MenuTool = "Tools/RiryTools/M&enu Tools";
         // Find and Replace's place under RiryTools, the same in the Tools menu and the Project and Hierarchy right-click menus.
@@ -77,7 +79,7 @@ namespace Riry.RiryTools.Editor
         // FTEmulator is in the Tools menu and the Main Menu's FTEmulator tab only: it has no right-click entry.
         internal const string FTEmulatorTools = "Tools/RiryTools/FTEmulator";
 
-        // Priorities, in the Main Menu's order. Constraint Tools' tabs are 2020-2024, Menu Tools 2060, Find and Replace 2070
+        // Priorities, in the Main Menu's order. Constraint Tools' tabs are 2020-2024, PhysBone and Contact Overview 2025, Menu Tools 2060, Find and Replace 2070
         // (RiryToolsVRChatMenus.cs, or below without the VRChat SDK) and FTEmulator 2090 (com.riry.ftemulator's FTEmulatorMenus.cs,
         // or below without it).
 
@@ -192,6 +194,12 @@ namespace Riry.RiryTools.Editor
 
         [MenuItem(ExtractAnimationsTools, true)]
         private static bool ExtractAnimationsToolsValid() { return !StopAllToolScripts.Active; }
+
+        [MenuItem(AnimationPathRepairMenu, false, 2074)]
+        private static void AnimationPathRepairItem() { AnimationPathRepairWindow.Open(); }
+
+        [MenuItem(AnimationPathRepairMenu, true)]
+        private static bool AnimationPathRepairValid() { return !StopAllToolScripts.Active; }
 
         // ---- Debug Tools ----------------------------------------------------
 
@@ -319,6 +327,9 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ThreeAxisTools, false, 2024)]
         private static void ThreeAxisToolsItem() { VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(PhysBoneOverviewTools, false, 2025)]
+        private static void PhysBoneOverviewToolsItem() { VrcSdkMissing(RiryLog.PhysBoneOverview); }
+
         [MenuItem(MenuTool, false, 2060)]
         private static void MenuToolItem() { VrcSdkMissing("Menu Tools"); }
 
@@ -368,6 +379,8 @@ namespace Riry.RiryTools.Editor
 //   General Tools/Constraint Tools/Train (2020), Bezier (2021), Insertable prop (2022), Dual axis detector (2023), Three axis
 //                                                   detector (2024), menu key T -> ConstraintToolWindow.Open on that tab (entries in
 //                                                   Editor/VRChat/UI/RiryToolsVRChatMenus.cs); without the VRChat SDK -> "VRCSDK not found" popup
+//   General Tools/PhysBone and Contact Overview (2025) -> PhysBoneOverviewWindow.Open (entry in RiryToolsVRChatMenus.cs); without
+//                                                   the VRChat SDK -> "VRCSDK not found" popup
 //   General Tools/AutoSync/Sync (2030) [check mark], Configuration (2031) -> AutoSyncGitActions.ToggleSync / OpenConfiguration
 //   General Tools/PopUp Tools/Avatar Migration Assistant (2040, menu key N), IconCap (2041, menu key O), Material Cleaner (2042),
 //                                                   Prefab Cleaner (2043), GUID Regenerator (2044), GUID Repair (2045), GUID Broken
@@ -376,7 +389,7 @@ namespace Riry.RiryTools.Editor
 //                                                   OpenRegenerator / OpenRepair, GuidToolBrokenReferenceWindow.OpenForOpenScenes
 //   Menu Tools (2060), menu key E                  -> MenuToolWindow.Open (entry in RiryToolsVRChatMenus.cs)
 //   Animator Tools/Find and Replace (2070, RiryToolsVRChatMenus.cs), Clean Animation Keys (2071), Controller Cleaner (2072),
-//                                                   Extract Animations (2073)
+//                                                   Extract Animations (2073), Animation Path Repair (2074)
 //   Debug Tools/Refresh Scripts (2080), Find Null References (2081), Menu Mockup (2082), Delete GUID Reference Cache (2083),
 //                                                   Pipeline Manager Detach (2084), Pipeline Manager Re-attach (2085),
 //                                                   Stop Auto Game (2086) [check mark], Script Load Guard (2087) [check mark], Stop all

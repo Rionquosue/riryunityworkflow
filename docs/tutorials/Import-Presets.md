@@ -40,7 +40,7 @@ are left alone.
 
 ## 3. Models with animations
 
-Right-click a model and choose **RiryTools > Extract Animation**, check
+Right-click a model and choose **RiryTools > Animator Tools > Extract Animations**, check
 **Destination**, and click **Extract**: every clip is copied, as Generic clips, to
 an `Animations` folder beside the model.
 Turn on **Automatically clean keys** to clean the clips (**Configure** sets what
@@ -51,7 +51,7 @@ beside the model.
 ## 4. Blender files
 
 1. Install the Better FBX add-on in Blender and enable it.
-2. On the **+ Blender** row, keep **Export .blend with Better FBX** on.
+2. When the folder holds `.blend` files, keep **Export .blend with Better FBX** on (below the file type rows).
 3. In **Better FBX (saved for this computer)**, check the **Blender** path (or
    **Browse**) and any **Exporter options**.
 

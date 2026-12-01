@@ -206,6 +206,9 @@ namespace Riry.RiryTools.Editor
         // Parameters a VRChat Parameter Driver in it changes with Add: VRCFury's compressor leaves them out unless it is
         // also compressing two- and four-axis puppets.
         internal readonly HashSet<string> AddDriven = new HashSet<string>();
+        // The controller's own parameter name to the name it has on the avatar (VRCFury's Full Controller renames); null
+        // when the names stay.
+        internal System.Func<string, string> Rename;
     }
 
     /// <summary>One VRCFury Set Icon, Move Menu Item or Reorder Menu Item rule, applied in VRCFury's order after the features.</summary>
@@ -285,7 +288,7 @@ namespace Riry.RiryTools.Editor
 //                            entries), Sources, Cost (1 Bool, Width Int/Float), Bits (Cost when synced, else 0),
 //                            StandardEncoding (what VRCFury's compressor can carry).
 // MenuToolControllerUsage / MenuToolLayerUsage  An animator controller and, per layer, the parameters it reads or drives; AddDriven, the
-//                            parameters its Parameter Drivers change with Add.
+//                            parameters its Parameter Drivers change with Add; Rename, its names to the avatar's (null: kept).
 // MenuToolVrcfuryMenuRule            A VRCFury SetIcon / MoveMenuItem / ReorderMenuItem rule (Kind, Component, Path, To, Position,
 //                            Icon), applied by MenuToolVrcfuryMenu in VRCFury's order.
 // MenuToolScan                   The scan: Target, Avatar, Standalone, Root, Params, Blocks, Controllers, Notes, VrcfuryInstalled,

@@ -7,7 +7,7 @@
 - `docs/instructions/`: Working instructions for LLMs while maintaining this repo. Start with `for_agents.md`.
 - `.github/workflows/notify-vpm.yml`: starts the VPM build of `com.riry.rirytools` in `rirytools_vpm` on pushes to `main` and `beta` that change `com.riry.rirytools/`.
 - `.github/workflows/notify-vpm-ftemulator.yml`: the same for `com.riry.ftemulator`, on pushes that change `com.riry.ftemulator/`.
-- `docs/`: not shipped. `variables.md` (every key, path, GUID, symbol, menu path), `ui-languagespec.md` (where each UI element's text lives), `About/` (`Tools.md`, `CHANGELOG.md`, and a page per tool in `About/Tools/`), `tutorials/` (a page per tool, and a folder per tool with a page per subtool, such as `tutorials/constrainttool/` with `train-rig.md`, `bezier-rig.md`, `Insertable-prop.md`, `dual-axis-detector.md` and `three-axis-detector.md`).
+- `docs/`: not shipped. `variables.md` (every key, path, GUID, symbol, menu path), `ui-languagespec.md` (where each UI element's text lives), `classes_and_components.md` (every type, generated), `datamodels.md` (saved data formats), `menustructure.md` (menus and Main Menu layout), `coding-standards.md`, `specs/` (specs of tools not built yet), `About/` (`Tools.md`, `CHANGELOG.md`, and a page per tool in `About/Tools/`), `tutorials/` (a page per tool, and a folder per tool with a page per subtool, such as `tutorials/constrainttool/` with `train-rig.md`, `bezier-rig.md`, `Insertable-prop.md`, `dual-axis-detector.md` and `three-axis-detector.md`).
 - `com.riry.rirytools/`: Is the extension package. Nothing from it is copied into the user's project.
 - `com.riry.ftemulator/`: FTEmulator, its own package (listed in the VPM as `com.riry.ftemulator`). It needs `com.riry.rirytools` and uses its internals (`InternalsVisibleTo`). Only Unity Editor code lives here; the VRCFaceTracking companion (C# module; Python Recorder app and command-line app) is in `Rionquosue/VRCFT-FtEmuCompanion`.
 
@@ -35,9 +35,11 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 | AutoSync | `AutoSync/` | `AutoSync` |
 | Avatar Migration Assistant | `AvatarMigrator/` | `AvatarMigrator` |
 | Blendshape Sync | `BlendshapeSync/` | `BlendshapeSync` |
+| Animation Path Repair | `AnimatorTools/` | `AnimationPathRepair` |
 | Clean Animation Keys | `AnimatorTools/` | `CleanAnimationKeys` |
 | Controller Cleaner | `AnimatorTools/` | `ControllerCleaner` |
 | Constraint Tools (Train, Bezier, Insertable prop, Dual and Three axis detector) | `VRChat/ConstraintTools/` | `ConstraintTool`, `ConstraintTrain`, `ConstraintBezier`, `InsertableProp`, `TiltDetector` |
+| Extract Animations | `ImportPresets/` | `ImportPresetAnimation`, `ImportPresetExtractAnimation` |
 | Find and Replace | `VRChat/AnimatorTools/` | `BehaviourFindReplace` |
 | Find Null References | `Debug/` | `FindNullReferences` |
 | Pipeline Manager Detach / Re-attach | `Debug/` | `PipelineManagerAttach` |
@@ -47,7 +49,8 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 | Import Presets | `ImportPresets/` | `ImportPreset` |
 | Material Cleaner | `Utilities/` | `MaterialCleaner` |
 | Menu Mockup | `Debug/` | `MenuMockup` |
-| Menu Tools | `VRChat/MenuTool/` | `MenuTool` |
+| Menu Tools (with Find Unused Params) | `VRChat/MenuTool/` | `MenuTool` |
+| PhysBone and Contact Overview | `VRChat/AvatarComponents/` | `PhysBoneOverview` |
 | Refresh Scripts | `Utilities/` | `RefreshScripts` |
 | Script Load Guard | `Debug/` | `ScriptLoadGuard` |
 | Stop all tool scripts | `Components/` | `StopAllToolScripts` |
@@ -60,7 +63,7 @@ Paths are relative to `com.riry.rirytools/Editor/`.
 - **Main Menu:** `UI/RiryToolsMainMenu.cs`. Hosts each tool's window in a tab. VRChat tools are handed to it by `VRChat/UI/RiryToolsVRChatMenus.cs`.
 - **Tools > RiryTools menu:** `UI/RiryToolsMenuBar.cs`; the VRChat entries are in `VRChat/UI/RiryToolsVRChatMenus.cs`.
 - **Right click menus (Hierarchy, Project):** `UI/RiryToolsRightClickMenu.cs`.
-- **Shared code:** `Components/` (logging, paths, project folder, asset folder creation, process arguments, fuzzy search, type lookup, hierarchy paths, avatar roots, serialized reference walks, scene object ids, blendshape names and name matching, referenced assets, Controller Cleaner's scan and clean (also used by GUID Tools), animator state-machine walks, Git runner and state, missing-SDK and missing-Git exceptions), `UI/Components/` (`RiryToolGUI`: shared drawing and Undo for window settings; `RiryToolUndoWindow`: the base of windows that refresh after Undo and Redo; `IRiryHostedTool`: tools hosted in a Main Menu tab; `PrefabReparentPrompt`: the Move in hierarchy? and Unpack prefabs? questions; `AssetCleanupResults`: Controller and Material Cleaner's scan buttons and result rows), `VRChat/Components/` (Constraint Tools' chains, sources, generated objects and logged status, shared by Train, Bezier and Insertable prop), `VRChat/UI/Components/` (`ConstraintChainSummary`: Train and Bezier's chain warning and bone list).
+- **Shared code:** `Components/` (logging, paths, project folder, asset folder creation, process arguments, fuzzy search, type lookup, hierarchy paths, avatar roots, serialized reference walks, scene object ids, blendshape names and name matching, referenced assets, animation binding paths, VRCFury features read by name, Controller Cleaner's scan and clean (also used by GUID Tools), animator state-machine walks, Git runner and state, missing-SDK and missing-Git exceptions), `UI/Components/` (`RiryToolGUI`: shared drawing and Undo for window settings; `RiryToolUndoWindow`: the base of windows that refresh after Undo and Redo; `IRiryHostedTool`: tools hosted in a Main Menu tab; `PrefabReparentPrompt`: the Move in hierarchy? and Unpack prefabs? questions; `AssetCleanupResults`: Controller and Material Cleaner's scan buttons and result rows), `VRChat/Components/` (Constraint Tools' chains, sources, generated objects and logged status, shared by Train, Bezier and Insertable prop), `VRChat/UI/Components/` (`ConstraintChainSummary`: Train and Bezier's chain warning and bone list).
 - **A tool:** its logic folder and its `UI/<folder>/` window, per the table above.
 - **FTEmulator:** `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs` (lifecycle, one session), `FTEmulatorSession.cs` (the per-frame pipeline); its Gesture Manager output is `com.riry.ftemulator/Editor/FTEmulator/GestureManager/FTEmulatorGestureManager.cs`. Its data is JSON, found by folder GUID (`FTEmulatorCatalog`). Its windows are in `com.riry.ftemulator/Editor/UI/FTEmulator/`, its menu entry and Main Menu hosting in `com.riry.ftemulator/Editor/UI/FTEmulatorMenus.cs`.
 
@@ -70,6 +73,9 @@ Paths are relative to `com.riry.rirytools/Editor/`.
 com.riry.rirytools/
 └── Editor/
     ├── AnimatorTools/
+    │   ├── AnimationPathRepair.cs
+    │   ├── AnimationPathRepairApply.cs
+    │   ├── AnimationPathRepairScan.cs
     │   ├── CleanAnimationKeys.cs
     │   └── ControllerCleanerSources.cs
     ├── AutoSync/
@@ -114,6 +120,7 @@ com.riry.rirytools/
     │   ├── BlendshapeSyncJob.cs
     │   └── BlendshapeSyncJobs.cs
     ├── Components/
+    │   ├── AnimationBindingPaths.cs
     │   ├── AnimatorGraph.cs
     │   ├── AssetFolders.cs
     │   ├── AvatarRoot.cs
@@ -137,7 +144,8 @@ com.riry.rirytools/
     │   ├── SceneObjectId.cs
     │   ├── SerializedReferences.cs
     │   ├── StopAllToolScripts.cs
-    │   └── VrcSdkNotFoundException.cs
+    │   ├── VrcSdkNotFoundException.cs
+    │   └── VrcfuryFeatures.cs
     ├── Debug/
     │   ├── FindNullReferences.cs
     │   ├── MenuMockup.cs
@@ -155,6 +163,7 @@ com.riry.rirytools/
     │   ├── GuidToolInactiveReferences.cs
     │   ├── GuidToolLog.cs
     │   ├── GuidToolMetaHistoryParser.cs
+    │   ├── GuidToolMissingFields.cs
     │   ├── GuidToolPrefabStageRepair.cs
     │   ├── GuidToolReferenceCache.cs
     │   ├── GuidToolReferenceLocation.cs
@@ -190,6 +199,7 @@ com.riry.rirytools/
     │   └── ImportPresetSelection.cs
     ├── UI/
     │   ├── AnimatorTools/
+    │   │   ├── AnimationPathRepairWindow.cs
     │   │   ├── CleanAnimationKeysButton.cs
     │   │   ├── CleanAnimationKeysWhitelistWindow.cs
     │   │   ├── CleanAnimationKeysWindow.cs
@@ -279,6 +289,10 @@ com.riry.rirytools/
     │   │   ├── BehaviourFindReplaceApply.cs
     │   │   ├── BehaviourFindReplaceChildPrefab.cs
     │   │   └── BehaviourFindReplaceUsers.cs
+    │   ├── AvatarComponents/
+    │   │   ├── PhysBoneOverview.cs
+    │   │   ├── PhysBoneOverviewApply.cs
+    │   │   └── PhysBoneOverviewScan.cs
     │   ├── Components/
     │   │   ├── ConstraintToolChains.cs
     │   │   ├── ConstraintToolObjects.cs
@@ -325,10 +339,15 @@ com.riry.rirytools/
     │   │   ├── MenuToolScanner.Native.cs
     │   │   ├── MenuToolScanner.VRCFury.cs
     │   │   ├── MenuToolScanner.cs
+    │   │   ├── MenuToolUnusedParams.cs
+    │   │   ├── MenuToolUnusedParamsApply.cs
+    │   │   ├── MenuToolUnusedParamsScan.cs
     │   │   └── MenuToolVrcfuryMenu.cs
     │   ├── UI/
     │   │   ├── AnimatorTools/
     │   │   │   └── BehaviourFindReplaceWindow.cs
+    │   │   ├── AvatarComponents/
+    │   │   │   └── PhysBoneOverviewWindow.cs
     │   │   ├── Components/
     │   │   │   └── ConstraintChainSummary.cs
     │   │   ├── ConstraintTools/

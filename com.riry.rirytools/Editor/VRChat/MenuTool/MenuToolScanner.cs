@@ -282,7 +282,7 @@ namespace Riry.RiryTools.Editor
 
         private static MenuToolControllerUsage Usage(string name, AnimatorController controller, UnityEngine.Object source, Func<string, string> rename)
         {
-            var usage = new MenuToolControllerUsage { Name = name, Controller = controller, Source = source };
+            var usage = new MenuToolControllerUsage { Name = name, Controller = controller, Source = source, Rename = rename };
             foreach (AnimatorControllerLayer layer in controller.layers)
             {
                 var names = new HashSet<string>();

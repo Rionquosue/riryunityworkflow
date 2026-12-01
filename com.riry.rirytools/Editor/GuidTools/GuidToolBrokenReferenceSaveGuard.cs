@@ -62,7 +62,7 @@ namespace Riry.RiryTools.Editor
                 if (stage != null && stage.assetPath == path) roots.Add(stage.prefabContentsRoot);
             }
             var broken = new List<BrokenReference>();
-            bool? fileNamesMissing = null;
+            var files = new Dictionary<string, GuidToolMissingFields>(StringComparer.OrdinalIgnoreCase);
             foreach (GameObject root in roots)
             {
                 foreach (Transform transform in root.GetComponentsInChildren<Transform>(true))
@@ -74,12 +74,14 @@ namespace Riry.RiryTools.Editor
                     {
                         // A missing script shows as a null component; scripts are not in scope yet.
                         if (component == null) continue;
+                        List<KeyValuePair<string, long?>> documents = null;
                         foreach (SerializedProperty property in SerializedReferences.Each(new SerializedObject(component), SerializedReferences.Script))
                         {
                             // A reference to an asset that is gone keeps its instance ID but has no object.
                             if (!SerializedReferences.IsMissing(property)) continue;
                             string guid;
-                            if (!PointsAtMissingAsset(property.objectReferenceInstanceIDValue, path, ref fileNamesMissing, out guid)) continue;
+                            if (documents == null) documents = DocumentsOf(component, path);
+                            if (!PointsAtMissingAsset(property, documents, files, out guid)) continue;
                             broken.Add(new BrokenReference
                             {
                                 Where = objectPath + " > " + ObjectNames.NicifyVariableName(component.GetType().Name) + " > " +
@@ -96,17 +98,53 @@ namespace Riry.RiryTools.Editor
         /// <summary>
         /// Whether an empty reference is a broken GUID: its asset GUID no longer exists. An
         /// empty reference whose GUID still exists, such as one left over from a scene opened
-        /// earlier, is not broken. One with no GUID to look up counts only when the file on
-        /// disk itself names a missing asset.
+        /// earlier, is not broken. One with no GUID to look up (a missing scene object looks the
+        /// same in memory) counts only when the component's own saved data holds a missing GUID
+        /// under the same field (the scene's document for it, then each prefab it comes from);
+        /// that GUID is then the one reported. A reference to a scene object is saved without a
+        /// GUID, so it never does.
         /// </summary>
-        private static bool PointsAtMissingAsset(int instanceId, string path, ref bool? fileNamesMissing, out string guid)
+        private static bool PointsAtMissingAsset(SerializedProperty property, List<KeyValuePair<string, long?>> documents,
+            Dictionary<string, GuidToolMissingFields> files, out string guid)
         {
             long localId;
-            if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(instanceId, out guid, out localId) && !string.IsNullOrEmpty(guid))
+            if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(property.objectReferenceInstanceIDValue, out guid, out localId) && !string.IsNullOrEmpty(guid))
                 return GuidToolReferenceRepair.IsMissing(guid);
-            guid = null;
-            if (fileNamesMissing == null) fileNamesMissing = FileNamesMissingAsset(path);
-            return fileNamesMissing.Value;
+            string field = GuidToolMissingFields.FieldKey(property.propertyPath);
+            foreach (KeyValuePair<string, long?> document in documents)
+            {
+                if (!files.TryGetValue(document.Key, out GuidToolMissingFields file)) files[document.Key] = file = GuidToolMissingFields.Read(document.Key);
+                guid = file.Find(document.Value, field);
+                if (guid != null) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Where the component's data is saved: its own document in the scene, or the scene's PrefabInstance document when it
+        /// comes from a prefab; then, for each prefab it comes from (nested ones too), its document there and that level's
+        /// PrefabInstance document. In Prefab Mode the prefab's own objects are matched in any document of the prefab file.
+        /// </summary>
+        private static List<KeyValuePair<string, long?>> DocumentsOf(Component component, string path)
+        {
+            var documents = new List<KeyValuePair<string, long?>>();
+            if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
+            {
+                GlobalObjectId id = GlobalObjectId.GetGlobalObjectIdSlow(component);
+                documents.Add(new KeyValuePair<string, long?>(path, (long)(id.targetPrefabId != 0 ? id.targetPrefabId : id.targetObjectId)));
+            }
+            else documents.Add(new KeyValuePair<string, long?>(path, null));
+            for (Object source = PrefabUtility.GetCorrespondingObjectFromSource(component); source != null;
+                 source = PrefabUtility.GetCorrespondingObjectFromSource(source))
+            {
+                if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string sourceGuid, out long sourceId)) break;
+                string sourcePath = AssetDatabase.GUIDToAssetPath(sourceGuid);
+                documents.Add(new KeyValuePair<string, long?>(sourcePath, sourceId));
+                Object handle = PrefabUtility.GetPrefabInstanceHandle(source);
+                if (handle != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(handle, out string handleGuid, out long handleId))
+                    documents.Add(new KeyValuePair<string, long?>(AssetDatabase.GUIDToAssetPath(handleGuid), handleId));
+            }
+            return documents;
         }
 
         // The prefab asset a prefab instance came from, read from its instance's source reference.
@@ -150,17 +188,6 @@ namespace Riry.RiryTools.Editor
             }
             return lines;
         }
-
-        private static bool FileNamesMissingAsset(string path)
-        {
-            string fullPath = System.IO.Path.Combine(RiryToolsPaths.ProjectRoot, path);
-            if (!System.IO.File.Exists(fullPath) || !GuidToolRegenerate.LooksLikeText(fullPath, new byte[4096])) return false;
-            foreach (KeyValuePair<long, string> reference in GuidToolReferenceRepair.FindGuidReferences(System.IO.File.ReadAllBytes(fullPath)))
-            {
-                if (GuidToolReferenceRepair.IsMissing(reference.Value)) return true;
-            }
-            return false;
-        }
     }
 }
 
@@ -169,6 +196,9 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // GuidToolBrokenReferenceSaveGuard / GuidToolBrokenSaveWindow (Editor/GuidTools/GuidToolBrokenReferenceSaveGuard.cs, Editor/UI/GuidTools/GuidToolBrokenSaveWindow.cs): interrupt saving a scene or
-//   Prefab Mode prefab with broken asset references (FindBroken: empty references whose GUID is missing),
+//   Prefab Mode prefab with broken asset references (FindBroken: empty references whose GUID is missing; one
+//   with no GUID, which a missing scene object also is, only when the component's saved data (DocumentsOf: its
+//   scene document or PrefabInstance, then each prefab it comes from) holds a missing GUID under the same field,
+//   GuidToolMissingFields, and that GUID is reported, so it can be named and ignored),
 //   listing each as "<last known name> in <object > component > field> (GUID:...)";
 //   CONTINUE ANYWAY needs three clicks ([2], [1]). Skipped while GuidToolBrokenReferenceMonitor.Loading.

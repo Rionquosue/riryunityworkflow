@@ -237,7 +237,7 @@ Moving or renaming a file must move its `.meta` with it.
 | Shader `Hidden/RiryTools/IconCap/Draw` | IconCap alpha pass and Flat lighting; keyword `ICONCAP_CLIP`. | `IconCap/Shaders/IconCapDraw.shader`, `IconCap/IconCapRenderer.cs` |
 | Shader `Hidden/RiryTools/IconCap/Effects` | IconCap effect stack, composite and HDRI unwrap passes. | `IconCap/Shaders/IconCapEffects.shader`, `IconCap/IconCapEffects.cs` |
 | Type and package names read by FTEmulator | From `AvatarProfiles/*.json` signatures: components `Pawlygon.FaceTracking.PawlygonFaceTracking` and `Pawlygon.FaceTracking.PawlygonFTParameters`; packages `net.pawlygon.vrc-facetracking` and `adjerry91.vrcft.templates`. For the diagnostics export also `com.riry.rirytools`, `com.vrchat.avatars`, `com.vrchat.base`, `vrchat.blackstartx.gesture-manager`, `com.vrcfury.vrcfury`, `nadena.dev.modular-avatar`. | `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorAvatarScanner.cs`, `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs` |
-| Type names read by Menu Tools | `VF.Model.VRCFury` (features `Toggle`, `Puppet`, `FullController`, `MoveMenuItem`, `ReorderMenuItem`, `SetIcon`), `nadena.dev.modular_avatar.core.ModularAvatarMenuInstaller`, `...MenuItem`, `...MenuGroup`, `...MenuInstallTarget`, `...Parameters`, `...MergeAnimator`, `VRC.SDKBase.Editor.BuildPipeline.VRCBuildPipelineCallbacks`. Looked up by name, so neither VRCFury nor Modular Avatar is needed to compile. | `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolBudget.cs`, `VRChat/MenuTool/MenuToolApply.cs` |
+| Type names read by Menu Tools | `VF.Model.VRCFury` (features `Toggle`, `Puppet`, `FullController`, `MoveMenuItem`, `ReorderMenuItem`, `SetIcon`), `nadena.dev.modular_avatar.core.ModularAvatarMenuInstaller`, `...MenuItem`, `...MenuGroup`, `...MenuInstallTarget`, `...Parameters`, `...MergeAnimator`, `VRC.SDKBase.Editor.BuildPipeline.VRCBuildPipelineCallbacks` (VRCFury's through `VrcfuryFeatures`). Looked up by name, so neither VRCFury nor Modular Avatar is needed to compile. | `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolBudget.cs`, `VRChat/MenuTool/MenuToolApply.cs` |
 
 ## Tunable constants
 
@@ -296,7 +296,7 @@ Moving or renaming a file must move its `.meta` with it.
 
 | Name | Use | Scripts |
 |---|---|---|
-| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Find and Replace, Find Null References, FTEmulator, GUID Tools, IconCap, Import Presets, Material Cleaner, Menu Mockup, Menu Tools, Pipeline Manager, Script Load Guard, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
+| `RiryLog.Format` | `[RiryTools/<tool>] <message>` on every Console line. Tools: Animation Path Repair, Attach To, AutoSync, Avatar Migration, Blendshape Sync, Clean Animation Keys, Constraint Tools, Controller Cleaner, Find and Replace, Find Null References, Find scripts that reference this, Find Unused Assets, FTEmulator, GUID Tools, IconCap, Import Presets, Invert Global Position, Material Cleaner, Menu Mockup, Menu Tools, PhysBone and Contact Overview, Pipeline Manager, Script Load Guard, Stop all tool scripts, Stop Auto Game. A line about an object or asset passes it, so clicking the line pings it. | `Components/RiryLog.cs` |
 | `RiryToolsMainMenu.TabBorder` / `SubTabGap` / `TopMargin` | `2` / `2` / `2` px: tab outline thickness; space between a tab strip and the sub-tab strip under it; space above the main tabs. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `RiryToolsMainMenu.MainTabs` / `SubTabs` / `ToolTabs` | `0` / `1` / `2`: tab strip levels (`TabStrip`'s `level`). MainTabs: the Main Menu's tabs. SubTabs: General Tools' and Animator Tools' sub-tabs, Menu Tools' tabs, FTEmulator debug window's tabs, Menu Mockup's Tabs block. ToolTabs: Import Presets' sub-tabs and Constraint Tools' tabs (hosted or in its own window). | `UI/RiryToolsMainMenu.cs`, `VRChat/UI/ConstraintTools/ConstraintToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`, `UI/Debug/MenuMockupPreview.cs`, `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs` |
 | `RiryToolsMainMenu.TabMinHeights` | `48` / `36` / `24` px: minimum tab height per level; a strip whose names need two lines at `TabMinWidth` grows to fit. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs` |
@@ -419,6 +419,25 @@ Moving or renaming a file must move its `.meta` with it.
 | `IconCapWindow.SmallThumbnail` / `LargeThumbnail` | `64` / `128`: Icon Generator source and result size (**Large previews**). | `UI/IconCap/IconCapWindow.cs`, `UI/IconCap/IconCapWindow.UI.cs` |
 | `IconCapWindow.WideWidth` | `640`: window width from which the effect stack sits beside the preview. | `UI/IconCap/IconCapWindow.cs`, `UI/IconCap/IconCapWindow.UI.cs` |
 
+### Animation Path Repair
+
+| Name | Use | Scripts |
+|---|---|---|
+| `AnimationPathRepair.Title` / `UndoName` | `Animation Path Repair` / `Repair animation paths`: the menu entries, Main Menu sub-tab, window title and Console lines' tool name (`RiryLog.AnimationPathRepair`) / the Undo group of Repair. | `AnimatorTools/AnimationPathRepair.cs`, `AnimatorTools/AnimationPathRepairApply.cs`, `UI/AnimatorTools/AnimationPathRepairWindow.cs`, `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsRightClickMenu.cs`, `UI/RiryToolsMainMenu.cs`, `Components/RiryLog.cs` |
+| `AnimationPathRepairScan.MergeAnimatorType` / `MaAvatarRoot` | `nadena.dev.modular_avatar.core.ModularAvatarMergeAnimator` / `$$$AVATAR_ROOT$$$`: Modular Avatar's Merge Animator, read by name (`animator`, `pathMode` (1 = Absolute), `relativePathRoot.targetObject` / `referencePath`), and its reference to the avatar itself. | `AnimatorTools/AnimationPathRepairScan.cs` |
+| VRCFury Full Controller fields read | `controllers[].controller.objRef`, `rootObjOverride`, `rootBindingsApplyToAvatar`, `rewriteBindings[]` (`from`, `to`, `delete`), through `VrcfuryFeatures`. | `AnimatorTools/AnimationPathRepairScan.cs` |
+| `AnimationPathRepairScan.Suggestions` / `Exact` / `Minimum` | `5` / `100` / `20`: suggestions per path; an exact name's score; the lowest score suggested (FuzzyMatch.Score × 10, so "contains" or better; +5 with the animated components). | `AnimatorTools/AnimationPathRepairScan.cs` |
+| `VrcfuryFeatures.ComponentType` | `VF.Model.VRCFury`: VRCFury's component, read by name; its features from `content` and `config.features`. | `Components/VrcfuryFeatures.cs`, `AnimatorTools/AnimationPathRepairScan.cs`, `VRChat/MenuTool/MenuToolScanner.VRCFury.cs`, `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/AnimatorTools/BehaviourFindReplace.cs` |
+
+### PhysBone and Contact Overview
+
+| Name | Use | Scripts |
+|---|---|---|
+| `RiryLog.PhysBoneOverview` (`PhysBoneOverview.Title`) | `PhysBone and Contact Overview`: the menu entries, Main Menu sub-tab, window title and Console lines' tool name. Kept in `RiryLog` because the menus without the VRChat SDK need it too. | `Components/RiryLog.cs`, `VRChat/AvatarComponents/PhysBoneOverview.cs`, `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`, `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsRightClickMenu.cs`, `UI/RiryToolsMainMenu.cs` |
+| `PhysBoneOverview.UndoName` | `Remove empty and duplicate collider entries`: the Undo group of the removal. | `VRChat/AvatarComponents/PhysBoneOverview.cs`, `VRChat/AvatarComponents/PhysBoneOverviewApply.cs` |
+| `PhysBoneOverviewScan.Categories` | The SDK's `AvatarPerformanceCategory` values shown: PhysBoneComponentCount, PhysBoneTransformCount, PhysBoneColliderCount, PhysBoneCollisionCheckCount, ContactCount; limits from `AvatarPerformanceStats.GetStatLevelForRating` (the SDK's `Validation/Performance/StatsLevels` tables, loaded by `AvatarPerformanceStats.Initialize`). | `VRChat/AvatarComponents/PhysBoneOverviewScan.cs` |
+| `PhysBoneOverviewScan.EditorOnlyTag` | `EditorOnly`: objects (or their parents) with this tag are listed but not counted by the SDK. | `VRChat/AvatarComponents/PhysBoneOverviewScan.cs` |
+
 ### Menu Tools
 
 | Name | Use | Scripts |
@@ -436,6 +455,9 @@ Moving or renaming a file must move its `.meta` with it.
 | `MenuToolWindow.duplicatesOpen` / `largeIconsOpen` | [SerializeField] Whether the Menu manager's "Controls with the same name in one submenu" and "Icons over 256 px" boxes, under the radial, are open (both collapsed by default). | `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 | `MenuToolRichText.Tag` | `</?[A-Za-z#][^<>]*>`: a rich text tag in a menu control name, left out of the names Menu Tools shows (`MenuToolRichText.Plain`); renaming edits the name with its tags. | `VRChat/MenuTool/MenuToolRichText.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`, `VRChat/UI/MenuTool/MenuToolManagerTree.cs`, `VRChat/UI/MenuTool/MenuToolBudgetTree.cs`, `VRChat/MenuTool/MenuToolScanner.cs` |
 | `MenuToolScan.Duplicates` / `MenuToolDuplicate` | Controls sharing a name in one submenu: a label (`path: "name" (count)`) and the assets they come from (the menu asset, or the prefab asset holding the VRCFury or Modular Avatar component; none for a scene object outside a prefab). | `VRChat/MenuTool/MenuToolModel.cs`, `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
+| `MenuToolUnusedParams.Title` / `UndoName` | `Find Unused Params` / `Remove unused parameters`: Menu Tools' third tab (drawn in place in the Main Menu) / the Undo group of Remove and Remove all unused. | `VRChat/MenuTool/MenuToolUnusedParams.cs`, `VRChat/MenuTool/MenuToolUnusedParamsApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
+| `MenuToolUnusedParamsScan.MaMergeAnimatorType` / `MaParametersType` | Modular Avatar's Merge Animator and Parameters, by name: without `RIRYTOOLS_MENUTOOL_MA`, a Merge Animator's parameters count as used and either one adds the note that renames are not followed. | `VRChat/MenuTool/MenuToolUnusedParamsScan.cs` |
+| `MenuToolControllerUsage.Rename` | A controller's parameter names to the avatar's (VRCFury Full Controller renames); null when kept. | `VRChat/MenuTool/MenuToolModel.cs`, `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolUnusedParamsScan.cs` |
 | Writes box height (`MenuToolWindow.DrawBits`) | `120` px: the Writes foldout's scroll box, with every parameter write since the window opened or Reset menu state, one row each. | `VRChat/UI/MenuTool/MenuToolWindow.cs` |
 
 ### FTEmulator
@@ -483,6 +505,7 @@ Laid out like the Main Menu's tabs.
 | `Tools/RiryTools/General Tools/Constraint Tools/Insertable prop` | (2022) The Insertable prop tab. | `UI/RiryToolsMenuBar.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `Tools/RiryTools/General Tools/Constraint Tools/Dual axis detector` | (2023) The Dual axis detector tab. | `UI/RiryToolsMenuBar.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `Tools/RiryTools/General Tools/Constraint Tools/Three axis detector` | (2024) The Three axis detector tab. | `UI/RiryToolsMenuBar.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
+| `Tools/RiryTools/General Tools/PhysBone and Contact Overview` | (2025) The PhysBone and Contact Overview window. Without the VRChat SDK: the VRCSDK not found popup. | `UI/RiryToolsMenuBar.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `Tools/RiryTools/General Tools/AutoSync/Sync` | (2030) Turns AutoSync on or off; check mark. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/General Tools/AutoSync/Configuration` | (2031) The AutoSync Configuration window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/General Tools/PopUp Tools/Avatar Migration Assistant` | (2040) Written `Avatar Migratio&n Assistant` so its menu key is N: the Avatar Migration Assistant window. | `UI/RiryToolsMenuBar.cs` |
@@ -497,6 +520,7 @@ Laid out like the Main Menu's tabs.
 | `Tools/RiryTools/Animator Tools/Clean Animation Keys` | (2071) The Clean Animation Keys window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Animator Tools/Controller Cleaner` | (2072) The Controller Cleaner window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Animator Tools/Extract Animations` | (2073) The Extract Animation window. | `UI/RiryToolsMenuBar.cs` |
+| `Tools/RiryTools/Animator Tools/Animation Path Repair` | (2074) The Animation Path Repair window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Refresh Scripts` | (2080) `RefreshScripts.Run`: `AssetDatabase.Refresh`, closes open RiryTools windows, `EditorUtility.RequestScriptReload`, reopens them at their old positions. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Find Null References` | (2081) Reads the Console's NullReferenceException entries once and lists the references involved. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Menu Mockup` | (2082) Opens the Edit and Components windows. | `UI/RiryToolsMenuBar.cs` |
@@ -522,6 +546,7 @@ Laid out like the Main Menu's tabs.
 | `Assets/RiryTools/Animator Tools/Find and Replace` | (2010) The Find and Replace popup with the selected animator controller. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `Assets/RiryTools/Animator Tools/Clean Animation Keys` | (2011) Clean Animation Keys on the selected clips. | `UI/RiryToolsRightClickMenu.cs` |
 | `Assets/RiryTools/Animator Tools/Extract Animations` | (2012) The Extract Animation window with the selected model; only for a model with embedded animations. | `UI/RiryToolsRightClickMenu.cs` |
+| `Assets/RiryTools/Animator Tools/Animation Path Repair` | (2013) The Animation Path Repair window with the selected clips and the clips in selected folders; enabled when a clip or folder is selected. | `UI/RiryToolsRightClickMenu.cs` |
 | `Assets/RiryTools/Find Unused Assets` | (2030) The Find Unused Assets popup for the one selected folder; only for a single folder. Project right-click only. | `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
 
 ### Hierarchy right-click
@@ -536,10 +561,12 @@ Also in the GameObject menu.
 | `GameObject/RiryTools/General Tools/Constraint Tools/Insertable prop` | (13) The Insertable prop tab; the selected object becomes the Socket and its avatar the Avatar root. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `GameObject/RiryTools/General Tools/Constraint Tools/Dual axis detector` | (14) The Dual axis detector tab; the selected object becomes Source, another selected object Relative to. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `GameObject/RiryTools/General Tools/Constraint Tools/Three axis detector` | (15) The Three axis detector tab, filled the same way. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
-| `GameObject/RiryTools/General Tools/PopUp Tools/Avatar Migration Assistant` | (16) The Avatar Migration Assistant popup with the selected object's avatar as Source. | `UI/RiryToolsRightClickMenu.cs` |
-| `GameObject/RiryTools/Menu Tools` | (17) The Menu Tools window with the selected object's avatar as its target. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
-| `GameObject/RiryTools/Animator Tools/Find and Replace` | (18) The Find and Replace popup with the selected scene object. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
-| `GameObject/RiryTools/Animator Tools/Controller Cleaner` | (19) The Controller Cleaner window with the controller of the Animator on the selected object or its nearest parent with one; enabled when there is one. | `UI/RiryToolsRightClickMenu.cs` |
+| `GameObject/RiryTools/General Tools/PhysBone and Contact Overview` | (16) The PhysBone and Contact Overview window with the selected object's avatar, scanned. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
+| `GameObject/RiryTools/General Tools/PopUp Tools/Avatar Migration Assistant` | (17) The Avatar Migration Assistant popup with the selected object's avatar as Source. | `UI/RiryToolsRightClickMenu.cs` |
+| `GameObject/RiryTools/Menu Tools` | (18) The Menu Tools window with the selected object's avatar as its target. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
+| `GameObject/RiryTools/Animator Tools/Find and Replace` | (19) The Find and Replace popup with the selected scene object. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
+| `GameObject/RiryTools/Animator Tools/Controller Cleaner` | (20) The Controller Cleaner window with the controller of the Animator on the selected object or its nearest parent with one; enabled when there is one. | `UI/RiryToolsRightClickMenu.cs` |
+| `GameObject/RiryTools/Animator Tools/Animation Path Repair` | (21) The Animation Path Repair window with the selected object's avatar, scanned; enabled when the object has an avatar root. | `UI/RiryToolsRightClickMenu.cs` |
 | `GameObject/RiryTools/Attach To` | (30) The Attach To popup. | `UI/RiryToolsRightClickMenu.cs` |
 | `GameObject/RiryTools/Invert Global Position` | (31) Mirrors the selected objects to the other side of their avatar, then asks whether to move them under the mirrored bone. | `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/InvertGlobalPositionPrompts.cs` |
 | `GameObject/RiryTools/Find scripts that reference this` | (32) A popup of links to the components in the selected objects' avatar that reference them. | `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/FindReferencingScriptsWindow.cs` |
@@ -571,9 +598,9 @@ Also in the GameObject menu.
 | Name | Use | Scripts |
 |---|---|---|
 | `build-package` | Concurrency group; never cancelled. | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `channel` | Input, required: `stable` or `beta`. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `channel` | Input, required: `stable` (source branch `main`), `beta` (`beta`) or `beta-unity6` (`beta-unity6`). | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `package` | Input, required: `com.riry.rirytools` (source `Rionquosue/riryunityworkflow`), `com.riry.animatortemplates` (`Rionquosue/riryanimatortemplates`) or `com.riry.ftemulator` (`Rionquosue/riryunityworkflow`). | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `CHANNEL`, `SHA`, `VERSION` | Step env: the inputs, passed only through the environment. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `PACKAGE`, `CHANNEL`, `SHA`, `VERSION` | Step env: the inputs, passed only through the environment. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `GH_TOKEN` | Step env: `github.token`. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `github-pages` | Environment: Pages deployment target; main only, no required reviewers. | `rirytools_vpm/.github/workflows/build-listing.yml` |
 | `GITHUB_TOKEN` | Step env: `github.token`. | `rirytools_vpm/.github/workflows/build-listing.yml`, `rirytools_vpm/.github/workflows/issue-check.yml` |
@@ -581,29 +608,30 @@ Also in the GameObject menu.
 | `listPublishDirectory` | Workflow env: `Website`. | `rirytools_vpm/.github/workflows/build-listing.yml` |
 | `pages` | Concurrency group: deploy job only. | `rirytools_vpm/.github/workflows/build-listing.yml` |
 | `pathToCi` | Workflow env: `ci`. | `rirytools_vpm/.github/workflows/build-listing.yml` |
-| `PREVIOUS`, `TAG`, `ZIP` | Step env: the step outputs below. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `PREVIOUS`, `PREVIOUS_TAG` | Step env of Stop if nothing changed: the previous release's version and tag. The package is built again at that version and its digest compared with the released zip's; the same digest stops the run with nothing published. |
+| `TAG`, `ZIP`, `VERSION` | Step env of Publish the release: the build step's outputs. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `sha` | Input: 40 lowercase hex; empty for the head of the channel's branch. | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `SOURCE_REPOSITORY` | Workflow env: `Rionquosue/riryunityworkflow`. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `SOURCE_REPOSITORY` | Step env of Publish the release: `steps.inputs.outputs.source`, named in the release notes. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `steps.build.outputs.tag` / `zip` / `version` / `digest` | Step output from `build_vpm.py build`. | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `steps.inputs.outputs.ref` | Step output: `sha`, or the channel's branch. | `rirytools_vpm/.github/workflows/build-package.yml` |
-| `steps.version.outputs.previous` / `version` | Step output from `build_vpm.py plan`. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `steps.inputs.outputs.ref` / `source` | Step outputs: `sha`, or the channel's branch / the package's source repository. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `steps.version.outputs.previous` / `previous_tag` / `version` | Step outputs from `build_vpm.py plan`. | `rirytools_vpm/.github/workflows/build-package.yml` |
 | `TRIPWIRE_HASHES` | Repository variable: comma-separated canary hashes. | `rirytools_vpm/.github/workflows/issue-check.yml` |
-| `version` | Input: `X.Y.Z` (stable) or `X.Y.Z-beta.N` (beta), no leading zeros, `Z` at most 99; empty for automatic. | `rirytools_vpm/.github/workflows/build-package.yml` |
+| `version` | Input: `X.Y.Z` (stable), `X.Y.Z-beta.N` (beta) or `X.Y.Z-beta.N-unity6` (beta-unity6), no leading zeros, `Z` at most 99; empty for automatic. | `rirytools_vpm/.github/workflows/build-package.yml` |
 
 ### Destination scripts
 
 | Name | Use | Scripts |
 |---|---|---|
 | `BLOCK_SCORE` | `0.8`: issue score that blocks. | `rirytools_vpm/scripts/issue_check.py` |
-| `FIELDS` | `package.json`: the package fields; `version` and `url` are added. | `rirytools_vpm/scripts/build_vpm.py` |
 | `FIRST` | `0.1.0`: the first stable version. | `rirytools_vpm/scripts/build_vpm.py` |
 | `FIXED_TIME` | 2020-01-01: zip timestamps, so builds are reproducible. | `rirytools_vpm/scripts/build_vpm.py` |
 | Label names | The issue labels the check applies. | `rirytools_vpm/scripts/issue_check.py` |
 | `LFS_POINTER` | Refuses LFS pointer files. | `rirytools_vpm/scripts/build_vpm.py` |
 | `MAX_PATCH` | `99`: the highest patch; the next version is the next minor at patch 0. | `rirytools_vpm/scripts/build_vpm.py` |
-| `NUMBER`, `STABLE`, `BETA` | Version patterns; `NUMBER` has no leading zeros. | `rirytools_vpm/scripts/build_vpm.py` |
-| `PACKAGE_NAME` | `com.riry.rirytools`: the source folder that is zipped, the package name, and the zip name `com.riry.rirytools-<version>.zip`. | `rirytools_vpm/scripts/build_vpm.py` |
-| `PACKAGES` | `com.riry.rirytools` (tags `v`), `com.riry.animatortemplates` (`animatortemplates-v`) and `com.riry.ftemulator` (`ftemulator-v`): packages the listing must contain, each with its tag prefix. | `rirytools_vpm/scripts/verify_listing.py`, `rirytools_vpm/scripts/build_vpm.py` |
+| `NUMBER`, `STABLE`, `BETA`, `UNITY6` | Version patterns; `NUMBER` has no leading zeros. |
+| `CHANNELS` | `stable` `X.Y.Z`, `beta` `X.Y.Z-beta.N`, `beta-unity6` `X.Y.Z-beta.N-unity6`; beta and beta-unity6 share N. | `rirytools_vpm/scripts/build_vpm.py` |
+| `UNITY6_SUFFIX` / `UNITY6_EDITOR` | `-unity6` / `6000.0`: a beta-unity6 release's version suffix and its package.json `unity`, so VCC offers it only to Unity 6 projects. | `rirytools_vpm/scripts/build_vpm.py` |
+| `PACKAGES` | `com.riry.rirytools` (fields `package.json`, tags `v`), `com.riry.animatortemplates` (`animatortemplates.package.json`, `animatortemplates-v`) and `com.riry.ftemulator` (`ftemulator.package.json`, `ftemulator-v`): each package's fields file (its release `package.json`, with `version` and `url` filled in) and tag prefix; `verify_listing.py` has the same packages and prefixes, which the listing must contain. The package folder of that name in the source is zipped as `<package>-<version>.zip`. | `rirytools_vpm/scripts/verify_listing.py`, `rirytools_vpm/scripts/build_vpm.py` |
 | `ftemulator.package.json` | The fields of `com.riry.ftemulator`'s release `package.json`, without `vpmDependencies` (set at build time from `DEPENDENCIES`). | `rirytools_vpm/scripts/build_vpm.py` |
 | `DEPENDENCIES` | `com.riry.ftemulator` needs `com.riry.rirytools`: its release `package.json` gets `vpmDependencies` `com.riry.rirytools` `>=` RiryTools' current release on the same channel (stable, beta or beta-unity6); the build stops when there is none. | `rirytools_vpm/scripts/build_vpm.py` |
 | `--tags` | `build_vpm.py build`: file of the listing's release tags, one per line (`$RUNNER_TEMP/tags`); needed for a package in `DEPENDENCIES`. | `rirytools_vpm/scripts/build_vpm.py`, `rirytools_vpm/.github/workflows/build-package.yml` |
