@@ -52,6 +52,7 @@
 - The Menu Tools' radial preview no longer blinks or animates, and stays put while a row is dragged.
 - Compile errors from an internal GUIUtility member and a missing using, and from a PrefabUtility method Unity 2022.3 doesn't have.
 - Menu Tools: menu items with a `/` in their name could not be moved, renamed or given an icon.
+- GUID Tools: saving a scene or prefab no longer stops for references to missing scene objects (such as a VRCFury action whose renderer was deleted). A broken reference whose GUID Unity no longer knows is found in the object's own saved data (its prefab too, and in Prefab Mode the saved prefab), so the warning names the asset and the reference can be ignored.
 
 
 ----
