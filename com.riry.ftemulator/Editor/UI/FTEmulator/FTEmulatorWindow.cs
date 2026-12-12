@@ -366,15 +366,15 @@ namespace Riry.RiryTools.Editor
             if (session == null) EditorGUILayout.LabelField("Start FTEmulator in Play Mode to play.", EditorStyles.wordWrappedMiniLabel);
 
             EditorGUILayout.Space(6f);
-            showFbt = EditorGUILayout.Foldout(showFbt, FBTEmulation.Title, true, EditorStyles.foldoutHeader);
-            if (showFbt)
-            {
-                using (new EditorGUI.IndentLevelScope()) FBTEmulationPanel.Draw();
-            }
             showGesture = EditorGUILayout.Foldout(showGesture, FTEmulatorGesturePlayback.Title, true, EditorStyles.foldoutHeader);
             if (showGesture)
             {
                 using (new EditorGUI.IndentLevelScope()) DrawGesturePlayback();
+            }
+            showFbt = EditorGUILayout.Foldout(showFbt, FBTEmulation.Title, true, EditorStyles.foldoutHeader);
+            if (showFbt)
+            {
+                using (new EditorGUI.IndentLevelScope()) FBTEmulationPanel.Draw();
             }
         }
 
@@ -554,10 +554,9 @@ namespace Riry.RiryTools.Editor
 //                            debug window; Reset overrides; then the OSC connection and Recording playback, or the Manual
 //                            input's toggle.
 //   DrawRecording            Recording (path + Browse…, any folder; .mkv or .ftrec.jsonl), Animation, Check validity
-//                            (FTEmulatorRecording.Check, result shown), DrawPlaybackControls; then the foldouts FBT emulation
-//                            (FBTEmulationPanel.Draw) and Gesture playback (DrawGesturePlayback: Play gesture track,
-//                            FTEmulatorGesturePlayback.Enabled; the count; Gesture parameters opens the debug window's
-//                            GestureTab). No recording is made in Unity.
+//                            (FTEmulatorRecording.Check, result shown), DrawPlaybackControls; then the foldouts Gesture
+//                            playback (DrawGesturePlayback: Play gesture track, FTEmulatorGesturePlayback.Enabled; the count;
+//                            Gesture parameters opens the debug window's GestureTab) and FBT emulation (FBTEmulationPanel.Draw). No recording is made in Unity.
 //   DrawPlaybackControls     Play/Pause, Stop (rewind), Loop, Autoplay and Speed 0.25–2×: the Playback tab's and Snapshots'.
 //   DrawSnapshots            Scrub (FTEmulatorRecording.Seek) and DrawPlaybackControls; New Snapshot
 //                            (FTEmulatorSnapshots.Capture under NextName) and Clear (FTEmulatorSnapshots.Clear); then each

@@ -689,7 +689,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawHardware` | Field labels (2, lines 240-242), Buttons (1, line 251) |
 | `DrawControls` | Buttons (4, lines 260-295), Help boxes (1, line 277), Toggles (2, lines 283-287) |
 | `DrawOsc` | Labels (6, lines 302-315), Field labels (1, line 304), Toggles (1, line 306), Text shown through a variable (1, line 316), Buttons (2, lines 322-327) |
-| `DrawRecording` | Labels (3, lines 336-366), Field labels (2, lines 339-351), Buttons (2, lines 342-359), Dialogs (1, line 345), Foldouts (2, lines 369-374: FBT emulation, Gesture playback) |
+| `DrawRecording` | Labels (3, lines 336-366), Field labels (2, lines 339-351), Buttons (2, lines 342-359), Dialogs (1, line 345), Foldouts (2, lines 369-374: Gesture playback, FBT emulation) |
 | `DrawGesturePlayback` | Toggles (1, line 384), Labels (1, lines 389-390), Buttons (1, line 391), Tooltips (2, lines 385-391) |
 | `DrawPlaybackControls` | Buttons (3, lines 406-412: Play, Pause, Stop), Toggles (3, lines 414-428: Loop, Autoplay, each speed), Labels (2, lines 421-424) |
 | `DrawSnapshots` | Field labels (1, line 441: Scrub), Labels (3, lines 445-470), Buttons (7, lines 454-498: New Snapshot, Clear, OK, Cancel, Apply, Rename, Delete), Tooltips (3, lines 441-459), Dialogs (1, line 500: Delete snapshot) |
