@@ -499,6 +499,27 @@ namespace Riry.RiryTools.Editor
             store.ResetOverrides();
         }
 
+        /// <summary>
+        /// Clear: every row back to its default mode and every received value dropped, so nothing is driven until new
+        /// input arrives and the avatar goes back to the values it had.
+        /// </summary>
+        internal void ClearValues()
+        {
+            store.ResetOverrides();
+            store.ClearLive();
+            if (source != null) source.Clear();
+        }
+
+        /// <summary>Each row with a value now (store key, value): what a snapshot keeps.</summary>
+        internal List<KeyValuePair<string, float>> EffectiveValues()
+        {
+            var values = new List<KeyValuePair<string, float>>();
+            double now = FTEmulatorClock.Now;
+            foreach (FTEmulatorParameterStore.Entry entry in store.Entries)
+                if (store.TryEffective(entry.Key, now, out float value)) values.Add(new KeyValuePair<string, float>(entry.Key, value));
+            return values;
+        }
+
         internal bool SetRowMode(string key, FTEmulatorRowMode mode)
         {
             return store.SetMode(key, mode, FTEmulatorClock.Now);

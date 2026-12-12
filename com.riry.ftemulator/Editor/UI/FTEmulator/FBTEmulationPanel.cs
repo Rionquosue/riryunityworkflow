@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// FTEmulator's FBT emulation sub-tab (logic in com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/): reads the body
+    /// The FBT emulation foldout of FTEmulator's Playback tab (logic in com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/): reads the body
     /// track of FTEmulator's Recording, shows the solver, sets each device's bone, binds at the T pose and starts or stops
     /// posing the avatar. FBTEmulationSceneView draws the devices.
     /// </summary>
@@ -37,10 +37,10 @@ namespace Riry.RiryTools.Editor
 
             EditorGUILayout.Space(4f);
             EditorGUILayout.LabelField("Body track", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("The full-body track the companion's Recorder attaches to the .mkv in the Playback tab's Recording.",
+            EditorGUILayout.LabelField("The full-body track the companion's Recorder attaches to the .mkv in Recording above.",
                 EditorStyles.wordWrappedMiniLabel);
             string path = FTEmulatorSettings.RecordingPath;
-            EditorGUILayout.LabelField("Recording", path.Length > 0 ? System.IO.Path.GetFileName(path) : "None: choose it in the Playback tab");
+            EditorGUILayout.LabelField("Recording", path.Length > 0 ? System.IO.Path.GetFileName(path) : "None: choose it in Recording above");
             using (new EditorGUI.DisabledScope(path.Length == 0))
             {
                 if (GUILayout.Button("Read body track", GUILayout.Height(24f)))
@@ -107,8 +107,8 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: FBT emulation panel
 // ============================================================================
 //
-// FBTEmulationPanel (this file)  FTEmulator's FBT emulation sub-tab (FTEmulatorWindow.Draw).
-//   Draw()                   Body track: Recording (FTEmulatorSettings.RecordingPath, set in the Playback tab), Read body
+// FBTEmulationPanel (this file)  The FBT emulation foldout in FTEmulator's Playback tab (FTEmulatorWindow.DrawRecording).
+//   Draw()                   Body track: Recording (FTEmulatorSettings.RecordingPath, set in Recording above), Read body
 //                            track (FBTEmulation.LoadTrack), the devices and length or the problem. Avatar (FTEmulator's)
 //                            and Solver. Binding: one bone popup per device ("Assigned by Bind", "Not bound", every human
 //                            bone; FBTEmulationBinding.SetBone), Bound at, Bind (T pose at the playhead). Start / Stop FBT

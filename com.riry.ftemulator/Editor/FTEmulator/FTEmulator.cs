@@ -132,6 +132,18 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>The Gesture Manager object the running session is bound to.</summary>
+        /// <summary>The avatar the running session writes to, or null.</summary>
+        internal static GameObject OutputAvatar
+        {
+            get { return output != null && output.Valid ? output.Avatar : null; }
+        }
+
+        /// <summary>The parameters the running session's output (Gesture Manager) has, or null.</summary>
+        internal static IReadOnlyList<FTEmulatorAvatarParameter> OutputParameters
+        {
+            get { return output != null && output.Valid ? output.Parameters : null; }
+        }
+
         internal static Object Manager
         {
             get { return manager; }
@@ -331,6 +343,9 @@ namespace Riry.RiryTools.Editor
             manager = target;
             BindSetWeights();
             InstallSteps();
+            // Remap target reads the running avatar's parameters again, Gesture Manager's included.
+            FTEmulatorRemap remap = FTEmulatorRemap.Current;
+            if (remap != null) remap.Refresh(created.Avatar);
             return true;
         }
 
@@ -372,6 +387,14 @@ namespace Riry.RiryTools.Editor
             if (setWeights != null) setWeights.Release();
             setWeights = null;
             FTEmulatorSession stopping = session;
+            try
+            {
+                FTEmulatorGesturePlayback.Stop(output);
+            }
+            catch (Exception exception)
+            {
+                RiryLog.Exception(RiryLog.FTEmulator, "Gesture playback could not put values back", exception);
+            }
             session = null;
             output = null;
             manager = null;
@@ -457,6 +480,7 @@ namespace Riry.RiryTools.Editor
                 }
                 current.Tick(FTEmulatorClock.Now);
                 if (!current.Running) Shutdown("session ended");
+                else FTEmulatorGesturePlayback.Write(output);
             }
             catch (Exception exception)
             {
@@ -518,10 +542,13 @@ namespace Riry.RiryTools.Editor
 //   Catalog / ReloadCatalog()  The profile data (FTEmulatorCatalog.LoadFromPackage); each problem is logged.
 //   Start(target, out problem)  A session on the Gesture Manager object's avatar; only in Play Mode. Wires the scanner, the
 //                            blendshape writer, the OSC receiver, the state behavior hook and the player loop steps.
-//   Stop(reason) / Shutdown(reason)  Removes the steps, releases the hook, keeps LastSnapshot and LastDiagnostics, stops
-//                            the session.
+//   Stop(reason) / Shutdown(reason)  Removes the steps, releases the hook, puts back what Gesture playback wrote
+//                            (FTEmulatorGesturePlayback.Stop), keeps LastSnapshot and LastDiagnostics, stops the session.
+//                            Start also refreshes FTEmulatorRemap.Current with the running avatar's parameters.
 //   Session / Manager / LastSnapshot / LastDiagnostics
-//   TickStep / LateTickStep  Markers of the two player loop steps: first in PreUpdate (FTEmulatorSession.Tick) and first in
+//   OutputAvatar / OutputParameters  The running output's avatar and parameters (Remap target), or null.
+//   TickStep / LateTickStep  Markers of the two player loop steps: first in PreUpdate (FTEmulatorSession.Tick, then
+//                            FTEmulatorGesturePlayback.Write) and first in
 //                            PostLateUpdate (LateTick). Tick finds the chosen avatar's Gesture Manager again, then binds
 //                            and rescans, when Gesture Manager or VRCFury replaced the avatar or its module.
 //                            An exception in either is logged with its stack and stops the session.

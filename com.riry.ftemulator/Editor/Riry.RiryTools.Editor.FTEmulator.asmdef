@@ -2,7 +2,8 @@
   "name": "Riry.RiryTools.Editor.FTEmulator",
   "rootNamespace": "Riry.RiryTools.Editor",
   "references": [
-    "Riry.RiryTools.Editor"
+    "Riry.RiryTools.Editor",
+    "Riry.RiryTools.Editor.VRChat"
   ],
   "includePlatforms": [
     "Editor"

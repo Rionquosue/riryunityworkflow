@@ -44,7 +44,7 @@ Display names are what the user sees (menus, window titles, docs, `docs/variable
 | Find Null References | `Debug/` | `FindNullReferences` |
 | Pipeline Manager Detach / Re-attach | `Debug/` | `PipelineManagerAttach` |
 | FTEmulator | `com.riry.ftemulator/Editor/FTEmulator/` | `FTEmulator` |
-| FBT emulation (FTEmulator's sub-tab) | `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/` | `FBTEmulation` |
+| FBT emulation (FTEmulator's Playback foldout) | `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/` | `FBTEmulation` |
 | GUID Tools | `GuidTools/` | `GuidTool` |
 | IconCap | `IconCap/` | `IconCap` |
 | Import Presets | `ImportPresets/` | `ImportPreset` |
@@ -413,6 +413,7 @@ com.riry.ftemulator/
     │   ├── FTEmulatorDiagnostics.cs
     │   ├── FTEmulatorDnsPacket.cs
     │   ├── FTEmulatorExpression.cs
+    │   ├── FTEmulatorGesturePlayback.cs
     │   ├── FTEmulatorHardwareFilter.cs
     │   ├── FTEmulatorJson.cs
     │   ├── FTEmulatorLegacyMapper.cs
@@ -423,11 +424,15 @@ com.riry.ftemulator/
     │   ├── FTEmulatorOscQuery.cs
     │   ├── FTEmulatorOscReceiver.cs
     │   ├── FTEmulatorParameterStore.cs
+    │   ├── FTEmulatorPlaybackRouter.cs
     │   ├── FTEmulatorProfileLoader.cs
     │   ├── FTEmulatorRecording.cs
     │   ├── FTEmulatorRecordingReader.cs
+    │   ├── FTEmulatorRemap.cs
+    │   ├── FTEmulatorRemapTargets.cs
     │   ├── FTEmulatorSession.cs
     │   ├── FTEmulatorSettings.cs
+    │   ├── FTEmulatorSnapshots.cs
     │   ├── FTEmulatorTemplateResolver.cs
     │   └── FTEmulatorTypes.cs
     ├── UI/
@@ -435,6 +440,7 @@ com.riry.ftemulator/
     │   │   ├── FBTEmulationPanel.cs
     │   │   ├── FBTEmulationSceneView.cs
     │   │   ├── FTEmulatorDebugWindow.cs
+    │   │   ├── FTEmulatorSearchPopup.cs
     │   │   └── FTEmulatorWindow.cs
     │   └── FTEmulatorMenus.cs
     ├── AssemblyInfo.cs
