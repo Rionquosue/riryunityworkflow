@@ -936,6 +936,25 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `IFTEmulatorMeshOutput` (interface, `FTEmulatorTypes.cs`): Where native face tracking's blendshape weights are written, after animation.
 - `FTEmulatorClock` (class, `FTEmulatorTypes.cs`): One clock for sources and the session: seconds since the first use, not affected by Unity's time scale or pause.
 
+### `FTEmulator/FBTEmulation/`
+
+- `FBTEmulation` (class, `FBTEmulation.cs`): FBT emulation: the full-body track of FTEmulator's recording played onto the avatar alongside it.
+    - `StepMarker` (struct, `FBTEmulation.cs`)
+
+- `FBTEmulationBinding` (class, `FBTEmulationBinding.cs`): FBT emulation's binding for one avatar: which bone each recorded device drives, and the offsets found at the T pose.
+    - `Entry` (class, `FBTEmulationBinding.cs`)
+    - `Stored` (class, `FBTEmulationBinding.cs`)
+
+- `FBTEmulationFinalIK` (class, `FBTEmulationFinalIK.cs`): Final IK's VRIK as FBT emulation's solver, reached by reflection (Final IK is a paid Asset Store package that may not be in the project).
+
+- `IFBTEmulationSolver` (interface, `FBTEmulationSolver.cs`): What poses the avatar's bones toward the bound targets each frame (world space): Final IK's VRIK, or RiryTools' own solver.
+- `FBTEmulationSolver` (class, `FBTEmulationSolver.cs`): RiryTools' own solver, used when Final IK is not installed (the Final IK Stub has no solver).
+
+- `FBTEmulationTPose` (class, `FBTEmulationTPose.cs`): The avatar's own T pose: the rest pose its Humanoid rig was configured in (the skeleton saved in its Avatar asset), worked out for every human bone in avatar-root space without moving anything in the scene.
+
+- `FBTEmulationTrack` (class, `FBTEmulationTrack.cs`): A full-body track recorded by the companion's Recorder: the headset, controllers and trackers SteamVR reported, attached to its .mkv as body.fbtrack.json (read out through the ffmpeg on PATH), or that file on its own.
+    - `Device` (class, `FBTEmulationTrack.cs`)
+
 ### `FTEmulator/GestureManager/`
 
 - `FTEmulatorGestureManager` (class, `FTEmulatorGestureManager.cs`): FTEmulator's output to Gesture Manager: avatar parameters are read and written through the active module's own parameter registry (ModuleVrc3.Params and Vrc3Param.Set, both public), so a value reaches every playable laye
@@ -945,6 +964,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `FTEmulatorMenus` (class, `FTEmulatorMenus.cs`): FTEmulator's menu entry and its place in the RiryTools Main Menu.
 
 ### `UI/FTEmulator/`
+
+- `FBTEmulationPanel` (class, `FBTEmulationPanel.cs`): FTEmulator's FBT emulation sub-tab (logic in com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/): reads the body track of FTEmulator's Recording, shows the solver, sets each device's bone, binds at the T pose and starts
+
+- `FBTEmulationSceneView` (class, `FBTEmulationSceneView.cs`): Draws each device of FBT emulation's body track in the Scene view as a small octahedron at its pose: each of the six poles has its own colour (X red, Y green, Z blue), the - pole a darker shade of the + pole, and each fa
 
 - `FTEmulatorDebugWindow` (class, `FTEmulatorDebugWindow.cs`): FTEmulator's debug window: the tables of what arrives, what is applied and why.
 

@@ -41,7 +41,7 @@ namespace Riry.RiryTools.Editor
             try
             {
                 string jsonl = fullPath;
-                if (IsMatroska(fullPath)) jsonl = temporary = ExtractAttachment(fullPath);
+                if (IsMatroska(fullPath)) jsonl = temporary = ExtractAttachment(fullPath, "t:0", "recording.ftrec.jsonl", "recorded parameters");
                 return ReadJsonl(jsonl, out skipped);
             }
             finally
@@ -59,7 +59,7 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        private static bool IsMatroska(string path)
+        internal static bool IsMatroska(string path)
         {
             using (FileStream stream = File.OpenRead(path))
             {
@@ -68,17 +68,19 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        // ffmpeg copies the .mkv's first attachment (recording.ftrec.jsonl) into a new temporary folder.
-        private static string ExtractAttachment(string mkv)
+        // ffmpeg copies the .mkv's attachment picked by stream (an ffmpeg stream specifier: t:0 for the first attachment,
+        // recording.ftrec.jsonl) into a new temporary folder as name. what names it in the error when there is none. The
+        // caller deletes the folder.
+        internal static string ExtractAttachment(string mkv, string stream, string name, string what)
         {
             string folder = Path.Combine(Path.GetTempPath(), "RiryTools.FTEmulator." + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
-            string target = Path.Combine(folder, "recording.ftrec.jsonl");
+            string target = Path.Combine(folder, name);
             var start = new ProcessStartInfo("ffmpeg")
             {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
             };
-            start.Arguments = "-hide_banner -loglevel error -nostdin -y -dump_attachment:t:0 " + ProcessArguments.Quote(target) + " -i " + ProcessArguments.Quote(mkv) + " -t 0 -f null -";
+            start.Arguments = "-hide_banner -loglevel error -nostdin -y -dump_attachment:" + stream + " " + ProcessArguments.Quote(target) + " -i " + ProcessArguments.Quote(mkv) + " -t 0 -f null -";
             try
             {
                 using (Process process = Process.Start(start))
@@ -90,7 +92,7 @@ namespace Riry.RiryTools.Editor
                         process.Kill();
                         throw new IOException("ffmpeg took too long reading " + mkv);
                     }
-                    if (!File.Exists(target)) throw new InvalidDataException(mkv + " has no attached recording. " + errors.Trim());
+                    if (!File.Exists(target)) throw new InvalidDataException(mkv + " has no attached " + what + ". " + errors.Trim());
                 }
             }
             catch (System.ComponentModel.Win32Exception)
@@ -172,6 +174,10 @@ namespace Riry.RiryTools.Editor
 //   Packet                   Time (s) and the OSC bytes.
 //   FullPath(path)           Trimmed, unquoted full path; IOException when empty or missing.
 //   Read(fullPath, skipped)  .mkv: ffmpeg copies its attachment to a temporary folder, removed after; then ReadJsonl.
+//   IsMatroska(path)         The EBML magic 1A 45 DF A3.
+//   ExtractAttachment(mkv, stream, name, what)  ffmpeg -dump_attachment:STREAM into a new temporary folder as name; the
+//                            caller deletes the folder. t:0 is the recording; FBT emulation's track is
+//                            m:filename:body.fbtrack.json.
 //   ReadJsonl                Header format "RiryTools.FTRecorder"; "osc" (base64), "param" (i/f/b as /avatar/parameters/NAME),
 //                            "viseme"+"voice"; "unified" frames counted in skipped; at most FTEmulatorRecording.MaxPackets.
 // ============================================================================

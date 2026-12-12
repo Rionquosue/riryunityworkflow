@@ -595,12 +595,61 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## FTEmulator
 
+### `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/FBTEmulation.cs`
+
+| Method | Text |
+|---|---|
+| `FBTEmulation` | Text shown through a variable (1, line 21: the sub-tab name) |
+| `SolverName` | Text shown through a variable (2, line 54: the Solver row without a running solver) |
+| `LoadTrack` | Text shown through a variable (1, line 72: the read error, shown under Read body track) |
+| `Start` | Text shown through a variable (5, lines 91-107: why Start FBT emulation did not start) |
+
+### `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/FBTEmulationBinding.cs`
+
+| Method | Text |
+|---|---|
+| `SetBone` | Text shown through a variable (1, line 138: the Undo name) |
+| `Bind` | Text shown through a variable (4, lines 164-182: three problems, then the Undo name) |
+
+### `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/FBTEmulationFinalIK.cs`
+
+| Method | Text |
+|---|---|
+| `Name` | Text shown through a variable (1, line 32: the Solver row) |
+| `Create` | Text shown through a variable (2, lines 66-88: why VRIK could not be set up) |
+
+### `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/FBTEmulationSolver.cs`
+
+| Method | Text |
+|---|---|
+| `Name` | Text shown through a variable (1, line 33: the Solver row) |
+
+### `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/FBTEmulationTPose.cs`
+
+| Method | Text |
+|---|---|
+| `TryGet` | Text shown through a variable (2, lines 20-33: Bind's problems) |
+
+### `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/FBTEmulationTrack.cs`
+
+| Method | Text |
+|---|---|
+| `Label` | Text shown through a variable (4, lines 36-38: each device's name in the Binding list) |
+| `Parse` | Text shown through a variable (14, lines 110-187: why the body track could not be read) |
+
+### `com.riry.ftemulator/Editor/UI/FTEmulator/FBTEmulationPanel.cs`
+
+| Method | Text |
+|---|---|
+| `BoneNames` | Text shown through a variable (2, lines 26-27: the popup's first two entries) |
+| `Draw` | Labels (8, lines 39-79), Buttons (4, lines 46-95: Read body track, Bind (T pose at the playhead), Stop and Start FBT emulation), Field labels (1, line 72: each device's bone popup), Tooltips (2, lines 72-82), Help boxes (3, lines 53-101: the read problem, Play Mode, the last problem) |
+
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorRecordingReader.cs`
 
 | Method | Text |
 |---|---|
 | `FullPath` | Text shown through a variable (2, lines 28-30) |
-| `ExtractAttachment` | Text shown through a variable (3, lines 91-98) |
+| `ExtractAttachment` | Text shown through a variable (3, lines 93-100) |
 | `ReadJsonl` | Text shown through a variable (8, lines 117-164) |
 
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs`
@@ -622,14 +671,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `FTEmulatorWindow` | Text shown through a variable (1, line 22), Tabs and toolbars (2, lines 24-25) |
-| `Draw` | Help boxes (2, lines 110-121), Buttons (1, line 111), Text shown through a variable (1, line 119), Labels (1, line 120) |
-| `DrawAvatar` | Field labels (2, lines 160-190), Labels (4, lines 168-203), Buttons (1, line 175), Foldouts (1, line 198), Help boxes (1, line 209) |
-| `DrawHardware` | Field labels (2, lines 223-225), Buttons (1, line 234) |
-| `DrawControls` | Buttons (4, lines 243-278), Help boxes (1, line 260), Toggles (2, lines 266-270) |
+| `FTEmulatorWindow` | Text shown through a variable (1, line 22), Tabs and toolbars (3, lines 24-27: the mode tabs, behaviors, and the sub-tabs FTEmulator and FBT emulation) |
+| `Draw` | Tabs and toolbars (1, line 110: the sub-tab strip), Help boxes (2, lines 120-131), Buttons (1, line 121), Text shown through a variable (1, line 129), Labels (1, line 130) |
+| `DrawAvatar` | Field labels (2, lines 170-200), Labels (4, lines 178-213), Buttons (1, line 185), Foldouts (1, line 208), Help boxes (1, line 219) |
+| `DrawHardware` | Field labels (2, lines 233-235), Buttons (1, line 244) |
+| `DrawControls` | Buttons (4, lines 253-288), Help boxes (1, line 270), Toggles (2, lines 276-280) |
 | `DrawOsc` | Labels (6, lines 285-298), Field labels (1, line 287), Toggles (1, line 289), Text shown through a variable (1, line 299), Buttons (2, lines 305-310) |
 | `DrawRecording` | Labels (5, lines 319-381), Field labels (2, lines 322-334), Buttons (5, lines 325-362), Dialogs (1, line 328), Toggles (3, lines 364-378) |
-| `DrawManual` | Labels (2, lines 402-409), Toggles (1, line 403) |
+| `DrawManual` | Labels (2, lines 412-419), Toggles (1, line 413) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs`
 

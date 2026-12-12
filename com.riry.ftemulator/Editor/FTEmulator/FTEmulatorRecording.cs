@@ -53,6 +53,16 @@ namespace Riry.RiryTools.Editor
             get { return playhead; }
         }
 
+        /// <summary>
+        /// The playhead at FTEmulatorClock time now: while playing, moved on by the time since the last Advance, so
+        /// something read between ticks (FBT emulation) moves smoothly. The playhead itself is unchanged.
+        /// </summary>
+        internal static double PlayheadAt(double now)
+        {
+            if (!playing || lastNow < 0) return playhead;
+            return Math.Min(playhead + Math.Max(0, now - lastNow) * speed, Length);
+        }
+
         internal static double Length
         {
             get { return packets != null && packets.Count > 0 ? packets[packets.Count - 1].Time : 0; }
@@ -224,4 +234,5 @@ namespace Riry.RiryTools.Editor
 //   TryPlay(path, rewind, out problem)  Load, Stop when rewind (Autoplay), Play; the read error as problem (Autoplay, Play button).
 //   Speed                    Playback rate (Speeds: 0.25, 0.5, 1, 1.5, 2 in the window).
 //   Advance(now, receiver)   Called each session tick: moves the playhead by elapsed time × Speed and feeds due packets.
+//   PlayheadAt(now)          The playhead moved on by the time since the last Advance while playing (FBT emulation).
 //   Status / Length / Loaded / Playing / Skipped  For the window.

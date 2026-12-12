@@ -23,6 +23,8 @@ namespace Riry.RiryTools.Editor
         // In FTEmulatorMode's order.
         private static readonly string[] ModeNames = { "Playback", "OSC", "Manual" };
         private static readonly string[] BehaviorNames = { "Strict hardware", "Documented module behavior" };
+        // The sub-tabs: face tracking (everything below) and FBT emulation (FBTEmulationPanel).
+        private static readonly string[] SubTabNames = { Title, FBTEmulation.Title };
 
         // The Main Menu's copy (CreateHosted): never shown on its own.
         [SerializeField] private bool hosted;
@@ -33,6 +35,7 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private string driverText;
         [NonSerialized] private bool gestureManagerRunning;
         [SerializeField] private bool showEvidence;
+        [SerializeField] private int subTab;
         [SerializeField] private Vector2 scroll;
         [NonSerialized] private string startProblem;
         [NonSerialized] private FTEmulatorSessionSnapshot snapshot;
@@ -104,6 +107,13 @@ namespace Riry.RiryTools.Editor
 
         private void Draw()
         {
+            subTab = RiryToolsMainMenu.TabStrip(surface != null ? surface : this, subTab, SubTabNames, hosted ? GUI.skin.verticalScrollbar.fixedWidth + 4f : 0f,
+                RiryToolsMainMenu.SubTabs);
+            if (subTab == 1)
+            {
+                FBTEmulationPanel.Draw();
+                return;
+            }
             FTEmulatorCatalog catalog = FTEmulator.Catalog;
             if (!catalog.Usable)
             {
@@ -419,7 +429,8 @@ namespace Riry.RiryTools.Editor
 //   CreateHosted()           The Main Menu's copy (hosted): drawn in the Main Menu's FTEmulator tab, never shown.
 //   Open()                   Tools > RiryTools > FTEmulator: the window of its own (never the hosted copy), in a scroll view.
 //   OnInspectorUpdate()      Ten times a second: FTEmulatorSession.Snapshot (or FTEmulator.LastSnapshot), then Repaint.
-//   Draw()                   State; Avatar (a GameObject field, always editable; FTEmulatorAvatarFinder.Choose keeps its
+//   Draw()                   The sub-tabs FTEmulator and FBT emulation (FBTEmulationPanel.Draw, nothing else drawn);
+//                            then State; Avatar (a GameObject field, always editable; FTEmulatorAvatarFinder.Choose keeps its
 //                            name and path to find it again after VRCFury's build); Driver (FTEmulator.DriverText, found
 //                            automatically); Driving and Rescan; Avatar backend with its summary, Evidence and Partial
 //                            preview reasons; Input; Hardware limits; Behavior; View allowed channels; Start
