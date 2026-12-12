@@ -7,25 +7,29 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// FTEmulator's debug window: the tables of what arrives, what is applied and why. Three lists that are easy to
-    /// confuse are kept apart: Parameters (the avatar's exact parameter and blendshape names), Expressions (the tracking
-    /// keys) and Hardware controls (the channels the selected device measures, where values are held or typed). Mappings
-    /// shows each destination's formula and takes the user's own; Diagnostics the counted problems.
+    /// FTEmulator's debug window. Face Tracking Parameters and Gesture parameters list each parameter by name with its
+    /// Remap target and On / Pause / Manual / Off and its value as 0-100, all usable while a recording plays. Hardware
+    /// controls are the channels the selected device measures, where values are held or typed. Mappings shows each
+    /// destination's formula and takes the user's own; Diagnostics the counted problems.
     /// It draws the session's snapshot and sends row commands to the session; searching and filtering change only what
     /// is listed. A popup of its own (its columns need the width), opened from the FTEmulator window.
     /// </summary>
     internal sealed class FTEmulatorDebugWindow : EditorWindow
     {
         internal const string Title = "FTEmulator Debug";
-        internal const int ParametersTab = 0;
-        internal const int ExpressionsTab = 1;
+        internal const int FaceTab = 0;
+        internal const int GestureTab = 1;
         internal const int HardwareTab = 2;
         internal const int MappingsTab = 3;
-        private static readonly string[] Tabs = { "Parameters", "Expressions", "Hardware controls", "Mappings", "Diagnostics" };
+        private static readonly string[] Tabs = { "Face Tracking Parameters", "Gesture parameters", "Hardware controls", "Mappings", "Diagnostics" };
         private static readonly string[] MappedNames = { "All", "Mapped", "Unmapped" };
-        private static readonly string[] ModeNames = { "Live", "Hold", "Manual", "Off" };
+        // In FTEmulatorRowMode's order: Live, Held, Manual, Disabled.
+        private static readonly string[] ModeNames = { "On", "Pause", "Manual", "Off" };
+        // The Remap target dropdown's own choices, before the avatar's parameters.
+        private const string AutomaticChoice = "\u0001automatic";
         private const float RowHeight = 20f;
         private const float TypeWidth = 74f, ValueWidth = 58f, OwnerWidth = 64f, ActionWidth = 420f;
+        private const float ModesWidth = 240f, PercentWidth = 70f;
         // A row counts as changed for this long after its value last moved.
         private const double ChangedSeconds = 2.0;
 
@@ -42,6 +46,8 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private FTEmulatorSessionSnapshot snapshot;
         [NonSerialized] private readonly Dictionary<string, KeyValuePair<float, double>> lastValues = new Dictionary<string, KeyValuePair<float, double>>(StringComparer.Ordinal);
         [NonSerialized] private readonly List<FTEmulatorDebugRow> visible = new List<FTEmulatorDebugRow>();
+        [NonSerialized] private readonly List<string> faceNames = new List<string>();
+        [NonSerialized] private readonly List<FTEmulatorGesturePlayback.Row> gestureRows = new List<FTEmulatorGesturePlayback.Row>();
 
         /// <summary>Opens the window on that tab; a tab below 0 keeps the one it had.</summary>
         internal static void Open(int tab)
@@ -88,8 +94,6 @@ namespace Riry.RiryTools.Editor
             if (snapshot != null)
             {
                 double now = FTEmulatorClock.Now;
-                Track(snapshot.Parameters, "p:", now);
-                Track(snapshot.Expressions, "e:", now);
                 Track(snapshot.Controls, "c:", now);
             }
             Repaint();
@@ -114,6 +118,15 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(4f);
             FTEmulatorSession session = FTEmulator.Session;
             if (snapshot == null) snapshot = session != null ? session.Snapshot() : FTEmulator.LastSnapshot;
+            // The parameter tabs work without a session: Remap target can be set before Play Mode.
+            if (tab == FaceTab || tab == GestureTab)
+            {
+                EditorGUILayout.LabelField(snapshot != null ? snapshot.StateText + " · " + snapshot.Avatar : "No session is running: Start FTEmulator in Play Mode to play values.",
+                    EditorStyles.miniLabel);
+                if (tab == FaceTab) DrawFace(session);
+                else DrawGesture();
+                return;
+            }
             if (snapshot == null)
             {
                 EditorGUILayout.HelpBox("No session has run. Start FTEmulator in Play Mode.", MessageType.Info);
@@ -122,14 +135,195 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.LabelField(snapshot.StateText + " · " + snapshot.Avatar, EditorStyles.miniLabel);
             switch (tab)
             {
-                case ParametersTab: DrawTable(session, snapshot.Parameters, "p:", "Avatar parameter / blendshape"); break;
-                case ExpressionsTab: DrawTable(session, snapshot.Expressions, "e:", "Tracking key"); break;
                 case HardwareTab: DrawHardware(session); break;
                 case MappingsTab: DrawMappings(session); break;
                 default: DrawDiagnostics(); break;
             }
             EditorGUILayout.LabelField("Applied " + snapshot.Applied + " · Blocked " + snapshot.Blocked + " · Unmapped " + snapshot.Unmapped + " · Held " + snapshot.Held,
                 EditorStyles.miniLabel);
+        }
+
+        // ---- Face Tracking Parameters and Gesture parameters ----
+
+        // Face tracking: the loaded recording's face tracking parameters, else the running session's parameters; by name.
+        private void DrawFace(FTEmulatorSession session)
+        {
+            faceNames.Clear();
+            if (FTEmulatorRecording.Loaded)
+            {
+                foreach (string name in FTEmulatorRecording.RecordedParameters.Keys)
+                    if (FTEmulatorRemap.CategoryOf(name) == FTEmulatorRemap.Category.Face) faceNames.Add(name);
+            }
+            else if (snapshot != null)
+            {
+                foreach (FTEmulatorDebugRow row in snapshot.Parameters)
+                    if (!faceNames.Contains(row.Name)) faceNames.Add(row.Name);
+            }
+            faceNames.Sort(StringComparer.OrdinalIgnoreCase);
+            DrawSearch();
+            var shown = new List<string>();
+            foreach (string name in faceNames)
+                if (Matches(name)) shown.Add(name);
+            FTEmulatorRemap remap = FTEmulatorRemap.Current;
+            DrawParameterTable(shown.Count, (index, rect) =>
+            {
+                string name = shown[index];
+                string[] targets = remap != null ? remap.Route(name) : new[] { name };
+                FTEmulatorDebugRow row = targets.Length > 0 ? SessionRow(targets[0]) : null;
+                bool usable = session != null && row != null && row.Key != null && !row.Blocked;
+                string why = session == null ? "Start FTEmulator in Play Mode." : row == null ? "No value for it has arrived."
+                    : row.Key == null ? "It follows " + (string.IsNullOrEmpty(row.LinkedControl) ? "the tracking keys" : row.LinkedControl) + ": change it under Hardware controls."
+                    : row.Blocked ? row.Hardware : "";
+                ParameterRow(rect, name, remap, (int)(row != null ? row.Mode : FTEmulatorRowMode.Live), usable, why,
+                    row != null && row.HasEffective, row != null ? Percent(row.Effective, row.Min, row.Max) : 0f,
+                    mode =>
+                    {
+                        if (session.SetRowMode(row.Key, (FTEmulatorRowMode)mode)) row.Mode = (FTEmulatorRowMode)mode;
+                    },
+                    percent =>
+                    {
+                        float value = FromPercent(percent, row.Min, row.Max, row.Type == "Bool" ? FTEmulatorValueType.Bool : row.Type == "Int" ? FTEmulatorValueType.Int : FTEmulatorValueType.Float);
+                        if (!session.SetRowManual(row.Key, value)) return;
+                        row.Mode = FTEmulatorRowMode.Manual;
+                        row.Effective = value;
+                        row.HasEffective = true;
+                    });
+            });
+        }
+
+        // Gesture/Expression: the loaded recording's other parameters, else VRChat's default parameters; by name.
+        private void DrawGesture()
+        {
+            if (!FTEmulatorGesturePlayback.Enabled)
+                EditorGUILayout.LabelField("Gesture playback is off: turn on Play gesture track in FTEmulator's Playback tab to write these.", EditorStyles.wordWrappedMiniLabel);
+            DrawSearch();
+            gestureRows.Clear();
+            foreach (FTEmulatorGesturePlayback.Row row in FTEmulatorGesturePlayback.Rows)
+                if (Matches(row.Name)) gestureRows.Add(row);
+            FTEmulatorRemap remap = FTEmulatorRemap.Current;
+            DrawParameterTable(gestureRows.Count, (index, rect) =>
+            {
+                FTEmulatorGesturePlayback.Row row = gestureRows[index];
+                bool has = row.TryEffective(out float value);
+                if (!has && row.HasRecorded) value = row.Recorded;
+                ParameterRow(rect, row.Name, remap, (int)row.Mode, true, "", has || row.HasRecorded, Percent(value, row.Min, row.Max),
+                    mode => FTEmulatorGesturePlayback.SetMode(row, (FTEmulatorRowMode)mode),
+                    percent => FTEmulatorGesturePlayback.SetManual(row, FromPercent(percent, row.Min, row.Max, row.Type)));
+            });
+        }
+
+        private void DrawSearch()
+        {
+            search = EditorGUILayout.TextField(search, EditorStyles.toolbarSearchField, GUILayout.MinWidth(160f));
+        }
+
+        // Fuzzy search: the name holds the typed letters in order.
+        private bool Matches(string name)
+        {
+            return string.IsNullOrEmpty(search) || FuzzyMatch.Score(name, search) > 0;
+        }
+
+        private FTEmulatorDebugRow SessionRow(string name)
+        {
+            if (snapshot == null) return null;
+            foreach (FTEmulatorDebugRow row in snapshot.Parameters)
+                if (row.Name == name) return row;
+            return null;
+        }
+
+        // The header, then only the rows in view.
+        private void DrawParameterTable(int count, Action<int, Rect> drawRow)
+        {
+            Rect header = GUILayoutUtility.GetRect(0f, RowHeight, GUILayout.ExpandWidth(true));
+            float flexible = Mathf.Max(240f, header.width - ModesWidth - PercentWidth - GUI.skin.verticalScrollbar.fixedWidth - 12f);
+            float x = header.x + 4f;
+            Cell(ref x, header, flexible * 0.45f, "Parameter", EditorStyles.miniBoldLabel);
+            Cell(ref x, header, flexible * 0.55f, "Remap target", EditorStyles.miniBoldLabel);
+            float step = ModesWidth / ModeNames.Length;
+            foreach (string mode in ModeNames) Cell(ref x, header, step, mode, EditorStyles.miniBoldLabel);
+            Cell(ref x, header, PercentWidth, "Value (0-100)", EditorStyles.miniBoldLabel);
+            using (var view = new EditorGUILayout.ScrollViewScope(scroll, GUILayout.ExpandHeight(true)))
+            {
+                scroll = view.scrollPosition;
+                Rect area = GUILayoutUtility.GetRect(0f, Mathf.Max(RowHeight, count * RowHeight), GUILayout.ExpandWidth(true));
+                if (count == 0) EditorGUI.LabelField(new Rect(area.x + 4f, area.y, area.width, RowHeight), "Nothing to list.", EditorStyles.miniLabel);
+                int first = Mathf.Clamp(Mathf.FloorToInt(scroll.y / RowHeight), 0, Mathf.Max(0, count - 1));
+                int last = Mathf.Min(count, first + Mathf.CeilToInt(position.height / RowHeight) + 1);
+                for (int i = first; i < last; i++)
+                {
+                    var rect = new Rect(area.x, area.y + i * RowHeight, area.width, RowHeight);
+                    if ((i & 1) == 1 && Event.current.type == EventType.Repaint) EditorGUI.DrawRect(rect, new Color(0.5f, 0.5f, 0.5f, 0.08f));
+                    drawRow(i, rect);
+                }
+            }
+        }
+
+        // {parameter name} | {remap target} | On | Pause | Manual | Off | {value 0-100}. Typing a value makes the row Manual.
+        private void ParameterRow(Rect rect, string name, FTEmulatorRemap remap, int mode, bool usable, string why, bool hasValue, float percent,
+            Action<int> setMode, Action<float> setPercent)
+        {
+            float flexible = Mathf.Max(240f, rect.width - ModesWidth - PercentWidth - 12f);
+            float x = rect.x + 4f;
+            Cell(ref x, rect, flexible * 0.45f, new GUIContent(name, name), EditorStyles.label);
+            var dropdown = new Rect(x, rect.y + 1f, flexible * 0.55f - 6f, rect.height - 2f);
+            x += flexible * 0.55f;
+            using (new EditorGUI.DisabledScope(remap == null))
+            {
+                GUIContent label = remap == null
+                    ? new GUIContent(name, "Load a recording and choose the avatar to remap it.")
+                    : new GUIContent(TargetText(remap, name), "Where this recorded parameter plays on the avatar.");
+                if (EditorGUI.DropdownButton(dropdown, label, FocusType.Keyboard, EditorStyles.miniPullDown)) OpenTargets(dropdown, remap, name);
+            }
+            using (new EditorGUI.DisabledScope(!usable))
+            {
+                var modes = new Rect(x, rect.y + 1f, ModesWidth - 6f, rect.height - 2f);
+                int picked = GUI.Toolbar(modes, mode, new[] { new GUIContent(ModeNames[0], why), new GUIContent(ModeNames[1], why), new GUIContent(ModeNames[2], why), new GUIContent(ModeNames[3], why) },
+                    EditorStyles.miniButton);
+                if (picked != mode && usable) setMode(picked);
+                x += ModesWidth;
+                var field = new Rect(x, rect.y + 1f, PercentWidth - 6f, rect.height - 2f);
+                EditorGUI.BeginChangeCheck();
+                float typed = EditorGUI.DelayedFloatField(field, hasValue ? Mathf.Round(percent * 10f) / 10f : 0f);
+                if (EditorGUI.EndChangeCheck() && usable) setPercent(Mathf.Clamp(typed, 0f, 100f));
+            }
+        }
+
+        private static string TargetText(FTEmulatorRemap remap, string source)
+        {
+            string[] targets = remap.Route(source);
+            if (targets.Length == 0) return "Not played";
+            string text = string.Join(", ", targets);
+            return remap.Automatic(source) != null ? text + " (automatic)" : text;
+        }
+
+        // The fuzzy-search dropdown: Automatic, Not played, then every parameter the avatar has (Menu Tools' scan).
+        private static void OpenTargets(Rect rect, FTEmulatorRemap remap, string source)
+        {
+            var items = new List<FTEmulatorSearchPopup.Item>
+            {
+                new FTEmulatorSearchPopup.Item { Value = AutomaticChoice, Label = "Automatic", Detail = "Matched by name" },
+                new FTEmulatorSearchPopup.Item { Value = FTEmulatorRemap.NotPlayed, Label = "Not played" },
+            };
+            foreach (FTEmulatorRemapTargets.Target target in remap.Targets)
+                items.Add(new FTEmulatorSearchPopup.Item { Value = target.Name, Label = target.Name, Detail = target.Origin });
+            string[] now = remap.Route(source);
+            string selected = remap.Automatic(source) != null ? AutomaticChoice : now.Length == 0 ? FTEmulatorRemap.NotPlayed : now[0];
+            FTEmulatorSearchPopup.Show(rect, items, selected, value => remap.SetTarget(source, value == AutomaticChoice ? null : value));
+        }
+
+        // A value as 0-100 of its range.
+        private static float Percent(float value, float min, float max)
+        {
+            if (max <= min) return 0f;
+            return Mathf.Clamp01((value - min) / (max - min)) * 100f;
+        }
+
+        private static float FromPercent(float percent, float min, float max, FTEmulatorValueType type)
+        {
+            float value = min + percent / 100f * (max - min);
+            if (type == FTEmulatorValueType.Bool) return percent >= 50f ? 1f : 0f;
+            if (type == FTEmulatorValueType.Int) return Mathf.Round(value);
+            return value;
         }
 
         private void DrawFilter()
@@ -229,7 +423,7 @@ namespace Riry.RiryTools.Editor
             else if (row.Blocked) EditorGUI.LabelField(action, "Disabled", EditorStyles.miniLabel);
         }
 
-        // Live / Hold / Manual / Off, and the value while Manual. Typing a value makes the row Manual. slider: every Float row
+        // On / Pause / Manual / Off, and the value while Manual. Typing a value makes the row Manual. slider: every Float row
         // gets a slider with its number field (Hardware controls); otherwise only ranges up to 2 do.
         private static void DrawAction(FTEmulatorSession session, FTEmulatorDebugRow row, Rect rect, bool slider)
         {
@@ -372,13 +566,23 @@ namespace Riry.RiryTools.Editor
 //   DiagnosticsText()        The running session's diagnostics (FTEmulatorDiagnostics.ExportText with state, avatar, backend,
 //                            hardware, counts, evidence, partial preview reasons, ignored settings and assumptions), or the
 //                            last session's.
-//   Tabs                     Parameters (ParametersTab), Expressions (ExpressionsTab), Hardware controls (HardwareTab),
-//                            Mappings (MappingsTab), Diagnostics, drawn with RiryToolsMainMenu.TabStrip.
-//   OnInspectorUpdate()      Ten times a second: a new snapshot; Track notes when each row's value last changed.
+//   Tabs                     Face Tracking Parameters (FaceTab), Gesture parameters (GestureTab), Hardware controls
+//                            (HardwareTab), Mappings (MappingsTab), Diagnostics, drawn with RiryToolsMainMenu.TabStrip. The
+//                            first two work without a session (Remap target before Play Mode).
+//   OnInspectorUpdate()      Ten times a second: a new snapshot; Track notes when each hardware control's value last changed.
+//   DrawFace                 The loaded recording's face tracking parameters (FTEmulatorRemap.CategoryOf), else the running
+//                            session's parameters, by name. Each row acts on the session's row for its first Remap target;
+//                            usable only when that row has a store key and is not blocked (the tooltip says why not).
+//   DrawGesture              FTEmulatorGesturePlayback.Rows (the recording's other parameters, else VRChat's defaults).
+//   DrawSearch / Matches     The search field: FuzzyMatch.Score over the names.
+//   DrawParameterTable / ParameterRow  {parameter name} | {Remap target} | On | Pause | Manual | Off | {value 0-100}: the
+//                            Remap target dropdown (OpenTargets: FTEmulatorSearchPopup with Automatic, Not played, then the
+//                            avatar's parameters and where each comes from; FTEmulatorRemap.SetTarget), the modes, and the
+//                            value as 0-100 of its range (Percent / FromPercent; typing makes the row Manual).
 //   DrawTable                The filter (search, All / Mapped / Unmapped, Show blocked, Changed only: changed within
 //                            ChangedSeconds, 2 s), the header, and only the rows in view (RowHeight 20). Columns: name, Type,
 //                            Live, Effective, Owner, Hardware, Source, Action.
-//   DrawAction               A row with a key: Live / Hold / Manual / Off (FTEmulatorSession.SetRowMode) and its value
+//   DrawAction               A hardware control: On / Pause / Manual / Off (FTEmulatorSession.SetRowMode) and its value
 //                            (SetRowManual: typing makes the row Manual). A row that follows one hardware control has an
 //                            "Edit <control>" button that shows it under Hardware controls. Status rows are read-only.
 //   DrawHardware             The profile's label, behavior, tracking availability and notes above its controls.

@@ -869,6 +869,9 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Token` (enum, `FTEmulatorExpression.cs`)
     - `Parser` (class, `FTEmulatorExpression.cs`): Recursive descent, emitting instructions in evaluation order.
 
+- `FTEmulatorGesturePlayback` (class, `FTEmulatorGesturePlayback.cs`): Gesture playback: the recording's Gesture/Expression parameters (everything that is not face tracking) played onto the avatar under their Remap target names, each On (the recorded value), Pause (the value it had when pau
+    - `Row` (class, `FTEmulatorGesturePlayback.cs`)
+
 - `FTEmulatorHardwareFilter` (class, `FTEmulatorHardwareFilter.cs`): Holds input to what the selected hardware profile can track.
 
 - `FTEmulatorJson` (class, `FTEmulatorJson.cs`): FTEmulator's JSON reader and writer: profile data files, OSCQuery replies, and the HOST_INFO a tracking app answers with.
@@ -904,6 +907,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `FTEmulatorParameterStore` (class, `FTEmulatorParameterStore.cs`): The Live / Held / Manual / Disabled policy of every row the debug window can change: the hardware profile's controls, the tracking keys the profile does not have (Disabled until the user turns one on), and avatar paramet
     - `Entry` (class, `FTEmulatorParameterStore.cs`)
 
+- `FTEmulatorPlaybackRouter` (class, `FTEmulatorPlaybackRouter.cs`): Splits each recorded packet in Unity: face tracking parameters go to the OSC receiver under their Remap target names, the Gesture/Expression parameters to FTEmulatorGesturePlayback.
+
 - `FTEmulatorProfileLoader` (class, `FTEmulatorProfileLoader.cs`): Loads one kind of FTEmulator profile from its files: each read, checked for a duplicate id and added, with a file's problem collected instead of stopping the rest.
 
 - `FTEmulatorRecording` (class, `FTEmulatorRecording.cs`): FTEmulator's recording player.
@@ -911,12 +916,25 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `FTEmulatorRecordingReader` (class, `FTEmulatorRecordingReader.cs`): Reads an FTEmulator recording into timed OSC packets: the path checked, an .mkv's attached recording copied out by ffmpeg into a temporary folder (deleted afterwards), and every entry parsed as untrusted data.
     - `Packet` (struct, `FTEmulatorRecordingReader.cs`): One OSC packet and the time (seconds) it is due.
 
+- `FTEmulatorRemap` (class, `FTEmulatorRemap.cs`): Remap target: which avatar parameter each recorded parameter plays into, for the avatar and recording in use.
+    - `Category` (enum, `FTEmulatorRemap.cs`)
+    - `Row` (class, `FTEmulatorRemap.cs`)
+    - `Stored` (class, `FTEmulatorRemap.cs`)
+
+- `FTEmulatorRemapTargets` (class, `FTEmulatorRemapTargets.cs`): The avatar parameters Remap target can play into, found the way Menu Tools finds them (MenuToolScanner): the Expression Parameters, the parameters VRCFury and Modular Avatar declare, every controller's parameters under t
+    - `Target` (class, `FTEmulatorRemapTargets.cs`)
+
 - `FTEmulatorSessionOptions` (class, `FTEmulatorSession.cs`): What a session runs with: the user's choices, copied when it starts and changed through the session's commands.
 - `FTEmulatorDebugRow` (class, `FTEmulatorSession.cs`): One line of the debug window's tables.
 - `FTEmulatorSessionSnapshot` (class, `FTEmulatorSession.cs`): What the windows show: a copy taken on the main thread, never the session's own state.
 - `FTEmulatorSession` (class, `FTEmulatorSession.cs`): One run of FTEmulator on one avatar, from Start to Stop: it takes the newest input, holds it to the hardware profile, applies the debug window's overrides, works out the avatar's values (native or legacy) and writes them
 
 - `FTEmulatorSettings` (class, `FTEmulatorSettings.cs`): FTEmulator's preferences, kept per user and per project (EditorUserSettings, in UserSettings/).
+
+- `FTEmulatorSnapshots` (class, `FTEmulatorSnapshots.cs`): Snapshots: the face tracking values FTEmulator drives at one moment, kept as a named quick-pose for any project in Documents/RiryTools/FTEmulator/Snapshots (one .json file each).
+    - `Value` (class, `FTEmulatorSnapshots.cs`)
+    - `Stored` (class, `FTEmulatorSnapshots.cs`)
+    - `Snapshot` (class, `FTEmulatorSnapshots.cs`)
 
 - `FTEmulatorResolution` (class, `FTEmulatorTemplateResolver.cs`): Which backend drives an avatar, with the evidence for it.
 - `FTEmulatorTemplateResolver` (class, `FTEmulatorTemplateResolver.cs`): Decides the avatar backend from a snapshot: native settings on the descriptor come first, then the signs a template leaves (its components, its own parameter prefixes, its package), then the legacy parameter family.
@@ -936,6 +954,25 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `IFTEmulatorMeshOutput` (interface, `FTEmulatorTypes.cs`): Where native face tracking's blendshape weights are written, after animation.
 - `FTEmulatorClock` (class, `FTEmulatorTypes.cs`): One clock for sources and the session: seconds since the first use, not affected by Unity's time scale or pause.
 
+### `FTEmulator/FBTEmulation/`
+
+- `FBTEmulation` (class, `FBTEmulation.cs`): FBT emulation: the full-body track of FTEmulator's recording played onto the avatar alongside it.
+    - `StepMarker` (struct, `FBTEmulation.cs`)
+
+- `FBTEmulationBinding` (class, `FBTEmulationBinding.cs`): FBT emulation's binding for one avatar: which bone each recorded device drives, and the offsets found at the T pose.
+    - `Entry` (class, `FBTEmulationBinding.cs`)
+    - `Stored` (class, `FBTEmulationBinding.cs`)
+
+- `FBTEmulationFinalIK` (class, `FBTEmulationFinalIK.cs`): Final IK's VRIK as FBT emulation's solver, reached by reflection (Final IK is a paid Asset Store package that may not be in the project).
+
+- `IFBTEmulationSolver` (interface, `FBTEmulationSolver.cs`): What poses the avatar's bones toward the bound targets each frame (world space): Final IK's VRIK, or RiryTools' own solver.
+- `FBTEmulationSolver` (class, `FBTEmulationSolver.cs`): RiryTools' own solver, used when Final IK is not installed (the Final IK Stub has no solver).
+
+- `FBTEmulationTPose` (class, `FBTEmulationTPose.cs`): The avatar's own T pose: the rest pose its Humanoid rig was configured in (the skeleton saved in its Avatar asset), worked out for every human bone in avatar-root space without moving anything in the scene.
+
+- `FBTEmulationTrack` (class, `FBTEmulationTrack.cs`): A full-body track recorded by the companion's Recorder: the headset, controllers and trackers SteamVR reported, attached to its .mkv as body.fbtrack.json (read out through the ffmpeg on PATH), or that file on its own.
+    - `Device` (class, `FBTEmulationTrack.cs`)
+
 ### `FTEmulator/GestureManager/`
 
 - `FTEmulatorGestureManager` (class, `FTEmulatorGestureManager.cs`): FTEmulator's output to Gesture Manager: avatar parameters are read and written through the active module's own parameter registry (ModuleVrc3.Params and Vrc3Param.Set, both public), so a value reaches every playable laye
@@ -946,7 +983,14 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 ### `UI/FTEmulator/`
 
-- `FTEmulatorDebugWindow` (class, `FTEmulatorDebugWindow.cs`): FTEmulator's debug window: the tables of what arrives, what is applied and why.
+- `FBTEmulationPanel` (class, `FBTEmulationPanel.cs`): The FBT emulation foldout of FTEmulator's Playback tab (logic in com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/): reads the body track of FTEmulator's Recording, shows the solver, sets each device's bone, binds at t
+
+- `FBTEmulationSceneView` (class, `FBTEmulationSceneView.cs`): Draws each device of FBT emulation's body track in the Scene view as a small octahedron at its pose: each of the six poles has its own colour (X red, Y green, Z blue), the - pole a darker shade of the + pole, and each fa
+
+- `FTEmulatorDebugWindow` (class, `FTEmulatorDebugWindow.cs`): FTEmulator's debug window.
+
+- `FTEmulatorSearchPopup` (class, `FTEmulatorSearchPopup.cs`): A dropdown with fuzzy search: a search field over a list, best matches first (FuzzyMatch).
+    - `Item` (class, `FTEmulatorSearchPopup.cs`)
 
 - `FTEmulatorWindow` (class, `FTEmulatorWindow.cs`): The FTEmulator window (logic in com.riry.ftemulator/Editor/FTEmulator/): the avatar, backend and hardware choices, the mode tabs (Playback, OSC, Manual: each picks the input), the Start, Active listening, Freeze output a
 

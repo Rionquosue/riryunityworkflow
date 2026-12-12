@@ -23,6 +23,8 @@ namespace Riry.RiryTools.Editor
         // In FTEmulatorMode's order.
         private static readonly string[] ModeNames = { "Playback", "OSC", "Manual" };
         private static readonly string[] BehaviorNames = { "Strict hardware", "Documented module behavior" };
+        // The sub-tabs: FTEmulator (everything below DrawSnapshots) and Snapshots.
+        private static readonly string[] SubTabNames = { Title, FTEmulatorSnapshots.Title };
 
         // The Main Menu's copy (CreateHosted): never shown on its own.
         [SerializeField] private bool hosted;
@@ -33,6 +35,14 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private string driverText;
         [NonSerialized] private bool gestureManagerRunning;
         [SerializeField] private bool showEvidence;
+        [SerializeField] private int subTab;
+        [SerializeField] private bool showFbt;
+        [SerializeField] private bool showGesture;
+        [NonSerialized] private List<FTEmulatorSnapshots.Snapshot> snapshots;
+        [NonSerialized] private string snapshotProblem;
+        // The snapshot being renamed (its path) and the name typed so far.
+        [NonSerialized] private string renaming;
+        [NonSerialized] private string renameText = "";
         [SerializeField] private Vector2 scroll;
         [NonSerialized] private string startProblem;
         [NonSerialized] private FTEmulatorSessionSnapshot snapshot;
@@ -104,6 +114,8 @@ namespace Riry.RiryTools.Editor
 
         private void Draw()
         {
+            subTab = RiryToolsMainMenu.TabStrip(surface != null ? surface : this, subTab, SubTabNames, hosted ? GUI.skin.verticalScrollbar.fixedWidth + 4f : 0f,
+                RiryToolsMainMenu.SubTabs);
             FTEmulatorCatalog catalog = FTEmulator.Catalog;
             if (!catalog.Usable)
             {
@@ -114,6 +126,11 @@ namespace Riry.RiryTools.Editor
             FTEmulatorSession session = FTEmulator.Session;
             if (snapshot == null) snapshot = session != null ? session.Snapshot() : FTEmulator.LastSnapshot;
             bool playing = EditorApplication.isPlaying;
+            if (subTab == 1)
+            {
+                DrawSnapshots(session);
+                return;
+            }
 
             EditorGUILayout.Space(4f);
             string state = session != null && snapshot != null ? snapshot.StateText : snapshot != null && playing ? snapshot.StateText : "Stopped";
@@ -345,6 +362,39 @@ namespace Riry.RiryTools.Editor
             }
             if (!string.IsNullOrEmpty(checkReport)) EditorGUILayout.HelpBox(checkReport, checkPassed ? MessageType.Info : MessageType.Error);
             if (FTEmulatorRecording.Loaded) EditorGUILayout.LabelField(FTEmulatorRecording.Playing ? "Playing" : "Loaded", FTEmulatorRecording.Status);
+            DrawPlaybackControls(session);
+            if (session == null) EditorGUILayout.LabelField("Start FTEmulator in Play Mode to play.", EditorStyles.wordWrappedMiniLabel);
+
+            EditorGUILayout.Space(6f);
+            showGesture = EditorGUILayout.Foldout(showGesture, FTEmulatorGesturePlayback.Title, true, EditorStyles.foldoutHeader);
+            if (showGesture)
+            {
+                using (new EditorGUI.IndentLevelScope()) DrawGesturePlayback();
+            }
+            showFbt = EditorGUILayout.Foldout(showFbt, FBTEmulation.Title, true, EditorStyles.foldoutHeader);
+            if (showFbt)
+            {
+                using (new EditorGUI.IndentLevelScope()) FBTEmulationPanel.Draw();
+            }
+        }
+
+        // The recording's Gesture/Expression parameters, split from face tracking in Unity and written onto the avatar.
+        private static void DrawGesturePlayback()
+        {
+            bool enabled = EditorGUILayout.ToggleLeft(new GUIContent("Play gesture track",
+                "On: the recording's parameters that are not face tracking (gestures, toggles, the avatar's own, VRChat's) are written to the avatar under their Remap target names."),
+                FTEmulatorGesturePlayback.Enabled);
+            if (enabled != FTEmulatorGesturePlayback.Enabled) FTEmulatorGesturePlayback.Enabled = enabled;
+            EditorGUILayout.LabelField(FTEmulatorRecording.Loaded
+                ? FTEmulatorGesturePlayback.Rows.Count + " gesture parameter(s) in the recording."
+                : "No recording loaded: VRChat's default parameters, for Manual values.", EditorStyles.wordWrappedMiniLabel);
+            if (GUILayout.Button(new GUIContent("Gesture parameters", "Each parameter's Remap target, On / Pause / Manual / Off and value, in the debug window."), GUILayout.Height(22f)))
+                EditorApplication.delayCall += () => FTEmulatorDebugWindow.Open(FTEmulatorDebugWindow.GestureTab);
+        }
+
+        // Play/Pause, Stop, Loop, Autoplay and Speed: the Playback tab's and the Snapshots tab's.
+        private void DrawPlaybackControls(FTEmulatorSession session)
+        {
             // Play/Pause and Stop only in Play Mode with Gesture Manager running an avatar; Loop, Autoplay and Speed always.
             bool ready = EditorApplication.isPlaying && gestureManagerRunning;
             using (new EditorGUILayout.HorizontalScope())
@@ -378,7 +428,84 @@ namespace Riry.RiryTools.Editor
                     if (GUILayout.Toggle(on, rate.ToString("0.##", CultureInfo.InvariantCulture) + "×", "Button") && !on) FTEmulatorRecording.Speed = rate;
                 }
             }
-            if (session == null) EditorGUILayout.LabelField("Start FTEmulator in Play Mode to play.", EditorStyles.wordWrappedMiniLabel);
+        }
+
+        // The Snapshots tab: the scrub slider and playback options, New Snapshot and Clear, then each snapshot.
+        private void DrawSnapshots(FTEmulatorSession session)
+        {
+            EditorGUILayout.Space(4f);
+            using (new EditorGUI.DisabledScope(!FTEmulatorRecording.Loaded))
+            {
+                float length = (float)FTEmulatorRecording.Length;
+                EditorGUI.BeginChangeCheck();
+                float at = EditorGUILayout.Slider(new GUIContent("Scrub", "Moves the recording's playhead; the values due by then are played."),
+                    (float)FTEmulatorRecording.Playhead, 0f, Mathf.Max(length, 0.01f));
+                if (EditorGUI.EndChangeCheck()) FTEmulatorRecording.Seek(at);
+            }
+            EditorGUILayout.LabelField(FTEmulatorRecording.Loaded ? FTEmulatorRecording.Status : "No recording loaded: choose one in the FTEmulator tab's Playback.",
+                EditorStyles.wordWrappedMiniLabel);
+            DrawPlaybackControls(session);
+
+            EditorGUILayout.Space(6f);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                using (new EditorGUI.DisabledScope(session == null))
+                {
+                    if (GUILayout.Button(new GUIContent("New Snapshot", "Keeps the face tracking values FTEmulator drives now, for any project."), GUILayout.Height(24f)))
+                    {
+                        if (FTEmulatorSnapshots.Capture(FTEmulatorSnapshots.NextName(), out snapshotProblem)) snapshots = null;
+                    }
+                }
+                if (GUILayout.Button(new GUIContent("Clear", "Stops the snapshot and playback; the avatar goes back to its default values."), GUILayout.Height(24f)))
+                {
+                    FTEmulatorSnapshots.Clear();
+                    snapshotProblem = null;
+                }
+            }
+            if (session == null) EditorGUILayout.LabelField("Start FTEmulator in Play Mode to take or apply a snapshot.", EditorStyles.wordWrappedMiniLabel);
+            if (!string.IsNullOrEmpty(snapshotProblem)) EditorGUILayout.HelpBox(snapshotProblem, MessageType.Warning);
+
+            EditorGUILayout.Space(6f);
+            if (snapshots == null) snapshots = FTEmulatorSnapshots.List();
+            if (snapshots.Count == 0) EditorGUILayout.LabelField("No snapshots yet.", EditorStyles.miniLabel);
+            foreach (FTEmulatorSnapshots.Snapshot item in snapshots)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (renaming == item.Path)
+                    {
+                        renameText = EditorGUILayout.TextField(renameText);
+                        bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
+                        if (GUILayout.Button("OK", GUILayout.Width(60f)) || enter)
+                        {
+                            if (FTEmulatorSnapshots.Rename(item, renameText, out snapshotProblem)) renaming = null;
+                            snapshots = null;
+                            GUIUtility.ExitGUI();
+                        }
+                        if (GUILayout.Button("Cancel", GUILayout.Width(60f))) renaming = null;
+                        continue;
+                    }
+                    EditorGUILayout.LabelField(new GUIContent(item.Name, item.Path));
+                    using (new EditorGUI.DisabledScope(session == null))
+                    {
+                        if (GUILayout.Button("Apply", GUILayout.Width(60f))) FTEmulatorSnapshots.Apply(item, out snapshotProblem);
+                    }
+                    if (GUILayout.Button("Rename", GUILayout.Width(60f)))
+                    {
+                        renaming = item.Path;
+                        renameText = item.Name;
+                    }
+                    if (GUILayout.Button("Delete", GUILayout.Width(60f)))
+                    {
+                        if (EditorUtility.DisplayDialog("Delete snapshot", "Delete '" + item.Name + "'? This can't be undone.", "Delete", "Cancel"))
+                        {
+                            FTEmulatorSnapshots.Delete(item, out snapshotProblem);
+                            snapshots = null;
+                        }
+                        GUIUtility.ExitGUI();
+                    }
+                }
+            }
         }
 
         private void SetRecordingPath(string path)
@@ -419,15 +546,21 @@ namespace Riry.RiryTools.Editor
 //   CreateHosted()           The Main Menu's copy (hosted): drawn in the Main Menu's FTEmulator tab, never shown.
 //   Open()                   Tools > RiryTools > FTEmulator: the window of its own (never the hosted copy), in a scroll view.
 //   OnInspectorUpdate()      Ten times a second: FTEmulatorSession.Snapshot (or FTEmulator.LastSnapshot), then Repaint.
-//   Draw()                   State; Avatar (a GameObject field, always editable; FTEmulatorAvatarFinder.Choose keeps its
+//   Draw()                   The sub-tabs FTEmulator and Snapshots (DrawSnapshots, nothing else drawn); then State; Avatar (a GameObject field, always editable; FTEmulatorAvatarFinder.Choose keeps its
 //                            name and path to find it again after VRCFury's build); Driver (FTEmulator.DriverText, found
 //                            automatically); Driving and Rescan; Avatar backend with its summary, Evidence and Partial
 //                            preview reasons; Input; Hardware limits; Behavior; View allowed channels; Start
 //                            (FTEmulator.StartChosen) and Stop; the Autoplay problem; Active listening; Freeze output; Open
 //                            debug window; Reset overrides; then the OSC connection and Recording playback, or the Manual
 //                            input's toggle.
-//   DrawRecording            Recording (path + Browse…, any folder; .mkv or .ftrec.jsonl), Check validity
-//                            (FTEmulatorRecording.Check, result shown), Autoplay toggle; without Autoplay: Play/Pause,
-//                            Stop (rewind) and Speed 0.25–2×. No recording is made in Unity.
+//   DrawRecording            Recording (path + Browse…, any folder; .mkv or .ftrec.jsonl), Animation, Check validity
+//                            (FTEmulatorRecording.Check, result shown), DrawPlaybackControls; then the foldouts Gesture
+//                            playback (DrawGesturePlayback: Play gesture track, FTEmulatorGesturePlayback.Enabled; the count;
+//                            Gesture parameters opens the debug window's GestureTab) and FBT emulation (FBTEmulationPanel.Draw). No recording is made in Unity.
+//   DrawPlaybackControls     Play/Pause, Stop (rewind), Loop, Autoplay and Speed 0.25–2×: the Playback tab's and Snapshots'.
+//   DrawSnapshots            Scrub (FTEmulatorRecording.Seek) and DrawPlaybackControls; New Snapshot
+//                            (FTEmulatorSnapshots.Capture under NextName) and Clear (FTEmulatorSnapshots.Clear); then each
+//                            snapshot with Apply, Rename (the name edited in place, OK or Return) and Delete (asks first).
 //   Every choice is stored in FTEmulatorSettings and sent to the running session; the window keeps only the
-//   avatar field, the Check validity result, the Evidence foldout and its scroll position.
+//   avatar field, the Check validity result, the Evidence, FBT emulation and Gesture playback foldouts, the snapshot list
+//   and the rename in progress, and its scroll position.

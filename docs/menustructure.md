@@ -117,7 +117,7 @@ Structured in such a way that it can be presented as a table. Laid out as cells.
 
 #### Main tab
 
-Where [] contains the currently active tab. The primary tabs are General Tools, Menu Tools, Animator Tools, Debug Tools and FTEmulator, always on one row. General Tools has the sub-tabs Blendshape Sync, Import Presets, Constraint Tools, PhysBone and Contact Overview, AutoSync and PopUp Tools; Import Presets and Constraint Tools have sub-tabs of their own. PopUp Tools lists the tools that need their own window, as buttons. FTEmulator's debug tables need the width, so they open as a popup (Open debug window).
+Where [] contains the currently active tab. The primary tabs are General Tools, Menu Tools, Animator Tools, Debug Tools and FTEmulator, always on one row. General Tools has the sub-tabs Blendshape Sync, Import Presets, Constraint Tools, PhysBone and Contact Overview, AutoSync and PopUp Tools; Import Presets and Constraint Tools have sub-tabs of their own. FTEmulator has the sub-tabs FTEmulator and Snapshots; its Playback tab has the foldouts Gesture playback and FBT emulation. PopUp Tools lists the tools that need their own window, as buttons. FTEmulator's debug tables need the width, so they open as a popup (Open debug window).
 
 | [General Tools] | Menu Tools | Animator Tools | Debug Tools | FTEmulator |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -323,3 +323,15 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 | Open debug window (opens popup) | Reset overrides |  |  |  |  |
 | OSC connection or Manual input |  |  |  |  |  |
 | Record / Stop recording | Play recording / Stop playback |  |  |  |  |
+| ▸ Gesture playback (Playback): ☐ Play gesture track | Gesture parameters (opens popup) |  |  |  |  |
+| ▸ FBT emulation (Playback) |  |  |  |  |  |
+
+FTEmulator > Snapshots:
+
+| Scrub |  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| Play / Pause | Stop | Loop | ☐ Autoplay | Speed |  |
+| New Snapshot | Clear |  |  |  |  |
+| *snapshot name* | Apply | Rename | Delete |  |  |
+
+FTEmulator debug window (popup): Face Tracking Parameters | Gesture parameters | Hardware controls | Mappings | Diagnostics. The first two list each parameter as *parameter name* | Remap target | On | Pause | Manual | Off | *value 0-100*.
