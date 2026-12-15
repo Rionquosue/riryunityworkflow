@@ -594,8 +594,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `TiltDetectorWindow` | Text shown through a variable (2, lines 15-16: Flat plane and Space choices) |
-| `OnGUI` | Help boxes (1, line 57), Labels (3, lines 61-89), Field labels (5, lines 67-76, with tooltips), Buttons (1, line 97) |
-| `Build` | Text shown through a variable (2, lines 110-116) |
+| `OnGUI` | Help boxes (1, line 78), Labels (3, lines 82-115: the Parameters heading reads Parameters of a further build after a build), Field labels (5, lines 88-96, with tooltips), Buttons (1, line 121) |
+| `Build` | Text shown through a variable (2, lines 137-145: Created, with the built parameters; Build failed), Console lines (2, lines 140-146) |
 
 ### `VRChat/ConstraintTools/TiltDetector/TiltDetectorBuilder.cs`
 

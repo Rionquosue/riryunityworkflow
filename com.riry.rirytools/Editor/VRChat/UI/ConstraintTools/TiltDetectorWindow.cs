@@ -22,6 +22,8 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private TiltDetectorBuilder.Space space = TiltDetectorBuilder.Space.Local;
         [SerializeField] private float offset = TiltDetectorBuilder.DefaultOffset;
         [NonSerialized] private string status;
+        // Set by a successful Build, cleared with status: the Parameters list then shows the next build's names.
+        [NonSerialized] private bool built;
         private Vector2 scroll;
 
         // The Hierarchy entry: the right-clicked object becomes Source, another selected object (Ctrl/Cmd-click it first)
@@ -36,6 +38,25 @@ namespace Riry.RiryTools.Editor
                     if (other != null && other != active) { relativeTo = other; break; }
             if (relativeTo == source) relativeTo = null;
             status = null;
+            built = false;
+            Repaint();
+        }
+
+        private void OnEnable()
+        {
+            Undo.undoRedoPerformed += OnUndoRedo;
+        }
+
+        private void OnDisable()
+        {
+            Undo.undoRedoPerformed -= OnUndoRedo;
+        }
+
+        // Undo or Redo can take back a build, so its result line and the "further build" heading no longer hold.
+        private void OnUndoRedo()
+        {
+            status = null;
+            built = false;
             Repaint();
         }
 
@@ -83,10 +104,12 @@ namespace Riry.RiryTools.Editor
                     space = newSpace;
                     offset = newOffset;
                     status = null;
+                    built = false;
                 }
 
                 EditorGUILayout.Space();
-                EditorGUILayout.LabelField("Parameters", EditorStyles.boldLabel);
+                // After a build the names already in use are taken, so the list is what a further build would use.
+                EditorGUILayout.LabelField(built && status != null ? "Parameters of a further build" : "Parameters", EditorStyles.boldLabel);
                 string parameters = TiltDetectorBuilder.ParameterBase(Settings);
                 foreach ((string Name, Vector2 Direction) receiver in threeAxis ? TiltDetectorBuilder.Three : TiltDetectorBuilder.Dual)
                     EditorGUILayout.LabelField(receiver.Name, parameters + receiver.Name);
@@ -106,8 +129,14 @@ namespace Riry.RiryTools.Editor
         {
             try
             {
+                string parameters = TiltDetectorBuilder.ParameterBase(Settings);
+                var names = new System.Collections.Generic.List<string>();
+                foreach ((string Name, Vector2 Direction) receiver in threeAxis ? TiltDetectorBuilder.Three : TiltDetectorBuilder.Dual)
+                    names.Add(parameters + receiver.Name);
                 TiltDetectorBuilder.Result result = TiltDetectorBuilder.Build(Settings);
-                status = "Created " + result.Receivers.name + " under " + relativeTo.name + " and " + result.Sender.name + " under " + source.name + ".";
+                status = "Created " + result.Receivers.name + " under " + relativeTo.name + " and " + result.Sender.name + " under " + source.name +
+                    ". Its parameters: " + string.Join(", ", names) + ".";
+                built = true;
                 RiryLog.Info(RiryLog.ConstraintTool, status);
                 Selection.activeGameObject = result.Receivers;
             }
