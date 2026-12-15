@@ -352,7 +352,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Toggles (1, line 38), Buttons (1, line 40) |
+| `OnGUI` | Toggles (1, line 39), Buttons (1, line 41) |
 
 ### `UI/AvatarMigrator/AvatarMigratorWindow.cs`
 
@@ -972,7 +972,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Buttons (2, lines 41-44) |
+| `OnGUI` | Buttons (2, lines 42-45) |
 
 ### `UI/IconCap/IconCapWindow.UI.cs`
 
@@ -1006,12 +1006,12 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Save` | Console lines (1, line 501: saved, not undoable) |
 | `RemoveAt` | Console lines (1, line 515: removed, not undoable) |
 | `AddToJob` | Console lines (1, line 562: added to the job, not undoable) |
-| `SaveJob` | Dialogs (1, line 575), Console lines (2, lines 574-581: name taken, saved, not undoable) |
-| `Run` | Dialogs (2, lines 593-603) |
-| `SavePreset` | Dialogs (1, line 614), Console lines (1, line 618: saved, not undoable) |
+| `SaveJob` | Dialogs (1, line 579), Console lines (3, lines 572-585: cancelled, name taken, saved, not undoable) |
+| `Run` | Dialogs (2, lines 597-607) |
+| `SavePreset` | Dialogs (1, line 622), Console lines (3, lines 618-629: cancelled, not replaced, saved, not undoable) |
 | `ApplyPreset` | Console lines (1, line 640) |
 | `NewGenerator` | Console lines (1, line 654: created, not undoable) |
-| `Regenerate` | Dialogs (1, line 667) |
+| `Regenerate` | Dialogs (1, line 678) |
 
 ### `IconCap/IconCapEffects.cs`
 
@@ -1147,7 +1147,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Field labels (5, lines 106-129), Context menu items (1, line 124), Help boxes (1, line 131), Buttons (2, lines 136-139) |
+| `OnGUI` | Field labels (5, lines 107-130), Context menu items (1, line 125), Help boxes (1, line 132), Buttons (2, lines 137-140) |
 
 ### `VRChat/UI/MenuTool/MenuToolWindow.cs`
 
@@ -1288,21 +1288,22 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `CreateGUI` | Tooltips (1, line 61) |
-| `Load` | Dialogs (1, line 115), Console lines (1, line 110: Loaded) |
+| `Load` | Dialogs (1, line 119), Console lines (2, lines 106-114: cancelled, Loaded) |
 
 ### `UI/Debug/MenuMockupEditWindow.cs`
 
 | Method | Text |
 |---|---|
-| `Save` | Dialogs (1, line 687) |
+| `Save` | Dialogs (1, line 698), Console lines (1, line 693: Saved, not undoable) |
+| `New` | Console lines (1, line 718: new mockup, Ctrl+Z brings back the previous one) |
 
 ### `UI/Debug/MenuMockupNameWindow.cs`
 
 | Method | Text |
 |---|---|
 | `Open` | Window titles (1, line 23) |
-| `OnGUI` | Field labels (1, line 34), Buttons (2, lines 41-42) |
-| `Save` | Dialogs (1, line 52) |
+| `OnGUI` | Field labels (1, line 35), Buttons (2, lines 42-47), Console lines (1, line 44: cancelled) |
+| `Save` | Dialogs (1, line 57), Console lines (1, line 60: not replaced) |
 
 ### `UI/Debug/MenuMockupPreview.cs`
 

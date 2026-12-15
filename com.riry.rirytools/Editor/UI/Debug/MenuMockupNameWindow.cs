@@ -24,7 +24,8 @@ namespace Riry.RiryTools.Editor
             Rect over = owner.position;
             // Tall enough for the name problem's HelpBox above the buttons, with a little to spare.
             window.position = new Rect(over.center.x - 150f, over.center.y - 62f, 300f, 124f);
-            window.minSize = window.maxSize = new Vector2(300f, 124f);
+            // No maxSize: a window manager that makes it taller would leave the part below it undrawn.
+            window.minSize = new Vector2(300f, 124f);
             window.ShowModalUtility();
         }
 
@@ -38,7 +39,11 @@ namespace Riry.RiryTools.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Cancel", GUILayout.Width(80f))) Close();
+                if (GUILayout.Button("Cancel", GUILayout.Width(80f)))
+                {
+                    RiryLog.Info(RiryLog.MenuMockup, "Save Mockup cancelled; nothing saved.");
+                    Close();
+                }
                 if (GUILayout.Button("Save", GUILayout.Width(80f))) { Save(); RiryToolGUI.ExitAfterModal(); }
             }
         }
@@ -51,7 +56,10 @@ namespace Riry.RiryTools.Editor
             string path = Path.Combine(MenuMockup.Folder, chosen + "." + MenuMockup.FileExtension);
             if (File.Exists(path) && !EditorUtility.DisplayDialog("Save Mockup", chosen + "." + MenuMockup.FileExtension +
                     " exists. Replace it?", "Replace", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.MenuMockup, "Not saved: " + path + " was not replaced.");
                 return;
+            }
             owner.Save(path);
             Close();
         }

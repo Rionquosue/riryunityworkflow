@@ -101,7 +101,11 @@ namespace Riry.RiryTools.Editor
         {
             Directory.CreateDirectory(MenuMockup.Folder);
             string path = EditorUtility.OpenFilePanel("Load", MenuMockup.Folder, MenuMockup.FileExtension);
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                RiryLog.Info(RiryLog.MenuMockup, "Load cancelled; nothing loaded.");
+                return;
+            }
             try
             {
                 float width, height;

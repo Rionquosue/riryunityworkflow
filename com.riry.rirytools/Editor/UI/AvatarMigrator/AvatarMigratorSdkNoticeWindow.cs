@@ -23,7 +23,8 @@ namespace Riry.RiryTools.Editor
             notice.titleContent = new GUIContent(AvatarMigratorWindow.Title);
             Rect main = EditorGUIUtility.GetMainWindowPosition();
             notice.position = new Rect(main.center.x - 170f, main.center.y - 45f, 340f, 90f);
-            notice.minSize = notice.maxSize = new Vector2(340f, 90f);
+            // No maxSize: a window manager that makes it taller would leave the part below it undrawn.
+            notice.minSize = new Vector2(340f, 90f);
             notice.ShowModalUtility();
         }
 

@@ -567,7 +567,11 @@ namespace Riry.RiryTools.Editor
         private void SaveJob(string folder)
         {
             string name = IconCapNamePrompt.Ask("Save job", "Job name", "");
-            if (name == null) return;
+            if (name == null)
+            {
+                RiryLog.Info(RiryLog.IconCap, "Save job cancelled; nothing saved.");
+                return;
+            }
             IconCapJobFile file = IconCapFiles.ReadJobs(folder);
             if (file.Jobs.Exists(job => string.Equals(job.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
@@ -609,11 +613,18 @@ namespace Riry.RiryTools.Editor
         private void SavePreset()
         {
             string name = IconCapNamePrompt.Ask("Save a preset", "Preset name", presetName);
-            if (name == null) return;
+            if (name == null)
+            {
+                RiryLog.Info(RiryLog.IconCap, "Save a preset cancelled; nothing saved.");
+                return;
+            }
             string existing = IconCapFiles.ExistingPreset(name);
             if (existing != null && !EditorUtility.DisplayDialog("IconCap", "The preset " + existing + " already exists" +
                     (existing != name.Trim() ? " (\"" + name + "\" saves to the same file)" : "") + ". Replace it?", "Replace", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.IconCap, "Not saved: the preset " + existing + " was not replaced.");
                 return;
+            }
             IconCapFiles.SavePreset(name, IconCapAssets.Copy(settings));
             RiryLog.Info(RiryLog.IconCap, "Saved the preset " + name.Trim() + (existing != null ? ", replacing the old one" : "") +
                 ". Ctrl+Z doesn't undo writing the preset file.");
