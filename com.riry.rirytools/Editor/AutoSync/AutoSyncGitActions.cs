@@ -86,11 +86,27 @@ namespace Riry.RiryTools.Editor
             string template = AutoSyncGitTemplates.PathFor(name, extension);
             if (!File.Exists(template)) return;
             string text = File.ReadAllText(template);
-            if (File.Exists(ProjectFile(extension)) && (File.ReadAllText(ProjectFile(extension)) == text || !mayReplace ||
-                    !EditorUtility.DisplayDialog("Configuration", "Replace the project's " + extension + " with " +
-                        name + extension + "?", "Replace", "Keep Current")))
-                return;
+            if (File.Exists(ProjectFile(extension)))
+            {
+                if (File.ReadAllText(ProjectFile(extension)) == text)
+                {
+                    RiryLog.Info(RiryLog.AutoSync, "The project's " + extension + " already matches " + name + extension + ".");
+                    return;
+                }
+                if (!mayReplace)
+                {
+                    RiryLog.Info(RiryLog.AutoSync, "Kept the project's existing " + extension + ".");
+                    return;
+                }
+                if (!EditorUtility.DisplayDialog("Configuration", "Replace the project's " + extension + " with " +
+                        name + extension + "?", "Replace", "Keep Current"))
+                {
+                    RiryLog.Info(RiryLog.AutoSync, "Kept the project's " + extension + "; it was not replaced with " + name + extension + ".");
+                    return;
+                }
+            }
             File.WriteAllText(ProjectFile(extension), text);
+            RiryLog.Info(RiryLog.AutoSync, "Wrote the project's " + extension + " from " + name + extension + ". Ctrl+Z doesn't undo writing the file.");
         }
 
         /// <summary>Runs a menu action; a missing git is shown, a failed step shown and logged as an exception.</summary>

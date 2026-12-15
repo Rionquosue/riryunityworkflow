@@ -271,8 +271,23 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Open` | Text shown through a variable (1, line 18) |
-| `OnGUI` | Labels (3, lines 28-53), Field labels (7, lines 33-81), Buttons (2, lines 63-107), Help boxes (1, line 102) |
-| `SaveButton` | Buttons (1, line 115), Dialogs (1, line 119) |
+| `OnGUI` | Labels (3, lines 28-57), Field labels (7, lines 33-85), Buttons (2, lines 67-111), Help boxes (1, line 106), Console lines (1, line 47: Commit title set) |
+| `SaveButton` | Buttons (1, line 119), Dialogs (1, line 123), Console lines (2, lines 125-129: not replaced, saved, not undoable) |
+
+### `UI/AutoSync/AutoSyncGitConfigureWindow.cs`
+
+| Method | Text |
+|---|---|
+| `SwitchBranch` | Console lines (2, lines 139-145: not switched when the scene save is cancelled, switched) |
+| `SelectRemote` | Console lines (1, line 153) |
+| `Apply` | Console lines (1, line 164: nothing to apply) |
+| `SaveRemote` | Console lines (1, line 182: remote added or its URL changed, not undoable) |
+
+### `UI/AutoSync/AutoSyncGitLargeFilesWindow.cs`
+
+| Method | Text |
+|---|---|
+| `Ok` | Console lines (2, lines 42-44: added to .gitignore, not undoable; nothing marked) |
 
 ### `UI/AutoSync/AutoSyncGitLargeFilesWindow.UI.cs`
 
@@ -291,9 +306,9 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Guard` | Dialogs (4, lines 35-115) |
+| `Guard` | Dialogs (4, lines 35-131) |
 | `EnsureTemplates` | Dialogs (1, line 74) |
-| `CopyTemplate` | Dialogs (1, line 90) |
+| `CopyTemplate` | Dialogs (1, line 101), Console lines (4, lines 93-109: already matches, kept, not replaced, written and not undoable) |
 
 ### `AutoSync/AutoSyncGitLargeFiles.cs`
 

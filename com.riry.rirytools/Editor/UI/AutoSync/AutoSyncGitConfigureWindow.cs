@@ -134,9 +134,15 @@ namespace Riry.RiryTools.Editor
         {
             if (name == Detached) return;
             GitState.RequireGit();
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                RiryLog.Info(RiryLog.AutoSync, "Branch not switched to " + name + ": saving the modified scenes was cancelled.");
+                Repaint();
+                return;
+            }
             AutoSync.CommitNow();
             GitRunner.Run(RiryToolsPaths.ProjectRoot, null, 120000, "switch", name).RequireSuccess("Switching to " + name);
+            RiryLog.Info(RiryLog.AutoSync, "Switched to branch " + name + ".");
             AssetDatabase.Refresh();
             Reload();
         }
@@ -144,6 +150,7 @@ namespace Riry.RiryTools.Editor
         private void SelectRemote(string name)
         {
             AutoSyncGitRemotes.Select(name);
+            RiryLog.Info(RiryLog.AutoSync, "Sync now pushes to " + name + ".");
             Reload();
         }
 
@@ -151,6 +158,10 @@ namespace Riry.RiryTools.Editor
         private void Apply()
         {
             GitState.RequireGit();
+            bool keepIgnore = ignoreOptions.Length == 0 || ignoreOptions[ignoreChoice] == KeepCurrent;
+            bool keepAttributes = attributeOptions.Length == 0 || attributeOptions[attributeChoice] == KeepCurrent;
+            if (keepIgnore && keepAttributes && (remoteUrl.Length == 0 || remoteUrl == currentRemoteUrl))
+                RiryLog.Info(RiryLog.AutoSync, "Nothing to apply: both files are kept and the remote is unchanged.");
             if (ignoreOptions.Length > 0 && ignoreOptions[ignoreChoice] != KeepCurrent)
                 AutoSyncGitActions.CopyTemplate(ignoreOptions[ignoreChoice], AutoSyncGitTemplates.IgnoreExtension, true);
             if (attributeOptions.Length > 0 && attributeOptions[attributeChoice] != KeepCurrent)
@@ -168,6 +179,8 @@ namespace Riry.RiryTools.Editor
             (selectedRemote == null
                 ? GitRunner.Run(project, null, 30000, "remote", "add", AutoSyncGitRemotes.DefaultName, remoteUrl)
                 : GitRunner.Run(project, null, 30000, "remote", "set-url", selectedRemote, remoteUrl)).RequireSuccess("Setting the remote");
+            RiryLog.Info(RiryLog.AutoSync, (selectedRemote == null ? "Added remote " + AutoSyncGitRemotes.DefaultName + " with URL " : "Changed remote " + selectedRemote + "'s URL to ") +
+                remoteUrl + ". Ctrl+Z doesn't undo it.");
             Reload();
         }
     }
