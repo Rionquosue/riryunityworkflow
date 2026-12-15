@@ -24,6 +24,7 @@ namespace Riry.RiryTools.Editor
                     if (!Directory.Exists(cachePath))
                     {
                         log.Write("No cache directory exists; nothing was deleted.");
+                        RiryLog.Info(RiryLog.GuidTools, Title + ": no GUID reference cache exists; nothing deleted.");
                         EditorUtility.DisplayDialog(Title, "No GUID reference cache currently exists.", "OK");
                         return;
                     }
@@ -37,6 +38,7 @@ namespace Riry.RiryTools.Editor
                             "Cancel"))
                     {
                         log.Write("Cache deletion cancelled by the user.");
+                        RiryLog.Info(RiryLog.GuidTools, Title + ": cancelled; nothing deleted.");
                         return;
                     }
 
@@ -47,8 +49,9 @@ namespace Riry.RiryTools.Editor
 
                     GuidToolReferenceCache.Delete();
 
-                    // The dialog reports it; the GUID Tools log keeps the record.
                     log.Write("Cache directory deleted successfully.");
+                    RiryLog.Info(RiryLog.GuidTools, Title + ": deleted " + files + " cache file(s) from " + cachePath +
+                        ". The next GUID regeneration does a full scan. Ctrl+Z can't undo this.");
                     EditorUtility.DisplayDialog(Title, "The GUID reference cache was deleted.", "OK");
                 }
                 catch (Exception exception)

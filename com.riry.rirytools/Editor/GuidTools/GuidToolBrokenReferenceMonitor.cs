@@ -105,9 +105,11 @@ namespace Riry.RiryTools.Editor
                 path + " references assets that no longer exist.\n\nCheck them and choose redirects now?",
                 "Check for Broken References", "Not Now", "Do Not Show Again");
             if (choice == 0) GuidToolBrokenReferenceWindow.OpenForOpenScenes(path + " references assets that no longer exist.");
+            if (choice == 1) RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": not checked now; " + path + " still has broken references.");
             if (choice != 2) return;
             off.Add(path);
             EditorUserSettings.SetConfigValue(OffKey, string.Join("\n", off));
+            RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": the prompt is off for " + path + " (Do Not Show Again).");
         }
 
         private static List<string> TurnedOff()
@@ -125,6 +127,7 @@ namespace Riry.RiryTools.Editor
                 if (EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, message + "\n\nCheck them and choose redirects now?",
                         "Check for Broken References", "Not Now"))
                     GuidToolBrokenReferenceWindow.OpenForOpenScenes(message);
+                else RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": not checked now.");
             };
         }
     }

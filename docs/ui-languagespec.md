@@ -867,9 +867,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OpenForOpenScenes` | Dialogs (1, line 53) |
 | `Rescan` | Dialogs (1, line 96) |
-| `ScrubUnusedOverrides` | Dialogs (2, lines 207-212) |
-| `OfferControllerCleaner` | Dialogs (1, line 236) |
-| `ApplyRedirects` | Dialogs (5, lines 261-312) |
+| `ScrubUnusedOverrides` | Dialogs (2, lines 207-213), Console lines (3, lines 208-223: no unused overrides, cancelled, removed) |
+| `OfferControllerCleaner` | Dialogs (1, line 240), Console lines (2, lines 243-260: not run, removed unused sub-assets) |
+| `ApplyRedirects` | Dialogs (5, lines 268-329), Console lines (5, lines 270-319: not Force Text, cancelled, aborted, cancelled, repaired) |
 
 ### `UI/GuidTools/GuidToolBrokenSaveWindow.cs`
 
@@ -882,7 +882,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `GuidToolClearReferenceCache` | Text shown through a variable (1, line 13) |
-| `Run` | Dialogs (4, lines 27-58) |
+| `Run` | Dialogs (4, lines 28-61), Console lines (3, lines 27-53: no cache, cancelled, deleted and not undoable) |
 
 ### `UI/GuidTools/GuidToolRegeneratePrompts.cs`
 
@@ -927,8 +927,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `PromptOnOpen` | Dialogs (1, line 104) |
-| `Prompt` | Dialogs (1, line 125) |
+| `PromptOnOpen` | Dialogs (1, line 104), Console lines (2, lines 108-112: not checked now, prompt turned off) |
+| `Prompt` | Dialogs (1, line 127), Console lines (1, line 130: not checked now) |
+
+### `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`
+
+| Method | Text |
+|---|---|
+| `OnWillSaveAssets` | Console lines (2, lines 34-39: save aborted, saved anyway) |
 
 ### `GuidTools/GuidToolReferenceRepair.cs`
 

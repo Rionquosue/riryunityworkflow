@@ -53,7 +53,11 @@ namespace Riry.RiryTools.Editor
             GUILayout.Space(4f);
             EditorGUILayout.LabelField("Broken references:", EditorStyles.boldLabel);
             scroll = EditorGUILayout.BeginScrollView(scroll);
-            foreach (string line in broken) EditorGUILayout.SelectableLabel(line, GUILayout.Height(EditorGUIUtility.singleLineHeight));
+            // Long lines wrap, so the GUID at the end stays visible.
+            float width = position.width - 30f;
+            foreach (string line in broken)
+                EditorGUILayout.SelectableLabel(line, EditorStyles.wordWrappedLabel,
+                    GUILayout.Height(EditorStyles.wordWrappedLabel.CalcHeight(new GUIContent(line), width)));
             EditorGUILayout.EndScrollView();
             using (new EditorGUILayout.HorizontalScope())
             {
