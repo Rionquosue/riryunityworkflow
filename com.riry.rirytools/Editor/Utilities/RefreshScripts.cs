@@ -51,6 +51,8 @@ namespace Riry.RiryTools.Editor
                 window.Close();
             }
             if (reopen.Types.Count > 0) SessionState.SetString(Key, JsonUtility.ToJson(reopen));
+            RiryLog.Info(RiryLog.RefreshScripts, "Reloading scripts" + (reopen.Types.Count > 0 ? "; closed " + reopen.Types.Count +
+                " RiryTools window(s) to reopen after the reload." : "."));
             AssetDatabase.Refresh();
             EditorUtility.RequestScriptReload();
         }
@@ -70,17 +72,32 @@ namespace Riry.RiryTools.Editor
         {
             Reopen reopen;
             try { reopen = JsonUtility.FromJson<Reopen>(json); }
-            catch (ArgumentException) { return; }
+            catch (ArgumentException exception)
+            {
+                RiryLog.Warn(RiryLog.RefreshScripts, "Scripts reloaded; the windows closed before it could not be reopened: " + exception.Message);
+                return;
+            }
+            var skipped = new List<string>();
+            int reopened = 0;
             for (int i = 0; i < reopen.Types.Count; i++)
             {
                 Type type = Type.GetType(reopen.Types[i], false);
-                if (type == null || !typeof(EditorWindow).IsAssignableFrom(type) || type.IsAbstract) continue;
+                if (type == null || !typeof(EditorWindow).IsAssignableFrom(type) || type.IsAbstract)
+                {
+                    // A window class renamed or removed by the change that was reloaded.
+                    skipped.Add(i < reopen.Titles.Count ? reopen.Titles[i] : reopen.Types[i]);
+                    continue;
+                }
                 var window = (EditorWindow)ScriptableObject.CreateInstance(type);
                 if (i < reopen.Titles.Count) window.titleContent = new GUIContent(reopen.Titles[i]);
                 if (i < reopen.MinSizes.Count) window.minSize = reopen.MinSizes[i];
                 window.Show();
                 if (i < reopen.Positions.Count) window.position = reopen.Positions[i];
+                reopened++;
             }
+            RiryLog.Info(RiryLog.RefreshScripts, "Scripts reloaded; reopened " + reopened + " window(s).");
+            if (skipped.Count > 0)
+                RiryLog.Warn(RiryLog.RefreshScripts, "Not reopened (the window's class no longer exists): " + string.Join(", ", skipped));
         }
     }
 }
