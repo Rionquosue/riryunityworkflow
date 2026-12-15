@@ -107,6 +107,7 @@ namespace Riry.RiryTools.Editor
                 float width, height;
                 List<MenuMockupBlock> loaded = MenuMockupFile.Load(path, out width, out height);
                 Edit().Load(path, loaded, width, height);
+                RiryLog.Info(RiryLog.MenuMockup, "Loaded " + path + " (" + loaded.Count + " block(s))");
             }
             catch (Exception exception)
             {

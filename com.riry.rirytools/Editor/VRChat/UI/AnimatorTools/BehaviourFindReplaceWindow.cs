@@ -71,7 +71,7 @@ namespace Riry.RiryTools.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 search = EditorGUILayout.TextField("Search", search);
-                if (GUILayout.Button("Search", GUILayout.Width(70f))) Search();
+                if (GUILayout.Button("Search", GUILayout.Width(70f))) Search(true);
             }
             EditorGUI.BeginChangeCheck();
             match = (BehaviourFindReplace.Match)EditorGUILayout.Popup(new GUIContent("Match",
@@ -144,13 +144,15 @@ namespace Riry.RiryTools.Editor
         }
 
 
-        private void Search()
+        // logged: a search the user asked for writes its result; the searches again after Apply do not.
+        private void Search(bool logged = false)
         {
             patternError = match == BehaviourFindReplace.Match.Regex ? BehaviourFindReplace.PatternError(search) : null;
             if (patternError != null)
             {
                 searched = false;
                 hits.Clear();
+                if (logged) RiryLog.Warn(RiryLog.FindReplace, "Search not run: " + patternError);
                 return;
             }
             searched = true;
@@ -159,6 +161,8 @@ namespace Riry.RiryTools.Editor
                 .SelectMany(c => c.parameters.Select(p => p.name)).Distinct().ToList();
             if (driverParameters.Count > 0 && !driverParameters.Contains(map)) map = Ranked(search).FirstOrDefault() ?? "";
             GUI.FocusControl(null);
+            if (logged) RiryLog.Info(RiryLog.FindReplace, "Searched for \"" + (search ?? "") + "\" (" + match + "): " + hits.Count + " string(s) in " +
+                hits.Select(h => h.Controller).Distinct().Count() + " controller(s).");
         }
 
         // Apply: a prefab's controllers offer Apply to main prefab (change them) or Apply to child prefab (change copies used
@@ -202,6 +206,9 @@ namespace Riry.RiryTools.Editor
         {
             var made = new List<Change>();
             var results = new List<BehaviourFindReplaceChildPrefab.Result>();
+            // Each prefab's Apply makes its own group; collapsed below, so one Ctrl+Z puts back every string this click changed.
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
             try
             {
                 foreach (string main in prefabs)
@@ -220,6 +227,10 @@ namespace Riry.RiryTools.Editor
                     (results.Count > 0 ? "; files already made: " + string.Join(", ", results.SelectMany(r => r.Created)) : ""), exception);
                 EditorUtility.DisplayDialog("Find and Replace", "Apply to child prefab failed: " + exception.Message, "OK");
                 return;
+            }
+            finally
+            {
+                Undo.CollapseUndoOperations(group);
             }
             // The files made are not removed by Ctrl+Z, so the log lists them.
             RiryLog.Info(RiryLog.FindReplace, "Changed " + made.Count + " behaviour string(s). Made " +

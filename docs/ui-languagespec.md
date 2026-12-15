@@ -124,8 +124,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | `OpenPopup` | Window titles (1, line 47) |
 | `OnGUI` | Field labels (5, lines 62-98), Buttons (2, lines 74-93), Help boxes (1, line 87), Labels (3, lines 102-111) |
 | `DrawMap` | Field labels (1, line 123) |
-| `Apply` | Dialogs (2, lines 180-191) |
-| `ApplyToChild` | Dialogs (2, lines 221-229) |
+| `Apply` | Dialogs (2, lines 184-195) |
+| `Search` | Console lines (2, lines 155-164: Search not run (invalid pattern), Searched) |
+| `ApplyToChild` | Dialogs (2, lines 228-236) |
 
 ### `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`
 
@@ -142,8 +143,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Show` | Window titles (1, from `AnimationPathRepair.Title`) |
 | `OnGUI` | Field labels (1, line 68, with a tooltip), Buttons (4, lines 70-112: Use selection, Clear (with a tooltip), Scan, Repair n path(s)), Labels (3, lines 85-103: the chosen clips (names in the tooltip), the controllers line, the summary), Help boxes (2, lines 97-105) |
-| `DrawRow` | Labels (2, lines 121-123: path and clip count (clip names in the tooltip), where its paths start), Popups (1, line 129: Move to, "Leave as is", "Other: …", line 124-127), Field labels (2, lines 129-131, with tooltips), Help boxes (1, line 134) |
-| `Repair` | Console lines (1, line 155) |
+| `DrawRow` | Labels (2, lines 121-124: path and clip count (clip names in the tooltip), where its paths start (in full in its tooltip)), Popups (1, line 130: Move to, "Leave as is", "Other: …", line 125-128), Field labels (2, lines 130-132, with tooltips), Help boxes (1, line 135) |
+| `Scan` | Console lines (1, line 153: Scanned, with the counts) |
+| `Repair` | Console lines (2, lines 160-161: Moved, or that nothing was moved) |
 
 ### `AnimatorTools/AnimationPathRepair.cs`
 
@@ -1103,6 +1105,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 40-50), Help boxes (1, lines 55-56), Buttons (1, line 57), Tooltips (1, line 57) |
+| `Scan` | Console lines (1, line 80: Scanned) |
 | `CleanBroken` | Console lines (1, lines 68-69) |
 
 ### `Utilities/MaterialCleaner.cs`
@@ -1266,7 +1269,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `CreateGUI` | Tooltips (1, line 61) |
-| `Load` | Dialogs (1, line 114) |
+| `Load` | Dialogs (1, line 115), Console lines (1, line 110: Loaded) |
 
 ### `UI/Debug/MenuMockupEditWindow.cs`
 

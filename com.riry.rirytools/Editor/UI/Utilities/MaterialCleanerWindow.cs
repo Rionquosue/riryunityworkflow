@@ -77,6 +77,8 @@ namespace Riry.RiryTools.Editor
             scanned = where;
             single = false;
             GUI.FocusControl(null);
+            RiryLog.Info(RiryLog.MaterialCleaner, "Scanned " + results.Count + " material(s) in " + where + ": " +
+                results.Count(r => r.Stale.Count > 0) + " with entries their shader doesn't have.");
         }
 
         // One undo step for the click; the log lists what was removed.

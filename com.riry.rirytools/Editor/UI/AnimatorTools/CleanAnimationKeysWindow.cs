@@ -149,7 +149,7 @@ namespace Riry.RiryTools.Editor
             // Everything above Clean scrolls, so suggestions or a short window never push Clean out of view.
             outerScroll = EditorGUILayout.BeginScrollView(outerScroll);
             EditorGUILayout.Space(6.0f);
-            EditorGUILayout.LabelField("Utility for removing blank animation shapekeys from imported animations that " +
+            EditorGUILayout.LabelField("Utility for removing blank shapekey curves and static bone curves from animations that " +
                 "automatically key every bone and shapekey.", EditorStyles.wordWrappedLabel);
 
             EditorGUILayout.Space(6.0f);
