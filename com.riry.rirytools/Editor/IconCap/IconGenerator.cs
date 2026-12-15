@@ -69,6 +69,8 @@ namespace Riry.RiryTools.Editor
         /// source's own output is ever written: a target that is any source texture, that two
         /// sources share, or that another file already holds is skipped and reported, and a
         /// failed rename skips the source. The Output links are recorded for Undo; the files are not.
+        /// Each output is also marked (its importer's userData) with this generator and its source, so
+        /// an Output link that Undo took back is found again from the file and the output is still remade.
         /// Returns the problems, one per line.
         /// </summary>
         internal string Regenerate()
@@ -102,6 +104,17 @@ namespace Riry.RiryTools.Editor
                     }
                     string current = AssetDatabase.GUIDToAssetPath(source.Output);
                     bool ownOutput = !string.IsNullOrEmpty(current) && File.Exists(current);
+                    string mark = OutputMark(source.Texture);
+                    if (!ownOutput)
+                    {
+                        string marked = MarkedOutput(folder, mark);
+                        if (marked != null)
+                        {
+                            current = marked;
+                            ownOutput = true;
+                            source.Output = AssetDatabase.AssetPathToGUID(marked);
+                        }
+                    }
                     string held = AssetDatabase.AssetPathToGUID(target);
                     bool targetTaken = File.Exists(target) && (!ownOutput || held != source.Output);
                     if (targetTaken)
@@ -125,6 +138,12 @@ namespace Riry.RiryTools.Editor
                     DestroyImmediate(read);
                     AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate);
                     source.Output = AssetDatabase.AssetPathToGUID(target);
+                    AssetImporter importer = AssetImporter.GetAtPath(target);
+                    if (importer != null && importer.userData != mark)
+                    {
+                        importer.userData = mark;
+                        importer.SaveAndReimport();
+                    }
                 }
             }
             finally
@@ -134,6 +153,25 @@ namespace Riry.RiryTools.Editor
                 AssetDatabase.SaveAssetIfDirty(this);
             }
             return string.Join("\n", problems);
+        }
+
+        // What an output's importer userData holds: this generator and the source it was made from.
+        private string OutputMark(Texture2D source)
+        {
+            return "RiryTools.IconGenerator " + AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(this)) + " " +
+                AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(source));
+        }
+
+        // The PNG beside the asset carrying the mark; null when there is none.
+        private static string MarkedOutput(string folder, string mark)
+        {
+            foreach (string file in Directory.GetFiles(folder, "*.png"))
+            {
+                string path = file.Replace('\\', '/');
+                AssetImporter importer = AssetImporter.GetAtPath(path);
+                if (importer != null && importer.userData == mark) return path;
+            }
+            return null;
         }
     }
 }

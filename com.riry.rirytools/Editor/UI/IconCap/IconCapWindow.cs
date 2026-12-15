@@ -465,7 +465,11 @@ namespace Riry.RiryTools.Editor
             string folder = IconCapFiles.FullPath(exportFolder);
             Directory.CreateDirectory(folder);
             string path = EditorUtility.SaveFilePanel("Save as PNG", folder, entry.FileName, "png");
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                RiryLog.Info(RiryLog.IconCap, "Save as PNG cancelled; nothing saved.");
+                return;
+            }
             Save(entry, latest, Path.GetFullPath(path));
         }
 
@@ -599,7 +603,10 @@ namespace Riry.RiryTools.Editor
                     (replaced.Count > 10 ? "\n... and " + (replaced.Count - 10) + " more" : "") +
                     "\n\nThe old images move into a new " + IconCapFiles.OldFolderPrefix + "<n> folder. The new icons keep the old " +
                     "files' GUIDs, so materials and other assets that used those images show the new icons.", "Run", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.IconCap, "Job " + job.Name + " not run; nothing replaced.");
                 return;
+            }
             string problems = IconCapFiles.Run(folder, job);
             if (problems.Length > 0)
             {
@@ -658,7 +665,11 @@ namespace Riry.RiryTools.Editor
         {
             string path = EditorUtility.SaveFilePanelInProject("New Icon Generator", "Icon Generator", "asset",
                 "Outputs are saved beside the Icon Generator.");
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                RiryLog.Info(RiryLog.IconCap, "New Icon Generator cancelled; nothing created.");
+                return;
+            }
             var created = CreateInstance<IconGenerator>();
             AssetDatabase.CreateAsset(created, path);
             AssetDatabase.SaveAssets();

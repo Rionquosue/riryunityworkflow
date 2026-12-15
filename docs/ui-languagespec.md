@@ -1002,16 +1002,17 @@ settings keys, file contents and other strings the user never sees as UI.
 | `ViewCamera` | Text shown through a variable (2, lines 340-348: no Scene View, Scene View not shown yet) |
 | `Capture` | Dialogs (1, line 428), Console lines (2, lines 427-438: nothing captured, captured) |
 | `ImageOf` | Dialogs (1, line 451) |
-| `Export` | Dialogs (1, line 484) |
-| `Save` | Console lines (1, line 501: saved, not undoable) |
-| `RemoveAt` | Console lines (1, line 515: removed, not undoable) |
-| `AddToJob` | Console lines (1, line 562: added to the job, not undoable) |
-| `SaveJob` | Dialogs (1, line 579), Console lines (3, lines 572-585: cancelled, name taken, saved, not undoable) |
-| `Run` | Dialogs (2, lines 597-607) |
-| `SavePreset` | Dialogs (1, line 622), Console lines (3, lines 618-629: cancelled, not replaced, saved, not undoable) |
-| `ApplyPreset` | Console lines (1, line 640) |
-| `NewGenerator` | Console lines (1, line 654: created, not undoable) |
-| `Regenerate` | Dialogs (1, line 678) |
+| `Export` | Dialogs (1, line 488) |
+| `SaveAsPng` | Console lines (1, line 470: cancelled) |
+| `Save` | Console lines (1, line 505: saved, not undoable) |
+| `RemoveAt` | Console lines (1, line 519: removed, not undoable) |
+| `AddToJob` | Console lines (1, line 566: added to the job, not undoable) |
+| `SaveJob` | Dialogs (1, line 583), Console lines (3, lines 576-589: cancelled, name taken, saved, not undoable) |
+| `Run` | Dialogs (2, lines 601-614), Console lines (2, lines 607-613: not run, some icons not remade) |
+| `SavePreset` | Dialogs (1, line 629), Console lines (3, lines 625-636: cancelled, not replaced, saved, not undoable) |
+| `ApplyPreset` | Console lines (1, line 658) |
+| `NewGenerator` | Console lines (2, lines 670-676: cancelled, created and not undoable) |
+| `Regenerate` | Dialogs (1, line 689), Console lines (2, lines 688-691: problems, remade) |
 
 ### `IconCap/IconCapEffects.cs`
 
@@ -1023,7 +1024,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Run` | Progress bars (1, line 159) |
+| `Run` | Progress bars (1, line 159), Console lines (1, line 191: ran the job, not undoable) |
 
 ### `IconCap/IconCapRenderer.cs`
 
@@ -1036,7 +1037,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Regenerate` | Progress bars (1, line 91) |
+| `Regenerate` | Progress bars (1, line 93) |
 
 ## Import Presets
 
