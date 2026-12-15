@@ -29,7 +29,11 @@ namespace Riry.RiryTools.Editor
             if (File.Exists(target) && !EditorUtility.DisplayDialog("Save Import Preset",
                     "Replace " + presetName + ImportPresetLibrary.PresetExtension + " in '" + configuration + "'?",
                     "Replace", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.ImportPresets, "Not saved: " + presetName + ImportPresetLibrary.PresetExtension + " in '" + configuration +
+                    "' was not replaced.");
                 return;
+            }
             try
             {
                 string saved = ImportPresetLibrary.SavePreset(importer, configuration, presetName);
@@ -37,6 +41,8 @@ namespace Riry.RiryTools.Editor
                 choice = configurations.FindIndex(name =>
                     string.Equals(name, configuration, StringComparison.OrdinalIgnoreCase)) + 1;
                 message = "Saved " + saved;
+                RiryLog.Info(RiryLog.ImportPresets, "Saved the import preset " + saved + " from " + assetPath +
+                    ". Ctrl+Z doesn't undo writing the file.");
             }
             catch (Exception exception)
             {

@@ -163,15 +163,22 @@ namespace Riry.RiryTools.Editor
                 picksByFolder.Add(picks);
                 changing += ImportPresetFolderRules.WouldChange(folders[i], picks, null);
             }
-            if (!ImportPresetFolderRules.ConfirmApply(changing, folders.Count == 1 ? folders[0] : folders.Count + " folders")) return;
+            if (!ImportPresetFolderRules.ConfirmApply(changing, folders.Count == 1 ? folders[0] : folders.Count + " folders"))
+            {
+                RiryLog.Info(RiryLog.ImportPresets, "Set Folder Import Presets cancelled; nothing changed.");
+                return;
+            }
             int processed = 0;
             var skipped = new List<string>();
             for (int i = 0; i < folders.Count; i++)
             {
                 if (!ImportPresetFolderRules.Apply(folders[i], picksByFolder[i], null, ref processed)) skipped.Add(folders[i]);
             }
-            RiryLog.Info(RiryLog.ImportPresets, "Set " + (folders.Count - skipped.Count) + " folder(s); applied to " + processed + " file(s):\n" +
-                string.Join("\n", folders.FindAll(folder => !skipped.Contains(folder))));
+            if (skipped.Count < folders.Count)
+                RiryLog.Info(RiryLog.ImportPresets, "Set " + (folders.Count - skipped.Count) + " folder(s); applied to " + processed + " file(s). " +
+                    "Ctrl+Z can't revert import settings.\n" + string.Join("\n", folders.FindAll(folder => !skipped.Contains(folder))));
+            if (skipped.Count > 0)
+                RiryLog.Warn(RiryLog.ImportPresets, "Left hand-edited ImportPreset.md unchanged in:\n" + string.Join("\n", skipped));
             if (skipped.Count > 0)
                 EditorUtility.DisplayDialog("Set Folder Import Presets", "Left hand-edited ImportPreset.md unchanged in:\n" +
                     string.Join("\n", skipped), "OK");

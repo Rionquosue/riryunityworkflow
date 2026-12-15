@@ -125,14 +125,21 @@ namespace Riry.RiryTools.Editor
             var chosen = new List<ImportPresetFolderRules.Pick>();
             foreach (ImportPresetFolderRules.FileType type in types) chosen.Add(PickFor(type.Label));
             bool? fbx = hasBlend ? betterFbx : (bool?)null;
-            if (!ImportPresetFolderRules.ConfirmApply(ImportPresetFolderRules.WouldChange(folder, chosen, fbx), folder)) return;
+            if (!ImportPresetFolderRules.ConfirmApply(ImportPresetFolderRules.WouldChange(folder, chosen, fbx), folder))
+            {
+                RiryLog.Info(RiryLog.ImportPresets, "Set Folder Import Presets cancelled; " + folder + " is unchanged.");
+                return;
+            }
             int processed = 0;
             if (!ImportPresetFolderRules.Apply(folder, chosen, fbx, ref processed))
             {
                 message = "ImportPreset.md in " + folder + " was edited by hand, so it was left unchanged.";
+                RiryLog.Warn(RiryLog.ImportPresets, message);
                 return;
             }
             message = "Saved " + folder + ". Applied to " + processed + " file(s).";
+            RiryLog.Info(RiryLog.ImportPresets, "Set the import presets of " + folder + "; applied to " + processed + " file(s). " +
+                "Ctrl+Z can't revert import settings.");
             Scan();
             Repaint();
         }

@@ -90,7 +90,7 @@ namespace Riry.RiryTools.Editor
                     ImportPresetLibrary.TryApply(importer, target.Configuration, target.Preset, out applied))
                     importer.SaveAndReimport();
             }
-            result.Log(assetPath, "extracted " + result.Written + " clip(s) from " + assetPath + " to " + result.Folder +
+            result.Log(assetPath, "Extracted " + result.Written + " clip(s) from " + assetPath + " to " + result.Folder +
                 (applied != null ? ", then applied " + applied : ""));
         }
 
@@ -108,7 +108,7 @@ namespace Riry.RiryTools.Editor
             /// <summary>Logs the line with the cleaning appended, pinging the model: a warning when cleaning failed.</summary>
             internal void Log(string modelPath, string line)
             {
-                line += Cleaned != null ? "; " + Cleaned : ".";
+                line += (Cleaned != null ? "; " + Cleaned.TrimEnd('.') + "." : ".") + " Ctrl+Z doesn't undo writing the clips.";
                 UnityEngine.Object model = AssetDatabase.LoadMainAssetAtPath(modelPath);
                 if (CleanFailed) RiryLog.Warn(RiryLog.ImportPresets, line, model);
                 else RiryLog.Info(RiryLog.ImportPresets, line, model);
@@ -384,7 +384,7 @@ namespace Riry.RiryTools.Editor
             Extraction result = ExtractPreservingSettings(importer, settings,
                 path => replaceAll || ImportPresetOwnedFiles.IsUnchanged(path), true);
             ReportSkipped(importer.assetPath, result.Skipped);
-            result.Log(importer.assetPath, "extracted " + result.Written + " clip(s) from " + importer.assetPath + " to " + result.Folder);
+            result.Log(importer.assetPath, "Extracted " + result.Written + " clip(s) from " + importer.assetPath + " to " + result.Folder);
         }
 
         /// <summary>The model selected in the Project window, or null.</summary>

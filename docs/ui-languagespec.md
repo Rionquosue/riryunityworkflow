@@ -172,6 +172,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
+| `Extraction.Log` | Console lines (1, lines 113-114: Extracted, with the cleaning, not undoable) |
 | `Extract` | Dialogs (1, line 381) |
 
 ## Prefab reparent prompt (Attach To and Invert Global Position)
@@ -1068,7 +1069,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `LoadConfigurations` | Text shown through a variable (1, line 59) |
-| `Apply` | Text shown through a variable (2, lines 132-135) |
+| `Apply` | Text shown through a variable (2, lines 136-140), Console lines (3, lines 130-141: cancelled, hand-edited, set and not undoable) |
 
 ### `UI/ImportPresets/ImportPresetQuickWindow.cs`
 
@@ -1077,7 +1078,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Open` | Window titles (1, line 42) |
 | `OnGUI` | Toggles (1, line 89), Buttons (2, lines 105-108) |
 | `DrawGroup` | Foldouts (1, line 128), Labels (1, line 132) |
-| `Apply` | Dialogs (1, line 176) |
+| `Apply` | Dialogs (1, line 183), Console lines (3, lines 168-181: cancelled, set and not undoable, hand-edited left unchanged) |
 
 ### `UI/ImportPresets/ImportPresetSaveWindow.UI.cs`
 
@@ -1090,7 +1091,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Save` | Dialogs (1, line 29), Text shown through a variable (2, lines 39-43) |
+| `Save` | Dialogs (1, line 29), Text shown through a variable (2, lines 43-49), Console lines (2, lines 33-44: not replaced, saved and not undoable) |
 
 ### `ImportPresets/ImportPresetBetterFBX.cs`
 
