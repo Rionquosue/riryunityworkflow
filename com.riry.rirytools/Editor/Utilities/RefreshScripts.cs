@@ -33,10 +33,18 @@ namespace Riry.RiryTools.Editor
         static RefreshScripts()
         {
             if (StopAllToolScripts.Active) return;
+            if (SessionState.GetString(Key, "").Length == 0) return;
+            // The list stays saved until the reopen runs: a further reload before the next editor update (an import that
+            // recompiles, or an editor that is not updating) drops this delayCall, and the next domain schedules it again.
+            EditorApplication.delayCall += ReopenSaved;
+        }
+
+        private static void ReopenSaved()
+        {
             string json = SessionState.GetString(Key, "");
             if (json.Length == 0) return;
             SessionState.EraseString(Key);
-            EditorApplication.delayCall += () => ReopenWindows(json);
+            ReopenWindows(json);
         }
 
         internal static void Run()
