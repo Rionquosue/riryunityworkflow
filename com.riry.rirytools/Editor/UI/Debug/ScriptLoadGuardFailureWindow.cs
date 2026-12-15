@@ -47,6 +47,8 @@ namespace Riry.RiryTools.Editor
 
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
             bool prefab = stage != null && guarded.Contains(stage.assetPath);
+            // Read now: the stage is gone once Prefab Mode closes.
+            string stagePath = stage != null ? stage.assetPath : null;
             string scene = new List<string>(guarded).Find(candidate => candidate.EndsWith(".unity", StringComparison.OrdinalIgnoreCase));
             if (GUILayout.Button(prefab ? "Close Prefab Mode" : "Reload From Disk", GUILayout.Height(26f)))
                 Finish(() =>
@@ -55,6 +57,8 @@ namespace Riry.RiryTools.Editor
                     if (prefab) StageUtility.GoToMainStage();
                     // Reopening runs the check again; a second failure blocks again.
                     else if (scene != null) EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+                    RiryLog.Info(RiryLog.ScriptLoadGuard, (prefab ? "Closed Prefab Mode for " + stagePath : "Reloaded " + (scene ?? path) +
+                        " from disk") + "; nothing broken was saved.");
                 });
             if (GUILayout.Button("Open Empty Scene"))
                 Finish(() =>
@@ -62,15 +66,21 @@ namespace Riry.RiryTools.Editor
                     foreach (string guardedPath in guarded) ScriptLoadGuard.SetGuarded(guardedPath, false);
                     if (prefab) StageUtility.GoToMainStage();
                     EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    RiryLog.Info(RiryLog.ScriptLoadGuard, "Opened an empty scene in place of " + path + "; nothing broken was saved.");
                 });
             if (GUILayout.Button("Quit Unity Without Saving"))
-                Finish(() => EditorApplication.Exit(0));
+                Finish(() =>
+                {
+                    RiryLog.Info(RiryLog.ScriptLoadGuard, "Quitting Unity without saving " + path + ".");
+                    EditorApplication.Exit(0);
+                });
             if (GUILayout.Button("The File Loaded Correctly (Allow Saving)", EditorStyles.miniButton))
             {
                 if (EditorUtility.DisplayDialog("Allow Saving",
                         "Only continue if the file really is complete. Saving a broken load overwrites the good file.",
                         "Allow Saving", "Cancel"))
                     Finish(() => { foreach (string guardedPath in guarded) ScriptLoadGuard.Override(guardedPath); });
+                else RiryLog.Info(RiryLog.ScriptLoadGuard, "Allow Saving cancelled; saving " + path + " stays blocked.");
                 RiryToolGUI.ExitAfterModal();
             }
         }

@@ -1331,7 +1331,7 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Open` | Window titles (1, line 19) |
 | `OnGUI` | Labels (2, lines 32-42), Help boxes (1, line 44) |
-| `Finish` | Buttons (3, lines 59-68), Dialogs (1, line 70) |
+| `Finish` | Buttons (3, lines 63-72), Dialogs (1, line 74), Console lines (4, lines 60-83: Prefab Mode closed or reloaded from disk, empty scene opened, quitting, Allow Saving cancelled) |
 
 ## Refresh Scripts
 
