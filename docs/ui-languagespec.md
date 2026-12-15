@@ -575,11 +575,12 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Open` | Window titles (1, from `PhysBoneOverview.Title`) |
-| `OnGUI` | Field labels (1, line 50, with a tooltip), Buttons (3, lines 51-78: Use selection, Scan / Rescan, Remove empty and duplicate collider entries (with a tooltip)), Help boxes (1, line 64), Console lines (1, line 83) |
-| `DrawPlatform` | Labels (2, lines 94-98: each count and rank, every rank's limit in the tooltip) |
-| `Rank` | Text shown through a variable (1, line 106) |
-| `DrawBones` / `DrawColliders` / `DrawContacts` | Foldouts (3, lines 111-135), Labels (3, lines 115-140: each row's text) |
-| `Row` | Buttons (1, line 152) |
+| `OnGUI` | Field labels (1, line 51, with a tooltip), Buttons (3, lines 52-79: Use selection, Scan / Rescan, Remove empty and duplicate collider entries (with a tooltip)), Help boxes (1, line 65), Console lines (1, line 84) |
+| `DrawPlatform` | Labels (2, lines 92-103: each count and rank, every rank's limit in the tooltip) |
+| `Rank` | Text shown through a variable (1, line 112) |
+| `DrawBones` / `DrawColliders` / `DrawContacts` | Foldouts (3, lines 117-141), Labels (3, lines 121-146: each row's text) |
+| `Row` | Buttons (1, line 158) |
+| `Scan` | Console lines (1, line 172: Scanned, with the counts) |
 
 ### `VRChat/AvatarComponents/PhysBoneOverview.cs`
 

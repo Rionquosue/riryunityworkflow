@@ -441,6 +441,7 @@ Moving or renaming a file must move its `.meta` with it.
 | `PhysBoneOverview.UndoName` | `Remove empty and duplicate collider entries`: the Undo group of the removal. | `VRChat/AvatarComponents/PhysBoneOverview.cs`, `VRChat/AvatarComponents/PhysBoneOverviewApply.cs` |
 | `PhysBoneOverviewScan.Categories` | The SDK's `AvatarPerformanceCategory` values shown: PhysBoneComponentCount, PhysBoneTransformCount, PhysBoneColliderCount, PhysBoneCollisionCheckCount, ContactCount; limits from `AvatarPerformanceStats.GetStatLevelForRating` (the SDK's `Validation/Performance/StatsLevels` tables, loaded by `AvatarPerformanceStats.Initialize`). | `VRChat/AvatarComponents/PhysBoneOverviewScan.cs` |
 | `PhysBoneOverviewScan.EditorOnlyTag` | `EditorOnly`: objects (or their parents) with this tag are listed but not counted by the SDK. | `VRChat/AvatarComponents/PhysBoneOverviewScan.cs` |
+| `PhysBoneOverviewWindow.LabelPadding` | `8` px: added to the longest count label's width ("PhysBone affected transforms"), so the PC and Quest labels are not cut off. | `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs` |
 
 ### Menu Tools
 

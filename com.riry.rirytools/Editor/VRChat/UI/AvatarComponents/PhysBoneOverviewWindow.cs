@@ -13,6 +13,7 @@ namespace Riry.RiryTools.Editor
     internal sealed class PhysBoneOverviewWindow : RiryToolUndoWindow
     {
         private static readonly Color Flag = new Color(1f, 0.55f, 0.55f);
+        private const float LabelPadding = 8f;
 
         [SerializeField] private GameObject avatar;
         [SerializeField] private Vector2 scroll;
@@ -30,14 +31,14 @@ namespace Riry.RiryTools.Editor
             if (root != null)
             {
                 window.avatar = root.gameObject;
-                window.Scan();
+                window.Scan(true);
             }
             window.Show();
         }
 
         protected override void OnUndoRedo()
         {
-            if (result != null && avatar != null) Scan();
+            if (result != null && avatar != null) Scan(false);
             Repaint();
         }
 
@@ -64,7 +65,7 @@ namespace Riry.RiryTools.Editor
                 EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
                 return;
             }
-            if (GUILayout.Button(result == null ? "Scan" : "Rescan", GUILayout.Height(24f))) Scan();
+            if (GUILayout.Button(result == null ? "Scan" : "Rescan", GUILayout.Height(24f))) Scan(true);
             if (result == null) return;
             scroll = EditorGUILayout.BeginScrollView(scroll);
             foreach (PhysBoneOverview.Platform platform in result.Platforms) DrawPlatform(platform);
@@ -81,7 +82,7 @@ namespace Riry.RiryTools.Editor
                 {
                     int removed = PhysBoneOverviewApply.RemoveFlagged(result.Bones);
                     RiryLog.Info(RiryLog.PhysBoneOverview, "Removed " + removed + " empty or duplicate collider entr" + (removed == 1 ? "y" : "ies") + " on " + avatar.name + ".");
-                    Scan();
+                    Scan(false);
                 }
             }
         }
@@ -89,6 +90,10 @@ namespace Riry.RiryTools.Editor
         private static void DrawPlatform(PhysBoneOverview.Platform platform)
         {
             EditorGUILayout.LabelField(platform.Name, EditorStyles.boldLabel);
+            // The labels are wider than the default label width ("PhysBone affected transforms"): sized to the longest.
+            float labelWidth = EditorGUIUtility.labelWidth;
+            foreach (PhysBoneOverview.Count count in platform.Counts)
+                EditorGUIUtility.labelWidth = Mathf.Max(EditorGUIUtility.labelWidth, EditorStyles.label.CalcSize(new GUIContent(count.Label)).x + LabelPadding);
             foreach (PhysBoneOverview.Count count in platform.Counts)
             {
                 string limits = "Excellent " + count.Limits[0] + ", Good " + count.Limits[1] + ", Medium " + count.Limits[2] + ", Poor " + count.Limits[3] +
@@ -98,6 +103,7 @@ namespace Riry.RiryTools.Editor
                 EditorGUILayout.LabelField(new GUIContent(count.Label, limits), new GUIContent(count.Value + "  —  " + Rank(count.Rating), limits));
                 GUI.color = before;
             }
+            EditorGUIUtility.labelWidth = labelWidth;
             EditorGUILayout.Space(4f);
         }
 
@@ -157,10 +163,14 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        private void Scan()
+        // logged: a scan the user asked for writes its summary; the rescans after a removal or an Undo do not.
+        private void Scan(bool logged)
         {
             result = PhysBoneOverviewScan.Scan(avatar.transform);
             GUI.FocusControl(null);
+            if (!logged) return;
+            RiryLog.Info(RiryLog.PhysBoneOverview, "Scanned " + avatar.name + ": " + result.Bones.Count + " PhysBone(s), " + result.Colliders.Count + " collider(s), " +
+                result.Contacts.Count + " contact(s), " + result.Flagged + " empty or duplicate collider entr" + (result.Flagged == 1 ? "y" : "ies") + ".", avatar);
         }
     }
 }
