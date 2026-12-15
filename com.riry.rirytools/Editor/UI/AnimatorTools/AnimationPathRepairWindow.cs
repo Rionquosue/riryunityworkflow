@@ -91,7 +91,7 @@ namespace Riry.RiryTools.Editor
                     }
                 }
             }
-            else EditorGUILayout.LabelField("Clips: the avatar's controllers (descriptor, VRCFury, Modular Avatar)", EditorStyles.miniLabel);
+            else EditorGUILayout.LabelField("Clips: the avatar's controllers (descriptor, VRCFury, Modular Avatar)", EditorStyles.wordWrappedMiniLabel);
             if (avatar == null)
             {
                 EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
