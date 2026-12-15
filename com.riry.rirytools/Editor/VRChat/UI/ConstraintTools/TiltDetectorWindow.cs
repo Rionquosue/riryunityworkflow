@@ -87,8 +87,9 @@ namespace Riry.RiryTools.Editor
 
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Parameters", EditorStyles.boldLabel);
+                string parameters = TiltDetectorBuilder.ParameterBase(Settings);
                 foreach ((string Name, Vector2 Direction) receiver in threeAxis ? TiltDetectorBuilder.Three : TiltDetectorBuilder.Dual)
-                    EditorGUILayout.LabelField(receiver.Name, TiltDetectorBuilder.ParameterPrefix + receiver.Name);
+                    EditorGUILayout.LabelField(receiver.Name, parameters + receiver.Name);
 
                 string problem = TiltDetectorBuilder.Problem(Settings);
                 if (problem != null) EditorGUILayout.HelpBox(problem, MessageType.Info);

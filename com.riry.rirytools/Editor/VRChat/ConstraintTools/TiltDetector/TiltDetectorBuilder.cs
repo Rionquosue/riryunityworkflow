@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using VRC.Dynamics;
+using VRC.SDK3.Avatars.Components;
 using VRC.SDK3.Dynamics.Contact.Components;
 
 namespace Riry.RiryTools.Editor
@@ -70,6 +71,25 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>The plane's right and up directions, in Relative to's local space (Local) or in world space (World).</summary>
+        // The parameter of each receiver: ParameterPrefix + its name, which the axis detector templates read. When another
+        // detector on the same avatar already drives those names, the Source's name goes in between (Tilt/Ear.L/Right),
+        // with a number added if that is taken too, so the two detectors don't drive the same parameters.
+        internal static string ParameterBase(Settings settings)
+        {
+            if (settings.Source == null || settings.RelativeTo == null) return ParameterPrefix;
+            var used = new HashSet<string>();
+            VRCAvatarDescriptor avatar = settings.RelativeTo.GetComponentInParent<VRCAvatarDescriptor>(true);
+            Transform root = avatar != null ? avatar.transform : settings.RelativeTo.root;
+            foreach (VRCContactReceiver receiver in root.GetComponentsInChildren<VRCContactReceiver>(true))
+                if (!string.IsNullOrEmpty(receiver.parameter)) used.Add(receiver.parameter);
+            var names = settings.ThreeAxis ? Three : Dual;
+            Func<string, bool> free = prefix => Array.TrueForAll(names, n => !used.Contains(prefix + n.Name));
+            if (free(ParameterPrefix)) return ParameterPrefix;
+            string named = ParameterPrefix + settings.Source.name + "/";
+            for (int i = 2; !free(named); i++) named = ParameterPrefix + settings.Source.name + " " + i + "/";
+            return named;
+        }
+
         internal static void Axes(Plane plane, out Vector3 right, out Vector3 up)
         {
             switch (plane)
@@ -99,6 +119,7 @@ namespace Riry.RiryTools.Editor
             else root.localRotation = Quaternion.identity;
             result.Receivers = root.gameObject;
 
+            string parameters = ParameterBase(settings);
             Axes(settings.Plane, out Vector3 right, out Vector3 up);
             foreach ((string Name, Vector2 Direction) receiver in settings.ThreeAxis ? Three : Dual)
             {
@@ -112,7 +133,7 @@ namespace Riry.RiryTools.Editor
                 contact.allowSelf = true;
                 contact.allowOthers = false;
                 contact.receiverType = ContactReceiver.ReceiverType.Proximity;
-                contact.parameter = ParameterPrefix + receiver.Name;
+                contact.parameter = parameters + receiver.Name;
                 Dirty(contact);
             }
 

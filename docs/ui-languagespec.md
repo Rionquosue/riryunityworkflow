@@ -571,13 +571,13 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `TiltDetectorWindow` | Text shown through a variable (2, lines 15-16: Flat plane and Space choices) |
 | `OnGUI` | Help boxes (1, line 57), Labels (3, lines 61-89), Field labels (5, lines 67-76, with tooltips), Buttons (1, line 97) |
-| `Build` | Text shown through a variable (2, lines 109-115) |
+| `Build` | Text shown through a variable (2, lines 110-116) |
 
 ### `VRChat/ConstraintTools/TiltDetector/TiltDetectorBuilder.cs`
 
 | Method | Text |
 |---|---|
-| `Problem` | Text shown through a variable (7, lines 61-68) |
+| `Problem` | Text shown through a variable (7, lines 62-69) |
 
 ## PhysBone and Contact Overview
 
