@@ -28,11 +28,25 @@ namespace Riry.RiryTools.Editor
         private Task<string> lfsQuery;
         private string lfsStatus;
         private string templateName = "";
+        [NonSerialized] private bool templatesEnsured;
         private Vector2 scroll;
 
         internal void Reload()
         {
-            AutoSyncGitActions.Guard(AutoSyncGitActions.EnsureTemplates);
+            // Making the templates downloads them and shows a dialog: done once, after the GUI pass that opened the
+            // window or tab, never inside it (a dialog raised there can open behind the editor and look like a freeze).
+            if (!templatesEnsured)
+            {
+                templatesEnsured = true;
+                EditorApplication.delayCall += () =>
+                {
+                    AutoSyncGitActions.Guard(AutoSyncGitActions.EnsureTemplates);
+                    if (this != null) Reload();
+                };
+                ignoreOptions = new string[0];
+                attributeOptions = new string[0];
+                return;
+            }
             ignoreOptions = Options(AutoSyncGitTemplates.IgnoreExtension);
             attributeOptions = Options(AutoSyncGitTemplates.AttributesExtension);
             ignoreChoice = Math.Max(0, Math.Min(ignoreChoice, ignoreOptions.Length - 1));
