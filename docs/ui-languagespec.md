@@ -814,13 +814,16 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Start` | Text shown through a variable (4, lines 229-238) |
-| `Tick` | Text shown through a variable (2, lines 530-537) |
-| `PassthroughProblem` | Text shown through a variable (4, lines 718-724) |
-| `Verify` | Text shown through a variable (1, line 752) |
-| `Snapshot` | Text shown through a variable (26, lines 846-1006) |
-| `OutputRow` | Text shown through a variable (1, line 996) |
-| `StateText` | Text shown through a variable (5, lines 1003-1007) |
+| `Start` | Text shown through a variable (4, lines 236-245) |
+| `SetListening` | Console lines (3, lines 402-409: Active listening on, could not start, off) |
+| `SetFrozen` | Console lines (2, line 420: Freeze output on, off) |
+| `ResetOverrides` | Console lines (1, line 511: Overrides reset) |
+| `Tick` | Text shown through a variable (2, lines 570-705) |
+| `PassthroughProblem` | Text shown through a variable (4, lines 751-757) |
+| `Verify` | Text shown through a variable (1, lines 784-785) |
+| `Snapshot` | Text shown through a variable (26, lines 861-1021) |
+| `OutputRow` | Text shown through a variable (1, line 1029) |
+| `StateText` | Text shown through a variable (5, lines 1036-1040) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/GestureManager/FTEmulatorGestureManager.cs`
 
