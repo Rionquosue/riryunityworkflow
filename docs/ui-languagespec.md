@@ -401,9 +401,17 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `result` (field) | Text shown through a variable (1, line 84) |
-| `OnUndoRedo` | Text shown through a variable (1, line 142) |
-| `DisplayName` | Text shown through a variable (1, line 273: the default job name) |
+| `NeedsMeshes` (constant) | Text shown through a variable (1, line 84) |
+| `OnUndoRedo` | Text shown through a variable (1, line 143) |
+| `DisplayName` | Text shown through a variable (1, line 274: the default job name) |
+| `Auto` | Console lines (1, line 297: automatic sync on or off) |
+| `Result` | Text shown through a variable (1, line 419: Ready, before the first pass) |
+
+### `BlendshapeSync/BlendshapeSyncJobs.cs`
+
+| Method | Text |
+|---|---|
+| `Add` / `Remove` | Console lines (2, lines 73-81: Job added, Job removed) |
 
 ### `BlendshapeSync/BlendshapeSyncJob.Checks.cs`
 
@@ -423,8 +431,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `SyncNow` | Text shown through a variable (3, lines 39-83) |
-| `RestoreOriginals` | Text shown through a variable (2, lines 175-181) |
+| `Sync` | Text shown through a variable (3, lines 47-92), Console lines (1, line 86: the result of Sync Now) |
+| `RestoreOriginals` | Text shown through a variable (2, lines 184-191), Console lines (1, line 187) |
 
 ### `Components/BlendshapeNameMatch.cs`
 

@@ -66,8 +66,20 @@ namespace Riry.RiryTools.Editor
             return created;
         }
 
+        /// <summary>Add Job: Create, logged (loading saved jobs creates them without a line each).</summary>
+        internal static BlendshapeSyncJob Add(SkinnedMeshRenderer master = null)
+        {
+            BlendshapeSyncJob added = Create(master);
+            RiryLog.Info(RiryLog.BlendshapeSync, "Job " + added.JobNumber + " added" + (added.Master != null ? " with master " + added.Master.name : "") + ".",
+                added.Master);
+            return added;
+        }
+
         internal static void Remove(BlendshapeSyncJob job)
         {
+            // Ctrl+Z can't bring a job back, so its removal is logged with what went with it.
+            RiryLog.Info(RiryLog.BlendshapeSync, "Job " + job.JobNumber + " (" + job.DisplayName + ") removed" +
+                (job.HasOriginals ? "; its original weights went with it" : "") + ". The renderers' current weights stay.", job.Master);
             UnityEngine.Object.DestroyImmediate(job);
             SaveAll();
         }
