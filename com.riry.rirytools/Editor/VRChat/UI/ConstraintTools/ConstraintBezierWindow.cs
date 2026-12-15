@@ -35,10 +35,10 @@ namespace Riry.RiryTools.Editor
 
         [NonSerialized] private string status;
         // Runs an action button and puts the status it sets in the Console too: the window's status line is gone once it
-        // closes, so this traces what the tool did. (A status set again, even to the same text, is a new string.)
+        // closes, so this traces what the tool did. (A status set again, even to the same text, is logged again.)
         private void Act(Action action)
         {
-            ConstraintToolStatus.Act(action, () => status, "Bezier");
+            ConstraintToolStatus.Act(action, () => status, value => status = value, "Bezier");
         }
         private Vector2 scroll;
 
