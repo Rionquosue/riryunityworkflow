@@ -36,7 +36,7 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// summary(dirty count) as a bold line, Clean all for every result with a count, then a row per result in a scroll
-        /// view: its asset path (pings it; tooltip from tooltip, may be null), "Clean" or "n unused", and Clean. Returns the
+        /// view: its asset path (pings it; it shrinks to fit; tooltip from tooltip, else the path), "Clean" or "n unused", and Clean. Returns the
         /// scroll position.
         /// </summary>
         internal static Vector2 Results<R>(List<R> results, Func<R, Object> asset, Func<R, int> count, Func<R, string> tooltip,
@@ -57,7 +57,10 @@ namespace Riry.RiryTools.Editor
                 int n = count(result);
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button(new GUIContent(AssetDatabase.GetAssetPath(item), tooltip != null ? tooltip(result) : null), EditorStyles.linkLabel))
+                    string path = AssetDatabase.GetAssetPath(item);
+                    // The path may shrink (cut off, in full in its tooltip), so the count and Clean stay in view without
+                    // scrolling sideways.
+                    if (GUILayout.Button(new GUIContent(path, tooltip != null ? tooltip(result) : path), EditorStyles.linkLabel, GUILayout.MinWidth(0f)))
                         EditorGUIUtility.PingObject(item);
                     GUILayout.FlexibleSpace();
                     EditorGUILayout.LabelField(n == 0 ? "Clean" : n + " unused", GUILayout.Width(90f));
