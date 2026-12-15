@@ -315,16 +315,22 @@ Where [] contains the currently active tab. The primary tabs are General Tools, 
 
 | General Tools | Menu Tools | Animator Tools | Debug Tools | [FTEmulator] |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| State, Gesture Manager, Avatar, Avatar backend |  |  |  |  |  |
-| Input, Hardware limits, Behavior, View allowed channels |  |  |  |  |  |
+| [FTEmulator] | Snapshots |  |  |  |  |
+| State, Avatar, Driver, Driving | Rescan |  |  |  |  |
+| Avatar backend, ▸ Evidence |  |  |  |  |  |
+| Hardware limits, Behavior | View allowed channels |  |  |  |  |
+| [Playback] | OSC | Manual |  |  |  |
+| Recording | Browse… |  |  |  |  |
+| Animation | Check validity |  |  |  |  |
+| Play / Pause | Stop | Loop | ☐ Autoplay | Speed |  |
+| ▸ Gesture playback: ☐ Play gesture track | Gesture parameters (opens popup) |  |  |  |  |
+| ▸ FBT emulation |  |  |  |  |  |
 | Start | Stop |  |  |  |  |
 | ☐ Active listening |  |  |  |  |  |
 | ☐ Freeze output |  |  |  |  |  |
 | Open debug window (opens popup) | Reset overrides |  |  |  |  |
-| OSC connection or Manual input |  |  |  |  |  |
-| Record / Stop recording | Play recording / Stop playback |  |  |  |  |
-| ▸ Gesture playback (Playback): ☐ Play gesture track | Gesture parameters (opens popup) |  |  |  |  |
-| ▸ FBT emulation (Playback) |  |  |  |  |  |
+
+FTEmulator > OSC: Bind address, Receive port, ☐ Discovery, Advertised identity, Tracking app, Last payload, Traffic, then Restart connection | Copy diagnostics. FTEmulator > Manual: ☐ Write manual values to the avatar. Recordings are made by the companion's Recorder; FTEmulator only plays them.
 
 FTEmulator > Snapshots:
 

@@ -635,7 +635,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Label` | Text shown through a variable (4, lines 36-38: each device's name in the Binding list) |
-| `Parse` | Text shown through a variable (14, lines 110-187: why the body track could not be read) |
+| `Parse` | Text shown through a variable (14, lines 101-178: why the body track could not be read) |
 
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FBTEmulationPanel.cs`
 
@@ -658,7 +658,7 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `FTEmulatorDebugWindow` | Text shown through a variable (1, line 19), Tabs and toolbars (3, lines 24-27: the tabs, All / Mapped / Unmapped, On / Pause / Manual / Off) |
 | `DiagnosticsText` | Text shown through a variable (3, lines 65-73) |
-| `OnGUI` | Labels (3, lines 124-142), Help boxes (1, line 132) |
+| `OnGUI` | Labels (3, lines 131-149), Help boxes (1, line 139) |
 | `DrawFace` | Tooltips (4, lines 174-176: why a row's modes can't be used) |
 | `DrawGesture` | Labels (1, line 205) |
 | `DrawParameterTable` | Labels (5, lines 240-249: Parameter, Remap target, the mode names, Value (0-100), Nothing to list.) |
@@ -666,9 +666,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | `TargetText` | Text shown through a variable (2, lines 294-296: Not played, (automatic)) |
 | `OpenTargets` | Text shown through a variable (3, lines 304-305: Automatic, Matched by name, Not played) |
 | `DrawFilter` | Toggles (2, lines 335-336) |
-| `DrawHardware` | Labels (1, line 344), Text shown through a variable (1, line 345) |
+| `DrawHardware` | Labels (1, line 351), Text shown through a variable (1, line 353) |
 | `DrawTable` | Labels (1, line 383) |
-| `DrawRow` | Buttons (1, line 414), Labels (2, lines 422-423) |
+| `DrawRow` | Buttons (1, line 421), Labels (2, lines 429-430) |
 | `DrawMappings` | Labels (5, lines 490-512), Field labels (2, lines 513-514), Buttons (2, lines 520-524) |
 | `OverrideMapping` | Text shown through a variable (1, line 543) |
 | `DrawDiagnostics` | Buttons (1, line 556) |
@@ -719,7 +719,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `LoadFromPackage` | Text shown through a variable (1, line 182) |
-| `Parse` | Text shown through a variable (3, lines 198-218) |
+| `Parse` | Text shown through a variable (3, lines 213-223) |
 | `Root` | Text shown through a variable (1, line 247) |
 | `Id` | Text shown through a variable (1, line 254) |
 | `Evidence` | Text shown through a variable (1, line 261) |
