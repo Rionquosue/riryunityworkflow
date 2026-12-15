@@ -28,6 +28,10 @@ namespace Riry.RiryTools.Editor
         internal static Func<Object[]> FindManagers;
         internal static Type ManagerType;
         internal static Func<Object, GameObject> ManagerAvatar;
+        // The avatar a Gesture Manager loads by itself (its Favourite Avatar, else the first valid one), or null.
+        internal static Func<Object, GameObject> ManagerDefault;
+        // Loads an avatar into a Gesture Manager that runs none; false when Gesture Manager refused it.
+        internal static Func<Object, GameObject, bool> ManagerLoad;
 
         // Autoplay retries Start this often until Gesture Manager has the avatar loaded.
         private const double AutoplayRetry = 0.5;
@@ -223,8 +227,8 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>
-        /// The Gesture Manager that runs avatar (or, when there is only one, that one when it runs it). Null, with the
-        /// reason, when none does.
+        /// The Gesture Manager that runs avatar; else the first one that runs no avatar yet, after loading avatar into it.
+        /// Null, with the reason, when neither works.
         /// </summary>
         internal static Object FindManagerFor(GameObject avatar, out string problem)
         {
@@ -245,10 +249,15 @@ namespace Riry.RiryTools.Editor
                 GameObject running = ManagerAvatar != null ? ManagerAvatar(found) : null;
                 if (running != null && FTEmulatorAvatarFinder.Same(running, avatar)) return found;
             }
+            // A Gesture Manager that runs no avatar yet is given this one, as its own "Set As Avatar" would.
+            foreach (Object found in managers)
+            {
+                if (ManagerAvatar != null && ManagerAvatar(found) == null && ManagerLoad != null && ManagerLoad(found, avatar)) return found;
+            }
             if (managers.Length == 1)
             {
                 GameObject running = ManagerAvatar != null ? ManagerAvatar(managers[0]) : null;
-                problem = running == null ? "Gesture Manager has not loaded an avatar yet."
+                problem = running == null ? "Gesture Manager could not load " + avatar.name + ". Check the avatar in Gesture Manager's Inspector."
                     : "Gesture Manager runs " + running.name + ", not " + avatar.name + ". Select " + avatar.name + " in Gesture Manager.";
                 return null;
             }
@@ -264,12 +273,12 @@ namespace Riry.RiryTools.Editor
                 problem = "Enter Play Mode to start tracking.";
                 return false;
             }
-            if (!FTEmulatorAvatarFinder.HasChoice)
+            GameObject avatar = FTEmulatorAvatarFinder.Resolve();
+            if (avatar == null && !FTEmulatorAvatarFinder.HasChoice)
             {
                 problem = "Choose the avatar.";
                 return false;
             }
-            GameObject avatar = FTEmulatorAvatarFinder.Find();
             if (avatar == null)
             {
                 problem = "The avatar \"" + FTEmulatorSettings.AvatarName + "\" was not found in the scene. Choose it again.";
@@ -530,11 +539,13 @@ namespace Riry.RiryTools.Editor
 //                            AssemblyReloadEvents.beforeAssemblyReload, EditorApplication.quitting.
 //   OnEnterPlayMode          [InitializeOnEnterPlayMode]: with domain reload off, stops what is left and registers again.
 //   OnPlayModeChanged(state) ExitingPlayMode and EnteredEditMode stop the session.
-//   CreateOutput / FindManagers / ManagerType / ManagerAvatar  Set by the Gesture Manager adapter; null without it.
+//   CreateOutput / FindManagers / ManagerType / ManagerAvatar / ManagerDefault / ManagerLoad
+//                            Set by the Gesture Manager adapter; null without it.
 //   DriverText()             Which driver is in the scene: Gesture Manager, or Avatar 3.0 Emulator (detected by its
 //                            LyumaAv3Runtime type name only; it cannot be driven yet).
-//   FindManagerFor(avatar)   The Gesture Manager whose running avatar is FTEmulatorAvatarFinder.Same as avatar; otherwise
-//                            null with the reason (none, none loaded, another avatar, Avatar 3.0 Emulator only).
+//   FindManagerFor(avatar)   The Gesture Manager whose running avatar is FTEmulatorAvatarFinder.Same as avatar; else the
+//                            first that runs none, after loading avatar into it (ManagerLoad); otherwise null with the
+//                            reason (none, could not load, another avatar, Avatar 3.0 Emulator only).
 //   StartChosen(out problem) Start on the chosen avatar's Gesture Manager: what the window's Start and Autoplay call.
 //   AutoplayUpdate           EditorApplication.update: with Autoplay on, in Play Mode, StartChosen every 0.5 s until it
 //                            works, then Load, rewind and Play the recording (VRCFT OSC input only). Once per Play Mode;
