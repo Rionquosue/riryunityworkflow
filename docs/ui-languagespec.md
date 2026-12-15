@@ -890,9 +890,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Progress` | Progress bars (1, line 25) |
 | `RegenerateGuids` | Dialogs (5, lines 55-116), Text shown through a variable (1, line 133) |
-| `ApplyPatches` | Progress bars (2, lines 150-156) |
-| `ReconcileAfterRefresh` | Dialogs (1, line 228) |
-| `ConfirmUnusualFiles` | Dialogs (1, line 269) |
+| `ApplyPatches` | Progress bars (2, lines 155-161) |
+| `ReconcileAfterRefresh` | Dialogs (1, line 233) |
+| `ConfirmUnusualFiles` | Dialogs (1, line 274) |
 
 ### `UI/GuidTools/GuidToolsWindow.cs`
 
