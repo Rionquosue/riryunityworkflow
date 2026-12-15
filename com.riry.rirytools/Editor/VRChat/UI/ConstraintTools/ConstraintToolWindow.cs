@@ -73,18 +73,25 @@ namespace Riry.RiryTools.Editor
             return window;
         }
 
+        // Every selected scene object. Selection.transforms keeps only the top-level ones, so a selected descendant (a chain
+        // end, or a Relative to inside Source's parent) was dropped.
+        private static Transform[] Selected()
+        {
+            return Selection.GetTransforms(SelectionMode.Editable | SelectionMode.ExcludePrefab);
+        }
+
         // Tools > RiryTools > Constraint Tools: the tab used last.
         internal static void OpenFromTools() { Open(-1); }
 
         // The active object becomes the chain start, a selected descendant the end.
         internal static void OpenTrainFromHierarchy()
         {
-            Open(TrainTab).Train.UseSelection(Selection.activeTransform, Selection.transforms);
+            Open(TrainTab).Train.UseSelection(Selection.activeTransform, Selected());
         }
 
         internal static void OpenBezierFromHierarchy()
         {
-            Open(BezierTab).Bezier.UseSelection(Selection.activeTransform, Selection.transforms);
+            Open(BezierTab).Bezier.UseSelection(Selection.activeTransform, Selected());
         }
 
         // The active object becomes the Socket, the avatar it is in the Avatar root.
@@ -96,12 +103,12 @@ namespace Riry.RiryTools.Editor
         // The active object becomes Source, another selected object Relative to.
         internal static void OpenDualAxisFromHierarchy()
         {
-            Open(DualAxisTab).DualAxis.UseSelection(Selection.activeTransform, Selection.transforms);
+            Open(DualAxisTab).DualAxis.UseSelection(Selection.activeTransform, Selected());
         }
 
         internal static void OpenThreeAxisFromHierarchy()
         {
-            Open(ThreeAxisTab).ThreeAxis.UseSelection(Selection.activeTransform, Selection.transforms);
+            Open(ThreeAxisTab).ThreeAxis.UseSelection(Selection.activeTransform, Selected());
         }
 
         private ConstraintTrainWindow Train
