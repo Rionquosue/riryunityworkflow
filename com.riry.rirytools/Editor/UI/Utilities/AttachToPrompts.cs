@@ -20,7 +20,9 @@ namespace Riry.RiryTools.Editor
             List<Transform> targets = AttachTo.Targets(objects, bone);
             if (targets.Count == 0)
             {
-                EditorUtility.DisplayDialog(AttachTo.UndoName, "An object can't be attached to itself or to a bone below it.", "OK");
+                const string refused = "An object can't be attached to itself or to a bone below it.";
+                RiryLog.Warn(RiryLog.AttachTo, "Nothing attached to " + bone.name + ": " + refused, bone);
+                EditorUtility.DisplayDialog(AttachTo.UndoName, refused, "OK");
                 return;
             }
 
@@ -28,6 +30,8 @@ namespace Riry.RiryTools.Editor
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(AttachTo.UndoName + " " + boneLabel);
             AttachTo.Snap(targets, bone);
+            // Commit the recorded snaps before the dialogs: a modal dialog otherwise drops them from the undo group.
+            Undo.FlushUndoRecordObjects();
 
             bool move = PrefabReparentPrompt.Ask("Move " + Names(targets.Select(each => each.name)) + " under " + bone.name + "?",
                 targets, "snapped", Names);
@@ -39,7 +43,7 @@ namespace Riry.RiryTools.Editor
             }
             Undo.CollapseUndoOperations(group);
             RiryLog.Info(RiryLog.AttachTo, "Snapped " + Names(targets.Select(each => each.name)).Replace("\n", ", ") + " to " + bone.name +
-                (move ? " and moved them under it." : "."), bone);
+                (move ? " and moved " + (targets.Count == 1 ? "it" : "them") + " under it." : "."), bone);
         }
 
         private static string Names(IEnumerable<string> names)

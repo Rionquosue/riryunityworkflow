@@ -21,10 +21,14 @@ namespace Riry.RiryTools.Editor
             List<Transform> moved = InvertGlobalPosition.Mirror(selected);
             if (moved.Count == 0)
             {
-                EditorUtility.DisplayDialog(InvertGlobalPosition.UndoName,
-                    "Select objects inside an avatar (under a VRC Avatar Descriptor or an Animator), not the avatar root itself.", "OK");
+                const string refused = "Select objects inside an avatar (under a VRC Avatar Descriptor or an Animator), not the avatar root itself.";
+                RiryLog.Warn(RiryLog.InvertGlobalPosition, "Nothing mirrored: " + refused);
+                EditorUtility.DisplayDialog(InvertGlobalPosition.UndoName, refused, "OK");
                 return;
             }
+            // Commit the recorded moves before the dialogs: a modal dialog otherwise drops them from the undo group, and
+            // Ctrl+Z put the objects back under their old bone but left them mirrored.
+            Undo.FlushUndoRecordObjects();
             // Objects under a left or right bone whose mirrored bone is not their parent already.
             var reparent = new List<KeyValuePair<Transform, Transform>>();
             foreach (Transform target in moved)

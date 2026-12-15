@@ -194,7 +194,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Attach` | Dialogs (1, line 23), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 32) |
+| `Attach` | Dialogs (1, lines 23-25), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 36), Console lines (3, lines 24-45: nothing attached, snapped but not moved, snapped and moved) |
 
 ## Find scripts that reference this
 
@@ -242,7 +242,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Run` | Dialogs (1, line 24), Dialog text passed to `PrefabReparentPrompt.Ask` (1, lines 36-37) |
+| `Run` | Dialogs (1, lines 24-26), Dialog text passed to `PrefabReparentPrompt.Ask` (1, lines 40-41), Console lines (3, lines 25-52: nothing mirrored, mirrored but not moved, mirrored) |
 
 ### `Utilities/InvertGlobalPosition.cs`
 
