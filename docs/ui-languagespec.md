@@ -196,6 +196,13 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Attach` | Dialogs (1, lines 23-25), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 36), Console lines (3, lines 24-45: nothing attached, snapped but not moved, snapped and moved) |
 
+### `Utilities/AttachTo.cs`
+
+| Method | Text |
+|---|---|
+| `AddBone` | Console lines (1, line 63: added to the bone list, not undoable) |
+| `RemoveBone` | Console lines (1, line 71: removed from the bone list, not undoable) |
+
 ## Find scripts that reference this
 
 ### `UI/Utilities/FindReferencingScriptsWindow.cs`
