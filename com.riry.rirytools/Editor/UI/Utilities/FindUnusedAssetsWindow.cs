@@ -27,7 +27,13 @@ namespace Riry.RiryTools.Editor
             {
                 EditorUtility.ClearProgressBar();
             }
-            if (scanned == null) return;
+            if (scanned == null)
+            {
+                RiryLog.Info(RiryLog.FindUnusedAssets, "Scan of " + folder + " cancelled; nothing was changed.");
+                return;
+            }
+            RiryLog.Info(RiryLog.FindUnusedAssets, "Scanned " + folder + ": " + scanned.Unused.Count + " unused asset(s)" +
+                (scanned.UnreachedIn.Count > 0 ? ", " + scanned.UnreachedIn.Count + " clip(s) only in unreached states" : "") + ".");
             var window = CreateInstance<FindUnusedAssetsWindow>();
             window.titleContent = new GUIContent(FindUnusedAssets.Title);
             window.result = scanned;

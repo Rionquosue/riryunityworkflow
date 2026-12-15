@@ -217,11 +217,11 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 32, `FindUnusedAssets.Title`) |
-| `OnGUI` | Labels (2, lines 46-51), Links (1, lines 54-58: each asset, with a tooltip), Field labels (1, line 71), Tooltips (1, lines 71-72), Help boxes (1, line 74), Buttons (3, lines 77-84) |
-| `MoveAll` | Dialogs (1, lines 92-95) |
-| `DeleteAll` | Dialogs (1, lines 103-106) |
-| `Report` | Console lines (2, lines 117-120), Dialogs (1, line 121) |
+| `Open` | Window titles (1, line 38, `FindUnusedAssets.Title`), Console lines (2, lines 32-35: scan cancelled, Scanned with the counts) |
+| `OnGUI` | Labels (2, lines 52-57), Links (1, lines 60-64: each asset, with a tooltip), Field labels (1, line 77), Tooltips (1, lines 77-78), Help boxes (1, line 80), Buttons (3, lines 83-90) |
+| `MoveAll` | Dialogs (1, lines 98-101) |
+| `DeleteAll` | Dialogs (1, lines 109-112) |
+| `Report` | Console lines (2, lines 123-126), Dialogs (1, line 127) |
 
 ### `Utilities/FindUnusedAssets.cs`
 
