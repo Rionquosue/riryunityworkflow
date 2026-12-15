@@ -346,7 +346,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 18) |
+| `Open` | Console lines (1, line 16: the report's text; a Retarget animations run's summary counts only its files), Window titles (1, line 18) |
 | `OnGUI` | Buttons (1, line 46) |
 
 ### `UI/AvatarMigrator/AvatarMigratorSdkNoticeWindow.cs`
@@ -365,9 +365,10 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawCopy` | Foldouts (1, line 175), Labels (1, line 178) |
 | `DrawType` | Toggles (19, lines 238-271), Field labels (1, line 241) |
 | `DrawIgnore` | Foldouts (1, line 280), Notifications (1, line 290), Toggles (1, line 301) |
-| `DrawAnimations` | Foldouts (1, line 308), Labels (2, lines 313-329), Buttons (2, lines 315-342), Toggles (1, line 333) |
-| `Problem` | Text shown through a variable (2, lines 365-367) |
+| `DrawAnimations` | Foldouts (1, line 308), Labels (2, lines 313-331), Buttons (2, lines 315-344), Toggles (1, line 335), Console lines (2, lines 322-324: Browse set or left the migrated folder) |
+| `Problem` | Text shown through a variable (2, lines 367-369) |
 | `ShowStep` | Progress bars (1, line 486: each run step's name) |
+| `Stop` | Console lines (1, line 500: a run that stopped before changing anything: Cancelled, Aborted, or no migrated folder) |
 
 ### `AvatarMigrator/AvatarMigratorCopyRun.UpgradeConstraints.cs`
 
@@ -1334,7 +1335,7 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Open` | Window titles (1, line 19) |
 | `OnGUI` | Labels (2, lines 32-42), Help boxes (1, line 44) |
-| `Finish` | Buttons (3, lines 63-72), Dialogs (1, line 74), Console lines (4, lines 60-83: Prefab Mode closed or reloaded from disk, empty scene opened, quitting, Allow Saving cancelled) |
+| `Finish` | Buttons (3, lines 63-77), Dialogs (1, line 79), Console lines (4, lines 60-83: Prefab Mode closed or reloaded from disk, empty scene opened, quitting, Allow Saving cancelled) |
 
 ## Refresh Scripts
 
