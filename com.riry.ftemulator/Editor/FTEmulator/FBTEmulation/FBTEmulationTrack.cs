@@ -75,16 +75,7 @@ namespace Riry.RiryTools.Editor
             }
             finally
             {
-                if (temporary != null)
-                {
-                    try
-                    {
-                        Directory.Delete(System.IO.Path.GetDirectoryName(temporary), true);
-                    }
-                    catch (IOException)
-                    {
-                    }
-                }
+                if (temporary != null) FTEmulatorRecordingReader.DeleteTemporary(System.IO.Path.GetDirectoryName(temporary));
             }
         }
 

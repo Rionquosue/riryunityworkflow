@@ -89,6 +89,9 @@ namespace Riry.RiryTools.Editor
         internal static void OnPlayModeChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.ExitingPlayMode || state == PlayModeStateChange.EnteredEditMode) Shutdown("Play Mode ended");
+            // The last session's values stay viewable in the new Play Mode, named as the previous one's.
+            if (state == PlayModeStateChange.EnteredPlayMode && lastSnapshot != null)
+                lastSnapshot.StateText = "Stopped · last values from the previous Play Mode shown, nothing is applied";
             if (state == PlayModeStateChange.EnteredPlayMode || state == PlayModeStateChange.EnteredEditMode)
             {
                 autoplayDone = false;
@@ -375,6 +378,7 @@ namespace Riry.RiryTools.Editor
             var wanted = new HashSet<string>
             {
                 "com.riry.rirytools", "com.vrchat.avatars", "com.vrchat.base", "vrchat.blackstartx.gesture-manager", "com.vrcfury.vrcfury",
+                "com.riry.ftemulator",
                 "nadena.dev.modular-avatar", "net.pawlygon.vrc-facetracking", "adjerry91.vrcft.templates"
             };
             foreach (UnityEditor.PackageManager.PackageInfo package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages())

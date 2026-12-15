@@ -642,15 +642,15 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `BoneNames` | Text shown through a variable (2, lines 26-27: the popup's first two entries) |
-| `Draw` | Labels (8, lines 39-79), Buttons (4, lines 46-95: Read body track, Bind (T pose at the playhead), Stop and Start FBT emulation), Field labels (1, line 72: each device's bone popup), Tooltips (2, lines 72-82), Help boxes (3, lines 53-101: the read problem, Play Mode, the last problem) |
+| `Draw` | Labels (8, lines 49-89: Recording, Avatar and Solver through `WrappedField`), Buttons (4, lines 56-105: Read body track, Bind (T pose at the playhead), Stop and Start FBT emulation), Field labels (1, line 82: each device's bone popup), Tooltips (2, lines 82-92), Help boxes (3, lines 63-111: the read problem, Play Mode, the last problem) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorRecordingReader.cs`
 
 | Method | Text |
 |---|---|
 | `FullPath` | Text shown through a variable (2, lines 28-30) |
-| `ExtractAttachment` | Text shown through a variable (3, lines 93-100) |
-| `ReadJsonl` | Text shown through a variable (8, lines 117-164) |
+| `ExtractAttachment` | Text shown through a variable (3, lines 99-106) |
+| `ReadJsonl` | Text shown through a variable (8, lines 131-178) |
 
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs`
 
@@ -660,7 +660,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DiagnosticsText` | Text shown through a variable (3, lines 65-73) |
 | `OnGUI` | Labels (3, lines 124-142), Help boxes (1, line 132) |
 | `DrawFace` | Tooltips (4, lines 174-176: why a row's modes can't be used) |
-| `DrawGesture` | Labels (1, line 198) |
+| `DrawGesture` | Labels (1, line 205) |
 | `DrawParameterTable` | Labels (5, lines 240-249: Parameter, Remap target, the mode names, Value (0-100), Nothing to list.) |
 | `ParameterRow` | Tooltips (2, lines 273-274) |
 | `TargetText` | Text shown through a variable (2, lines 294-296: Not played, (automatic)) |
@@ -669,9 +669,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawHardware` | Labels (1, line 344), Text shown through a variable (1, line 345) |
 | `DrawTable` | Labels (1, line 383) |
 | `DrawRow` | Buttons (1, line 414), Labels (2, lines 422-423) |
-| `DrawMappings` | Labels (5, lines 483-505), Field labels (2, lines 506-507), Buttons (2, lines 513-517) |
-| `OverrideMapping` | Text shown through a variable (1, line 536) |
-| `DrawDiagnostics` | Buttons (1, line 549) |
+| `DrawMappings` | Labels (5, lines 490-512), Field labels (2, lines 513-514), Buttons (2, lines 520-524) |
+| `OverrideMapping` | Text shown through a variable (1, line 543) |
+| `DrawDiagnostics` | Buttons (1, line 556) |
 
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorSearchPopup.cs`
 
@@ -684,33 +684,35 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `FTEmulatorWindow` | Text shown through a variable (1, line 22), Tabs and toolbars (3, lines 24-27: the mode tabs, behaviors, and the sub-tabs FTEmulator and Snapshots) |
-| `Draw` | Tabs and toolbars (1, line 117: the sub-tab strip), Help boxes (2, lines 122-138), Buttons (1, line 123), Text shown through a variable (1, line 136), Labels (1, line 137) |
-| `DrawAvatar` | Field labels (2, lines 177-207), Labels (4, lines 185-220), Buttons (1, line 192), Foldouts (1, line 215), Help boxes (1, line 226) |
-| `DrawHardware` | Field labels (2, lines 240-242), Buttons (1, line 251) |
-| `DrawControls` | Buttons (4, lines 260-295), Help boxes (1, line 277), Toggles (2, lines 283-287) |
-| `DrawOsc` | Labels (6, lines 302-315), Field labels (1, line 304), Toggles (1, line 306), Text shown through a variable (1, line 316), Buttons (2, lines 322-327) |
-| `DrawRecording` | Labels (3, lines 336-366), Field labels (2, lines 339-351), Buttons (2, lines 342-359), Dialogs (1, line 345), Foldouts (2, lines 369-374: Gesture playback, FBT emulation) |
-| `DrawGesturePlayback` | Toggles (1, line 384), Labels (1, lines 389-390), Buttons (1, line 391), Tooltips (2, lines 385-391) |
-| `DrawPlaybackControls` | Buttons (3, lines 406-412: Play, Pause, Stop), Toggles (3, lines 414-428: Loop, Autoplay, each speed), Labels (2, lines 421-424) |
-| `DrawSnapshots` | Field labels (1, line 441: Scrub), Labels (3, lines 445-470), Buttons (7, lines 454-498: New Snapshot, Clear, OK, Cancel, Apply, Rename, Delete), Tooltips (3, lines 441-459), Dialogs (1, line 500: Delete snapshot) |
-| `DrawManual` | Labels (2, lines 529-536), Toggles (1, line 530) |
+| `Draw` | Tabs and toolbars (1, line 132: the sub-tab strip), Help boxes (2, lines 137-153), Buttons (1, line 138), Text shown through a variable (1, line 151), Labels (1, line 152) |
+| `DrawModes` | Console lines (1, line 180: Input switched to … while running) |
+| `DrawAvatar` | Field labels (2, lines 196-226), Labels (4, lines 204-239), Buttons (1, line 211), Foldouts (1, line 234), Help boxes (1, line 245) |
+| `DrawHardware` | Field labels (2, lines 260-262), Buttons (1, line 271) |
+| `DrawControls` | Buttons (4, lines 280-315), Help boxes (1, line 297), Toggles (2, lines 303-307) |
+| `DrawOsc` | Labels (6, lines 322-335), Field labels (1, line 324), Toggles (1, line 326), Text shown through a variable (1, line 336), Buttons (2, lines 342-347) |
+| `DrawRecording` | Labels (3, lines 356-386), Field labels (2, lines 359-371), Buttons (2, lines 362-379), Dialogs (1, line 365), Foldouts (2, lines 389-394: Gesture playback, FBT emulation) |
+| `DrawGesturePlayback` | Toggles (1, line 404), Labels (1, lines 408-409), Buttons (1, line 411), Tooltips (2, lines 405-411) |
+| `DrawPlaybackControls` | Buttons (3, lines 429-435: Play, Pause, Stop), Toggles (3, lines 439-455: Loop, Autoplay, each speed), Labels (2, lines 447-451) |
+| `DrawSnapshots` | Field labels (1, line 468: Scrub), Labels (3, lines 472-501), Buttons (7, lines 481-534: New Snapshot, Clear, OK, Cancel, Apply, Rename, Delete), Tooltips (3, lines 468-489), Dialogs (1, line 536: Delete snapshot) |
+| `DrawManual` | Labels (2, lines 565-572), Toggles (1, line 566) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs`
 
 | Method | Text |
 |---|---|
 | `FTEmulator` | Text shown through a variable (1, line 24) |
-| `OnEnterPlayMode` | Text shown through a variable (1, line 66) |
-| `OnPlayModeChanged` | Text shown through a variable (1, line 87) |
-| `OnBeforeReload` | Text shown through a variable (1, line 103) |
-| `OnQuitting` | Text shown through a variable (1, line 108) |
-| `DriverText` | Text shown through a variable (4, lines 185-189) |
-| `FindManagerFor` | Text shown through a variable (4, lines 228-243) |
-| `StartChosen` | Text shown through a variable (3, lines 264-275) |
-| `AutoplayUpdate` | Text shown through a variable (2, lines 283-288) |
-| `Start` | Text shown through a variable (3, lines 301-315) |
-| `Shutdown` | Text shown through a variable (3, lines 383-396) |
-| `Tick` | Text shown through a variable (3, lines 459-464) |
+| `OnEnterPlayMode` | Text shown through a variable (1, line 70) |
+| `OnPlayModeChanged` | Text shown through a variable (2, lines 91-94: Play Mode ended, the state shown in the next Play Mode) |
+| `OnBeforeReload` | Text shown through a variable (1, line 110) |
+| `OnQuitting` | Text shown through a variable (1, line 115) |
+| `DriverText` | Text shown through a variable (4, lines 204-208) |
+| `FindManagerFor` | Text shown through a variable (4, lines 247-267) |
+| `StartChosen` | Text shown through a variable (3, lines 276-287) |
+| `AutoplayUpdate` | Text shown through a variable (2, lines 307-312) |
+| `Start` | Text shown through a variable (3, lines 325-333) |
+| `Shutdown` | Text shown through a variable (4, lines 409-432) |
+| `Tick` | Text shown through a variable (3, lines 495-501) |
+| `LateTick` | Text shown through a variable (2, lines 529-530) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorCatalog.cs`
 
@@ -773,7 +775,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Status` | Text shown through a variable (3, lines 105-108) |
-| `Check` | Text shown through a variable (3, lines 263-275) |
+| `Play` / `Pause` / `Stop` | Console lines (3, lines 182-203: Playback started, paused, stopped) |
+| `Advance` | Console lines (1, line 255: Playback finished) |
+| `Check` | Text shown through a variable (3, lines 277-287) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorGesturePlayback.cs`
 
@@ -800,10 +804,11 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `FTEmulatorSnapshots` | Text shown through a variable (1, line 16: Snapshots) |
 | `NextName` | Text shown through a variable (1, line 72: Snapshot n) |
-| `Capture` | Text shown through a variable (5, lines 88-116) |
-| `Apply` | Text shown through a variable (3, lines 129-144) |
-| `Rename` | Text shown through a variable (3, lines 171-194) |
-| `Delete` | Text shown through a variable (1, line 209) |
+| `Capture` | Text shown through a variable (5, lines 92-120), Console lines (1, line 125: Snapshot saved) |
+| `Apply` | Text shown through a variable (4, lines 135-157), Console lines (1, lines 158-159: Snapshot applied, or the reason) |
+| `Clear` | Console lines (1, line 170: Snapshots cleared) |
+| `Rename` | Text shown through a variable (3, lines 181-215), Console lines (1, line 219: Snapshot renamed) |
+| `Delete` | Text shown through a variable (1, line 232), Console lines (1, line 237: Snapshot deleted) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorSession.cs`
 
@@ -821,7 +826,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Bind` | Text shown through a variable (2, lines 54-55) |
+| `Bind` | Text shown through a variable (2, lines 89-90) |
 
 ## GUID Tools
 

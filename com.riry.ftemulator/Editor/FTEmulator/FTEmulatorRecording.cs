@@ -146,7 +146,11 @@ namespace Riry.RiryTools.Editor
             try
             {
                 Load(path);
-                if (rewind) Stop();
+                if (rewind)
+                {
+                    playing = false;
+                    Rewind();
+                }
                 Play();
                 problem = null;
                 return true;
@@ -175,11 +179,14 @@ namespace Riry.RiryTools.Editor
             if (index >= packets.Count) Rewind();
             playing = true;
             lastNow = -1;
+            RiryLog.Info(RiryLog.FTEmulator, "Playback started: " + Path.GetFileName(loadedPath) + " from " + playhead.ToString("0.0", CultureInfo.InvariantCulture) + " s");
         }
 
         internal static void Pause()
         {
+            if (!playing) return;
             playing = false;
+            RiryLog.Info(RiryLog.FTEmulator, "Playback paused at " + playhead.ToString("0.0", CultureInfo.InvariantCulture) + " s");
         }
 
         /// <summary>Moves the playhead to seconds; the next tick plays every value due by then, playing or paused.</summary>
@@ -193,6 +200,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>Stops and goes back to the start; the recording stays loaded.</summary>
         internal static void Stop()
         {
+            if (playing || playhead > 0) RiryLog.Info(RiryLog.FTEmulator, "Playback stopped at " + playhead.ToString("0.0", CultureInfo.InvariantCulture) + " s and rewound");
             playing = false;
             Rewind();
         }
@@ -236,10 +244,16 @@ namespace Riry.RiryTools.Editor
             if (index < packets.Count) return;
             if (FTEmulatorSettings.Loop && packets.Count > 0)
             {
+                // Starts again carrying the time past the end, so a loop does not drift.
                 index = 0;
-                playhead = 0;
+                playhead = Length > 0 ? (playhead - Length) % Length : 0;
             }
-            else playing = false;
+            else
+            {
+                playhead = Math.Min(playhead, Length);
+                playing = false;
+                RiryLog.Info(RiryLog.FTEmulator, "Playback finished: " + Path.GetFileName(loadedPath));
+            }
         }
 
         // ---- Reading ----

@@ -25,6 +25,9 @@ namespace Riry.RiryTools.Editor
         {
             public List<string> Types = new List<string>();
             public List<Rect> Positions = new List<Rect>();
+            // Each window's title and minimum size: set by its Open(), which reopening does not call.
+            public List<string> Titles = new List<string>();
+            public List<Vector2> MinSizes = new List<Vector2>();
         }
 
         static RefreshScripts()
@@ -43,6 +46,8 @@ namespace Riry.RiryTools.Editor
             {
                 reopen.Types.Add(window.GetType().AssemblyQualifiedName);
                 reopen.Positions.Add(window.position);
+                reopen.Titles.Add(window.titleContent.text);
+                reopen.MinSizes.Add(window.minSize);
                 window.Close();
             }
             if (reopen.Types.Count > 0) SessionState.SetString(Key, JsonUtility.ToJson(reopen));
@@ -71,6 +76,8 @@ namespace Riry.RiryTools.Editor
                 Type type = Type.GetType(reopen.Types[i], false);
                 if (type == null || !typeof(EditorWindow).IsAssignableFrom(type) || type.IsAbstract) continue;
                 var window = (EditorWindow)ScriptableObject.CreateInstance(type);
+                if (i < reopen.Titles.Count) window.titleContent = new GUIContent(reopen.Titles[i]);
+                if (i < reopen.MinSizes.Count) window.minSize = reopen.MinSizes[i];
                 window.Show();
                 if (i < reopen.Positions.Count) window.position = reopen.Positions[i];
             }

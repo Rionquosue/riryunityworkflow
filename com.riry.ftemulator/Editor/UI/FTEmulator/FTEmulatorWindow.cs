@@ -43,6 +43,10 @@ namespace Riry.RiryTools.Editor
         // The snapshot being renamed (its path) and the name typed so far.
         [NonSerialized] private string renaming;
         [NonSerialized] private string renameText = "";
+        // The rename field's control name, so Return confirms only while it has keyboard focus.
+        private const string RenameControl = "RiryTools.FTEmulator.Rename";
+        // The narrowest the window goes with the Playback / OSC / Manual tabs on one row.
+        private static readonly Vector2 MinSize = new Vector2(360f, 300f);
         [SerializeField] private Vector2 scroll;
         [NonSerialized] private string startProblem;
         [NonSerialized] private FTEmulatorSessionSnapshot snapshot;
@@ -79,9 +83,15 @@ namespace Riry.RiryTools.Editor
             }
             if (window == null) window = CreateInstance<FTEmulatorWindow>();
             window.titleContent = new GUIContent(Title);
-            window.minSize = new Vector2(320f, 300f);
+            window.minSize = MinSize;
             window.Show();
             window.Focus();
+        }
+
+        // Also for a window restored from a saved layout, which keeps the minSize it was saved with.
+        private void OnEnable()
+        {
+            if (!hosted) minSize = MinSize;
         }
 
         // Ten times a second (the Main Menu passes it on to its hosted copy): a new snapshot, then a repaint.
@@ -164,7 +174,11 @@ namespace Riry.RiryTools.Editor
                 FTEmulatorSettings.Mode = value;
                 FTEmulatorInput input = value == FTEmulatorMode.Manual ? FTEmulatorInput.Manual : FTEmulatorInput.VrcftOsc;
                 FTEmulatorSettings.Input = input;
-                if (session != null) session.SetInput(input);
+                if (session != null)
+                {
+                    session.SetInput(input);
+                    RiryLog.Info(RiryLog.FTEmulator, "Input switched to " + ModeNames[picked] + " while running");
+                }
             }
             EditorGUILayout.Space(4f);
             switch (FTEmulatorSettings.Mode)
@@ -239,7 +253,8 @@ namespace Riry.RiryTools.Editor
             int hardware = 0;
             for (int i = 0; i < catalog.Hardware.Count; i++)
             {
-                labels[i] = catalog.Hardware[i].Label;
+                // EditorGUILayout.Popup reads '/' as a submenu: shown as the division slash instead.
+                labels[i] = catalog.Hardware[i].Label.Replace('/', '\u2215');
                 if (catalog.Hardware[i].Id == FTEmulatorSettings.Hardware) hardware = i;
             }
             int pickedHardware = EditorGUILayout.Popup(new GUIContent("Hardware limits", "Which channels a device has. A capability list, not a model of its accuracy."), hardware, labels);
@@ -490,8 +505,11 @@ namespace Riry.RiryTools.Editor
                 {
                     if (renaming == item.Path)
                     {
+                        // Read before the field draws: the TextField uses the Return key event.
+                        bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter)
+                            && GUI.GetNameOfFocusedControl() == RenameControl;
+                        GUI.SetNextControlName(RenameControl);
                         renameText = EditorGUILayout.TextField(renameText);
-                        bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
                         if (GUILayout.Button("OK", GUILayout.Width(60f)) || enter)
                         {
                             if (FTEmulatorSnapshots.Rename(item, renameText, out snapshotProblem)) renaming = null;
@@ -501,7 +519,8 @@ namespace Riry.RiryTools.Editor
                         if (GUILayout.Button("Cancel", GUILayout.Width(60f))) renaming = null;
                         continue;
                     }
-                    EditorGUILayout.LabelField(new GUIContent(item.Name, item.Path));
+                    // MinWidth: a long name is cut off instead of widening the window past its edge.
+                    GUILayout.Label(new GUIContent(item.Name, item.Path), EditorStyles.label, GUILayout.MinWidth(40f), GUILayout.ExpandWidth(true));
                     using (new EditorGUI.DisabledScope(session == null))
                     {
                         if (GUILayout.Button("Apply", GUILayout.Width(60f))) FTEmulatorSnapshots.Apply(item, out snapshotProblem);
@@ -510,6 +529,7 @@ namespace Riry.RiryTools.Editor
                     {
                         renaming = item.Path;
                         renameText = item.Name;
+                        EditorGUI.FocusTextInControl(RenameControl);
                     }
                     if (GUILayout.Button("Delete", GUILayout.Width(60f)))
                     {
