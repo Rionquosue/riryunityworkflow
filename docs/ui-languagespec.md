@@ -38,8 +38,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `RiryToolsMainMenu` | Tabs and toolbars (4, lines 28-42: ToolsTabs with `RiryLog.PhysBoneOverview`, AnimatorTabs with `AnimationPathRepair.Title`) |
-| `Open` | Window titles (1, line 95) |
-| `OnGUI` | Buttons (1, line 139) |
+| `Open` | Window titles (1, line 101) |
+| `OnGUI` | Buttons (1, line 148) |
 | `DrawTab` | Toggles (3, lines 166-249), Help boxes (6, lines 168-223: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 217-243: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 242-243) |
 | `DrawStopToggle` | Toggles (1, line 251) |
 
