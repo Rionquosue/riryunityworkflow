@@ -278,10 +278,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `SwitchBranch` | Console lines (2, lines 139-145: not switched when the scene save is cancelled, switched) |
-| `SelectRemote` | Console lines (1, line 153) |
-| `Apply` | Console lines (1, line 164: nothing to apply) |
-| `SaveRemote` | Console lines (1, line 182: remote added or its URL changed, not undoable) |
+| `SwitchBranch` | Console lines (2, lines 140-149: not switched when the scene save is cancelled, switched and how many scenes were reopened from disk) |
+| `SelectRemote` | Console lines (1, line 175) |
+| `Apply` | Console lines (1, line 186: nothing to apply) |
+| `SaveRemote` | Console lines (1, line 204: remote added or its URL changed, not undoable) |
 
 ### `UI/AutoSync/AutoSyncGitLargeFilesWindow.cs`
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -141,10 +142,31 @@ namespace Riry.RiryTools.Editor
                 return;
             }
             AutoSync.CommitNow();
+            SceneSetup[] open = EditorSceneManager.GetSceneManagerSetup();
             GitRunner.Run(RiryToolsPaths.ProjectRoot, null, 120000, "switch", name).RequireSuccess("Switching to " + name);
-            RiryLog.Info(RiryLog.AutoSync, "Switched to branch " + name + ".");
             AssetDatabase.Refresh();
+            int reopened = ReopenFromDisk(open);
+            RiryLog.Info(RiryLog.AutoSync, "Switched to branch " + name + "; reopened " + reopened + " scene(s) from disk.");
             Reload();
+        }
+
+        // Reads the open scenes again from disk, as the new branch has them: what Don't Save left in memory is dropped, and
+        // a scene the branch changed is not kept stale (saving it would write the old branch's scene over it). A scene the
+        // branch doesn't have is left out; with none left an empty scene stays open.
+        private static int ReopenFromDisk(SceneSetup[] open)
+        {
+            var kept = open.Where(scene => !string.IsNullOrEmpty(scene.path) &&
+                File.Exists(Path.Combine(RiryToolsPaths.ProjectRoot, scene.path))).ToList();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            if (kept.Count == 0) return 0;
+            if (!kept.Exists(scene => scene.isActive && scene.isLoaded))
+            {
+                SceneSetup active = kept.Find(scene => scene.isLoaded) ?? kept[0];
+                foreach (SceneSetup scene in kept) scene.isActive = scene == active;
+                active.isLoaded = true;
+            }
+            EditorSceneManager.RestoreSceneManagerSetup(kept.ToArray());
+            return kept.Count;
         }
 
         private void SelectRemote(string name)
@@ -208,7 +230,9 @@ namespace Riry.RiryTools.Editor
 //   StartLfsQuery()       Asks the chosen remote whether Git LFS is enabled (AutoSyncGitLfsQuery.Ask).
 //   OnInspectorUpdate()   Shows the LFS query's result when it finishes.
 //   Options(extension)    Popup entries for one template type.
-//   SwitchBranch(name)    Saves modified scenes if wanted, commits pending saves, runs git switch.
+//   SwitchBranch(name)    Saves modified scenes if wanted, commits pending saves, runs git switch, reopens the scenes.
+//   ReopenFromDisk(open)  Opens an empty scene, then the scenes that were open, read from disk as the new branch has them
+//                         (unsaved changes dropped; a scene the branch lacks left out); returns how many.
 //   SelectRemote(name)    Stores the remote Sync pushes to and reloads.
 //   Apply()               Copies the chosen templates (asks before replacing), then SaveRemote() when the URL changed.
 //   SaveRemote()          Adds origin (Add Remote) or changes the chosen remote's URL (Change Remote).
