@@ -1142,8 +1142,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 40-50), Help boxes (1, lines 55-56), Buttons (1, line 57), Tooltips (1, line 57) |
-| `Scan` | Console lines (1, line 80: Scanned) |
-| `CleanBroken` | Console lines (1, lines 68-69) |
+| `Scan` | Console lines (1, line 87: Scanned) |
+| `CleanBroken` | Console lines (1, lines 75-76) |
+| `StaleTooltip` | Tooltips (1, line 64: each row's first 10 unused entries, then "and n more") |
 
 ### `Utilities/MaterialCleaner.cs`
 

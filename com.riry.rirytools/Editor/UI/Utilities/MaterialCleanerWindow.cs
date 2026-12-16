@@ -46,7 +46,7 @@ namespace Riry.RiryTools.Editor
                 "Scan all materials in project", () => Scan(MaterialCleanerSources.InProject(), "the project"));
             if (scanned.Length == 0) return;
 
-            scroll = AssetCleanupResults.Results(results, r => r.Material, r => r.Stale.Count, r => string.Join(", ", r.Stale),
+            scroll = AssetCleanupResults.Results(results, r => r.Material, r => r.Stale.Count, r => StaleTooltip(r.Stale),
                 dirty => results.Count + " material(s) in " + scanned + ", " + dirty + " with entries their shader doesn't have", Clean, scroll);
 
             // Per material only, so a scan of many materials can't clear references by accident.
@@ -55,6 +55,13 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.HelpBox(one.Broken.Count + " texture slot(s) reference a texture that no longer exists in the project: " +
                 string.Join(", ", one.Broken) + ".", MessageType.Warning);
             if (GUILayout.Button(new GUIContent("Clean broken overrides", "Set those textures to None; the slots stay."))) CleanBroken(one);
+        }
+
+        // The first 10 names, one per line. A tooltip as one line of thousands of names is wider than a native window can be,
+        // and Unity crashes drawing it.
+        private static string StaleTooltip(List<string> names)
+        {
+            return string.Join("\n", names.Take(10)) + (names.Count > 10 ? "\nand " + (names.Count - 10) + " more" : "");
         }
 
         // One undo step; the log lists the slots cleared.
