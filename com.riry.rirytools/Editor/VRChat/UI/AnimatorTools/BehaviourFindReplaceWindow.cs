@@ -185,7 +185,11 @@ namespace Riry.RiryTools.Editor
                     "The controllers belong to " + Listed(prefabs) + "." + usedBy +
                     "\n\nApply to main prefab changes the controllers. Apply to child prefab copies them and makes a child prefab next to " +
                     "each prefab that uses the copies.", "Apply to main prefab", "Cancel", "Apply to child prefab");
-                if (choice == 1) return;
+                if (choice == 1)
+                {
+                    RiryLog.Info(RiryLog.FindReplace, "Apply cancelled; nothing was changed.");
+                    return;
+                }
                 if (choice == 2)
                 {
                     ApplyToChild(prefabs, asset);
@@ -194,7 +198,10 @@ namespace Riry.RiryTools.Editor
             }
             else if ((users.Count > 1 || packaged) && !EditorUtility.DisplayDialog("Find and Replace",
                          "These controllers are shared; the change applies to everything that uses them." + usedBy, "Apply", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.FindReplace, "Apply cancelled; nothing was changed.");
                 return;
+            }
 
             List<Change> made = BehaviourFindReplaceApply.Apply(hits, replace, repath, map, asset);
             if (made.Count == 0) return;
@@ -204,6 +211,13 @@ namespace Riry.RiryTools.Editor
 
         private void ApplyToChild(List<string> prefabs, bool asset)
         {
+            // The copies and the child prefab are files Ctrl+Z can't remove: not made for a replace that changes nothing.
+            if (!BehaviourFindReplaceApply.WouldChange(hits, replace, repath, map, asset))
+            {
+                RiryLog.Info(RiryLog.FindReplace, "Nothing to change, so no child prefab was made: the found strings already read what Apply would " +
+                    "write (a Parameter Driver name takes Map to parameter, \"" + map + "\", when it is set).");
+                return;
+            }
             var made = new List<Change>();
             var results = new List<BehaviourFindReplaceChildPrefab.Result>();
             // Each prefab's Apply makes its own group; collapsed below, so one Ctrl+Z puts back every string this click changed.
@@ -246,6 +260,7 @@ namespace Riry.RiryTools.Editor
                 RiryLog.Info(RiryLog.FindReplace, "Swapped " + swapped + " instance(s) in the active scene for the child prefab, keeping their overrides" +
                     (skipped.Count > 0 ? "; left " + skipped.Count + " nested in another prefab instance: " + string.Join(", ", skipped) : "") + ".");
             }
+            else RiryLog.Info(RiryLog.FindReplace, "The active scene's instances were left on the main prefab.");
             Search();
         }
 

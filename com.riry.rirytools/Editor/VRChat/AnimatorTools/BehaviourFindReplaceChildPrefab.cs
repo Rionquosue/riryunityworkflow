@@ -154,8 +154,9 @@ namespace Riry.RiryTools.Editor
             }
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName("Find and Replace: use the child prefab");
             foreach (GameObject instance in instances) PrefabUtility.ReplacePrefabAssetOfPrefabInstance(instance, variant, InteractionMode.UserAction);
+            // Named after the swaps: ReplacePrefabAssetOfPrefabInstance names the group "Replace Prefab Instance" itself.
+            Undo.SetCurrentGroupName("Find and Replace: use the child prefab");
             Undo.CollapseUndoOperations(group);
             if (instances.Count > 0) EditorSceneManager.MarkSceneDirty(scene);
             return instances.Count;
