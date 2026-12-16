@@ -10,28 +10,30 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// References a file holds that nothing reads, which the broken-reference scan does not list: a material's texture slots
-    /// its current shader does not have (left from an earlier shader), and in a prefab or an open scene, any reference outside
-    /// the objects that actually hold a missing reference when loaded (stale override values, a script's leftover serialized
-    /// data). A scene that is not open, and a scene's settings documents (render, lightmap, navmesh), are always listed.
+    /// its current shader does not have (left from an earlier shader) or all of them while its shader is missing (only the
+    /// shader is listed until it is back), and in a prefab or an open scene, any reference outside the objects that actually
+    /// hold a missing reference when loaded (a script's leftover serialized data), and any prefab override whose target object
+    /// is gone or whose property does not load as missing (an override Unity never applies). A scene that is not open, and a
+    /// scene's settings documents (render, lightmap, navmesh), are always listed.
     /// One instance per scanned file; the file is only loaded when asked about.
     /// </summary>
     internal sealed class GuidToolInactiveReferences
     {
         private static readonly Regex TexEnvName = new Regex(@"^\s*-\s+(\S+):\s*$");
+        private static readonly Regex TargetLine = new Regex(@"^\s*-\s+target:\s*\{fileID:\s*(-?\d+)");
 
         private readonly string path;
         private readonly byte[] bytes;
         private Shader shader;
+        // The material loaded but its shader did not: its texture slots can't be judged, so only the shader is listed.
+        private bool shaderMissing;
         private bool loaded;
-        // Prefab: the file IDs of the objects holding a missing reference, and whether one of them has no YAML document of
-        // its own in the file (an object of a nested prefab instance, whose overrides live in a PrefabInstance document).
+        // Prefab: the file IDs of the objects holding a missing reference, and every loaded object by file ID (a nested
+        // instance's object under PrefabInstance ^ source file ID, as Unity numbers it).
         private HashSet<long> live;
-        private bool liveNested;
-        private HashSet<long> documents;
-        // Scene: the file IDs of its own GameObjects and components, and the PrefabInstance documents whose objects hold a
-        // missing reference.
+        private Dictionary<long, UnityEngine.Object> byId;
+        // Scene: the file IDs of its own GameObjects and components.
         private HashSet<long> sceneObjects;
-        private HashSet<long> livePrefabInstances;
 
         internal GuidToolInactiveReferences(string path, byte[] bytes)
         {
@@ -47,14 +49,65 @@ namespace Riry.RiryTools.Editor
             {
                 LoadScene();
                 if (live == null || !Document(offset, out int sceneClass, out long sceneDocument)) return false;
-                if (sceneClass == 1001) return !livePrefabInstances.Contains(sceneDocument);
+                if (sceneClass == 1001) return UnusedOverride(offset, sceneDocument, SceneObject);
                 return sceneObjects.Contains(sceneDocument) && !live.Contains(sceneDocument);
             }
             if (!path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)) return false;
             LoadPrefab();
             if (live == null || !Document(offset, out int classId, out long document)) return false;
             // 1001: PrefabInstance, whose overrides land on the nested instance's objects.
-            return classId == 1001 ? !liveNested : !live.Contains(document);
+            return classId == 1001 ? UnusedOverride(offset, document, PrefabObject) : !live.Contains(document);
+        }
+
+        // An override (an m_Modifications entry of the PrefabInstance document) that changes nothing: its target object is
+        // not in the loaded file (removed from the source), or its property is not there or does not load as missing. Any
+        // other reference in the document (m_SourcePrefab) always counts.
+        private bool UnusedOverride(int offset, long document, Func<long, long, UnityEngine.Object> objectOf)
+        {
+            if (!Modification(offset, out long target, out string property)) return false;
+            UnityEngine.Object item = objectOf(document, target);
+            if (item == null) return true;
+            using (var serialized = new SerializedObject(item))
+            {
+                SerializedProperty value = serialized.FindProperty(property);
+                return value == null || value.propertyType != SerializedPropertyType.ObjectReference || !SerializedReferences.IsMissing(value);
+            }
+        }
+
+        // The target file ID and propertyPath of the m_Modifications entry the offset is in, read upward from its line.
+        private bool Modification(int offset, out long target, out string property)
+        {
+            target = 0;
+            property = null;
+            int end = offset;
+            while (end > 0)
+            {
+                int start = end;
+                while (start > 0 && bytes[start - 1] != (byte)'\n') start--;
+                string line = Encoding.UTF8.GetString(bytes, start, Math.Max(0, end - start)).TrimEnd('\r');
+                string trimmed = line.Trim();
+                Match match = TargetLine.Match(line);
+                if (match.Success) return property != null && long.TryParse(match.Groups[1].Value, out target);
+                if (property == null && trimmed.StartsWith("propertyPath:", StringComparison.Ordinal))
+                    property = trimmed.Substring("propertyPath:".Length).Trim();
+                // Out of the entry: the document's own keys (m_SourcePrefab, m_Modification:) or its header.
+                if (trimmed.StartsWith("---", StringComparison.Ordinal) || (line.Length > 0 && !line.StartsWith("    ", StringComparison.Ordinal)))
+                    return false;
+                end = start - 1;
+            }
+            return false;
+        }
+
+        private UnityEngine.Object PrefabObject(long document, long target)
+        {
+            byId.TryGetValue((document ^ target) & long.MaxValue, out UnityEngine.Object item);
+            return item;
+        }
+
+        private UnityEngine.Object SceneObject(long document, long target)
+        {
+            string id = "GlobalObjectId_V1-2-" + AssetDatabase.AssetPathToGUID(path) + "-" + (ulong)target + "-" + (ulong)document;
+            return GlobalObjectId.TryParse(id, out GlobalObjectId parsed) ? GlobalObjectId.GlobalObjectIdentifierToObjectSlow(parsed) : null;
         }
 
         // The class and file ID of the YAML document the offset is in.
@@ -63,7 +116,8 @@ namespace Riry.RiryTools.Editor
             return GuidToolYamlDocument.At(bytes, offset, out classId, out id);
         }
 
-        // A texture slot (m_SavedProperties.m_TexEnvs) the material's shader does not have. A missing shader keeps everything.
+        // A texture slot (m_SavedProperties.m_TexEnvs) the material's shader does not have, or any while its shader is
+        // missing. A material that does not load keeps everything.
         private bool UnusedTexture(int offset)
         {
             if (!loaded)
@@ -71,8 +125,9 @@ namespace Riry.RiryTools.Editor
                 loaded = true;
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 shader = MaterialShaderProperties.ShaderOf(material);
+                shaderMissing = material != null && shader == null;
             }
-            if (shader == null) return false;
+            if (shader == null && !shaderMissing) return false;
             string name = null;
             int end = offset;
             while (end > 0)
@@ -87,7 +142,7 @@ namespace Riry.RiryTools.Editor
                     if (match.Success) name = match.Groups[1].Value;
                 }
                 else if (trimmed.EndsWith(":", StringComparison.Ordinal) && !trimmed.StartsWith("-", StringComparison.Ordinal))
-                    return trimmed == "m_TexEnvs:" && !MaterialShaderProperties.Has(shader, name);
+                    return trimmed == "m_TexEnvs:" && (shaderMissing || !MaterialShaderProperties.Has(shader, name));
                 if (trimmed.StartsWith("---", StringComparison.Ordinal)) return false;
                 end = start - 1;
             }
@@ -103,19 +158,18 @@ namespace Riry.RiryTools.Editor
             try { objects = AssetDatabase.LoadAllAssetsAtPath(path); }
             catch (Exception) { return; }
             if (objects == null || objects.Length == 0) return;
-            documents = Documents();
             live = new HashSet<long>();
+            byId = new Dictionary<long, UnityEngine.Object>();
             foreach (UnityEngine.Object item in objects)
             {
-                if (item == null || !HoldsMissing(item)) continue;
-                if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(item, out string guid, out long id)) continue;
-                live.Add(id);
-                if (!documents.Contains(id)) liveNested = true;
+                if (item == null || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(item, out string guid, out long id)) continue;
+                byId[id] = item;
+                if (HoldsMissing(item)) live.Add(id);
             }
         }
 
-        // The open scene's GameObjects and components: each of its own (no prefab instance) by file ID, and each of a prefab
-        // instance by its PrefabInstance document (GlobalObjectId.targetPrefabId), noted when it holds a missing reference.
+        // The open scene's own GameObjects and components (no prefab instance) by file ID, noted when they hold a missing
+        // reference; a prefab instance's objects are looked up per override (SceneObject).
         private void LoadScene()
         {
             if (loaded) return;
@@ -138,18 +192,12 @@ namespace Riry.RiryTools.Editor
             GlobalObjectId.GetGlobalObjectIdsSlow(objects.ToArray(), ids);
             live = new HashSet<long>();
             sceneObjects = new HashSet<long>();
-            livePrefabInstances = new HashSet<long>();
             for (int i = 0; i < objects.Count; i++)
             {
-                bool missing = HoldsMissing(objects[i]);
-                if (ids[i].targetPrefabId != 0)
-                {
-                    if (missing) livePrefabInstances.Add((long)ids[i].targetPrefabId);
-                    continue;
-                }
+                if (ids[i].targetPrefabId != 0) continue;
                 long id = (long)ids[i].targetObjectId;
                 sceneObjects.Add(id);
-                if (missing) live.Add(id);
+                if (HoldsMissing(objects[i])) live.Add(id);
             }
         }
 
@@ -164,17 +212,6 @@ namespace Riry.RiryTools.Editor
             }
             return false;
         }
-
-        // The file IDs of the file's own YAML documents ("--- !u!<class> &<id>").
-        private HashSet<long> Documents()
-        {
-            var ids = new HashSet<long>();
-            foreach (Match match in Regex.Matches(Encoding.ASCII.GetString(bytes), @"^--- !u!\d+ &(-?\d+)", RegexOptions.Multiline))
-            {
-                if (long.TryParse(match.Groups[1].Value, out long id)) ids.Add(id);
-            }
-            return ids;
-        }
     }
 }
 
@@ -183,8 +220,17 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // GuidToolInactiveReferences (this file)
-//   Inactive(offset)       A material texture slot its shader lacks (UnusedTexture), or in a
-//                            prefab a reference in a document whose object holds no missing reference when loaded; a PrefabInstance
-//                            document's references count only while an object of a nested instance holds one (LoadPrefab). In an
-//                            open scene (LoadScene) the same by GlobalObjectId: its own objects by file ID, a PrefabInstance
-//                            document's references while one of that instance's objects holds one; settings documents always count.
+//   Inactive(offset)         A material texture slot its shader lacks, or any while the shader is missing (UnusedTexture);
+//                            in a prefab (LoadPrefab) or an open scene (LoadScene) a reference in an own document whose object
+//                            holds no missing reference when loaded, or an unused override (UnusedOverride); settings documents
+//                            and a scene that is not open always count.
+//   UnusedOverride(offset, document, objectOf)  An m_Modifications entry whose target object is gone or whose property is not
+//                            there or does not load as missing; m_SourcePrefab always counts.
+//   Modification(offset, out target, out property)  The entry's target file ID and propertyPath, read upward from the offset.
+//   PrefabObject / SceneObject(document, target)  The override's object: byId[(document ^ target) & long.MaxValue] in a
+//                            prefab, GlobalObjectId (scene GUID, target, document) in an open scene.
+//   Document(offset, ...)    The class and file ID of the YAML document the offset is in.
+//   HoldsMissing(item)       Whether any ObjectReference property of the object is missing (SerializedReferences).
+//   live / byId / sceneObjects  Objects holding a missing reference / every loaded prefab object by file ID / the scene's own
+//                            objects by file ID.
+//   shader / shaderMissing   The material's shader, and whether the material loaded without it.
