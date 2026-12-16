@@ -873,10 +873,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Labels (4, lines 26-83), Buttons (5, lines 30-114, with tooltips), Help boxes (1, line 48), Foldouts (1, line 91) |
-| `Header` | Buttons (1, line 125) |
-| `DrawLocations` | Tooltips (1, line 145) |
-| `DrawCandidate` | Labels (1, line 178) |
+| `OnGUI` | Labels (4, lines 29-86), Buttons (5, lines 33-117, with tooltips), Help boxes (1, line 51), Foldouts (1, line 94) |
+| `Header` | Buttons (1, line 128) |
+| `DrawLocations` | Foldouts (1, lines 146-147: "n places (n redundant)", from 5 places), Tooltips (1, line 158), Buttons (1, lines 168-170, with tooltips: Material Cleaner on a redundant texture slot) |
+| `DrawCandidate` | Labels (1, line 199) |
 
 ### `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`
 
@@ -957,10 +957,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `DepthOf` | Text shown through a variable (1, line 139) |
-| `Scan` | Progress bars (1, line 202) |
-| `Restore` | Text shown through a variable (1, line 673) |
-| `FindInHistory` | Progress bars (1, line 963) |
+| `DepthOf` | Text shown through a variable (1, line 141) |
+| `Scan` | Progress bars (1, line 204) |
+| `Restore` | Text shown through a variable (1, line 676) |
+| `FindInHistory` | Progress bars (1, line 966) |
 
 ### `GuidTools/GuidToolRegenerate.Patch.cs`
 
@@ -1141,10 +1141,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 40-50), Help boxes (1, lines 55-56), Buttons (1, line 57), Tooltips (1, line 57) |
-| `Scan` | Console lines (1, line 87: Scanned) |
-| `CleanBroken` | Console lines (1, lines 75-76) |
-| `StaleTooltip` | Tooltips (1, line 64: each row's first 10 unused entries, then "and n more") |
+| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 50-60), Help boxes (1, lines 65-66), Buttons (1, line 67), Tooltips (1, line 67) |
+| `Scan` | Console lines (1, line 97: Scanned; also through `OpenScanned`) |
+| `CleanBroken` | Console lines (1, lines 85-86) |
+| `StaleTooltip` | Tooltips (1, line 74: each row's first 10 unused entries, then "and n more") |
 
 ### `Utilities/MaterialCleaner.cs`
 

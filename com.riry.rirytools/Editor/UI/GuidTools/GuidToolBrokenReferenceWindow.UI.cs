@@ -15,6 +15,9 @@ namespace Riry.RiryTools.Editor
         private static readonly Color RecursiveColor = new Color(1f, 0.2f, 0.2f);
         private static GUIStyle wrappedBold;
         [SerializeField] private bool showIgnored;
+        // Entries whose places roll-out is open (only entries with RollOutRows places or more have one).
+        private readonly HashSet<string> openPlaces = new HashSet<string>(StringComparer.Ordinal);
+        private const int RollOutRows = 5;
         private const string RecursiveNote = "* Broken references are inevitable. Please run tool again after applying.";
 
         private void OnGUI()
@@ -130,11 +133,21 @@ namespace Riry.RiryTools.Editor
             return true;
         }
 
-        // Each place the reference sits: the object that holds it (click to select it) and the field.
+        // Each place the reference sits: the object that holds it (click to select it) and the field, in a roll-out (closed
+        // at first) from RollOutRows places up. A texture slot its material's active shader does not have (a redundancy) has
+        // Material Cleaner on its right, opening it on that material.
         private void DrawLocations(string key)
         {
             List<GuidToolReferenceLocation> locations;
             if (!plan.Locations.TryGetValue(key, out locations)) return;
+            if (locations.Count >= RollOutRows)
+            {
+                int redundant = locations.Count(location => location.Redundant);
+                bool open = EditorGUILayout.Foldout(openPlaces.Contains(key), locations.Count + " places" +
+                    (redundant > 0 ? " (" + redundant + " redundant)" : ""), true);
+                if (open) openPlaces.Add(key); else openPlaces.Remove(key);
+                if (!open) return;
+            }
             foreach (GuidToolReferenceLocation location in locations)
             {
                 using (new EditorGUILayout.HorizontalScope())
@@ -150,6 +163,14 @@ namespace Riry.RiryTools.Editor
                             Selection.activeObject = holder;
                             EditorGUIUtility.PingObject(holder);
                         }
+                    }
+                    var material = holder as Material;
+                    if (location.Redundant && material != null && GUILayout.Button(new GUIContent("Material Cleaner",
+                        "A redundancy: " + material.name + "'s shader (" + material.shader.name + ") doesn't use this texture slot. " +
+                        "Opens Material Cleaner on " + material.name + ", which removes it."), GUILayout.Width(110f)))
+                    {
+                        MaterialCleanerWindow.OpenScanned(material);
+                        GUIUtility.ExitGUI();
                     }
                 }
             }
@@ -269,4 +290,9 @@ namespace Riry.RiryTools.Editor
 //                         that breaks something, the Break detected button that opens its options.
 //   DrawBreak(problem, fixLabel, decision, fix, decide)  A break with Fix and Accept break.
 //   DrawOther(missing, index)  "Other:" with any asset.
+//   Header(title, reference)  The entry's title with Ignore on its right; true when Ignore was clicked.
+//   DrawLocations(key)    Each place the reference sits (click to select it), in a roll-out closed at first from
+//                         RollOutRows (5) places up ("n places (n redundant)"); a redundant texture slot's row has Material
+//                         Cleaner on its right (MaterialCleanerWindow.OpenScanned on that material).
+//   showIgnored / openPlaces  The Ignored foldout's state / the entries whose places roll-out is open.
 //

@@ -29,11 +29,13 @@ namespace Riry.RiryTools.Editor
         /// <summary>A missing GUID or missing object (as in Missing / MissingObjects) to where each of its references sits.</summary>
         public readonly Dictionary<string, List<GuidToolReferenceLocation>> Locations =
             new Dictionary<string, List<GuidToolReferenceLocation>>(StringComparer.Ordinal);
-        internal void Locate(string key, string file, byte[] bytes, int offset)
+        internal GuidToolReferenceLocation Locate(string key, string file, byte[] bytes, int offset)
         {
             List<GuidToolReferenceLocation> list;
             if (!Locations.TryGetValue(key, out list)) Locations[key] = list = new List<GuidToolReferenceLocation>();
-            list.Add(GuidToolReferenceLocation.Of(file, bytes, offset));
+            GuidToolReferenceLocation location = GuidToolReferenceLocation.Of(file, bytes, offset);
+            list.Add(location);
+            return location;
         }
 
         /// <summary>Missing GUID to every replacement found, in the order the sources were searched.</summary>
@@ -218,8 +220,9 @@ namespace Riry.RiryTools.Editor
                     // Cleaner removes those).
                     HashSet<long> unused = IsController(plan.Files[i]) ? UnusedIds(plan.Files[i]) : null;
                     references = references.FindAll(reference => !Nonsense(bytes, reference, unused));
-                    // Nor what nothing reads: a material's texture slots its shader lacks, a prefab's references outside the
-                    // objects that hold a missing reference when loaded.
+                    // Nor what nothing reads: a prefab's references outside the objects that hold a missing reference when
+                    // loaded, overrides Unity never applies. A material's texture slots are listed, marked Redundant when its
+                    // active shader lacks them (Material Cleaner removes those).
                     var inactive = new GuidToolInactiveReferences(plan.Files[i], bytes);
                     List<KeyValuePair<long, string>> broken = references.FindAll(reference => IsMissing(reference.Value) && !inactive.Inactive((int)reference.Key));
                     // A file's references to its own missing parts are not listed: nothing outside the file is involved.
@@ -229,7 +232,7 @@ namespace Riry.RiryTools.Editor
                         if (IsMissing(reference.Value) || reference.Value == self) continue;
                         string gone = MissingObject(bytes, reference, objectIds);
                         if (gone == null || inactive.Inactive((int)reference.Key)) continue;
-                        plan.Locate(gone, plan.Files[i], bytes, (int)reference.Key);
+                        plan.Locate(gone, plan.Files[i], bytes, (int)reference.Key).Redundant = inactive.Redundant((int)reference.Key);
                         SortedSet<string> users;
                         if (!plan.MissingObjects.TryGetValue(gone, out users))
                             plan.MissingObjects[gone] = users = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -239,7 +242,7 @@ namespace Riry.RiryTools.Editor
                     plan.References[plan.Files[i]] = broken;
                     foreach (KeyValuePair<long, string> reference in broken)
                     {
-                        plan.Locate(reference.Value, plan.Files[i], bytes, (int)reference.Key);
+                        plan.Locate(reference.Value, plan.Files[i], bytes, (int)reference.Key).Redundant = inactive.Redundant((int)reference.Key);
                         SortedSet<string> users;
                         if (!plan.Missing.TryGetValue(reference.Value, out users))
                             plan.Missing[reference.Value] = users = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -985,7 +988,8 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // GuidToolRepairPlan / GuidToolRepairCandidate / GuidToolBreakDecision (this file)
-//   GuidToolRepairPlan: Files, References (file to offsets), Missing (GUID to files), Candidates, LastKnownPaths.
+//   GuidToolRepairPlan: Files, References (file to offsets), Missing (GUID to files), MissingObjects, Locations (each
+//     reference's GuidToolReferenceLocation; Locate adds one and returns it), Candidates, LastKnownPaths.
 //   GuidToolRepairCandidate: TargetGuid or a restore (Commit, RepoPath), Path, Sources, and the restore's
 //     breaks: MissingReferences and GuidInUseBy, each with a GuidToolBreakDecision (Undecided, Fix, Accept). PathTaken is not
 //     a break: Destination is a free name beside the taken path (GuidToolReferenceRepair.FreePath), so nothing is

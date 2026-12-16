@@ -24,6 +24,8 @@ namespace Riry.RiryTools.Editor
         internal string Type = "";
         // The field in words ("material slot 0", "texture slot _BumpMap", "override of m_Mesh").
         internal string Field = "";
+        // A material texture slot its active shader does not have (GuidToolInactiveReferences.Redundant).
+        internal bool Redundant;
         private long document;
         private int classId;
         // A PrefabInstance override's target: the object's file ID in the source prefab (0 for none).
@@ -249,3 +251,5 @@ namespace Riry.RiryTools.Editor
 //                            reloaded): GlobalObjectId in an open scene, the loaded object
 //                            with the file ID in a prefab (a nested instance's: PrefabInstance ^ source ID), else the asset.
 //   Label                    "<hierarchy path> (<type>): <field>".
+//   Redundant                A material texture slot its active shader does not have (set by Scan from
+//                            GuidToolInactiveReferences.Redundant); Broken References gives it a Material Cleaner button.

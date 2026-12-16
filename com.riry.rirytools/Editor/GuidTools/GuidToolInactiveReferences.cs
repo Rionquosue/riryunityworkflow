@@ -9,12 +9,11 @@ using UnityEngine.SceneManagement;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// References a file holds that nothing reads, which the broken-reference scan does not list: a material's texture slots
-    /// its current shader does not have (left from an earlier shader) or all of them while its shader is missing (only the
-    /// shader is listed until it is back), and in a prefab or an open scene, any reference outside the objects that actually
-    /// hold a missing reference when loaded (a script's leftover serialized data), and any prefab override whose target object
-    /// is gone or whose property does not load as missing (an override Unity never applies). A scene that is not open, and a
-    /// scene's settings documents (render, lightmap, navmesh), are always listed.
+    /// References a file holds that nothing reads, which the broken-reference scan does not list: in a prefab or an open
+    /// scene, any reference outside the objects that actually hold a missing reference when loaded (a script's leftover
+    /// serialized data), and any prefab override whose target object is gone or whose property does not load as missing (an
+    /// override Unity never applies). A scene that is not open, and a scene's settings documents (render, lightmap, navmesh),
+    /// are always listed. A material's texture slots are all listed; Redundant tells which ones its active shader does not have.
     /// One instance per scanned file; the file is only loaded when asked about.
     /// </summary>
     internal sealed class GuidToolInactiveReferences
@@ -24,9 +23,8 @@ namespace Riry.RiryTools.Editor
 
         private readonly string path;
         private readonly byte[] bytes;
+        private Material material;
         private Shader shader;
-        // The material loaded but its shader did not: its texture slots can't be judged, so only the shader is listed.
-        private bool shaderMissing;
         private bool loaded;
         // Prefab: the file IDs of the objects holding a missing reference, and every loaded object by file ID (a nested
         // instance's object under PrefabInstance ^ source file ID, as Unity numbers it).
@@ -41,10 +39,12 @@ namespace Riry.RiryTools.Editor
             this.bytes = bytes;
         }
 
+        /// <summary>The material scanned (null for any other file, or before Redundant was asked).</summary>
+        internal Material Material => material;
+
         /// <summary>Whether the reference at this offset (its "guid: " value) is read by nothing.</summary>
         internal bool Inactive(int offset)
         {
-            if (path.EndsWith(".mat", StringComparison.OrdinalIgnoreCase)) return UnusedTexture(offset);
             if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
             {
                 LoadScene();
@@ -116,18 +116,21 @@ namespace Riry.RiryTools.Editor
             return GuidToolYamlDocument.At(bytes, offset, out classId, out id);
         }
 
-        // A texture slot (m_SavedProperties.m_TexEnvs) the material's shader does not have, or any while its shader is
-        // missing. A material that does not load keeps everything.
-        private bool UnusedTexture(int offset)
+        /// <summary>
+        /// Whether the reference at this offset is a material texture slot (m_SavedProperties.m_TexEnvs) the material's
+        /// active shader does not have: a redundancy Material Cleaner removes. False for anything else, and while the shader
+        /// is missing (nothing to check the slot against).
+        /// </summary>
+        internal bool Redundant(int offset)
         {
+            if (!path.EndsWith(".mat", StringComparison.OrdinalIgnoreCase)) return false;
             if (!loaded)
             {
                 loaded = true;
-                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 shader = MaterialShaderProperties.ShaderOf(material);
-                shaderMissing = material != null && shader == null;
             }
-            if (shader == null && !shaderMissing) return false;
+            if (shader == null) return false;
             string name = null;
             int end = offset;
             while (end > 0)
@@ -142,7 +145,7 @@ namespace Riry.RiryTools.Editor
                     if (match.Success) name = match.Groups[1].Value;
                 }
                 else if (trimmed.EndsWith(":", StringComparison.Ordinal) && !trimmed.StartsWith("-", StringComparison.Ordinal))
-                    return trimmed == "m_TexEnvs:" && (shaderMissing || !MaterialShaderProperties.Has(shader, name));
+                    return trimmed == "m_TexEnvs:" && !MaterialShaderProperties.Has(shader, name);
                 if (trimmed.StartsWith("---", StringComparison.Ordinal)) return false;
                 end = start - 1;
             }
@@ -220,10 +223,12 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // GuidToolInactiveReferences (this file)
-//   Inactive(offset)         A material texture slot its shader lacks, or any while the shader is missing (UnusedTexture);
-//                            in a prefab (LoadPrefab) or an open scene (LoadScene) a reference in an own document whose object
-//                            holds no missing reference when loaded, or an unused override (UnusedOverride); settings documents
-//                            and a scene that is not open always count.
+//   Inactive(offset)         In a prefab (LoadPrefab) or an open scene (LoadScene) a reference in an own document whose object
+//                            holds no missing reference when loaded, or an unused override (UnusedOverride); settings documents,
+//                            a scene that is not open and every material texture slot always count.
+//   Redundant(offset)        A material texture slot its active shader does not have (the check Material Cleaner uses); false
+//                            while the shader is missing.
+//   Material                 The material scanned, once Redundant has loaded it.
 //   UnusedOverride(offset, document, objectOf)  An m_Modifications entry whose target object is gone or whose property is not
 //                            there or does not load as missing; m_SourcePrefab always counts.
 //   Modification(offset, out target, out property)  The entry's target file ID and propertyPath, read upward from the offset.
@@ -233,4 +238,4 @@ namespace Riry.RiryTools.Editor
 //   HoldsMissing(item)       Whether any ObjectReference property of the object is missing (SerializedReferences).
 //   live / byId / sceneObjects  Objects holding a missing reference / every loaded prefab object by file ID / the scene's own
 //                            objects by file ID.
-//   shader / shaderMissing   The material's shader, and whether the material loaded without it.
+//   material / shader        The material and its shader (null when missing).
