@@ -189,7 +189,8 @@ namespace Riry.RiryTools.Editor
                 }
                 if (AssetPath(folderFullPath) != null) AssetDatabase.Refresh();
                 RiryLog.Info(RiryLog.IconCap, "Ran job " + job.Name + ": wrote " + images.Count + " icon(s) to " + folderFullPath +
-                    (moved > 0 ? "; moved the " + moved + " it replaced to " + oldFolder + " (the new icons keep their GUIDs)." : "."));
+                    (moved > 0 ? "; moved the " + moved + " it replaced to " + oldFolder + " (the new icons keep their GUIDs)" : "") +
+                    ". Ctrl+Z doesn't undo writing the files.");
             }
             finally
             {

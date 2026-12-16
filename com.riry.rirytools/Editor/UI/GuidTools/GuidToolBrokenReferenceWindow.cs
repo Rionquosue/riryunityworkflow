@@ -205,6 +205,7 @@ namespace Riry.RiryTools.Editor
             if (found.Count == 0)
             {
                 EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "No unused overrides were found.", "OK");
+                RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": no unused overrides were found.");
                 return false;
             }
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
@@ -212,7 +213,10 @@ namespace Riry.RiryTools.Editor
             if (!EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "Remove unused overrides in:\n\n" + string.Join("\n", found.Take(15)) +
                     (found.Count > 15 ? "\nand " + (found.Count - 15) + " more" : "") +
                     (prefabFiles ? "\n\nPrefab files are saved straight away; Ctrl+Z can't undo those." : ""), "Clean", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": cancelled; nothing removed.");
                 return false;
+            }
             try
             {
                 int scrubbed = GuidToolUnusedOverrides.Scrub(found);
@@ -235,7 +239,10 @@ namespace Riry.RiryTools.Editor
             if (found.Count == 0) return;
             if (!EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, "Run Controller Cleaner on " + found.Count + " affected controller(s)? It removes " +
                     found.Sum(r => r.Unused.Count) + " unused sub-asset(s) and the broken references in them.", "Clean", "Not now"))
+            {
+                RiryLog.Info(RiryLog.ControllerCleaner, "Not run after the GUID repair; " + found.Count + " controller(s) still have unused sub-assets.");
                 return;
+            }
             var lines = new List<string>();
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
@@ -260,19 +267,26 @@ namespace Riry.RiryTools.Editor
             {
                 EditorUtility.DisplayDialog("Force Text Required",
                     "Set Edit > Project Settings > Editor > Asset Serialization to Force Text first.", "OK");
+                RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": nothing repaired: Asset Serialization is not Force Text.");
                 return;
             }
             // The prefab open in Prefab Mode is repaired in memory (GuidToolPrefabStageRepair), not rewritten on disk.
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
             if (stage != null && !EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, "Repair GUID in prefab mode?", "Yes", "No"))
+            {
+                RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": cancelled; nothing repaired.");
                 return;
+            }
             List<GuidToolRepairCandidate> restores = Restores();
             // A break without Fix (accepted, or not decided) stays broken after Apply.
             if (restores.Exists(restore => restore.Unfixed) &&
                 !EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title,
                     "This repair will cause further broken references. Please run tool again afterwards.",
                     "ACCEPT BROKEN REFERENCES", "ABORT"))
+            {
+                RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": aborted; nothing repaired.");
                 return;
+            }
             // Saving a scene with broken references could overwrite the good file, so
             // open scenes are reloaded from disk instead of saved.
             if (!EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title,
@@ -280,7 +294,10 @@ namespace Riry.RiryTools.Editor
                     "ewrite " + Redirects().Count + " missing GUID(s) on disk, then reload the open scenes from disk?" +
                     (GuidToolRegenerate.ScenesAreSaved() ? "" : "\n\nUnsaved scene changes are discarded.") +
                     "\n\nThis bypasses Unity Undo.", "Apply", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": cancelled; nothing repaired.");
                 return;
+            }
 
             // The controllers this repair touches, for the Controller Cleaner offer afterwards.
             List<string> controllers = plan.References.Keys.Where(path =>

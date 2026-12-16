@@ -30,6 +30,16 @@ namespace Riry.RiryTools.Editor
             }
         }
 
+        // A label and its value; the value wraps onto more lines in a narrow window instead of being cut off.
+        private static void WrappedField(string label, string value)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label(label, EditorStyles.label, GUILayout.Width(EditorGUIUtility.labelWidth - 2f));
+                GUILayout.Label(value, EditorStyles.wordWrappedLabel);
+            }
+        }
+
         internal static void Draw()
         {
             GameObject avatar = FTEmulatorAvatarFinder.HasChoice ? FTEmulatorAvatarFinder.Find() : null;
@@ -40,7 +50,7 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.LabelField("The full-body track the companion's Recorder attaches to the .mkv in Recording above.",
                 EditorStyles.wordWrappedMiniLabel);
             string path = FTEmulatorSettings.RecordingPath;
-            EditorGUILayout.LabelField("Recording", path.Length > 0 ? System.IO.Path.GetFileName(path) : "None: choose it in Recording above");
+            WrappedField("Recording", path.Length > 0 ? System.IO.Path.GetFileName(path) : "None: choose it in Recording above");
             using (new EditorGUI.DisabledScope(path.Length == 0))
             {
                 if (GUILayout.Button("Read body track", GUILayout.Height(24f)))
@@ -56,8 +66,8 @@ namespace Riry.RiryTools.Editor
                     EditorStyles.miniLabel);
 
             EditorGUILayout.Space(6f);
-            EditorGUILayout.LabelField("Avatar", avatar != null ? avatar.name : "None: pick it in the FTEmulator tab");
-            EditorGUILayout.LabelField("Solver", FBTEmulation.SolverName);
+            WrappedField("Avatar", avatar != null ? avatar.name : "None: pick it in the FTEmulator tab");
+            WrappedField("Solver", FBTEmulation.SolverName);
             if (track == null || avatar == null) return;
 
             FBTEmulationBinding binding = FBTEmulationBinding.For(avatar);

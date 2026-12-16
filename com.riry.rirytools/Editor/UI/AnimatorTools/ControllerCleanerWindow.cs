@@ -61,16 +61,19 @@ namespace Riry.RiryTools.Editor
                 controller => results.Add(ControllerCleanerScan.Scan(controller)));
             scanned = where;
             GUI.FocusControl(null);
+            RiryLog.Info(RiryLog.ControllerCleaner, "Scanned " + results.Count + " controller(s) in " + where + ": " +
+                results.Count(r => r.Unused.Count > 0) + " with unused sub-assets.");
         }
 
         // One undo group per click, so one Ctrl+Z restores everything it removed; the log lists everything removed.
         private void Clean(List<ControllerCleanerScan.Result> chosen)
         {
-            int count = chosen.Sum(r => r.Unused.Count);
-            if (!EditorUtility.DisplayDialog(Title, "Remove " + count + " unused sub-asset(s) from " + chosen.Count + " controller(s)?",
+            if (!EditorUtility.DisplayDialog(Title, "Remove " + chosen.Sum(r => r.Unused.Count) + " unused sub-asset(s) from " + chosen.Count + " controller(s)?",
                     "Clean", "Cancel"))
                 return;
             var lines = new List<string>();
+            // What was removed, not what was asked: after a failure the log must not count what is still there.
+            int count = 0;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(Title);
@@ -79,6 +82,7 @@ namespace Riry.RiryTools.Editor
                 foreach (ControllerCleanerScan.Result result in chosen)
                 {
                     List<string> removed = ControllerCleanerClean.Clean(result);
+                    count += removed.Count;
                     lines.Add(AssetDatabase.GetAssetPath(result.Controller) + ": " + string.Join(", ", removed));
                 }
             }

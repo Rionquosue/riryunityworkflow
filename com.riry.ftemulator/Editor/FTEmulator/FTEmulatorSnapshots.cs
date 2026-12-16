@@ -61,8 +61,12 @@ namespace Riry.RiryTools.Editor
         {
             if (name == null) return "";
             foreach (char bad in System.IO.Path.GetInvalidFileNameChars()) name = name.Replace(bad.ToString(), "");
+            // Also what Windows refuses, so a snapshot saved on Linux or macOS opens on Windows too.
+            foreach (char bad in WindowsInvalid) name = name.Replace(bad.ToString(), "");
             return name.Trim().Trim('.');
         }
+
+        private static readonly char[] WindowsInvalid = { '<', '>', ':', '"', '/', '\\', '|', '?', '*' };
 
         /// <summary>"Snapshot 1", "Snapshot 2", …: the first one not in use.</summary>
         internal static string NextName()
@@ -114,9 +118,11 @@ namespace Riry.RiryTools.Editor
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
                 problem = "Could not save the snapshot: " + exception.Message;
+                RiryLog.Warn(RiryLog.FTEmulator, problem);
                 return false;
             }
             problem = null;
+            RiryLog.Info(RiryLog.FTEmulator, "Snapshot '" + name + "' saved: " + stored.Values.Count + " value(s), " + PathOf(name));
             return true;
         }
 
@@ -137,6 +143,7 @@ namespace Riry.RiryTools.Editor
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException || exception is ArgumentException)
             {
                 problem = "Could not read '" + snapshot.Name + "': " + exception.Message;
+                RiryLog.Warn(RiryLog.FTEmulator, problem);
                 return false;
             }
             if (stored == null || stored.Format != Format || stored.Values == null)
@@ -148,6 +155,8 @@ namespace Riry.RiryTools.Editor
             foreach (Value value in stored.Values)
                 if (value != null && session.SetRowManual(value.Key, value.Amount)) applied++;
             problem = applied == 0 ? "None of '" + snapshot.Name + "''s values are on this avatar." : null;
+            if (applied > 0) RiryLog.Info(RiryLog.FTEmulator, "Snapshot '" + snapshot.Name + "' applied: " + applied + " of " + stored.Values.Count + " value(s) set to Manual");
+            else RiryLog.Warn(RiryLog.FTEmulator, problem);
             return applied > 0;
         }
 
@@ -158,6 +167,7 @@ namespace Riry.RiryTools.Editor
             FTEmulatorGesturePlayback.Clear();
             FTEmulatorSession session = FTEmulator.Session;
             if (session != null) session.ClearValues();
+            RiryLog.Info(RiryLog.FTEmulator, "Snapshots cleared: playback stopped, every value back to the avatar's own");
         }
 
         /// <summary>Renames the snapshot's file. False with the reason.</summary>
@@ -174,6 +184,8 @@ namespace Riry.RiryTools.Editor
             string target = PathOf(name);
             // Only the case changed: the same file on Windows and macOS.
             bool caseOnly = string.Equals(name, snapshot.Name, StringComparison.OrdinalIgnoreCase);
+            // On a case-sensitive file system a file differing only in case is another snapshot.
+            if (caseOnly && Array.IndexOf(Directory.GetFiles(Folder), target) >= 0) caseOnly = false;
             if (!caseOnly && File.Exists(target))
             {
                 problem = "A snapshot named '" + name + "' already exists.";
@@ -185,15 +197,26 @@ namespace Riry.RiryTools.Editor
                 {
                     string between = snapshot.Path + ".rename";
                     File.Move(snapshot.Path, between);
-                    File.Move(between, target);
+                    try
+                    {
+                        File.Move(between, target);
+                    }
+                    catch (Exception) when (File.Exists(between))
+                    {
+                        // Put the snapshot back under its own name, so it never stays hidden as ".rename".
+                        File.Move(between, snapshot.Path);
+                        throw;
+                    }
                 }
                 else File.Move(snapshot.Path, target);
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
                 problem = "Could not rename '" + snapshot.Name + "': " + exception.Message;
+                RiryLog.Warn(RiryLog.FTEmulator, problem);
                 return false;
             }
+            RiryLog.Info(RiryLog.FTEmulator, "Snapshot '" + snapshot.Name + "' renamed to '" + name + "': " + target);
             return true;
         }
 
@@ -207,9 +230,11 @@ namespace Riry.RiryTools.Editor
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
                 problem = "Could not delete '" + snapshot.Name + "': " + exception.Message;
+                RiryLog.Warn(RiryLog.FTEmulator, problem);
                 return false;
             }
             problem = null;
+            RiryLog.Info(RiryLog.FTEmulator, "Snapshot '" + snapshot.Name + "' deleted: " + snapshot.Path);
             return true;
         }
     }

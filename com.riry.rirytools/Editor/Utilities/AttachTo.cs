@@ -60,12 +60,15 @@ namespace Riry.RiryTools.Editor
             if (CommonBones.Contains(bone) || added.Contains(bone)) return;
             added.Add(bone);
             EditorPrefs.SetString(AddedBonesKey, string.Join(",", added.Select(each => each.ToString())));
+            RiryLog.Info(RiryLog.AttachTo, "Added " + Label(bone) + " to the bone list, for every project on this computer. " +
+                "Ctrl+Z doesn't undo this; Remove beside it does.");
         }
 
         internal static void RemoveBone(HumanBodyBones bone)
         {
             List<HumanBodyBones> added = ListedBones().Skip(CommonBones.Length).Where(each => each != bone).ToList();
             EditorPrefs.SetString(AddedBonesKey, string.Join(",", added.Select(each => each.ToString())));
+            RiryLog.Info(RiryLog.AttachTo, "Removed " + Label(bone) + " from the bone list. Ctrl+Z doesn't undo this; Add bone puts it back.");
         }
 
         internal static bool IsAdded(HumanBodyBones bone)

@@ -46,16 +46,19 @@ namespace Riry.RiryTools.Editor
             }
             finally
             {
-                if (temporary != null)
-                {
-                    try
-                    {
-                        Directory.Delete(Path.GetDirectoryName(temporary), true);
-                    }
-                    catch (IOException)
-                    {
-                    }
-                }
+                if (temporary != null) DeleteTemporary(Path.GetDirectoryName(temporary));
+            }
+        }
+
+        /// <summary>Removes a temporary folder ExtractAttachment made; one that can't be removed is left to the OS.</summary>
+        internal static void DeleteTemporary(string folder)
+        {
+            try
+            {
+                if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
             }
         }
 
@@ -81,23 +84,32 @@ namespace Riry.RiryTools.Editor
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
             };
             start.Arguments = "-hide_banner -loglevel error -nostdin -y -dump_attachment:" + stream + " " + ProcessArguments.Quote(target) + " -i " + ProcessArguments.Quote(mkv) + " -t 0 -f null -";
+            // The folder goes again when nothing could be extracted (no ffmpeg, a timeout, no attachment).
             try
             {
-                using (Process process = Process.Start(start))
+                try
                 {
-                    process.StandardOutput.ReadToEndAsync();
-                    string errors = process.StandardError.ReadToEnd();
-                    if (!process.WaitForExit(120000))
+                    using (Process process = Process.Start(start))
                     {
-                        process.Kill();
-                        throw new IOException("ffmpeg took too long reading " + mkv);
+                        process.StandardOutput.ReadToEndAsync();
+                        string errors = process.StandardError.ReadToEnd();
+                        if (!process.WaitForExit(120000))
+                        {
+                            process.Kill();
+                            throw new IOException("ffmpeg took too long reading " + mkv);
+                        }
+                        if (!File.Exists(target)) throw new InvalidDataException(mkv + " has no attached " + what + ". " + errors.Trim());
                     }
-                    if (!File.Exists(target)) throw new InvalidDataException(mkv + " has no attached " + what + ". " + errors.Trim());
+                }
+                catch (System.ComponentModel.Win32Exception)
+                {
+                    throw new IOException("ffmpeg was not found on PATH: it is needed to read .mkv recordings. Install it from https://ffmpeg.org, or open the .ftrec.jsonl instead.");
                 }
             }
-            catch (System.ComponentModel.Win32Exception)
+            catch
             {
-                throw new IOException("ffmpeg was not found on PATH: it is needed to read .mkv recordings. Install it from https://ffmpeg.org, or open the .ftrec.jsonl instead.");
+                DeleteTemporary(folder);
+                throw;
             }
             return target;
         }

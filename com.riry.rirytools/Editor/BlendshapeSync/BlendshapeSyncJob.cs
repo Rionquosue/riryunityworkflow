@@ -81,7 +81,8 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private string planError;
         // The pause reason last logged, so a lasting one is logged once.
         [NonSerialized] private string loggedPause;
-        [NonSerialized] private string result = "Assign a master and at least one child.";
+        private const string NeedsMeshes = "Assign a master and at least one child.";
+        [NonSerialized] private string result;
         [NonSerialized] private string pauseReason;
         [NonSerialized] private double nextTick;
 
@@ -181,7 +182,7 @@ namespace Riry.RiryTools.Editor
             nextTick = now + Interval;
             string paused = GetPauseReason();
             pauseReason = paused;
-            if (runAutomatically && paused == null) SyncNow();
+            if (runAutomatically && paused == null) Sync(false);
         }
 
         private static bool IsAnimatorWindow(EditorWindow window)
@@ -293,6 +294,8 @@ namespace Riry.RiryTools.Editor
                 if (value == runAutomatically) return;
                 runAutomatically = value;
                 nextTick = EditorApplication.timeSinceStartup + Interval;
+                RiryLog.Info(RiryLog.BlendshapeSync, "Job " + JobNumber + " (" + (master != null ? master.name : "no master") + "): automatic sync " +
+                    (value ? "on" : "off") + ".", master);
             }
         }
 
@@ -407,9 +410,14 @@ namespace Riry.RiryTools.Editor
             get { return busy; }
         }
 
+        /// <summary>The last pass's result; before any, what the job still needs or that it is ready.</summary>
         internal string Result
         {
-            get { return result; }
+            get
+            {
+                if (result != null) return result;
+                return master == null || ChildCount == 0 ? NeedsMeshes : "Ready: Sync Now, or Run automatically.";
+            }
         }
 
         // A new job's master from the Hierarchy entry; refused the same way as picking it in the field.

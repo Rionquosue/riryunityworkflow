@@ -101,12 +101,17 @@ namespace Riry.RiryTools.Editor
         {
             Directory.CreateDirectory(MenuMockup.Folder);
             string path = EditorUtility.OpenFilePanel("Load", MenuMockup.Folder, MenuMockup.FileExtension);
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                RiryLog.Info(RiryLog.MenuMockup, "Load cancelled; nothing loaded.");
+                return;
+            }
             try
             {
                 float width, height;
                 List<MenuMockupBlock> loaded = MenuMockupFile.Load(path, out width, out height);
                 Edit().Load(path, loaded, width, height);
+                RiryLog.Info(RiryLog.MenuMockup, "Loaded " + path + " (" + loaded.Count + " block(s))");
             }
             catch (Exception exception)
             {

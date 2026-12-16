@@ -21,6 +21,8 @@ namespace Riry.RiryTools.Editor
             window.titleContent = new GUIContent(FindReferencingScripts.Title);
             foreach (GameObject target in Selection.gameObjects.Where(each => each != null && !EditorUtility.IsPersistent(each)))
                 window.found.Add(new KeyValuePair<GameObject, List<FindReferencingScripts.Result>>(target, FindReferencingScripts.Find(target)));
+            RiryLog.Info(RiryLog.FindReferencingScripts, "Looked for components referencing " + window.found.Count + " object(s): " +
+                string.Join(", ", window.found.Select(entry => entry.Key.name + " (" + entry.Value.Count + ")")) + ".");
             window.minSize = new Vector2(380f, 200f);
             window.ShowUtility();
         }

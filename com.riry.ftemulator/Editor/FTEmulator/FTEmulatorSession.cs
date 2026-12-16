@@ -147,6 +147,13 @@ namespace Riry.RiryTools.Editor
         private bool started, stopped, paused, listening, meshActive;
         private bool eyeAvailable, faceAvailable;
         private double lastTick = -1;
+
+        // The time of the last applied frame: what the avatar shows now. A value held or captured from a click is read
+        // at this time, so it is the value on the avatar even when the editor runs slower than the value's grace.
+        private double ShownTime
+        {
+            get { return lastTick >= 0 ? lastTick : FTEmulatorClock.Now; }
+        }
         private int frame;
         private int applied, blockedValues;
         private string sourceProblem;
@@ -155,7 +162,7 @@ namespace Riry.RiryTools.Editor
         internal readonly FTEmulatorSessionOptions Options;
         internal readonly FTEmulatorDiagnostics Diagnostics;
         internal readonly int Generation;
-        /// <summary>Console lines: the start, the stop summary, and each problem once. Set by FTEmulator; null in tests.</summary>
+        /// <summary>Console lines: the start, the stop summary, each user action, and each problem once. Set by FTEmulator; null in tests.</summary>
         internal Action<string> Info;
 
         internal FTEmulatorSession(FTEmulatorCatalog catalog, FTEmulatorSessionOptions options, IFTEmulatorOutput output, Func<FTEmulatorAvatarSnapshot> scan,
@@ -368,7 +375,7 @@ namespace Riry.RiryTools.Editor
                 sourceProblem = exception.Message;
                 StopSource();
                 listening = false;
-                store.SetSourceStopped(true, FTEmulatorClock.Now);
+                store.SetSourceStopped(true, ShownTime);
             }
         }
 
@@ -386,18 +393,20 @@ namespace Riry.RiryTools.Editor
         internal void SetListening(bool on)
         {
             if (!Running || Options.Input != FTEmulatorInput.VrcftOsc || on == listening) return;
-            double now = FTEmulatorClock.Now;
+            double now = ShownTime;
             if (on)
             {
                 listening = true;
                 StartSource();
                 if (listening) store.SetSourceStopped(false, now);
+                Info?.Invoke(listening ? "Active listening on: input runs again from the next new sample" : "Active listening could not start: " + sourceProblem);
             }
             else
             {
                 StopSource();
                 listening = false;
                 store.SetSourceStopped(true, now);
+                Info?.Invoke("Active listening off: the receiver is closed and the last values are kept");
             }
         }
 
@@ -405,8 +414,10 @@ namespace Riry.RiryTools.Editor
         internal void SetFrozen(bool frozen)
         {
             if (!Running) return;
-            store.SetFrozen(frozen, FTEmulatorClock.Now);
+            if (frozen == store.Frozen) return;
+            store.SetFrozen(frozen, ShownTime);
             if (!frozen && source != null) source.Clear();
+            Info?.Invoke(frozen ? "Freeze output on: the avatar keeps its current values" : "Freeze output off: output resumes from the next new sample");
         }
 
         /// <summary>Unity's pause. Paused: nothing is applied and what arrives is dropped. Resumed: starts from a new sample.</summary>
@@ -497,6 +508,7 @@ namespace Riry.RiryTools.Editor
         internal void ResetOverrides()
         {
             store.ResetOverrides();
+            Info?.Invoke("Overrides reset: every row back to its default mode");
         }
 
         /// <summary>
@@ -514,7 +526,7 @@ namespace Riry.RiryTools.Editor
         internal List<KeyValuePair<string, float>> EffectiveValues()
         {
             var values = new List<KeyValuePair<string, float>>();
-            double now = FTEmulatorClock.Now;
+            double now = ShownTime;
             foreach (FTEmulatorParameterStore.Entry entry in store.Entries)
                 if (store.TryEffective(entry.Key, now, out float value)) values.Add(new KeyValuePair<string, float>(entry.Key, value));
             return values;
@@ -522,7 +534,7 @@ namespace Riry.RiryTools.Editor
 
         internal bool SetRowMode(string key, FTEmulatorRowMode mode)
         {
-            return store.SetMode(key, mode, FTEmulatorClock.Now);
+            return store.SetMode(key, mode, ShownTime);
         }
 
         internal bool SetRowManual(string key, float value)

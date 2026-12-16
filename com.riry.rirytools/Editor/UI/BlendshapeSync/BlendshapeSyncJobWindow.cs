@@ -32,7 +32,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>Add Job: a new job (with master as its master, when it can be one) in its popup.</summary>
         internal static void OpenNew(SkinnedMeshRenderer master = null)
         {
-            Open(BlendshapeSyncJobs.Create(master));
+            Open(BlendshapeSyncJobs.Add(master));
         }
 
         private void OnGUI()

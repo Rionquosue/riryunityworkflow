@@ -29,7 +29,14 @@ namespace Riry.RiryTools.Editor
         private const string AutomaticChoice = "\u0001automatic";
         private const float RowHeight = 20f;
         private const float TypeWidth = 74f, ValueWidth = 58f, OwnerWidth = 64f, ActionWidth = 420f;
-        private const float ModesWidth = 240f, PercentWidth = 70f;
+        private const float ModesWidth = 240f;
+        private const string ValueHeader = "Value (0-100)";
+
+        // The value column is as wide as its header text, so the header is never cut off.
+        private static float PercentWidth
+        {
+            get { return Mathf.Max(70f, Mathf.Ceil(EditorStyles.miniBoldLabel.CalcSize(new GUIContent(ValueHeader)).x) + 8f); }
+        }
         // A row counts as changed for this long after its value last moved.
         private const double ChangedSeconds = 2.0;
 
@@ -241,7 +248,7 @@ namespace Riry.RiryTools.Editor
             Cell(ref x, header, flexible * 0.55f, "Remap target", EditorStyles.miniBoldLabel);
             float step = ModesWidth / ModeNames.Length;
             foreach (string mode in ModeNames) Cell(ref x, header, step, mode, EditorStyles.miniBoldLabel);
-            Cell(ref x, header, PercentWidth, "Value (0-100)", EditorStyles.miniBoldLabel);
+            Cell(ref x, header, PercentWidth, ValueHeader, EditorStyles.miniBoldLabel);
             using (var view = new EditorGUILayout.ScrollViewScope(scroll, GUILayout.ExpandHeight(true)))
             {
                 scroll = view.scrollPosition;

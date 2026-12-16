@@ -62,6 +62,55 @@ namespace Riry.RiryTools.Editor
             return best != null ? best : Chosen;
         }
 
+        // Default() builds Gesture Manager modules to check them, so it runs at most this often while nothing is found.
+        private const double DefaultRetry = 1.0;
+        private static double nextDefault;
+
+        /// <summary>
+        /// The chosen avatar as it exists now; when nothing is chosen, or the chosen one is not in the scene, the Default()
+        /// avatar, which then becomes the choice. Null when there is neither.
+        /// </summary>
+        internal static GameObject Resolve()
+        {
+            GameObject found = HasChoice ? Find() : null;
+            if (found != null) return found;
+            double now = UnityEditor.EditorApplication.timeSinceStartup;
+            if (now < nextDefault) return null;
+            nextDefault = now + DefaultRetry;
+            GameObject picked = Default();
+            if (picked != null) Choose(picked);
+            return picked;
+        }
+
+        /// <summary>
+        /// The avatar Gesture Manager works on: the one a Gesture Manager runs; else the one it loads by itself (its
+        /// Favourite Avatar, else its first valid avatar); else the scene's only active avatar. Null when none applies.
+        /// </summary>
+        internal static GameObject Default()
+        {
+            if (FTEmulator.FindManagers != null)
+            {
+                Object[] managers = FTEmulator.FindManagers();
+                foreach (Object manager in managers)
+                {
+                    GameObject running = FTEmulator.ManagerAvatar != null ? FTEmulator.ManagerAvatar(manager) : null;
+                    if (running != null) return running;
+                }
+                foreach (Object manager in managers)
+                {
+                    GameObject loads = FTEmulator.ManagerDefault != null ? FTEmulator.ManagerDefault(manager) : null;
+                    if (loads != null && loads.activeInHierarchy) return loads;
+                }
+            }
+            GameObject only = null;
+            foreach (VRCAvatarDescriptor descriptor in Object.FindObjectsOfType<VRCAvatarDescriptor>())
+            {
+                if (only != null) return null;
+                only = descriptor.gameObject;
+            }
+            return only;
+        }
+
         /// <summary>Whether two avatars are the same one by the rules above (the same object, path or fuzzy name).</summary>
         internal static bool Same(GameObject a, GameObject b)
         {
@@ -96,5 +145,9 @@ namespace Riry.RiryTools.Editor
 //   Chosen / Choose(avatar)  The window's pick; its name and hierarchy path go to FTEmulatorSettings.
 //   Find()                   The chosen object while active; else the scene's VRCAvatarDescriptors scored: same path 0,
 //                            same name 2, same Normalize()d name 4, one Normalize()d name inside the other 6; +1 inactive.
+//   Resolve()                Find() when something is chosen; else (or when it is not found) Default(), which is then
+//                            chosen. Default() runs at most once a second while nothing is found.
+//   Default()                The avatar a Gesture Manager runs; else the one it loads by itself (FTEmulator.ManagerDefault:
+//                            Favourite Avatar, else its first valid avatar); else the scene's only active avatar.
 //   Same(a, b)               The same avatar by object, path or fuzzy name (matching a Gesture Manager's avatar).
 //   Normalize(name)          Lowercase letters and digits only, bracketed parts, "clone" and trailing digits removed.

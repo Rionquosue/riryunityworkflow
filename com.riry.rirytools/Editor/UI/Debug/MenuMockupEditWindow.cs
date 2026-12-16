@@ -77,8 +77,17 @@ namespace Riry.RiryTools.Editor
 
         internal static MenuMockupEditWindow Open()
         {
+            bool opened = HasOpenInstances<MenuMockupEditWindow>();
             MenuMockupEditWindow window = GetWindow<MenuMockupEditWindow>(true, "Edit");
             window.minSize = new Vector2(120f, 80f);
+            if (!opened)
+            {
+                // Placed now, not left to the window manager: Components goes beside this position, and a window
+                // placed later would cover it. Edit and Components (200 wide, 8 apart) are centred together.
+                Rect main = EditorGUIUtility.GetMainWindowPosition();
+                Rect size = window.position;
+                window.position = new Rect(main.center.x - (size.width + 208f) / 2f, main.center.y - size.height / 2f, size.width, size.height);
+            }
             window.Show();
             return window;
         }
@@ -167,6 +176,8 @@ namespace Riry.RiryTools.Editor
             MenuMockupBlock root = Root;
             canvas.userData = root;
             Style(canvas, root);
+            // The window block always fills Edit: its size is the mockup's (the ratio at the top, and what Save stores).
+            canvas.style.flexGrow = 1;
             canvas.style.width = StyleKeyword.Auto;
             canvas.style.height = StyleKeyword.Auto;
             foreach (MenuMockupBlock child in MenuMockupModel.Children(blocks, 0)) canvas.Add(Build(child));
@@ -679,7 +690,7 @@ namespace Riry.RiryTools.Editor
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 MenuMockupFile.Save(path, blocks, canvas.layout.width, canvas.layout.height);
                 savePath = path;
-                RiryLog.Info(RiryLog.MenuMockup, "Saved " + path);
+                RiryLog.Info(RiryLog.MenuMockup, "Saved " + path + ". Ctrl+Z doesn't undo writing the file.");
             }
             catch (Exception exception)
             {
@@ -704,6 +715,7 @@ namespace Riry.RiryTools.Editor
             blocks = new List<MenuMockupBlock>();
             savePath = null;
             Rebuild();
+            RiryLog.Info(RiryLog.MenuMockup, "New mockup; Ctrl+Z brings back the previous one.");
         }
     }
 }

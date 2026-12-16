@@ -102,11 +102,23 @@ namespace Riry.RiryTools.Editor
             using (var process = System.Diagnostics.Process.Start(info))
             {
                 string output = process.StandardOutput.ReadToEnd();
-                process.StandardError.ReadToEnd();
+                string error = process.StandardError.ReadToEnd();
                 if (!process.WaitForExit(TimeoutMs)) process.Kill();
                 if (process.ExitCode == 0 && output.Contains("\"href\"")) return "Git LFS is enabled on " + remote + ".";
+                // 255 is ssh's own failure (host not found, no connection, sign-in refused): the server was never asked.
+                if (process.ExitCode == 255)
+                    return "Git LFS could not be checked on " + remote + ": " + FirstLine(error, "ssh could not connect") + ".";
                 return "Git LFS is not enabled on " + remote + " over SSH (git-lfs-authenticate was refused).";
             }
+        }
+
+        private static string FirstLine(string text, string fallback)
+        {
+            foreach (string line in text.Replace("\r", "").Split('\n'))
+            {
+                if (line.Trim().Length > 0) return line.Trim().TrimEnd('.');
+            }
+            return fallback;
         }
 
         private static string Config(string projectRoot, string key)

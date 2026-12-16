@@ -35,6 +35,9 @@ namespace Riry.RiryTools.Editor
                         " broken asset reference(s). Repair them with Tools > RiryTools > GUID Tools.", AssetDatabase.LoadMainAssetAtPath(path));
                     continue;
                 }
+                if (broken.Count > 0)
+                    RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": saving " + path + " anyway (CONTINUE ANYWAY) with " + broken.Count +
+                        " broken asset reference(s).", AssetDatabase.LoadMainAssetAtPath(path));
                 allowed.Add(path);
             }
             return allowed.ToArray();

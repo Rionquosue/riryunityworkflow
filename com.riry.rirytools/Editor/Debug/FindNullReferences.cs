@@ -181,6 +181,19 @@ namespace Riry.RiryTools.Editor
             return Roots().SelectMany(root => root.GetComponentsInChildren<Component>(true));
         }
 
+        // Whether Unity serializes a plain (not [SerializeReference]) field of this type. System.Object, delegates, interfaces, abstract
+        // and non-[Serializable] classes are never saved, so they are null in every scene and are not broken references.
+        private static bool UnitySerializes(Type type)
+        {
+            if (type.IsArray) return UnitySerializes(type.GetElementType());
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>)) return UnitySerializes(type.GetGenericArguments()[0]);
+            if (type.IsValueType || type == typeof(string) || typeof(Object).IsAssignableFrom(type)) return true;
+            if (type == typeof(object) || typeof(Delegate).IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) return false;
+            // .NET's own generic collections other than List<T> (Dictionary, HashSet...) are [Serializable] but not saved.
+            if (type.IsGenericType && type.Namespace != null && type.Namespace.StartsWith("System", StringComparison.Ordinal)) return false;
+            return type.IsSerializable;
+        }
+
         // A component's broken references: missing ones (pointing at something deleted), null serialized fields, and,
         // when empty is true, empty object fields (except under a layer marked as default, which has none by design).
         private static IEnumerable<string> Scan(Component component, bool empty)
@@ -193,8 +206,9 @@ namespace Riry.RiryTools.Editor
             {
                 foreach (FieldInfo field in type.GetFields(flags | BindingFlags.DeclaredOnly))
                 {
-                    bool serialized = (field.IsPublic && !field.IsNotSerialized) || field.IsDefined(typeof(SerializeField), true)
-                        || field.IsDefined(typeof(SerializeReference), true);
+                    bool reference = field.IsDefined(typeof(SerializeReference), true);
+                    bool serialized = reference || (((field.IsPublic && !field.IsNotSerialized) || field.IsDefined(typeof(SerializeField), true))
+                        && UnitySerializes(field.FieldType));
                     if (!serialized || field.FieldType.IsValueType || typeof(Object).IsAssignableFrom(field.FieldType)) continue;
                     object value;
                     try { value = field.GetValue(component); }

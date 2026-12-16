@@ -70,7 +70,8 @@ namespace Riry.RiryTools.Editor
             // A "/" in a popup label would open a submenu of the popup.
             dialog.labels = parents.Select(p => p.Value.Replace("/", "∕")).ToArray();
             dialog.parent = Mathf.Max(0, parents.FindIndex(p => p.Key == shown));
-            dialog.minSize = dialog.maxSize = size;
+            // No maxSize: a window manager that makes it taller would leave the part below it undrawn.
+            dialog.minSize = size;
             Rect main = EditorGUIUtility.GetMainWindowPosition();
             dialog.position = new Rect(main.center.x - size.x / 2f, main.center.y - size.y / 2f, size.x, size.y);
             dialog.ShowModalUtility();

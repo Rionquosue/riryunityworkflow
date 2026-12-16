@@ -28,7 +28,15 @@ namespace Riry.RiryTools.Editor
             });
         }
 
+        /// <summary>Sync Now: one pass, logged.</summary>
         internal void SyncNow()
+        {
+            Sync(true);
+        }
+
+        // logged: a pass the user asked for writes its result to the Console; automatic passes do not, so a running job
+        // does not fill the Console (its pauses and errors are still logged).
+        private void Sync(bool logged)
         {
             if (busy || GetPauseReason() != null) return;
             busy = true;
@@ -71,10 +79,11 @@ namespace Riry.RiryTools.Editor
                 }
                 int count = changes.Count;
                 ApplyChanges(SyncUndoName);
-                result = "Synced " + linkCount + " links across " + plans.Count +
-                    " children; " + count + " weights changed.";
+                result = "Synced " + Counted(linkCount, "link", "links") + " across " + Counted(plans.Count, "child", "children") + "; " +
+                    Counted(count, "weight", "weights") + " changed.";
                 if (invalid > 0)
-                    result += " Skipped " + invalid + " links whose master weight is NaN or Infinity.";
+                    result += " Skipped " + Counted(invalid, "link", "links") + " whose master weight is NaN or Infinity.";
+                if (logged) RiryLog.Info(RiryLog.BlendshapeSync, "Job " + JobNumber + " (" + master.name + "): " + result, master);
             }
             catch (Exception exception)
             {
@@ -172,9 +181,10 @@ namespace Riry.RiryTools.Editor
                     restored++;
                 }
                 ApplyChanges(RestoreUndoName);
-                result = "Restored " + restored + " renderers. Automatic sync stopped.";
+                result = "Restored " + Counted(restored, "renderer", "renderers") + ". Automatic sync stopped.";
                 if (skipped > 0)
-                    result += " Skipped " + skipped + " removed or changed renderer/mesh snapshots.";
+                    result += " Skipped " + Counted(skipped, "removed or changed renderer/mesh snapshot", "removed or changed renderer/mesh snapshots") + ".";
+                RiryLog.Info(RiryLog.BlendshapeSync, "Job " + JobNumber + " (" + (master != null ? master.name : "no master") + "): " + result, master);
             }
             catch (Exception exception)
             {
@@ -186,6 +196,11 @@ namespace Riry.RiryTools.Editor
                 changes.Clear();
                 busy = false;
             }
+        }
+
+        private static string Counted(int count, string one, string many)
+        {
+            return count + " " + (count == 1 ? one : many);
         }
 
         private static bool CanRestore(OriginalState state)

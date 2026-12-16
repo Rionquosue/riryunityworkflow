@@ -338,6 +338,17 @@ namespace Riry.RiryTools.Editor
         {
             SceneView view = SceneView.lastActiveSceneView;
             problem = view == null || view.camera == null ? "Open a Scene View to capture from." : null;
+            // A Scene View that has not been drawn since Unity started (its tab behind another) has not placed its camera:
+            // it sits at the origin, and capturing from it gave an empty image.
+            if (problem == null)
+            {
+                Vector3 expected = view.pivot - view.rotation * Vector3.forward * view.cameraDistance;
+                if ((view.camera.transform.position - expected).sqrMagnitude > 0.0001f * Mathf.Max(1f, expected.sqrMagnitude))
+                {
+                    problem = "Show the Scene View (click its tab) so IconCap can capture its view.";
+                    view.Repaint();
+                }
+            }
             return problem == null ? view.camera : null;
         }
 
@@ -413,6 +424,7 @@ namespace Riry.RiryTools.Editor
             List<Renderer> targets = problem == null ? CurrentTargets(out problem) : null;
             if (targets == null)
             {
+                RiryLog.Warn(RiryLog.IconCap, "Nothing captured: " + problem);
                 EditorUtility.DisplayDialog("IconCap", problem, "OK");
                 return;
             }
@@ -423,6 +435,7 @@ namespace Riry.RiryTools.Editor
             session.Add(entry);
             latest = session.Count - 1;
             lastCapture = IconCapAssets.Copy(entry);
+            RiryLog.Info(RiryLog.IconCap, "Captured " + entry.FileName + " (" + entry.Settings.Size + " px).");
             Keep();
             Repaint();
         }
@@ -452,7 +465,11 @@ namespace Riry.RiryTools.Editor
             string folder = IconCapFiles.FullPath(exportFolder);
             Directory.CreateDirectory(folder);
             string path = EditorUtility.SaveFilePanel("Save as PNG", folder, entry.FileName, "png");
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                RiryLog.Info(RiryLog.IconCap, "Save as PNG cancelled; nothing saved.");
+                return;
+            }
             Save(entry, latest, Path.GetFullPath(path));
         }
 
@@ -485,6 +502,7 @@ namespace Riry.RiryTools.Editor
             }
             entry.SavedPath = path;
             entry.FileName = Path.GetFileName(path);
+            RiryLog.Info(RiryLog.IconCap, "Saved " + path + ". Ctrl+Z doesn't undo writing the file.");
             lastSavedPath = path;
             lastSave = IconCapAssets.Copy(entry);
             jobFiles.Clear();
@@ -495,8 +513,10 @@ namespace Riry.RiryTools.Editor
         private void RemoveAt(int index)
         {
             if (index < 0 || index >= session.Count || session[index].Exported) return;
+            string removed = session[index].FileName;
             if (session[index].Image != null) DestroyImmediate(session[index].Image);
             session.RemoveAt(index);
+            RiryLog.Info(RiryLog.IconCap, "Removed the capture " + removed + " from this session. Ctrl+Z doesn't bring it back.");
             if (latest == index) latest = session.Count - 1;
             else if (latest > index) latest--;
             Keep();
@@ -543,21 +563,31 @@ namespace Riry.RiryTools.Editor
                 job.Entries.Add(entry);
             }
             IconCapFiles.WriteJobs(folder, file);
+            RiryLog.Info(RiryLog.IconCap, "Added this session's saved icons in " + folder + " to the job " + job.Name +
+                " (" + job.Entries.Count + " icon(s)). Ctrl+Z doesn't undo writing the job file.");
             jobFolders = null;
         }
 
         private void SaveJob(string folder)
         {
             string name = IconCapNamePrompt.Ask("Save job", "Job name", "");
-            if (name == null) return;
+            if (name == null)
+            {
+                RiryLog.Info(RiryLog.IconCap, "Save job cancelled; nothing saved.");
+                return;
+            }
             IconCapJobFile file = IconCapFiles.ReadJobs(folder);
             if (file.Jobs.Exists(job => string.Equals(job.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
+                RiryLog.Warn(RiryLog.IconCap, "Job not saved: " + folder + " already has a job named " + name + ".");
                 EditorUtility.DisplayDialog("IconCap", "This folder already has a job named " + name + ".", "OK");
                 return;
             }
-            file.Jobs.Add(new IconCapJob { Name = name, Entries = SavedHere(folder) });
+            var saved = new IconCapJob { Name = name, Entries = SavedHere(folder) };
+            file.Jobs.Add(saved);
             IconCapFiles.WriteJobs(folder, file);
+            RiryLog.Info(RiryLog.IconCap, "Saved the job " + name + " in " + folder + " (" + saved.Entries.Count +
+                " icon(s)). Ctrl+Z doesn't undo writing the job file.");
             jobChoice = file.Jobs.Count - 1;
             Keep();
             ForgetFiles();
@@ -573,7 +603,10 @@ namespace Riry.RiryTools.Editor
                     (replaced.Count > 10 ? "\n... and " + (replaced.Count - 10) + " more" : "") +
                     "\n\nThe old images move into a new " + IconCapFiles.OldFolderPrefix + "<n> folder. The new icons keep the old " +
                     "files' GUIDs, so materials and other assets that used those images show the new icons.", "Run", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.IconCap, "Job " + job.Name + " not run; nothing replaced.");
                 return;
+            }
             string problems = IconCapFiles.Run(folder, job);
             if (problems.Length > 0)
             {
@@ -587,12 +620,21 @@ namespace Riry.RiryTools.Editor
         private void SavePreset()
         {
             string name = IconCapNamePrompt.Ask("Save a preset", "Preset name", presetName);
-            if (name == null) return;
+            if (name == null)
+            {
+                RiryLog.Info(RiryLog.IconCap, "Save a preset cancelled; nothing saved.");
+                return;
+            }
             string existing = IconCapFiles.ExistingPreset(name);
             if (existing != null && !EditorUtility.DisplayDialog("IconCap", "The preset " + existing + " already exists" +
                     (existing != name.Trim() ? " (\"" + name + "\" saves to the same file)" : "") + ". Replace it?", "Replace", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.IconCap, "Not saved: the preset " + existing + " was not replaced.");
                 return;
+            }
             IconCapFiles.SavePreset(name, IconCapAssets.Copy(settings));
+            RiryLog.Info(RiryLog.IconCap, "Saved the preset " + name.Trim() + (existing != null ? ", replacing the old one" : "") +
+                ". Ctrl+Z doesn't undo writing the preset file.");
             presetName = name;
             presetNames = null;
             Keep();
@@ -603,6 +645,7 @@ namespace Riry.RiryTools.Editor
         private void ApplyPreset(IconCapSettings preset)
         {
             if (preset == null) return;
+            Undo.RecordObject(this, SettingsUndo);
             IconCapCamera camera = settings.Camera;
             camera.FovMode = preset.Camera.FovMode;
             camera.Fov = preset.Camera.Fov;
@@ -612,6 +655,7 @@ namespace Riry.RiryTools.Editor
             settings.Background = preset.Background ?? new IconCapBackgroundSettings();
             settings.Options = preset.Options ?? new IconCapOptions();
             settings.Effects = preset.Effects ?? new List<IconCapEffect>();
+            RiryLog.Info(RiryLog.IconCap, "Applied the preset " + presetName + " (field of view, far clip, roll, size, background, options and effects).");
             GUI.FocusControl(null);
         }
 
@@ -621,10 +665,15 @@ namespace Riry.RiryTools.Editor
         {
             string path = EditorUtility.SaveFilePanelInProject("New Icon Generator", "Icon Generator", "asset",
                 "Outputs are saved beside the Icon Generator.");
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                RiryLog.Info(RiryLog.IconCap, "New Icon Generator cancelled; nothing created.");
+                return;
+            }
             var created = CreateInstance<IconGenerator>();
             AssetDatabase.CreateAsset(created, path);
             AssetDatabase.SaveAssets();
+            RiryLog.Info(RiryLog.IconCap, "Created the Icon Generator " + path + ". Ctrl+Z doesn't undo creating the asset.", created);
             generator = created;
             Keep();
             Repaint();

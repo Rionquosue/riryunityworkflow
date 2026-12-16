@@ -50,12 +50,12 @@ namespace Riry.RiryTools.Editor
             if (chosen != null) window.clips = chosen;
             window.result = null;
             window.Show();
-            if (window.avatar != null) window.Scan();
+            if (window.avatar != null) window.Scan(true);
         }
 
         protected override void OnUndoRedo()
         {
-            if (result != null && avatar != null) Scan();
+            if (result != null && avatar != null) Scan(false);
             Repaint();
         }
 
@@ -91,13 +91,13 @@ namespace Riry.RiryTools.Editor
                     }
                 }
             }
-            else EditorGUILayout.LabelField("Clips: the avatar's controllers (descriptor, VRCFury, Modular Avatar)", EditorStyles.miniLabel);
+            else EditorGUILayout.LabelField("Clips: the avatar's controllers (descriptor, VRCFury, Modular Avatar)", EditorStyles.wordWrappedMiniLabel);
             if (avatar == null)
             {
                 EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
                 return;
             }
-            if (GUILayout.Button("Scan", GUILayout.Height(24f))) Scan();
+            if (GUILayout.Button("Scan", GUILayout.Height(24f))) Scan(true);
             if (result == null) return;
             EditorGUILayout.Space(4f);
             EditorGUILayout.LabelField(result.Clips + " clip(s) checked, " + result.Broken.Count + " path(s) reach nothing", EditorStyles.boldLabel);
@@ -119,8 +119,9 @@ namespace Riry.RiryTools.Editor
             {
                 string path = row.Path.Length == 0 ? "(root)" : row.Path;
                 EditorGUILayout.LabelField(new GUIContent(path + "  —  " + row.Clips.Count + " clip(s)",
-                    string.Join("\n", row.Clips.Select(c => c.name))), EditorStyles.boldLabel);
-                EditorGUILayout.LabelField(row.Root.Label, EditorStyles.miniLabel);
+                    string.Join("\n", row.Clips.Select(c => c.name))), EditorStyles.boldLabel, GUILayout.MinWidth(0f));
+                // Both may be long; they are cut off rather than making the list scroll sideways.
+                EditorGUILayout.LabelField(new GUIContent(row.Root.Label, row.Root.Label), EditorStyles.miniLabel, GUILayout.MinWidth(0f));
                 var options = new List<string> { "Leave as is" };
                 options.AddRange(row.Suggestions.Select(t => Relative(t, row.Root.Avatar)));
                 int current = row.Chosen == null ? 0 : row.Suggestions.IndexOf(row.Chosen) + 1;
@@ -142,18 +143,23 @@ namespace Riry.RiryTools.Editor
                 : HierarchyPath.Of(target);
         }
 
-        private void Scan()
+        // logged: a scan the user asked for writes its summary; the rescans after a repair or an Undo do not.
+        private void Scan(bool logged)
         {
             Transform root = avatar.transform;
             result = clips.Count > 0 ? AnimationPathRepairScan.FromClips(clips, root) : AnimationPathRepairScan.FromAvatar(root);
             GUI.FocusControl(null);
+            if (!logged) return;
+            RiryLog.Info(RiryLog.AnimationPathRepair, "Scanned " + avatar.name + ": " + result.Clips + " clip(s) checked, " + result.Broken.Count +
+                " path(s) reach nothing" + (result.ReadOnly.Count > 0 ? ", " + result.ReadOnly.Count + " read-only clip(s) inside models not checked" : "") + ".", avatar);
         }
 
         private void Repair()
         {
             List<string> changes = AnimationPathRepairApply.Repair(result.Broken);
             if (changes.Count > 0) RiryLog.Info(RiryLog.AnimationPathRepair, "Moved " + changes.Count + " path(s):\n" + string.Join("\n", changes));
-            Scan();
+            else RiryLog.Info(RiryLog.AnimationPathRepair, "Repair moved no paths: no chosen target could be reached.");
+            Scan(false);
         }
     }
 }

@@ -69,6 +69,7 @@ internal static class GuidToolRegeneratePrompts
             if (assetPaths.Count == 0)
             {
                 log.Write("Stopped: no valid assets were selected.");
+                RiryLog.Warn(RiryLog.GuidTools, "GUID regeneration not started: no assets or folders under Assets are selected.");
                 EditorUtility.DisplayDialog("Regenerate GUID", "Select one or more assets, or one or more folders under Assets.", "OK");
                 return;
             }
@@ -76,6 +77,7 @@ internal static class GuidToolRegeneratePrompts
             if (PrefabStageUtility.GetCurrentPrefabStage() != null)
             {
                 log.Write("Stopped: Prefab Mode is open.");
+                RiryLog.Warn(RiryLog.GuidTools, "GUID regeneration not started: Prefab Mode is open.");
                 EditorUtility.DisplayDialog(
                     "Close Prefab Mode",
                     "Save and close Prefab Mode before regenerating GUIDs. Objects open in " +
@@ -99,12 +101,14 @@ internal static class GuidToolRegeneratePrompts
             if (!EditorUtility.DisplayDialog("Regenerate GUID", confirmation, "Regenerate", "Cancel"))
             {
                 log.Write("Cancelled at the confirmation dialog.");
+                RiryLog.Info(RiryLog.GuidTools, "GUID regeneration cancelled; no files were changed.");
                 return;
             }
 
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 log.Write("Cancelled while saving modified scenes.");
+                RiryLog.Info(RiryLog.GuidTools, "GUID regeneration cancelled at saving the open scenes; no files were changed.");
                 return;
             }
 
@@ -113,6 +117,7 @@ internal static class GuidToolRegeneratePrompts
             if (!ScenesAreSaved())
             {
                 log.Write("Stopped: open scenes have unsaved changes.");
+                RiryLog.Warn(RiryLog.GuidTools, "GUID regeneration stopped: every open scene must be saved first. No files were changed.");
                 EditorUtility.DisplayDialog(
                     "Save Scenes First",
                     "Every open scene must be saved before regenerating GUIDs.",
@@ -270,7 +275,11 @@ internal static class GuidToolRegeneratePrompts
             "The GUID text also appears in these files, which are not Unity references or are inside Packages/:\n\n" + list +
             "\n\nThey will be rewritten too. Files under Packages/ may be put back by the package manager or VCC, which " +
             "would break those references again.", "Rewrite Them Too", "Cancel");
-        if (!proceed) log.Write("Cancelled at the unusual files dialog; no files were changed.");
+        if (!proceed)
+        {
+            log.Write("Cancelled at the unusual files dialog; no files were changed.");
+            RiryLog.Info(RiryLog.GuidTools, "GUID regeneration cancelled at the list of unusual files; no files were changed.");
+        }
         return proceed;
     }
 }

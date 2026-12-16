@@ -39,7 +39,9 @@ namespace Riry.RiryTools.Editor
                 string project = RiryToolsPaths.ProjectRoot;
                 AutoSync.CommitNow();
                 AutoSyncGitLargeFiles.Ignore(project, AutoSyncGitRemotes.Selected(AutoSyncGitRemotes.Names(project)), new List<string>(toIgnore));
+                RiryLog.Info(RiryLog.AutoSync, "Added to .gitignore: " + string.Join(", ", toIgnore) + ". Ctrl+Z doesn't undo it.");
             }
+            else RiryLog.Info(RiryLog.AutoSync, "Large Files closed; no file was marked, so nothing was changed.");
             Close();
             if (HasOpenInstances<AutoSyncGitConfigureWindow>()) GetWindow<AutoSyncGitConfigureWindow>().Reload();
         }

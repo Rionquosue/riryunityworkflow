@@ -26,11 +26,14 @@ namespace Riry.RiryTools.Editor
         internal readonly List<string> FilesCreated = new List<string>();
         // A dry run: everything was undone straight after, so the report says what Copy would do.
         internal bool DryRun;
+        // A Retarget animations run: it copies no components, so its summary counts only the files.
+        internal bool Retarget;
 
         internal string Summary
         {
             get
             {
+                if (Retarget) return "Animations retargeted: " + FilesCreated.Count + " file" + (FilesCreated.Count == 1 ? "" : "s") + " created.";
                 return (DryRun ? "Dry run, nothing was changed. Copy would do: " : "") + Copied + " component" + (Copied == 1 ? "" : "s") + " copied, " + CopiedPrefabs + " prefab" + (CopiedPrefabs == 1 ? "" : "s") +
                     " copied (" + PrefabsAlreadyThere + " already on the target), " + CreatedObjects + " object" + (CreatedObjects == 1 ? "" : "s") +
                     " created, " + SkippedIdentical + " identical component" + (SkippedIdentical == 1 ? "" : "s") + " skipped, " +

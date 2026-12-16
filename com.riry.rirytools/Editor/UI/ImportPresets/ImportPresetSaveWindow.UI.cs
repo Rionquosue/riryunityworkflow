@@ -80,6 +80,9 @@ namespace Riry.RiryTools.Editor
                     if (error != null) saveTried = true;
                     else
                     {
+                        // Saving to a new configuration selects it and hides New name; a field still being edited
+                        // would carry its text into the field that takes its place.
+                        GUI.FocusControl(null);
                         Save(importer, configuration);
                         RiryToolGUI.ExitAfterModal();
                     }

@@ -104,7 +104,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Sources` | Buttons (1, line 26: Scan) |
-| `Results` | Buttons (2, lines 49-66: Clean all, Clean), Labels (1, line 63: "Clean" or "n unused") |
+| `Results` | Labels (2, lines 50-70: the summary line, wrapped; "Clean" or "n unused"), Buttons (2, lines 53-73: Clean all, Clean; each row's asset path is cut from the start to fit, keeping the file name, with the tooltip the window gives, else the full path) |
 
 ### `UI/AnimatorTools/ControllerCleanerWindow.cs`
 
@@ -112,7 +112,8 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `ControllerCleanerWindow` | Text shown through a variable (1, line 16) |
 | `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 48-54) |
-| `Clean` | Dialogs (1, line 70) |
+| `Scan` | Console lines (1, line 64: Scanned, with the count of controllers with unused sub-assets) |
+| `Clean` | Dialogs (1, line 71), Console lines (2, lines 91-94: Cleaning failed, Removed) |
 
 ## Animator Tools: Find and Replace
 
@@ -123,8 +124,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | `OpenPopup` | Window titles (1, line 47) |
 | `OnGUI` | Field labels (5, lines 62-98), Buttons (2, lines 74-93), Help boxes (1, line 87), Labels (3, lines 102-111) |
 | `DrawMap` | Field labels (1, line 123) |
-| `Apply` | Dialogs (2, lines 180-191) |
-| `ApplyToChild` | Dialogs (2, lines 221-229) |
+| `Apply` | Dialogs (2, lines 184-199), Console lines (2, lines 190-202: Apply cancelled) |
+| `Search` | Console lines (2, lines 155-164: Search not run (invalid pattern), Searched) |
+| `ApplyToChild` | Dialogs (2, lines 242-254), Console lines (4, lines 217-263: nothing to change so no child prefab, changed and files made, swapped, left on the main prefab) |
 
 ### `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`
 
@@ -141,8 +143,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Show` | Window titles (1, from `AnimationPathRepair.Title`) |
 | `OnGUI` | Field labels (1, line 68, with a tooltip), Buttons (4, lines 70-112: Use selection, Clear (with a tooltip), Scan, Repair n path(s)), Labels (3, lines 85-103: the chosen clips (names in the tooltip), the controllers line, the summary), Help boxes (2, lines 97-105) |
-| `DrawRow` | Labels (2, lines 121-123: path and clip count (clip names in the tooltip), where its paths start), Popups (1, line 129: Move to, "Leave as is", "Other: …", line 124-127), Field labels (2, lines 129-131, with tooltips), Help boxes (1, line 134) |
-| `Repair` | Console lines (1, line 155) |
+| `DrawRow` | Labels (2, lines 121-124: path and clip count (clip names in the tooltip), where its paths start (in full in its tooltip)), Popups (1, line 130: Move to, "Leave as is", "Other: …", line 125-128), Field labels (2, lines 130-132, with tooltips), Help boxes (1, line 135) |
+| `Scan` | Console lines (1, line 153: Scanned, with the counts) |
+| `Repair` | Console lines (2, lines 160-161: Moved, or that nothing was moved) |
 
 ### `AnimatorTools/AnimationPathRepair.cs`
 
@@ -169,6 +172,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
+| `Extraction.Log` | Console lines (1, lines 113-114: Extracted, with the cleaning, not undoable) |
 | `Extract` | Dialogs (1, line 381) |
 
 ## Prefab reparent prompt (Attach To and Invert Global Position)
@@ -191,7 +195,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Attach` | Dialogs (1, line 23), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 32) |
+| `Attach` | Dialogs (1, lines 23-25), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 36), Console lines (3, lines 24-45: nothing attached, snapped but not moved, snapped and moved) |
+
+### `Utilities/AttachTo.cs`
+
+| Method | Text |
+|---|---|
+| `AddBone` | Console lines (1, line 63: added to the bone list, not undoable) |
+| `RemoveBone` | Console lines (1, line 71: removed from the bone list, not undoable) |
 
 ## Find scripts that reference this
 
@@ -199,8 +210,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 21, `FindReferencingScripts.Title`) |
-| `OnGUI` | Labels (2, lines 38-41), Links (1, lines 48-50: each result, with a tooltip) |
+| `Open` | Window titles (1, line 21, `FindReferencingScripts.Title`), Console lines (1, line 24: what was looked for, with each object's count) |
+| `OnGUI` | Labels (2, lines 40-43), Links (1, lines 50-52: each result, with a tooltip) |
 
 ### `Utilities/FindReferencingScripts.cs`
 
@@ -214,11 +225,11 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 32, `FindUnusedAssets.Title`) |
-| `OnGUI` | Labels (2, lines 46-51), Links (1, lines 54-58: each asset, with a tooltip), Field labels (1, line 71), Tooltips (1, lines 71-72), Help boxes (1, line 74), Buttons (3, lines 77-84) |
-| `MoveAll` | Dialogs (1, lines 92-95) |
-| `DeleteAll` | Dialogs (1, lines 103-106) |
-| `Report` | Console lines (2, lines 117-120), Dialogs (1, line 121) |
+| `Open` | Window titles (1, line 38, `FindUnusedAssets.Title`), Console lines (2, lines 32-35: scan cancelled, Scanned with the counts) |
+| `OnGUI` | Labels (2, lines 52-57), Links (1, lines 60-64: each asset, with a tooltip), Field labels (1, line 77), Tooltips (1, lines 77-78), Help boxes (1, line 80), Buttons (3, lines 83-90) |
+| `MoveAll` | Dialogs (1, lines 98-101) |
+| `DeleteAll` | Dialogs (1, lines 109-112) |
+| `Report` | Console lines (2, lines 123-126), Dialogs (1, line 127) |
 
 ### `Utilities/FindUnusedAssets.cs`
 
@@ -239,7 +250,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Run` | Dialogs (1, line 24), Dialog text passed to `PrefabReparentPrompt.Ask` (1, lines 36-37) |
+| `Run` | Dialogs (1, lines 24-26), Dialog text passed to `PrefabReparentPrompt.Ask` (1, lines 40-41), Console lines (3, lines 25-52: nothing mirrored, mirrored but not moved, mirrored) |
 
 ### `Utilities/InvertGlobalPosition.cs`
 
@@ -260,8 +271,23 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Open` | Text shown through a variable (1, line 18) |
-| `OnGUI` | Labels (3, lines 28-53), Field labels (7, lines 33-81), Buttons (2, lines 63-107), Help boxes (1, line 102) |
-| `SaveButton` | Buttons (1, line 115), Dialogs (1, line 119) |
+| `OnGUI` | Labels (3, lines 28-57), Field labels (7, lines 33-85), Buttons (2, lines 67-111), Help boxes (1, line 106), Console lines (1, line 47: Commit title set) |
+| `SaveButton` | Buttons (1, line 119), Dialogs (1, line 123), Console lines (2, lines 125-129: not replaced, saved, not undoable) |
+
+### `UI/AutoSync/AutoSyncGitConfigureWindow.cs`
+
+| Method | Text |
+|---|---|
+| `SwitchBranch` | Console lines (2, lines 139-145: not switched when the scene save is cancelled, switched) |
+| `SelectRemote` | Console lines (1, line 153) |
+| `Apply` | Console lines (1, line 164: nothing to apply) |
+| `SaveRemote` | Console lines (1, line 182: remote added or its URL changed, not undoable) |
+
+### `UI/AutoSync/AutoSyncGitLargeFilesWindow.cs`
+
+| Method | Text |
+|---|---|
+| `Ok` | Console lines (2, lines 42-44: added to .gitignore, not undoable; nothing marked) |
 
 ### `UI/AutoSync/AutoSyncGitLargeFilesWindow.UI.cs`
 
@@ -280,9 +306,9 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Guard` | Dialogs (4, lines 35-115) |
+| `Guard` | Dialogs (4, lines 35-131) |
 | `EnsureTemplates` | Dialogs (1, line 74) |
-| `CopyTemplate` | Dialogs (1, line 90) |
+| `CopyTemplate` | Dialogs (1, line 101), Console lines (4, lines 93-109: already matches, kept, not replaced, written and not undoable) |
 
 ### `AutoSync/AutoSyncGitLargeFiles.cs`
 
@@ -335,14 +361,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 18) |
+| `Open` | Console lines (1, line 16: the report's text; a Retarget animations run's summary counts only its files), Window titles (1, line 18) |
 | `OnGUI` | Buttons (1, line 46) |
 
 ### `UI/AvatarMigrator/AvatarMigratorSdkNoticeWindow.cs`
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Toggles (1, line 38), Buttons (1, line 40) |
+| `OnGUI` | Toggles (1, line 39), Buttons (1, line 41) |
 
 ### `UI/AvatarMigrator/AvatarMigratorWindow.cs`
 
@@ -354,9 +380,10 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawCopy` | Foldouts (1, line 175), Labels (1, line 178) |
 | `DrawType` | Toggles (19, lines 238-271), Field labels (1, line 241) |
 | `DrawIgnore` | Foldouts (1, line 280), Notifications (1, line 290), Toggles (1, line 301) |
-| `DrawAnimations` | Foldouts (1, line 308), Labels (2, lines 313-329), Buttons (2, lines 315-342), Toggles (1, line 333) |
-| `Problem` | Text shown through a variable (2, lines 365-367) |
+| `DrawAnimations` | Foldouts (1, line 308), Labels (2, lines 313-331), Buttons (2, lines 315-344), Toggles (1, line 335), Console lines (2, lines 322-324: Browse set or left the migrated folder) |
+| `Problem` | Text shown through a variable (2, lines 367-369) |
 | `ShowStep` | Progress bars (1, line 486: each run step's name) |
+| `Stop` | Console lines (1, line 500: a run that stopped before changing anything: Cancelled, Aborted, or no migrated folder) |
 
 ### `AvatarMigrator/AvatarMigratorCopyRun.UpgradeConstraints.cs`
 
@@ -401,9 +428,17 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `result` (field) | Text shown through a variable (1, line 84) |
-| `OnUndoRedo` | Text shown through a variable (1, line 142) |
-| `DisplayName` | Text shown through a variable (1, line 273: the default job name) |
+| `NeedsMeshes` (constant) | Text shown through a variable (1, line 84) |
+| `OnUndoRedo` | Text shown through a variable (1, line 143) |
+| `DisplayName` | Text shown through a variable (1, line 274: the default job name) |
+| `Auto` | Console lines (1, line 297: automatic sync on or off) |
+| `Result` | Text shown through a variable (1, line 419: Ready, before the first pass) |
+
+### `BlendshapeSync/BlendshapeSyncJobs.cs`
+
+| Method | Text |
+|---|---|
+| `Add` / `Remove` | Console lines (2, lines 73-81: Job added, Job removed) |
 
 ### `BlendshapeSync/BlendshapeSyncJob.Checks.cs`
 
@@ -423,8 +458,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `SyncNow` | Text shown through a variable (3, lines 39-83) |
-| `RestoreOriginals` | Text shown through a variable (2, lines 175-181) |
+| `Sync` | Text shown through a variable (3, lines 47-92), Console lines (1, line 86: the result of Sync Now) |
+| `RestoreOriginals` | Text shown through a variable (2, lines 184-191), Console lines (1, line 187) |
 
 ### `Components/BlendshapeNameMatch.cs`
 
@@ -559,14 +594,14 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `TiltDetectorWindow` | Text shown through a variable (2, lines 15-16: Flat plane and Space choices) |
-| `OnGUI` | Help boxes (1, line 57), Labels (3, lines 61-89), Field labels (5, lines 67-76, with tooltips), Buttons (1, line 97) |
-| `Build` | Text shown through a variable (2, lines 109-115) |
+| `OnGUI` | Help boxes (1, line 78), Labels (3, lines 82-115: the Parameters heading reads Parameters of a further build after a build), Field labels (5, lines 88-96, with tooltips), Buttons (1, line 121) |
+| `Build` | Text shown through a variable (2, lines 137-145: Created, with the built parameters; Build failed), Console lines (2, lines 140-146) |
 
 ### `VRChat/ConstraintTools/TiltDetector/TiltDetectorBuilder.cs`
 
 | Method | Text |
 |---|---|
-| `Problem` | Text shown through a variable (7, lines 61-68) |
+| `Problem` | Text shown through a variable (7, lines 62-69) |
 
 ## PhysBone and Contact Overview
 
@@ -575,11 +610,12 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Open` | Window titles (1, from `PhysBoneOverview.Title`) |
-| `OnGUI` | Field labels (1, line 50, with a tooltip), Buttons (3, lines 51-78: Use selection, Scan / Rescan, Remove empty and duplicate collider entries (with a tooltip)), Help boxes (1, line 64), Console lines (1, line 83) |
-| `DrawPlatform` | Labels (2, lines 94-98: each count and rank, every rank's limit in the tooltip) |
-| `Rank` | Text shown through a variable (1, line 106) |
-| `DrawBones` / `DrawColliders` / `DrawContacts` | Foldouts (3, lines 111-135), Labels (3, lines 115-140: each row's text) |
-| `Row` | Buttons (1, line 152) |
+| `OnGUI` | Field labels (1, line 51, with a tooltip), Buttons (3, lines 52-79: Use selection, Scan / Rescan, Remove empty and duplicate collider entries (with a tooltip)), Help boxes (1, line 65), Console lines (1, line 84) |
+| `DrawPlatform` | Labels (2, lines 92-103: each count and rank, every rank's limit in the tooltip) |
+| `Rank` | Text shown through a variable (1, line 112) |
+| `DrawBones` / `DrawColliders` / `DrawContacts` | Foldouts (3, lines 117-141), Labels (3, lines 121-146: each row's text) |
+| `Row` | Buttons (1, line 158) |
+| `Scan` | Console lines (1, line 172: Scanned, with the counts) |
 
 ### `VRChat/AvatarComponents/PhysBoneOverview.cs`
 
@@ -635,22 +671,22 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Label` | Text shown through a variable (4, lines 36-38: each device's name in the Binding list) |
-| `Parse` | Text shown through a variable (14, lines 110-187: why the body track could not be read) |
+| `Parse` | Text shown through a variable (14, lines 101-178: why the body track could not be read) |
 
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FBTEmulationPanel.cs`
 
 | Method | Text |
 |---|---|
 | `BoneNames` | Text shown through a variable (2, lines 26-27: the popup's first two entries) |
-| `Draw` | Labels (8, lines 39-79), Buttons (4, lines 46-95: Read body track, Bind (T pose at the playhead), Stop and Start FBT emulation), Field labels (1, line 72: each device's bone popup), Tooltips (2, lines 72-82), Help boxes (3, lines 53-101: the read problem, Play Mode, the last problem) |
+| `Draw` | Labels (8, lines 49-89: Recording, Avatar and Solver through `WrappedField`), Buttons (4, lines 56-105: Read body track, Bind (T pose at the playhead), Stop and Start FBT emulation), Field labels (1, line 82: each device's bone popup), Tooltips (2, lines 82-92), Help boxes (3, lines 63-111: the read problem, Play Mode, the last problem) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorRecordingReader.cs`
 
 | Method | Text |
 |---|---|
 | `FullPath` | Text shown through a variable (2, lines 28-30) |
-| `ExtractAttachment` | Text shown through a variable (3, lines 93-100) |
-| `ReadJsonl` | Text shown through a variable (8, lines 117-164) |
+| `ExtractAttachment` | Text shown through a variable (3, lines 99-106) |
+| `ReadJsonl` | Text shown through a variable (8, lines 131-178) |
 
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorDebugWindow.cs`
 
@@ -658,20 +694,20 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `FTEmulatorDebugWindow` | Text shown through a variable (1, line 19), Tabs and toolbars (3, lines 24-27: the tabs, All / Mapped / Unmapped, On / Pause / Manual / Off) |
 | `DiagnosticsText` | Text shown through a variable (3, lines 65-73) |
-| `OnGUI` | Labels (3, lines 124-142), Help boxes (1, line 132) |
+| `OnGUI` | Labels (3, lines 131-149), Help boxes (1, line 139) |
 | `DrawFace` | Tooltips (4, lines 174-176: why a row's modes can't be used) |
-| `DrawGesture` | Labels (1, line 198) |
+| `DrawGesture` | Labels (1, line 205) |
 | `DrawParameterTable` | Labels (5, lines 240-249: Parameter, Remap target, the mode names, Value (0-100), Nothing to list.) |
 | `ParameterRow` | Tooltips (2, lines 273-274) |
 | `TargetText` | Text shown through a variable (2, lines 294-296: Not played, (automatic)) |
 | `OpenTargets` | Text shown through a variable (3, lines 304-305: Automatic, Matched by name, Not played) |
 | `DrawFilter` | Toggles (2, lines 335-336) |
-| `DrawHardware` | Labels (1, line 344), Text shown through a variable (1, line 345) |
+| `DrawHardware` | Labels (1, line 351), Text shown through a variable (1, line 353) |
 | `DrawTable` | Labels (1, line 383) |
-| `DrawRow` | Buttons (1, line 414), Labels (2, lines 422-423) |
-| `DrawMappings` | Labels (5, lines 483-505), Field labels (2, lines 506-507), Buttons (2, lines 513-517) |
-| `OverrideMapping` | Text shown through a variable (1, line 536) |
-| `DrawDiagnostics` | Buttons (1, line 549) |
+| `DrawRow` | Buttons (1, line 421), Labels (2, lines 429-430) |
+| `DrawMappings` | Labels (5, lines 490-512), Field labels (2, lines 513-514), Buttons (2, lines 520-524) |
+| `OverrideMapping` | Text shown through a variable (1, line 543) |
+| `DrawDiagnostics` | Buttons (1, line 556) |
 
 ### `com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorSearchPopup.cs`
 
@@ -684,40 +720,42 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `FTEmulatorWindow` | Text shown through a variable (1, line 22), Tabs and toolbars (3, lines 24-27: the mode tabs, behaviors, and the sub-tabs FTEmulator and Snapshots) |
-| `Draw` | Tabs and toolbars (1, line 117: the sub-tab strip), Help boxes (2, lines 122-138), Buttons (1, line 123), Text shown through a variable (1, line 136), Labels (1, line 137) |
-| `DrawAvatar` | Field labels (2, lines 177-207), Labels (4, lines 185-220), Buttons (1, line 192), Foldouts (1, line 215), Help boxes (1, line 226) |
-| `DrawHardware` | Field labels (2, lines 240-242), Buttons (1, line 251) |
-| `DrawControls` | Buttons (4, lines 260-295), Help boxes (1, line 277), Toggles (2, lines 283-287) |
-| `DrawOsc` | Labels (6, lines 302-315), Field labels (1, line 304), Toggles (1, line 306), Text shown through a variable (1, line 316), Buttons (2, lines 322-327) |
-| `DrawRecording` | Labels (3, lines 336-366), Field labels (2, lines 339-351), Buttons (2, lines 342-359), Dialogs (1, line 345), Foldouts (2, lines 369-374: Gesture playback, FBT emulation) |
-| `DrawGesturePlayback` | Toggles (1, line 384), Labels (1, lines 389-390), Buttons (1, line 391), Tooltips (2, lines 385-391) |
-| `DrawPlaybackControls` | Buttons (3, lines 406-412: Play, Pause, Stop), Toggles (3, lines 414-428: Loop, Autoplay, each speed), Labels (2, lines 421-424) |
-| `DrawSnapshots` | Field labels (1, line 441: Scrub), Labels (3, lines 445-470), Buttons (7, lines 454-498: New Snapshot, Clear, OK, Cancel, Apply, Rename, Delete), Tooltips (3, lines 441-459), Dialogs (1, line 500: Delete snapshot) |
-| `DrawManual` | Labels (2, lines 529-536), Toggles (1, line 530) |
+| `Draw` | Tabs and toolbars (1, line 132: the sub-tab strip), Help boxes (2, lines 137-153), Buttons (1, line 138), Text shown through a variable (1, line 151), Labels (1, line 152) |
+| `DrawModes` | Console lines (1, line 180: Input switched to … while running) |
+| `DrawAvatar` | Field labels (2, lines 196-226), Labels (4, lines 204-239), Buttons (1, line 211), Foldouts (1, line 234), Help boxes (1, line 245) |
+| `DrawHardware` | Field labels (2, lines 260-262), Buttons (1, line 271) |
+| `DrawControls` | Buttons (4, lines 280-315), Help boxes (1, line 297), Toggles (2, lines 303-307) |
+| `DrawOsc` | Labels (6, lines 322-335), Field labels (1, line 324), Toggles (1, line 326), Text shown through a variable (1, line 336), Buttons (2, lines 342-347) |
+| `DrawRecording` | Labels (3, lines 356-386), Field labels (2, lines 359-371), Buttons (2, lines 362-379), Dialogs (1, line 365), Foldouts (2, lines 389-394: Gesture playback, FBT emulation) |
+| `DrawGesturePlayback` | Toggles (1, line 404), Labels (1, lines 408-409), Buttons (1, line 411), Tooltips (2, lines 405-411) |
+| `DrawPlaybackControls` | Buttons (3, lines 429-435: Play, Pause, Stop), Toggles (3, lines 439-455: Loop, Autoplay, each speed), Labels (2, lines 447-451) |
+| `DrawSnapshots` | Field labels (1, line 468: Scrub), Labels (3, lines 472-501), Buttons (7, lines 481-534: New Snapshot, Clear, OK, Cancel, Apply, Rename, Delete), Tooltips (3, lines 468-489), Dialogs (1, line 536: Delete snapshot) |
+| `DrawManual` | Labels (2, lines 565-572), Toggles (1, line 566) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulator.cs`
 
 | Method | Text |
 |---|---|
 | `FTEmulator` | Text shown through a variable (1, line 24) |
-| `OnEnterPlayMode` | Text shown through a variable (1, line 66) |
-| `OnPlayModeChanged` | Text shown through a variable (1, line 87) |
-| `OnBeforeReload` | Text shown through a variable (1, line 103) |
-| `OnQuitting` | Text shown through a variable (1, line 108) |
-| `DriverText` | Text shown through a variable (4, lines 185-189) |
-| `FindManagerFor` | Text shown through a variable (4, lines 228-243) |
-| `StartChosen` | Text shown through a variable (3, lines 264-275) |
-| `AutoplayUpdate` | Text shown through a variable (2, lines 283-288) |
-| `Start` | Text shown through a variable (3, lines 301-315) |
-| `Shutdown` | Text shown through a variable (3, lines 383-396) |
-| `Tick` | Text shown through a variable (3, lines 459-464) |
+| `OnEnterPlayMode` | Text shown through a variable (1, line 70) |
+| `OnPlayModeChanged` | Text shown through a variable (2, lines 91-94: Play Mode ended, the state shown in the next Play Mode) |
+| `OnBeforeReload` | Text shown through a variable (1, line 110) |
+| `OnQuitting` | Text shown through a variable (1, line 115) |
+| `DriverText` | Text shown through a variable (4, lines 204-208) |
+| `FindManagerFor` | Text shown through a variable (4, lines 247-267) |
+| `StartChosen` | Text shown through a variable (3, lines 276-287) |
+| `AutoplayUpdate` | Text shown through a variable (2, lines 307-312) |
+| `Start` | Text shown through a variable (3, lines 325-333) |
+| `Shutdown` | Text shown through a variable (4, lines 409-432) |
+| `Tick` | Text shown through a variable (3, lines 495-501) |
+| `LateTick` | Text shown through a variable (2, lines 529-530) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorCatalog.cs`
 
 | Method | Text |
 |---|---|
 | `LoadFromPackage` | Text shown through a variable (1, line 182) |
-| `Parse` | Text shown through a variable (3, lines 198-218) |
+| `Parse` | Text shown through a variable (3, lines 213-223) |
 | `Root` | Text shown through a variable (1, line 247) |
 | `Id` | Text shown through a variable (1, line 254) |
 | `Evidence` | Text shown through a variable (1, line 261) |
@@ -773,7 +811,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Status` | Text shown through a variable (3, lines 105-108) |
-| `Check` | Text shown through a variable (3, lines 263-275) |
+| `Play` / `Pause` / `Stop` | Console lines (3, lines 182-203: Playback started, paused, stopped) |
+| `Advance` | Console lines (1, line 255: Playback finished) |
+| `Check` | Text shown through a variable (3, lines 277-287) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorGesturePlayback.cs`
 
@@ -800,28 +840,32 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `FTEmulatorSnapshots` | Text shown through a variable (1, line 16: Snapshots) |
 | `NextName` | Text shown through a variable (1, line 72: Snapshot n) |
-| `Capture` | Text shown through a variable (5, lines 88-116) |
-| `Apply` | Text shown through a variable (3, lines 129-144) |
-| `Rename` | Text shown through a variable (3, lines 171-194) |
-| `Delete` | Text shown through a variable (1, line 209) |
+| `Capture` | Text shown through a variable (5, lines 92-120), Console lines (1, line 125: Snapshot saved) |
+| `Apply` | Text shown through a variable (4, lines 135-157), Console lines (1, lines 158-159: Snapshot applied, or the reason) |
+| `Clear` | Console lines (1, line 170: Snapshots cleared) |
+| `Rename` | Text shown through a variable (3, lines 181-215), Console lines (1, line 219: Snapshot renamed) |
+| `Delete` | Text shown through a variable (1, line 232), Console lines (1, line 237: Snapshot deleted) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FTEmulatorSession.cs`
 
 | Method | Text |
 |---|---|
-| `Start` | Text shown through a variable (4, lines 229-238) |
-| `Tick` | Text shown through a variable (2, lines 530-537) |
-| `PassthroughProblem` | Text shown through a variable (4, lines 718-724) |
-| `Verify` | Text shown through a variable (1, line 752) |
-| `Snapshot` | Text shown through a variable (26, lines 846-1006) |
-| `OutputRow` | Text shown through a variable (1, line 996) |
-| `StateText` | Text shown through a variable (5, lines 1003-1007) |
+| `Start` | Text shown through a variable (4, lines 236-245) |
+| `SetListening` | Console lines (3, lines 402-409: Active listening on, could not start, off) |
+| `SetFrozen` | Console lines (2, line 420: Freeze output on, off) |
+| `ResetOverrides` | Console lines (1, line 511: Overrides reset) |
+| `Tick` | Text shown through a variable (2, lines 570-705) |
+| `PassthroughProblem` | Text shown through a variable (4, lines 751-757) |
+| `Verify` | Text shown through a variable (1, lines 784-785) |
+| `Snapshot` | Text shown through a variable (26, lines 861-1021) |
+| `OutputRow` | Text shown through a variable (1, line 1029) |
+| `StateText` | Text shown through a variable (5, lines 1036-1040) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/GestureManager/FTEmulatorGestureManager.cs`
 
 | Method | Text |
 |---|---|
-| `Bind` | Text shown through a variable (2, lines 54-55) |
+| `Bind` | Text shown through a variable (2, lines 89-90) |
 
 ## GUID Tools
 
@@ -840,9 +884,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OpenForOpenScenes` | Dialogs (1, line 53) |
 | `Rescan` | Dialogs (1, line 96) |
-| `ScrubUnusedOverrides` | Dialogs (2, lines 207-212) |
-| `OfferControllerCleaner` | Dialogs (1, line 236) |
-| `ApplyRedirects` | Dialogs (5, lines 261-312) |
+| `ScrubUnusedOverrides` | Dialogs (2, lines 207-213), Console lines (3, lines 208-223: no unused overrides, cancelled, removed) |
+| `OfferControllerCleaner` | Dialogs (1, line 240), Console lines (2, lines 243-260: not run, removed unused sub-assets) |
+| `ApplyRedirects` | Dialogs (5, lines 268-329), Console lines (5, lines 270-319: not Force Text, cancelled, aborted, cancelled, repaired) |
 
 ### `UI/GuidTools/GuidToolBrokenSaveWindow.cs`
 
@@ -855,7 +899,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `GuidToolClearReferenceCache` | Text shown through a variable (1, line 13) |
-| `Run` | Dialogs (4, lines 27-58) |
+| `Run` | Dialogs (4, lines 28-61), Console lines (3, lines 27-53: no cache, cancelled, deleted and not undoable) |
 
 ### `UI/GuidTools/GuidToolRegeneratePrompts.cs`
 
@@ -863,9 +907,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Progress` | Progress bars (1, line 25) |
 | `RegenerateGuids` | Dialogs (5, lines 55-116), Text shown through a variable (1, line 133) |
-| `ApplyPatches` | Progress bars (2, lines 150-156) |
-| `ReconcileAfterRefresh` | Dialogs (1, line 228) |
-| `ConfirmUnusualFiles` | Dialogs (1, line 269) |
+| `ApplyPatches` | Progress bars (2, lines 155-161) |
+| `ReconcileAfterRefresh` | Dialogs (1, line 233) |
+| `ConfirmUnusualFiles` | Dialogs (1, line 274) |
 
 ### `UI/GuidTools/GuidToolsWindow.cs`
 
@@ -900,8 +944,14 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `PromptOnOpen` | Dialogs (1, line 104) |
-| `Prompt` | Dialogs (1, line 125) |
+| `PromptOnOpen` | Dialogs (1, line 104), Console lines (2, lines 108-112: not checked now, prompt turned off) |
+| `Prompt` | Dialogs (1, line 127), Console lines (1, line 130: not checked now) |
+
+### `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`
+
+| Method | Text |
+|---|---|
+| `OnWillSaveAssets` | Console lines (2, lines 34-39: save aborted, saved anyway) |
 
 ### `GuidTools/GuidToolReferenceRepair.cs`
 
@@ -939,7 +989,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Buttons (2, lines 41-44) |
+| `OnGUI` | Buttons (2, lines 42-45) |
 
 ### `UI/IconCap/IconCapWindow.UI.cs`
 
@@ -966,13 +1016,20 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Open` | Window titles (1, line 78) |
-| `Capture` | Dialogs (1, line 416) |
-| `ImageOf` | Dialogs (1, line 438) |
-| `Export` | Dialogs (1, line 471) |
-| `SaveJob` | Dialogs (1, line 556) |
-| `Run` | Dialogs (2, lines 571-581) |
-| `SavePreset` | Dialogs (1, line 592) |
-| `Regenerate` | Dialogs (1, line 640) |
+| `ViewCamera` | Text shown through a variable (2, lines 340-348: no Scene View, Scene View not shown yet) |
+| `Capture` | Dialogs (1, line 428), Console lines (2, lines 427-438: nothing captured, captured) |
+| `ImageOf` | Dialogs (1, line 451) |
+| `Export` | Dialogs (1, line 488) |
+| `SaveAsPng` | Console lines (1, line 470: cancelled) |
+| `Save` | Console lines (1, line 505: saved, not undoable) |
+| `RemoveAt` | Console lines (1, line 519: removed, not undoable) |
+| `AddToJob` | Console lines (1, line 566: added to the job, not undoable) |
+| `SaveJob` | Dialogs (1, line 583), Console lines (3, lines 576-589: cancelled, name taken, saved, not undoable) |
+| `Run` | Dialogs (2, lines 601-614), Console lines (2, lines 607-613: not run, some icons not remade) |
+| `SavePreset` | Dialogs (1, line 629), Console lines (3, lines 625-636: cancelled, not replaced, saved, not undoable) |
+| `ApplyPreset` | Console lines (1, line 658) |
+| `NewGenerator` | Console lines (2, lines 670-676: cancelled, created and not undoable) |
+| `Regenerate` | Dialogs (1, line 689), Console lines (2, lines 688-691: problems, remade) |
 
 ### `IconCap/IconCapEffects.cs`
 
@@ -984,7 +1041,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Run` | Progress bars (1, line 159) |
+| `Run` | Progress bars (1, line 159), Console lines (1, line 191: ran the job, not undoable) |
 
 ### `IconCap/IconCapRenderer.cs`
 
@@ -997,7 +1054,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Regenerate` | Progress bars (1, line 91) |
+| `Regenerate` | Progress bars (1, line 93) |
 
 ## Import Presets
 
@@ -1028,7 +1085,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `LoadConfigurations` | Text shown through a variable (1, line 59) |
-| `Apply` | Text shown through a variable (2, lines 132-135) |
+| `Apply` | Text shown through a variable (2, lines 136-140), Console lines (3, lines 130-141: cancelled, hand-edited, set and not undoable) |
 
 ### `UI/ImportPresets/ImportPresetQuickWindow.cs`
 
@@ -1037,7 +1094,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Open` | Window titles (1, line 42) |
 | `OnGUI` | Toggles (1, line 89), Buttons (2, lines 105-108) |
 | `DrawGroup` | Foldouts (1, line 128), Labels (1, line 132) |
-| `Apply` | Dialogs (1, line 176) |
+| `Apply` | Dialogs (1, line 183), Console lines (3, lines 168-181: cancelled, set and not undoable, hand-edited left unchanged) |
 
 ### `UI/ImportPresets/ImportPresetSaveWindow.UI.cs`
 
@@ -1050,7 +1107,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Save` | Dialogs (1, line 29), Text shown through a variable (2, lines 39-43) |
+| `Save` | Dialogs (1, line 29), Text shown through a variable (2, lines 43-49), Console lines (2, lines 33-44: not replaced, saved and not undoable) |
 
 ### `ImportPresets/ImportPresetBetterFBX.cs`
 
@@ -1085,7 +1142,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 40-50), Help boxes (1, lines 55-56), Buttons (1, line 57), Tooltips (1, line 57) |
-| `CleanBroken` | Console lines (1, lines 68-69) |
+| `Scan` | Console lines (1, line 87: Scanned) |
+| `CleanBroken` | Console lines (1, lines 75-76) |
+| `StaleTooltip` | Tooltips (1, line 64: each row's first 10 unused entries, then "and n more") |
 
 ### `Utilities/MaterialCleaner.cs`
 
@@ -1107,7 +1166,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Field labels (5, lines 106-129), Context menu items (1, line 124), Help boxes (1, line 131), Buttons (2, lines 136-139) |
+| `OnGUI` | Field labels (5, lines 107-130), Context menu items (1, line 125), Help boxes (1, line 132), Buttons (2, lines 137-140) |
 
 ### `VRChat/UI/MenuTool/MenuToolWindow.cs`
 
@@ -1248,21 +1307,22 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `CreateGUI` | Tooltips (1, line 61) |
-| `Load` | Dialogs (1, line 114) |
+| `Load` | Dialogs (1, line 119), Console lines (2, lines 106-114: cancelled, Loaded) |
 
 ### `UI/Debug/MenuMockupEditWindow.cs`
 
 | Method | Text |
 |---|---|
-| `Save` | Dialogs (1, line 687) |
+| `Save` | Dialogs (1, line 698), Console lines (1, line 693: Saved, not undoable) |
+| `New` | Console lines (1, line 718: new mockup, Ctrl+Z brings back the previous one) |
 
 ### `UI/Debug/MenuMockupNameWindow.cs`
 
 | Method | Text |
 |---|---|
 | `Open` | Window titles (1, line 23) |
-| `OnGUI` | Field labels (1, line 34), Buttons (2, lines 41-42) |
-| `Save` | Dialogs (1, line 52) |
+| `OnGUI` | Field labels (1, line 35), Buttons (2, lines 42-47), Console lines (1, line 44: cancelled) |
+| `Save` | Dialogs (1, line 57), Console lines (1, line 60: not replaced) |
 
 ### `UI/Debug/MenuMockupPreview.cs`
 
@@ -1291,7 +1351,7 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Open` | Window titles (1, line 19) |
 | `OnGUI` | Labels (2, lines 32-42), Help boxes (1, line 44) |
-| `Finish` | Buttons (3, lines 59-68), Dialogs (1, line 70) |
+| `Finish` | Buttons (3, lines 63-77), Dialogs (1, line 79), Console lines (4, lines 60-83: Prefab Mode closed or reloaded from disk, empty scene opened, quitting, Allow Saving cancelled) |
 
 ## Refresh Scripts
 
@@ -1300,6 +1360,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `RefreshScripts` | Text shown through a variable (1, line 20) |
+| `Run` | Console lines (1, line 62: Reloading scripts, with the windows closed to reopen) |
+| `ReopenWindows` | Console lines (3, lines 85-108: could not reopen, reopened n window(s), not reopened) |
 
 ## Shared
 

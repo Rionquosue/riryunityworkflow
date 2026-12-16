@@ -41,7 +41,11 @@ namespace Riry.RiryTools.Editor
             string template = EditorGUILayout.DelayedTextField(new GUIContent("Commit title",
                 "The title of each Sync commit. {time} is the time of the save, {files} the saved files' names, {branch} the checked-out " +
                 "branch. Empty means " + AutoSync.DefaultTitleTemplate + "."), AutoSync.TitleTemplate);
-            if (template != AutoSync.TitleTemplate) AutoSync.TitleTemplate = template;
+            if (template != AutoSync.TitleTemplate)
+            {
+                AutoSync.TitleTemplate = template;
+                RiryLog.Info(RiryLog.AutoSync, "Commit title set to " + AutoSync.TitleTemplate + ".");
+            }
 
             GUILayout.Space(6f);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -117,8 +121,13 @@ namespace Riry.RiryTools.Editor
                 {
                     if (File.Exists(AutoSyncGitTemplates.PathFor(templateName, extension)) &&
                         !EditorUtility.DisplayDialog("Save Template", templateName + extension + " exists. Replace it?", "Replace", "Cancel"))
+                    {
+                        RiryLog.Info(RiryLog.AutoSync, "Template " + templateName + extension + " not replaced.");
                         return;
+                    }
                     AutoSyncGitTemplates.Save(templateName, extension, File.ReadAllText(AutoSyncGitActions.ProjectFile(extension)));
+                    RiryLog.Info(RiryLog.AutoSync, "Saved the project's " + extension + " as template " + templateName + extension +
+                        ". Ctrl+Z doesn't undo writing the file.");
                     Reload();
                 });
                 RiryToolGUI.ExitAfterModal();

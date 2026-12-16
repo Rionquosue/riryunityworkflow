@@ -41,6 +41,19 @@ namespace Riry.RiryTools.Editor
             return made;
         }
 
+        /// <summary>Whether Apply would change any of the hits (it writes nothing).</summary>
+        internal static bool WouldChange(List<Hit> hits, string replace, GameObject repath, string map, bool asset)
+        {
+            foreach (Hit hit in hits.Where(h => h.Behaviour != null))
+            {
+                SerializedProperty property = new SerializedObject(hit.Behaviour).FindProperty(hit.Property);
+                if (property == null || property.propertyType != SerializedPropertyType.String) continue;
+                string after = NewValue(hit, property.stringValue, replace, asset ? null : repath, map);
+                if (after != null && property.stringValue != after) return true;
+            }
+            return false;
+        }
+
         private static string NewValue(Hit hit, string value, string replace, GameObject repath, string map)
         {
             if (hit.Kind == Kind.PlayAudio && repath != null)

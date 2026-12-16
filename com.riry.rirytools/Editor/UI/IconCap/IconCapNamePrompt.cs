@@ -21,7 +21,8 @@ namespace Riry.RiryTools.Editor
             prompt.value = value ?? "";
             Rect main = EditorGUIUtility.GetMainWindowPosition();
             prompt.position = new Rect(main.center.x - 180f, main.center.y - 40f, 360f, 70f);
-            prompt.minSize = prompt.maxSize = new Vector2(360f, 70f);
+            // No maxSize: a window manager that makes it taller would leave the part below it undrawn.
+            prompt.minSize = new Vector2(360f, 70f);
             prompt.ShowModalUtility();
             return prompt.accepted ? prompt.value.Trim() : null;
         }

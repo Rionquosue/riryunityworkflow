@@ -319,7 +319,9 @@ namespace Riry.RiryTools.Editor
                     {
                         Settings.MigratedFolder = chosen;
                         GUI.changed = true;
+                        RiryLog.Info(RiryLog.AvatarMigration, "Migrated folder set to " + chosen + ".");
                     }
+                    else RiryLog.Info(RiryLog.AvatarMigration, "Migrated folder not changed.");
                     RiryToolGUI.ExitAfterModal();
                 }
             }
@@ -388,7 +390,7 @@ namespace Riry.RiryTools.Editor
             AvatarMigratorMatchObjects map = BuildMap();
             if (map == null)
             {
-                Finish("Cancelled. Nothing was changed.");
+                Stop("Cancelled. Nothing was changed.");
                 return;
             }
             AvatarMigratorIgnoreList.DropEmpty(ignore);
@@ -396,7 +398,7 @@ namespace Riry.RiryTools.Editor
             AvatarMigratorPreFlightAnswers answers;
             if (!AvatarMigratorPreFlightWindow.Run(map, Settings, ignored, out answers))
             {
-                Finish("Aborted. Nothing was changed.");
+                Stop("Aborted. Nothing was changed.");
                 return;
             }
             if (dryRun)
@@ -443,12 +445,12 @@ namespace Riry.RiryTools.Editor
                 : BuildMap();
             if (map == null)
             {
-                Finish("Cancelled. Nothing was changed.");
+                Stop("Cancelled. Nothing was changed.");
                 return;
             }
             if (!AvatarMigratorFolderPrompt.Ensure(Settings))
             {
-                Finish("Retarget animations needs a folder for the migrated files. Nothing was changed.");
+                Stop("Retarget animations needs a folder for the migrated files. Nothing was changed.");
                 return;
             }
             var included = new HashSet<Transform>();
@@ -456,7 +458,7 @@ namespace Riry.RiryTools.Editor
             {
                 if (prefab != null && prefab.transform.IsChildOf(target.transform)) included.Add(prefab.transform);
             }
-            var report = new AvatarMigratorRunReport();
+            var report = new AvatarMigratorRunReport { Retarget = true };
             bool retargeted;
             try
             {
@@ -472,11 +474,11 @@ namespace Riry.RiryTools.Editor
             }
             if (!retargeted)
             {
-                Finish("Cancelled. Nothing was changed.");
+                Stop("Cancelled. Nothing was changed.");
                 return;
             }
             lastMap = map;
-            Finish("Animations retargeted: " + report.FilesCreated.Count + " file" + (report.FilesCreated.Count == 1 ? "" : "s") + " created.");
+            Finish(report.Summary);
             AvatarMigratorRunReportWindow.Open(report);
         }
 
@@ -490,6 +492,13 @@ namespace Riry.RiryTools.Editor
         {
             lastRun = result;
             Repaint();
+        }
+
+        // A run that stopped before changing anything: shown in the window and logged (a run's result is logged by its report).
+        private void Stop(string result)
+        {
+            RiryLog.Info(RiryLog.AvatarMigration, result);
+            Finish(result);
         }
     }
 }

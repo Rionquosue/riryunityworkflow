@@ -337,6 +337,9 @@ namespace Riry.RiryTools.Editor
             return copy;
         }
 
+        // Clip and unmatched path already reported.
+        private readonly HashSet<string> reportedPaths = new HashSet<string>(StringComparer.Ordinal);
+
         // Clip, path and blendshape already reported.
         private readonly HashSet<string> reportedCurves = new HashSet<string>(StringComparer.Ordinal);
 
@@ -361,7 +364,9 @@ namespace Riry.RiryTools.Editor
                 string rebuilt;
                 if (!NewPath(binding.path, sourceRoot, targetRoot, out rebuilt))
                 {
-                    report.NotCopied.Add("Animation path " + binding.path + " in " + clip.name + " has no target; it was left as it is.");
+                    // A path has a curve per property: reported once per clip.
+                    if (reportedPaths.Add(clip.name + "|" + binding.path))
+                        report.NotCopied.Add("Animation path " + binding.path + " in " + clip.name + " has no target; it was left as it is.");
                     return null;
                 }
                 CheckBlendshapeCurve(clip, binding, rebuilt, targetRoot);

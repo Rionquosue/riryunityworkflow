@@ -43,6 +43,10 @@ namespace Riry.RiryTools.Editor
         // The snapshot being renamed (its path) and the name typed so far.
         [NonSerialized] private string renaming;
         [NonSerialized] private string renameText = "";
+        // The rename field's control name, so Return confirms only while it has keyboard focus.
+        private const string RenameControl = "RiryTools.FTEmulator.Rename";
+        // The narrowest the window goes with the Playback / OSC / Manual tabs on one row.
+        private static readonly Vector2 MinSize = new Vector2(360f, 300f);
         [SerializeField] private Vector2 scroll;
         [NonSerialized] private string startProblem;
         [NonSerialized] private FTEmulatorSessionSnapshot snapshot;
@@ -79,9 +83,15 @@ namespace Riry.RiryTools.Editor
             }
             if (window == null) window = CreateInstance<FTEmulatorWindow>();
             window.titleContent = new GUIContent(Title);
-            window.minSize = new Vector2(320f, 300f);
+            window.minSize = MinSize;
             window.Show();
             window.Focus();
+        }
+
+        // Also for a window restored from a saved layout, which keeps the minSize it was saved with.
+        private void OnEnable()
+        {
+            if (!hosted) minSize = MinSize;
         }
 
         // Ten times a second (the Main Menu passes it on to its hosted copy): a new snapshot, then a repaint.
@@ -92,8 +102,13 @@ namespace Riry.RiryTools.Editor
             snapshot = session != null ? session.Snapshot() : FTEmulator.LastSnapshot;
             driverText = FTEmulator.DriverText();
             gestureManagerRunning = FTEmulator.GestureManagerRunning();
-            // The picked avatar was replaced (VRCFury's build): show the one found again by name.
-            if (avatarObject == null && EditorApplication.isPlaying && FTEmulatorAvatarFinder.HasChoice) avatarObject = FTEmulatorAvatarFinder.Find();
+            // The picked avatar was replaced (VRCFury's build): show the one found again by name. Nothing picked, or the
+            // pick is not in the scene: the avatar Gesture Manager works on, or the scene's only active one.
+            if (avatarObject == null || !avatarObject.activeInHierarchy && EditorApplication.isPlaying)
+            {
+                GameObject resolved = FTEmulatorAvatarFinder.Resolve();
+                if (resolved != null) avatarObject = resolved;
+            }
             Repaint();
         }
 
@@ -159,7 +174,11 @@ namespace Riry.RiryTools.Editor
                 FTEmulatorSettings.Mode = value;
                 FTEmulatorInput input = value == FTEmulatorMode.Manual ? FTEmulatorInput.Manual : FTEmulatorInput.VrcftOsc;
                 FTEmulatorSettings.Input = input;
-                if (session != null) session.SetInput(input);
+                if (session != null)
+                {
+                    session.SetInput(input);
+                    RiryLog.Info(RiryLog.FTEmulator, "Input switched to " + ModeNames[picked] + " while running");
+                }
             }
             EditorGUILayout.Space(4f);
             switch (FTEmulatorSettings.Mode)
@@ -234,7 +253,8 @@ namespace Riry.RiryTools.Editor
             int hardware = 0;
             for (int i = 0; i < catalog.Hardware.Count; i++)
             {
-                labels[i] = catalog.Hardware[i].Label;
+                // EditorGUILayout.Popup reads '/' as a submenu: shown as the division slash instead.
+                labels[i] = catalog.Hardware[i].Label.Replace('/', '\u2215');
                 if (catalog.Hardware[i].Id == FTEmulatorSettings.Hardware) hardware = i;
             }
             int pickedHardware = EditorGUILayout.Popup(new GUIContent("Hardware limits", "Which channels a device has. A capability list, not a model of its accuracy."), hardware, labels);
@@ -362,7 +382,7 @@ namespace Riry.RiryTools.Editor
             }
             if (!string.IsNullOrEmpty(checkReport)) EditorGUILayout.HelpBox(checkReport, checkPassed ? MessageType.Info : MessageType.Error);
             if (FTEmulatorRecording.Loaded) EditorGUILayout.LabelField(FTEmulatorRecording.Playing ? "Playing" : "Loaded", FTEmulatorRecording.Status);
-            DrawPlaybackControls(session);
+            DrawPlaybackControls(session, false);
             if (session == null) EditorGUILayout.LabelField("Start FTEmulator in Play Mode to play.", EditorStyles.wordWrappedMiniLabel);
 
             EditorGUILayout.Space(6f);
@@ -393,10 +413,13 @@ namespace Riry.RiryTools.Editor
         }
 
         // Play/Pause, Stop, Loop, Autoplay and Speed: the Playback tab's and the Snapshots tab's.
-        private void DrawPlaybackControls(FTEmulatorSession session)
+        // optionsNeedRecording: the Snapshots tab, where Loop, Autoplay and Speed only apply to a loaded recording.
+        private void DrawPlaybackControls(FTEmulatorSession session, bool optionsNeedRecording)
         {
-            // Play/Pause and Stop only in Play Mode with Gesture Manager running an avatar; Loop, Autoplay and Speed always.
+            // Play/Pause and Stop only in Play Mode with Gesture Manager running an avatar; Loop, Autoplay and Speed always
+            // on the Playback tab, and on the Snapshots tab only while a recording is loaded.
             bool ready = EditorApplication.isPlaying && gestureManagerRunning;
+            bool options = !optionsNeedRecording || FTEmulatorRecording.Loaded;
             using (new EditorGUILayout.HorizontalScope())
             {
                 using (new EditorGUI.DisabledScope(!ready || session == null || string.IsNullOrWhiteSpace(FTEmulatorSettings.RecordingPath)))
@@ -411,15 +434,19 @@ namespace Riry.RiryTools.Editor
                 {
                     if (GUILayout.Button(new GUIContent("Stop", "Stops and rewinds."), GUILayout.Height(22f))) FTEmulatorRecording.Stop();
                 }
-                bool loop = GUILayout.Toggle(FTEmulatorSettings.Loop, new GUIContent("Loop", "On: playback starts again from the beginning when the recording ends."),
-                    "Button", GUILayout.Height(22f));
-                if (loop != FTEmulatorSettings.Loop) FTEmulatorSettings.Loop = loop;
-                bool autoplay = EditorGUILayout.ToggleLeft(new GUIContent("Autoplay", "On: entering Play Mode starts FTEmulator on the avatar and plays the recording."),
-                    FTEmulatorSettings.Autoplay, GUILayout.Width(80f));
-                if (autoplay != FTEmulatorSettings.Autoplay) FTEmulatorSettings.Autoplay = autoplay;
+                using (new EditorGUI.DisabledScope(!options))
+                {
+                    bool loop = GUILayout.Toggle(FTEmulatorSettings.Loop, new GUIContent("Loop", "On: playback starts again from the beginning when the recording ends."),
+                        "Button", GUILayout.Height(22f));
+                    if (loop != FTEmulatorSettings.Loop) FTEmulatorSettings.Loop = loop;
+                    bool autoplay = EditorGUILayout.ToggleLeft(new GUIContent("Autoplay", "On: entering Play Mode starts FTEmulator on the avatar and plays the recording."),
+                        FTEmulatorSettings.Autoplay, GUILayout.Width(80f));
+                    if (autoplay != FTEmulatorSettings.Autoplay) FTEmulatorSettings.Autoplay = autoplay;
+                }
             }
             if (FTEmulatorSettings.Autoplay) EditorGUILayout.LabelField("Plays from the start each time Play Mode starts.", EditorStyles.wordWrappedMiniLabel);
             using (new EditorGUILayout.HorizontalScope())
+            using (new EditorGUI.DisabledScope(!options))
             {
                 EditorGUILayout.LabelField("Speed", GUILayout.Width(EditorGUIUtility.labelWidth - 4f));
                 foreach (float rate in FTEmulatorRecording.Speeds)
@@ -444,7 +471,7 @@ namespace Riry.RiryTools.Editor
             }
             EditorGUILayout.LabelField(FTEmulatorRecording.Loaded ? FTEmulatorRecording.Status : "No recording loaded: choose one in the FTEmulator tab's Playback.",
                 EditorStyles.wordWrappedMiniLabel);
-            DrawPlaybackControls(session);
+            DrawPlaybackControls(session, true);
 
             EditorGUILayout.Space(6f);
             using (new EditorGUILayout.HorizontalScope())
@@ -456,10 +483,14 @@ namespace Riry.RiryTools.Editor
                         if (FTEmulatorSnapshots.Capture(FTEmulatorSnapshots.NextName(), out snapshotProblem)) snapshots = null;
                     }
                 }
-                if (GUILayout.Button(new GUIContent("Clear", "Stops the snapshot and playback; the avatar goes back to its default values."), GUILayout.Height(24f)))
+                // Nothing to clear without a session (no applied values) and without a loaded recording (no playback).
+                using (new EditorGUI.DisabledScope(session == null && !FTEmulatorRecording.Loaded))
                 {
-                    FTEmulatorSnapshots.Clear();
-                    snapshotProblem = null;
+                    if (GUILayout.Button(new GUIContent("Clear", "Stops the snapshot and playback; the avatar goes back to its default values."), GUILayout.Height(24f)))
+                    {
+                        FTEmulatorSnapshots.Clear();
+                        snapshotProblem = null;
+                    }
                 }
             }
             if (session == null) EditorGUILayout.LabelField("Start FTEmulator in Play Mode to take or apply a snapshot.", EditorStyles.wordWrappedMiniLabel);
@@ -474,8 +505,11 @@ namespace Riry.RiryTools.Editor
                 {
                     if (renaming == item.Path)
                     {
+                        // Read before the field draws: the TextField uses the Return key event.
+                        bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter)
+                            && GUI.GetNameOfFocusedControl() == RenameControl;
+                        GUI.SetNextControlName(RenameControl);
                         renameText = EditorGUILayout.TextField(renameText);
-                        bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
                         if (GUILayout.Button("OK", GUILayout.Width(60f)) || enter)
                         {
                             if (FTEmulatorSnapshots.Rename(item, renameText, out snapshotProblem)) renaming = null;
@@ -485,7 +519,8 @@ namespace Riry.RiryTools.Editor
                         if (GUILayout.Button("Cancel", GUILayout.Width(60f))) renaming = null;
                         continue;
                     }
-                    EditorGUILayout.LabelField(new GUIContent(item.Name, item.Path));
+                    // MinWidth: a long name is cut off instead of widening the window past its edge.
+                    GUILayout.Label(new GUIContent(item.Name, item.Path), EditorStyles.label, GUILayout.MinWidth(40f), GUILayout.ExpandWidth(true));
                     using (new EditorGUI.DisabledScope(session == null))
                     {
                         if (GUILayout.Button("Apply", GUILayout.Width(60f))) FTEmulatorSnapshots.Apply(item, out snapshotProblem);
@@ -494,6 +529,7 @@ namespace Riry.RiryTools.Editor
                     {
                         renaming = item.Path;
                         renameText = item.Name;
+                        EditorGUI.FocusTextInControl(RenameControl);
                     }
                     if (GUILayout.Button("Delete", GUILayout.Width(60f)))
                     {
@@ -545,7 +581,8 @@ namespace Riry.RiryTools.Editor
 // FTEmulatorWindow (this file)
 //   CreateHosted()           The Main Menu's copy (hosted): drawn in the Main Menu's FTEmulator tab, never shown.
 //   Open()                   Tools > RiryTools > FTEmulator: the window of its own (never the hosted copy), in a scroll view.
-//   OnInspectorUpdate()      Ten times a second: FTEmulatorSession.Snapshot (or FTEmulator.LastSnapshot), then Repaint.
+//   OnInspectorUpdate()      Ten times a second: FTEmulatorSession.Snapshot (or FTEmulator.LastSnapshot); with no avatar
+//                            shown (or, in Play Mode, an inactive one) FTEmulatorAvatarFinder.Resolve; then Repaint.
 //   Draw()                   The sub-tabs FTEmulator and Snapshots (DrawSnapshots, nothing else drawn); then State; Avatar (a GameObject field, always editable; FTEmulatorAvatarFinder.Choose keeps its
 //                            name and path to find it again after VRCFury's build); Driver (FTEmulator.DriverText, found
 //                            automatically); Driving and Rescan; Avatar backend with its summary, Evidence and Partial
@@ -557,10 +594,12 @@ namespace Riry.RiryTools.Editor
 //                            (FTEmulatorRecording.Check, result shown), DrawPlaybackControls; then the foldouts Gesture
 //                            playback (DrawGesturePlayback: Play gesture track, FTEmulatorGesturePlayback.Enabled; the count;
 //                            Gesture parameters opens the debug window's GestureTab) and FBT emulation (FBTEmulationPanel.Draw). No recording is made in Unity.
-//   DrawPlaybackControls     Play/Pause, Stop (rewind), Loop, Autoplay and Speed 0.25–2×: the Playback tab's and Snapshots'.
+//   DrawPlaybackControls     Play/Pause, Stop (rewind), Loop, Autoplay and Speed 0.25–2×: the Playback tab's and Snapshots'
+//                            (there Loop, Autoplay and Speed are greyed out while no recording is loaded).
 //   DrawSnapshots            Scrub (FTEmulatorRecording.Seek) and DrawPlaybackControls; New Snapshot
-//                            (FTEmulatorSnapshots.Capture under NextName) and Clear (FTEmulatorSnapshots.Clear); then each
-//                            snapshot with Apply, Rename (the name edited in place, OK or Return) and Delete (asks first).
+//                            (FTEmulatorSnapshots.Capture under NextName) and Clear (FTEmulatorSnapshots.Clear; greyed
+//                            out with no session and no recording loaded); then each snapshot with Apply, Rename (the
+//                            name edited in place, OK or Return) and Delete (asks first).
 //   Every choice is stored in FTEmulatorSettings and sent to the running session; the window keeps only the
 //   avatar field, the Check validity result, the Evidence, FBT emulation and Gesture playback foldouts, the snapshot list
 //   and the rename in progress, and its scroll position.

@@ -137,7 +137,7 @@ namespace Riry.RiryTools.Editor
                 RiryLog.Warn(RiryLog.CleanKeys, "Skipped " + skippedReasons.Count + " animation(s):\n" + string.Join("\n", skippedReasons));
             RepaintAnimationWindows();
             EditorApplication.RepaintProjectWindow();
-            string summary = "Removed " + removedCurves + " curves from " + cleaned + (cleaned == 1 ? " animation." : " animations.") +
+            string summary = "Removed " + removedCurves + (removedCurves == 1 ? " curve" : " curves") + " from " + cleaned + (cleaned == 1 ? " animation." : " animations.") +
                 (skipped > 0 ? " Skipped " + skipped + " imported or read-only " + (skipped == 1 ? "animation." : "animations.") : "");
             RiryLog.Info(RiryLog.CleanKeys, summary);
             if (failures.Count > 0)
