@@ -312,7 +312,7 @@ namespace Riry.RiryTools.Editor
                 if (GUILayout.Button("Open debug window", GUILayout.Height(22f))) EditorApplication.delayCall += () => FTEmulatorDebugWindow.Open(-1);
                 using (new EditorGUI.DisabledScope(session == null))
                 {
-                    if (GUILayout.Button(new GUIContent("Reset overrides", "Every row back to Live."), GUILayout.Height(22f))) session.ResetOverrides();
+                    if (GUILayout.Button(new GUIContent("Reset overrides", "Every row back to Live. Values held by Freeze output or Active listening off stay."), GUILayout.Height(22f))) session.ResetOverrides();
                 }
             }
         }

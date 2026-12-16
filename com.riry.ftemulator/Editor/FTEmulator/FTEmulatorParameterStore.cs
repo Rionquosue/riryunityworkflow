@@ -213,12 +213,18 @@ namespace Riry.RiryTools.Editor
             foreach (Entry entry in ordered) entry.HasLive = false;
         }
 
-        /// <summary>Every row back to its default mode (Live; Disabled for a key the profile does not have), with no manual or held value.</summary>
-        internal void ResetOverrides()
+        /// <summary>
+        /// Every row back to its default mode (Live; Disabled for a key the profile does not have). keepHeld: while Freeze
+        /// output or a stopped source holds values, each row keeps its held value; otherwise, and without keepHeld, no
+        /// held value is left.
+        /// </summary>
+        internal void ResetOverrides(bool keepHeld = false)
         {
+            bool holding = keepHeld && (Frozen || SourceStopped);
             foreach (Entry entry in ordered)
             {
                 entry.Mode = entry.DefaultMode;
+                if (holding) continue;
                 entry.HasHeld = false;
                 entry.AwaitingFresh = false;
             }
@@ -300,7 +306,8 @@ namespace Riry.RiryTools.Editor
 //   SetFrozen(frozen, now) / FreezeAll(now)  Freeze output: every row keeps its value; Live values are still recorded.
 //   SetSourceStopped(stopped, now)  Active listening off: Live rows keep their value.
 //   ResumeLive(now)          Ends both. Live rows keep the held value until a new sample arrives; nothing old is replayed.
-//   ClearLive() / ResetOverrides() / Retain(keep)  Drops unread Live values; every row back to Live; removes rows.
+//   ClearLive() / ResetOverrides(keepHeld) / Retain(keep)  Drops unread Live values; every row back to its default mode
+//                            (keepHeld: rows keep the value Freeze output or Active listening off holds); removes rows.
 //   TryEffective(key, now, out value)  What the row drives with: Manual, then Held, then Live. A Live value older than
 //                            GraceSeconds (0.25 s) fades to neutral over FadeSeconds (0.2 s), then the row drives nothing.
 //   Owner(entry, ...)        "Live", "Held", "Manual", "Disabled" or "None".

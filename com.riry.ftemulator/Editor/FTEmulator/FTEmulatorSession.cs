@@ -505,10 +505,13 @@ namespace Riry.RiryTools.Editor
             Rebuild(true);
         }
 
+        /// <summary>Every row back to its default mode; while Freeze output or Active listening off holds values, they stay.</summary>
         internal void ResetOverrides()
         {
-            store.ResetOverrides();
-            Info?.Invoke("Overrides reset: every row back to its default mode");
+            bool holding = store.Frozen || store.SourceStopped;
+            store.ResetOverrides(true);
+            Info?.Invoke("Overrides reset: every row back to its default mode" +
+                (holding ? "; the values held by " + (store.Frozen ? "Freeze output" : "Active listening off") + " stay" : ""));
         }
 
         /// <summary>

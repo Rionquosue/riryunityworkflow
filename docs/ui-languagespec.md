@@ -853,7 +853,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Start` | Text shown through a variable (4, lines 236-245) |
 | `SetListening` | Console lines (3, lines 402-409: Active listening on, could not start, off) |
 | `SetFrozen` | Console lines (2, line 420: Freeze output on, off) |
-| `ResetOverrides` | Console lines (1, line 511: Overrides reset) |
+| `ResetOverrides` | Console lines (1, lines 513-514: Overrides reset, and that values held by Freeze output or Active listening off stay) |
 | `Tick` | Text shown through a variable (2, lines 570-705) |
 | `PassthroughProblem` | Text shown through a variable (4, lines 751-757) |
 | `Verify` | Text shown through a variable (1, lines 784-785) |
