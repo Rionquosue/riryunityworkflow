@@ -104,7 +104,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Sources` | Buttons (1, line 26: Scan) |
-| `Results` | Buttons (2, lines 50-69: Clean all, Clean; each row's asset path, cut off to fit, in full in its tooltip), Labels (1, line 66: "Clean" or "n unused") |
+| `Results` | Labels (2, lines 50-70: the summary line, wrapped; "Clean" or "n unused"), Buttons (2, lines 53-73: Clean all, Clean; each row's asset path is cut from the start to fit, keeping the file name, with the tooltip the window gives, else the full path) |
 
 ### `UI/AnimatorTools/ControllerCleanerWindow.cs`
 
