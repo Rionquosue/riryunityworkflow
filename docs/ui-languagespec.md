@@ -38,8 +38,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `RiryToolsMainMenu` | Tabs and toolbars (4, lines 28-42: ToolsTabs with `RiryLog.PhysBoneOverview`, AnimatorTabs with `AnimationPathRepair.Title`) |
-| `Open` | Window titles (1, line 95) |
-| `OnGUI` | Buttons (1, line 139) |
+| `Open` | Window titles (1, line 101) |
+| `OnGUI` | Buttons (1, line 148) |
 | `DrawTab` | Toggles (3, lines 166-249), Help boxes (6, lines 168-223: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 217-243: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 242-243) |
 | `DrawStopToggle` | Toggles (1, line 251) |
 
@@ -121,12 +121,12 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OpenPopup` | Window titles (1, line 47) |
-| `OnGUI` | Field labels (5, lines 62-98), Buttons (2, lines 74-93), Help boxes (1, line 87), Labels (3, lines 102-111) |
-| `DrawMap` | Field labels (1, line 123) |
-| `Apply` | Dialogs (2, lines 184-199), Console lines (2, lines 190-202: Apply cancelled) |
-| `Search` | Console lines (2, lines 155-164: Search not run (invalid pattern), Searched) |
-| `ApplyToChild` | Dialogs (2, lines 242-254), Console lines (4, lines 217-263: nothing to change so no child prefab, changed and files made, swapped, left on the main prefab) |
+| `OpenPopup` | Window titles (1, line 50) |
+| `OnGUI` | Field labels (5, lines 65-101), Buttons (2, lines 77-96), Help boxes (1, line 90), Labels (3, lines 105-114) |
+| `DrawMap` | Field labels (1, line 126), Labels (1, line 137: filled in from the search, drivers take Replace with until changed) |
+| `Apply` | Dialogs (2, lines 205-220), Console lines (2, lines 211-223: Apply cancelled) |
+| `Search` | Console lines (2, lines 172-185: Search not run (invalid pattern), Searched) |
+| `ApplyToChild` | Dialogs (2, lines 263-275), Console lines (4, lines 238-284: nothing to change so no child prefab, changed and files made, swapped, left on the main prefab) |
 
 ### `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`
 
@@ -278,10 +278,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `SwitchBranch` | Console lines (2, lines 139-145: not switched when the scene save is cancelled, switched) |
-| `SelectRemote` | Console lines (1, line 153) |
-| `Apply` | Console lines (1, line 164: nothing to apply) |
-| `SaveRemote` | Console lines (1, line 182: remote added or its URL changed, not undoable) |
+| `SwitchBranch` | Console lines (2, lines 140-149: not switched when the scene save is cancelled, switched and how many scenes were reopened from disk) |
+| `SelectRemote` | Console lines (1, line 175) |
+| `Apply` | Console lines (1, line 186: nothing to apply) |
+| `SaveRemote` | Console lines (1, line 204: remote added or its URL changed, not undoable) |
 
 ### `UI/AutoSync/AutoSyncGitLargeFilesWindow.cs`
 
@@ -853,7 +853,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Start` | Text shown through a variable (4, lines 236-245) |
 | `SetListening` | Console lines (3, lines 402-409: Active listening on, could not start, off) |
 | `SetFrozen` | Console lines (2, line 420: Freeze output on, off) |
-| `ResetOverrides` | Console lines (1, line 511: Overrides reset) |
+| `ResetOverrides` | Console lines (1, lines 513-514: Overrides reset, and that values held by Freeze output or Active listening off stay) |
 | `Tick` | Text shown through a variable (2, lines 570-705) |
 | `PassthroughProblem` | Text shown through a variable (4, lines 751-757) |
 | `Verify` | Text shown through a variable (1, lines 784-785) |
@@ -873,10 +873,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Labels (4, lines 26-83), Buttons (5, lines 30-114, with tooltips), Help boxes (1, line 48), Foldouts (1, line 91) |
-| `Header` | Buttons (1, line 125) |
-| `DrawLocations` | Tooltips (1, line 145) |
-| `DrawCandidate` | Labels (1, line 178) |
+| `OnGUI` | Labels (4, lines 29-86), Buttons (5, lines 33-117, with tooltips), Help boxes (1, line 51), Foldouts (1, line 94) |
+| `Header` | Buttons (1, line 128) |
+| `DrawLocations` | Foldouts (1, lines 146-147: "n places (n redundant)", from 5 places), Tooltips (1, line 158), Buttons (1, lines 168-170, with tooltips: Material Cleaner on a redundant texture slot) |
+| `DrawCandidate` | Labels (1, line 199) |
 
 ### `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`
 
@@ -957,10 +957,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `DepthOf` | Text shown through a variable (1, line 139) |
-| `Scan` | Progress bars (1, line 202) |
-| `Restore` | Text shown through a variable (1, line 673) |
-| `FindInHistory` | Progress bars (1, line 963) |
+| `DepthOf` | Text shown through a variable (1, line 141) |
+| `Scan` | Progress bars (1, line 204) |
+| `Restore` | Text shown through a variable (1, line 676) |
+| `FindInHistory` | Progress bars (1, line 966) |
 
 ### `GuidTools/GuidToolRegenerate.Patch.cs`
 
@@ -1141,10 +1141,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 40-50), Help boxes (1, lines 55-56), Buttons (1, line 57), Tooltips (1, line 57) |
-| `Scan` | Console lines (1, line 87: Scanned) |
-| `CleanBroken` | Console lines (1, lines 75-76) |
-| `StaleTooltip` | Tooltips (1, line 64: each row's first 10 unused entries, then "and n more") |
+| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 50-60), Help boxes (1, lines 65-66), Buttons (1, line 67), Tooltips (1, line 67) |
+| `Scan` | Console lines (1, line 97: Scanned; also through `OpenScanned`) |
+| `CleanBroken` | Console lines (1, lines 85-86) |
+| `StaleTooltip` | Tooltips (1, line 74: each row's first 10 unused entries, then "and n more") |
 
 ### `Utilities/MaterialCleaner.cs`
 

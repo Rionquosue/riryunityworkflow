@@ -23,7 +23,7 @@ Keep messages to the owner minimal: clear, concise, only the important details. 
 
 ## Token efficiency
 
-- Skip extras unless instructed: no `User tests.md` updates, no GLOSSARY updates, no bridge compile check, no reports beyond the Reporting format. The only thing always updated is `docs/variables.md`.
+- Skip extras unless instructed: no `User tests.md` updates, no bridge compile check, no reports beyond the Reporting format. Always updated: `docs/variables.md`, and the GLOSSARY block of every code file changed.
 
 - Spend tokens on the change, not on planning around it. Keep internal reasoning short.
 - Read only the code the change touches. Don't read dependency or reference sources unless the change calls into them and the call can't be confirmed otherwise.
@@ -46,7 +46,7 @@ Keep messages to the owner minimal: clear, concise, only the important details. 
 ## Code conventions
 
 - Unity 2022.3 LTS, C# 9. Assemblies `Riry.RiryTools.Editor`, `Riry.RiryTools.Editor.VRChat` (needs `RIRYTOOLS_VRC_CONSTRAINTS`, VRChat SDK 3.7.0+) and `Riry.RiryTools.Editor.GestureManager` (`RIRYTOOLS_GESTURE_MANAGER`, Gesture Manager 3.9+). `RIRYTOOLS_VRC_BIT_WIDTH` for `com.vrchat.avatars` 3.10.6+.
-- Every code file ends with a GLOSSARY block of its members; update it only when instructed.
+- Every code file ends with a GLOSSARY block of its members. Keep it accurate in the same commit as any change to those members, since other coding tools read it; correct stale glossary lines met while working.
 - `docs/variables.md` lists every stored key, path, GUID, symbol, constant, menu path and workflow variable; keep it current.
 - `docs/ui-languagespec.md` lists where the text of every UI element lives (file, method, kind of text and lines); keep it current.
 - Every new file gets a `.meta` with a fresh uuid4 hex GUID. Never delete or regenerate an existing `.meta`.

@@ -137,3 +137,22 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: AutoSync Git LFS check (used by Editor/UI/AutoSync/AutoSyncGitConfigureWindow.cs)
+// ============================================================================
+//
+// AutoSyncGitLfsQuery (this file; no Unity API)
+//   Ask(projectRoot, remote, url)  A line for the Configuration window: HTTP(S) remotes go to AskHttp, SSH and scp-like
+//                            remotes (SshUrl, ScpLike) to AskSsh, any other "was not checked"; an exception reads "could
+//                            not be checked".
+//   AskHttp(...)             The LFS endpoint (remote.<name>.lfsurl, lfs.url, else <url>.git/info/lfs). On 401/403, signs in
+//                            through git credential fill, then approves or rejects the credential. 200: enabled; 404: not
+//                            enabled; anything else: could not be confirmed.
+//   Batch(endpoint, basicAuth)  POSTs an LFS download batch for one object that does not exist; returns the status code.
+//   AskSsh(...)              ssh -o BatchMode=yes [-p port] [user@]host "git-lfs-authenticate <path> download" (core.sshCommand
+//                            or ssh). An href in the answer: enabled. Exit 255 (ssh itself failed: no host, no connection,
+//                            sign-in refused): could not be checked, with FirstLine of ssh's error. Otherwise: not enabled.
+//   FirstLine(text, fallback)  The first non-empty line, without a trailing full stop; fallback when there is none.
+//   Config(projectRoot, key) / Field(credential, name)  git config --get; a key=value line of a credential.
+//   TimeoutMs / LfsMediaType  30 s for each request or process; the LFS JSON media type.

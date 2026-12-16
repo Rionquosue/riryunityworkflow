@@ -163,3 +163,22 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Find and Replace child prefab (window: Editor/VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs)
+// ============================================================================
+//
+// BehaviourFindReplaceChildPrefab (this file)
+//   Result                   MainPath, VariantPath, Copies (each controller to its copy), Created (files made; Ctrl+Z does not
+//                            remove them).
+//   MainPrefabOf(hit)        The prefab asset of the nearest instance root holding the hit's component, or null (a controller
+//                            asset, an object outside any prefab instance, a component added as a scene override).
+//   Make(mainPath, controllers)  Copies each controller to "<name> Variant.controller" next to the main prefab, saves an
+//                            instance as "<prefab> Variant.prefab" (a Prefab Variant), and points every reference to a
+//                            copied controller in it at the copy, as overrides. Names are made unique; throws on failure.
+//   Remap(hits, copies)      The hits moved onto the copied controllers (the same behaviour by its place); others as they are.
+//   SwapInActiveScene(mainPath, variantPath, skipped)  Swaps the active scene's outermost instances of the main prefab for
+//                            the child prefab (ReplacePrefabAssetOfPrefabInstance, overrides kept), one undo step named
+//                            "Find and Replace: use the child prefab" after the swaps; nested instances go to skipped.
+//                            Returns how many were swapped.
+

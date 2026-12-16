@@ -28,6 +28,9 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private string patternError;
         [SerializeField] private GameObject repath;
         [SerializeField] private string map = "";
+        // Set when the user types in Map to parameter or picks a suggestion; cleared when Search fills it in. Until then a
+        // driver takes Replace with, so the filled-in name (often the searched one) never overrides it.
+        [SerializeField] private bool mapChosen;
         [SerializeField] private Vector2 foundScroll;
         [SerializeField] private Vector2 changedScroll;
         [NonSerialized] private List<Hit> hits = new List<Hit>();
@@ -120,7 +123,20 @@ namespace Riry.RiryTools.Editor
         // Map to parameter: typed text, with the controllers' parameters that match it below while it names none.
         private void DrawMap()
         {
-            map = EditorGUILayout.TextField("Map to parameter:", map);
+            string typed = EditorGUILayout.TextField("Map to parameter:", map);
+            if (typed != map)
+            {
+                map = typed;
+                mapChosen = true;
+            }
+            if (!mapChosen)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Space(EditorGUIUtility.labelWidth);
+                    EditorGUILayout.LabelField("Filled in from the search; drivers take Replace with until you change it.", EditorStyles.wordWrappedMiniLabel);
+                }
+            }
             if (driverParameters.Contains(map)) return;
             foreach (string name in Ranked(map).Take(6))
             {
@@ -130,6 +146,7 @@ namespace Riry.RiryTools.Editor
                     if (GUILayout.Button(name, EditorStyles.miniButtonLeft))
                     {
                         map = name;
+                        mapChosen = true;
                         GUI.FocusControl(null);
                     }
                 }
@@ -159,7 +176,11 @@ namespace Riry.RiryTools.Editor
             hits = BehaviourFindReplace.Find(source, search ?? "", match);
             driverParameters = hits.Where(h => h.Kind == Kind.Driver).Select(h => h.Controller).Distinct()
                 .SelectMany(c => c.parameters.Select(p => p.name)).Distinct().ToList();
-            if (driverParameters.Count > 0 && !driverParameters.Contains(map)) map = Ranked(search).FirstOrDefault() ?? "";
+            if (driverParameters.Count > 0 && !driverParameters.Contains(map))
+            {
+                map = Ranked(search).FirstOrDefault() ?? "";
+                mapChosen = false;
+            }
             GUI.FocusControl(null);
             if (logged) RiryLog.Info(RiryLog.FindReplace, "Searched for \"" + (search ?? "") + "\" (" + match + "): " + hits.Count + " string(s) in " +
                 hits.Select(h => h.Controller).Distinct().Count() + " controller(s).");
@@ -203,7 +224,7 @@ namespace Riry.RiryTools.Editor
                 return;
             }
 
-            List<Change> made = BehaviourFindReplaceApply.Apply(hits, replace, repath, map, asset);
+            List<Change> made = BehaviourFindReplaceApply.Apply(hits, replace, repath, ChosenMap, asset);
             if (made.Count == 0) return;
             changes = made;
             Search();
@@ -212,10 +233,10 @@ namespace Riry.RiryTools.Editor
         private void ApplyToChild(List<string> prefabs, bool asset)
         {
             // The copies and the child prefab are files Ctrl+Z can't remove: not made for a replace that changes nothing.
-            if (!BehaviourFindReplaceApply.WouldChange(hits, replace, repath, map, asset))
+            if (!BehaviourFindReplaceApply.WouldChange(hits, replace, repath, ChosenMap, asset))
             {
                 RiryLog.Info(RiryLog.FindReplace, "Nothing to change, so no child prefab was made: the found strings already read what Apply would " +
-                    "write (a Parameter Driver name takes Map to parameter, \"" + map + "\", when it is set).");
+                    "write" + (mapChosen ? " (a Parameter Driver name takes Map to parameter, \"" + map + "\")" : "") + ".");
                 return;
             }
             var made = new List<Change>();
@@ -230,10 +251,10 @@ namespace Riry.RiryTools.Editor
                     List<Hit> inPrefab = hits.Where(h => BehaviourFindReplaceChildPrefab.MainPrefabOf(h) == main).ToList();
                     BehaviourFindReplaceChildPrefab.Result result = BehaviourFindReplaceChildPrefab.Make(main, inPrefab.Select(h => h.Controller));
                     results.Add(result);
-                    made.AddRange(BehaviourFindReplaceApply.Apply(BehaviourFindReplaceChildPrefab.Remap(inPrefab, result.Copies), replace, repath, map, asset, false));
+                    made.AddRange(BehaviourFindReplaceApply.Apply(BehaviourFindReplaceChildPrefab.Remap(inPrefab, result.Copies), replace, repath, ChosenMap, asset, false));
                 }
                 List<Hit> rest = hits.Where(h => BehaviourFindReplaceChildPrefab.MainPrefabOf(h) == null).ToList();
-                if (rest.Count > 0) made.AddRange(BehaviourFindReplaceApply.Apply(rest, replace, repath, map, asset, false));
+                if (rest.Count > 0) made.AddRange(BehaviourFindReplaceApply.Apply(rest, replace, repath, ChosenMap, asset, false));
             }
             catch (Exception exception)
             {
@@ -264,9 +285,38 @@ namespace Riry.RiryTools.Editor
             Search();
         }
 
+        // Map to parameter as Apply uses it: only once the user has chosen it.
+        private string ChosenMap => mapChosen ? map : null;
+
         private static string Listed(List<string> items)
         {
             return string.Join("\n", items.Take(10)) + (items.Count > 10 ? "\nand " + (items.Count - 10) + " more" : "");
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Find and Replace window (logic: Editor/VRChat/AnimatorTools/BehaviourFindReplace*.cs; menu entries:
+// Editor/VRChat/UI/RiryToolsVRChatMenus.cs)
+// ============================================================================
+//
+// BehaviourFindReplaceWindow (this file)
+//   CreateHosted() / OpenPopup(with)  The Main Menu's Animator Tools > Find and Replace tab / the Tools, Assets and
+//                       Hierarchy menu entries (a utility window, min 460 x 420, source set when usable).
+//   Usable(value)       A GameObject or an AnimatorController can be the source.
+//   [SerializeField]    source, search, replace, match, repath, map, mapChosen, foundScroll, changedScroll.
+//   map / mapChosen     Map to parameter. Search fills map with the best-ranked driver parameter for the search (often
+//                       the searched name) and clears mapChosen; typing or picking a suggestion sets it. ChosenMap is
+//                       map only while mapChosen, else null, so until then a Parameter Driver takes Replace with.
+//   OnGUI()             Source, Search for / Replace with / Match, Search and Apply, the Play Audio repath field, Map
+//                       to parameter (DrawMap), then the Found and Changed lists (links reveal the behaviour).
+//   DrawMap() / Ranked(typed)  The Map field, a hint while it is still filled in from the search, and up to 6
+//                       FuzzyMatch-ranked parameter suggestions while it names none.
+//   Search(logged)      Finds hits (BehaviourFindReplace.Find), driverParameters, and fills map; logged when the user
+//                       clicked Search; a bad Regex logs "Search not run".
+//   Apply()             Prefab controllers: Apply to main prefab / Cancel / Apply to child prefab; shared or packaged
+//                       controllers warn first; then BehaviourFindReplaceApply.Apply, one undo step.
+//   ApplyToChild(prefabs, asset)  Nothing made when WouldChange is false; otherwise copies the controllers, makes the
+//                       Prefab Variants (BehaviourFindReplaceChildPrefab), applies to the copies in one undo group,
+//                       logs the files made, and offers to swap the active scene's instances.
+//   ChosenMap / Listed(items)  See map / mapChosen; up to 10 lines, then "and n more".

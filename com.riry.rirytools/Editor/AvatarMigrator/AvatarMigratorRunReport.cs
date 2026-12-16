@@ -68,5 +68,13 @@ namespace Riry.RiryTools.Editor
 //
 // AvatarMigratorRunReport            Counts (Copied, CreatedObjects, CopiedPrefabs, PrefabsAlreadyThere, SkippedIdentical) and lines:
 //                            PossibleIssues ("Possible issues with:", to investigate), NotCopied, ReferencesCleared,
-//                            Failures, FilesCreated (feature 15: files on disk are not covered by Undo). Summary / Text().
-// AvatarMigratorRunReportWindow      Show(report): logs the text, then a popup with the summary and each section; Close. minSize 420 x 260.
+//                            Failures, Repacked (unpacked prefabs placed again as child prefabs) with RepackedRoots (their
+//                            instance roots, ticked for Retarget animations), FilesCreated (feature 15: files on disk are
+//                            not covered by Undo).
+//   DryRun / Retarget        A dry run (everything undone; the summary starts "Dry run, nothing was changed. Copy would
+//                            do:") / a Retarget animations run (copies no components; the summary is "Animations
+//                            retargeted: n file(s) created.").
+//   Summary / Text()         The one-line summary / the summary and each non-empty section, as logged.
+// AvatarMigratorRunReportWindow      Open(report) (Editor/UI/AvatarMigrator/AvatarMigratorRunReportWindow.cs): logs Text(), then a
+//                            utility window titled "<Title>: done" or ": dry run" with the summary and each section; Close.
+//                            640 x 480 at the main window's centre, minSize 420 x 260.

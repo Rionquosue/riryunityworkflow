@@ -505,10 +505,13 @@ namespace Riry.RiryTools.Editor
             Rebuild(true);
         }
 
+        /// <summary>Every row back to its default mode; while Freeze output or Active listening off holds values, they stay.</summary>
         internal void ResetOverrides()
         {
-            store.ResetOverrides();
-            Info?.Invoke("Overrides reset: every row back to its default mode");
+            bool holding = store.Frozen || store.SourceStopped;
+            store.ResetOverrides(true);
+            Info?.Invoke("Overrides reset: every row back to its default mode" +
+                (holding ? "; the values held by " + (store.Frozen ? "Freeze output" : "Active listening off") + " stay" : ""));
         }
 
         /// <summary>
@@ -575,6 +578,8 @@ namespace Riry.RiryTools.Editor
             stateProblem = null;
             FTEmulatorRecording.Advance(now, source as FTEmulatorOscReceiver);
             float delta = lastTick < 0 ? 0f : (float)Math.Min(Math.Max(now - lastTick, 0.0), 0.1);
+            // The fade's grace is at least two of these, so input read once a frame isn't faded between frames.
+            store.FrameSeconds = lastTick < 0 ? 0.0 : Math.Max(now - lastTick, 0.0);
             lastTick = now;
             frame++;
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -77,6 +78,11 @@ namespace Riry.RiryTools.Editor
         // Space above the main tabs, so their top outline isn't hidden under the window's own tab.
         internal const float TopMargin = 2f;
         internal const float HoverTint = 0.1f;
+        // The window's smallest size: never narrower than MinWidth, and wide enough that every main tab's name fits on one
+        // line in bold (MainTabsWidth); tall enough for Import Presets' Set Folder Import Presets to show an empty folder's
+        // Filters without scrolling.
+        internal const float MinWidth = 480f;
+        internal const float MinHeight = 410f;
         private static GUIStyle tabLabel;
         private static GUIStyle activeTabLabel;
 
@@ -93,7 +99,7 @@ namespace Riry.RiryTools.Editor
         internal static void Open()
         {
             RiryToolsMainMenu window = GetWindow<RiryToolsMainMenu>("RiryTools");
-            window.minSize = new Vector2(480f, 380f);
+            window.minSize = new Vector2(MinWidth, MinHeight);
             window.wantsMouseMove = true;
             window.Show();
         }
@@ -109,6 +115,9 @@ namespace Riry.RiryTools.Editor
                 DrawStopToggle();
                 return;
             }
+            // After TabStrip has made the tab styles; set here, so a window reopened after a reload gets it too.
+            float width = Mathf.Max(MinWidth, MainTabsWidth());
+            if (minSize.x != width || minSize.y != MinHeight) minSize = new Vector2(width, MinHeight);
             int chosen = TabStrip(this, tab, Tabs);
             if (chosen != tab) tabScroll = Vector2.zero;
             tab = chosen;
@@ -303,6 +312,16 @@ namespace Riry.RiryTools.Editor
                     return null;
                 default: return null;
             }
+        }
+
+        // The window width at which every main tab's name fits on one line in bold: TabStrip's 8 px margin, then per tab the
+        // widest name and 1 px for the cells' rounding to whole pixels. 0 before TabStrip has made its styles.
+        private static float MainTabsWidth()
+        {
+            if (activeTabLabel == null) return 0f;
+            var oneLine = new GUIStyle(activeTabLabel) { wordWrap = false };
+            float widest = Tabs.Max(name => oneLine.CalcSize(new GUIContent(name)).x);
+            return 8f + Tabs.Length * Mathf.Ceil(widest + 1f);
         }
 
         /// <summary>
@@ -517,6 +536,10 @@ namespace Riry.RiryTools.Editor
 //                            in TabSeparator, on edges rounded to whole pixels. The rows come from the window width less
 //                            inset; the cells then fill the rect the layout gives, so the margins are equal and the sub-tabs
 //                            line up with the main tabs.
+//   MinWidth / MinHeight / MainTabsWidth()  The window's smallest size, set in Open and kept in OnGUI: at least 480 wide
+//                            and as wide as every main tab's name needs in bold on one line (8 px margin, then per tab the
+//                            widest name plus 1 px); 410 tall, so Import Presets' Set Folder Import Presets shows an empty
+//                            folder's Filters without scrolling.
 //   TopMargin / SubTabGap    2 px above the main tabs (and Constraint Tools window's); 2 px between a tab strip and the sub-tab strip under it
 //                            (Constraint Tools, Import Presets).
 //   AutoSync tab             Sync toggle (AutoSyncGitActions.ToggleSync) above Configuration.

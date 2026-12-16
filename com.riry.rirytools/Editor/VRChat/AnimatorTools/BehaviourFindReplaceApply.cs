@@ -11,7 +11,7 @@ namespace Riry.RiryTools.Editor
     internal static class BehaviourFindReplaceApply
     {
         // Play Audio paths take the repath object's path when one is set (not for a controller asset), Parameter Driver
-        // names the mapped parameter when one is typed; every other found string becomes replace, when it is not empty (the
+        // names map when it is given (the window gives it only once the user has chosen it); every other found string becomes replace, when it is not empty (the
         // whole string, or for Partial and Regex only the matched text).
         // One undo step. Returns what changed.
         internal static List<Change> Apply(List<Hit> hits, string replace, GameObject repath, string map, bool asset, bool log = true)
@@ -66,3 +66,17 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Find and Replace Apply (window: Editor/VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs)
+// ============================================================================
+//
+// BehaviourFindReplaceApply (this file)
+//   Apply(hits, replace, repath, map, asset, log)  Writes NewValue into each hit's string property, one undo step "Find and
+//                            Replace"; dirties the controllers; logs "Changed n behaviour string(s) in n controller(s)."
+//                            unless log is false. Returns the Changes made.
+//   WouldChange(hits, replace, repath, map, asset)  Whether Apply would change any hit; writes nothing (Apply to child
+//                            prefab makes no files when it is false).
+//   NewValue(hit, value, replace, repath, map)  Play Audio with repath (not for a controller asset): repath's path from the
+//                            hit's root, when it is under it. Parameter Driver with map: map. Otherwise Replaced(...) with
+//                            replace, or null (no change) when replace is empty.
