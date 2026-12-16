@@ -395,3 +395,31 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Import Presets animation extraction (window: Editor/UI/ImportPresets/ImportPresetExtractAnimationWindow.cs)
+// ============================================================================
+//
+// ImportPresetAnimations (this file)
+//   FolderName / AnimationsFolder(modelPath)  "Animations": the default folder next to the model.
+//   MarkPending / IsPending / ClearPending / PendingPaths / PendingFile  A model's first import waiting to be extracted: a
+//                            file named by the SHA-1 of its path in Library/RiryTools/ImportPresets/Pending (PendingFolder),
+//                            since a first import can run in an import worker and must survive a domain reload.
+//   ProcessFirstImport(assetPath)  Clears the marker, imports as Generic (EnsureGeneric), extracts (replacing only unchanged
+//                            clips), then applies the folder's preset for the model and logs one line.
+//   ExtractPreservingSettings(importer, settings, mayReplace, undoable)  Snapshots the import settings, extracts as Generic,
+//                            then puts them back (logs an error when that fails). Only the Extract button's run is undoable.
+//   Extraction               Written, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
+//                            a warning when cleaning failed.
+//   ShouldExtract / Destination / DestinationProblem  Automatically extract animations; the Destination when valid, else
+//                            Animations/; why a Destination can't be used.
+//   HasClips / Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
+//   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),
+//                            skipping files mayReplace refuses; cleans them (Clean) with saved cleaning settings; records
+//                            them as owned (ImportPresetOwnedFiles).
+//   ClipFileName / Sanitize  "Model_Clip.anim", unsafe characters replaced, numbered when used twice.
+//   ReportSkipped(modelPath, skipped)  A warning listing the clips that were kept.
+//   Extract(importer, settings)  The Extract Animation window's Extract: asks once whether to replace edited or foreign clips
+//                            (another model's are always kept), extracts, logs.
+//   SelectedModel()          The model selected in the Project window, or null.
+

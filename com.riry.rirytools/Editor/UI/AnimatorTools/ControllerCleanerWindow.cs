@@ -96,3 +96,21 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Controller Cleaner window (scan: Editor/AnimatorTools/ControllerCleanerScan.cs, clean: ControllerCleanerClean.cs;
+// layout shared with Material Cleaner: Editor/UI/Components/AssetCleanupResults.cs)
+// ============================================================================
+//
+// ControllerCleanerWindow (this file)
+//   Title                    "Controller Cleaner": the window title, dialog title, progress bar and Undo group.
+//   Open() / Open(selected)  The window; the Hierarchy entry fills in the selected Animator's controller.
+//   ControllerOf(selected)   The controller of the Animator on the object or its nearest parent with one, else null.
+//   [SerializeField]         controller, scroll. results / scanned ([NonSerialized]): the last scan and where it ran.
+//   OnGUI()                  Controller field + Scan, Scan scene controllers, Scan all controllers in project, then the
+//                            summary, Clean all and a row per controller (AssetCleanupResults).
+//   Scan(controllers, where) ControllerCleanerScan on each, with a progress bar; logs "Scanned n controller(s) in <where>:
+//                            n with unused sub-assets."
+//   Clean(chosen)            Asks first; one undo group per click; logs what was actually removed (a failure is logged and
+//                            not counted).
+

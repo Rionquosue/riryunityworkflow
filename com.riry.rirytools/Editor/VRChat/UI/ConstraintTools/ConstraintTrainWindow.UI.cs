@@ -224,7 +224,11 @@ namespace Riry.RiryTools.Editor
 //   realStart       [S] Transform      First real bone, RB1 (closest to the root).
 //   realEnd         [S] Transform      Last real bone of the chain.
 //   chainCount      [S] int            Physics chains used, 1..ConstraintTrainPlanner.MaxChains.
-//   restStart       [S] Transform      First bone of the Rest_ chain (source 0, "REST").
+//   startMode       [S] int            Start position: StartNone (each bone stays at rest, the constraints off, until the
+//                                      train reaches it), StartAll (startPosition for every bone) or StartPerBone
+//                                      (boneStarts); StartModes are the popup's names.
+//   startPosition   [S] Transform      The one start object for every bone (StartAll).
+//   boneStarts      [S] Transform[]    One start object per moving bone (StartPerBone), resized to the chain.
 //   chainStarts     [S] Transform[]    First bone of each physics chain (Phys1_..Phys5_).
 //   addEndpoints    [S] bool           Generated physics chains get an extra _End bone.
 //   trainEnd        [S] float          Value where every bone reaches physics chain 1 (the train ends).
@@ -232,10 +236,11 @@ namespace Riry.RiryTools.Editor
 //   stepCurve       [S] AnimationCurve Shape of each move from one target to the next.
 //   blendCurve      [S] AnimationCurve Influence of the next chain across a blend.
 //   clip            [S] AnimationClip  Output clip; empty saves a new one.
-//   status              string         Message shown at the bottom of the window. Act(action): the action buttons run
-//                                      through it, so each new status is also logged ([RiryTools/Constraint Tools] Train: ...).
+//   status              string         Message shown at the bottom of the window. Act(action) / Act<T>(func): the action
+//                                      buttons run through it, so each status set is also logged
+//                                      ([RiryTools/Constraint Tools] Train: ...), even when set again to the same text.
 //   scroll              Vector2        Scroll position of the window.
-//   UndoName            const string   Undo group name for every change.
+//   SettingsUndo        const string   "Constraint Train settings": Undo name of every field edit.
 //
 // MENU ENTRIES (Editor/VRChat/UI/RiryToolsVRChatMenus.cs; the window is Editor/VRChat/UI/ConstraintTools/ConstraintToolWindow.cs)
 //   Tools/RiryTools/Constraint Tools              -> ConstraintToolWindow.OpenFromTools(): the tab used last
@@ -244,32 +249,41 @@ namespace Riry.RiryTools.Editor
 // UI METHODS (ConstraintTrainWindow.UI.cs)
 //   OnGUI()                        Draws the sections in order; blocks them in Play Mode.
 //   DrawRealChain(realBones)       Start, end and avatar root fields; fills realBones.
-//   DrawTargets(realBones)         Chain count, endpoints, Rest/Physics rows, Generate buttons.
+//   DrawTargets(realBones)         Chain count, endpoints, Start position (None, All, Per bone) and its objects, the
+//                                  physics chain rows, Generate all missing chains.
 //   DrawChainRow(...)              One target row: object field plus Generate button.
 //   DrawTiming()                   Train end, step curve, blend curve, Chain 2 end ... Chain N end.
 //   DrawOutput()                   Clip field, Set up constraints, Build animation.
 //   DrawPrefabSave()               Save as Prefab Overrides / Save to <name>_ROOT (prefab instances only).
 //
 // ACTIONS AND HELPERS (ConstraintTrainWindow.cs)
-//   UseSelection(active, selected) Internal; sets realStart (and realEnd from a selected descendant), recorded for Undo.
-//   OnEnable()                     Window size and field repair; repaints on Undo/Redo (OnUndoRedo).
-//   SettingsUndo                   "Constraint Train settings": Undo name of every field edit (RiryToolGUI.Set), so Ctrl+Z
-//                                  puts back the chain, slots, timing, curves and clip; generating also fills slots undoably.
-//   SaveToPrefab()                 Applies overrides to the prefab, or saves a _ROOT variant.
-//   CurrentSettings(boneCount)     Planner settings from the timing fields.
-//   ConstraintTrainApply.GenerationError(realBones)     Why chains cannot be generated, or null.
-//   Generate(realBones, prefix, endpoint)  Creates (or reuses) one chain; returns its start.
-//   GenerateMissing(realBones)     Generates every empty Rest/Physics slot.
-//   TryGather(out plan, out error) Validates everything and builds a Plan.
-//   TryFollowTargets(...)          Follows one target chain alongside the real bones.
-//   Target(plan, bone, source)     The Transform behind a constraint source index.
-//   SetUpConstraints()             Adds or replaces the VRC Parent Constraints.
-//   BuildAnimation()               Writes the Motion Time clip.
-//   IsInImmutablePackage(asset)    True for assets in read-only packages.
-//   WriteCurves(clip, plan)        Writes every source-weight curve into a clip.
-//   Plan                           Real bones, Rest and physics chains, settings and root.
+//   UseSelection(active, selected) Internal; sets realStart (and realEnd from a selected descendant), recorded for Undo; a
+//                                  new start clears the avatar root, start objects, chains and end.
+//   OnEnable() / OnUndoRedo()      minSize 420 x 480 and field repair (array lengths, curves, chain ends); repaints on
+//                                  Undo/Redo.
+//   SettingsUndo                   Every field edit goes through RiryToolGUI.Set with it, so Ctrl+Z puts back the chain,
+//                                  start objects, slots, timing, curves and clip; generating also fills slots undoably.
+//   SaveToPrefab()                 Applies overrides to the prefab, or saves a _ROOT variant (ConstraintTrainPrefabs).
+//   CurrentSettings(boneCount)     Planner settings from the timing fields and the start mode.
+//   Generate(realBones, prefix, endpoint)  One slot's Generate button: ConstraintTrainApply.GenerateChain, with its status.
+//   GenerateMissing(realBones)     Generates every empty physics chain slot, one undo group (ConstraintTrainApply.UndoName).
+//   TryGather(out plan, out error) Validates the chain, avatar root, settings, start objects (not inside the real chain,
+//                                  inside the avatar root) and physics chains (no target shared between chains), and fills
+//                                  a ConstraintTrainPlan.
+//   TryFollowTargets(...)          Follows one physics chain alongside the real bones; its targets must not be inside the
+//                                  real chain and must be inside the avatar root.
+//   SetUpConstraints()             Asks before replacing existing VRC Parent Constraints, then
+//                                  ConstraintTrainApply.SetUpConstraints.
+//   BuildAnimation()               A new clip (save panel, ConstraintTrainApply.CreateClip) or, after asking, every curve of
+//                                  the clip replaced (ClipError, ReplaceClip). Status: "Built '<clip>'. Drive it with
+//                                  Motion Time."
 //
 // OTHER FILES
+//   ConstraintTrainApply (Editor/VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainApply.cs)
+//     UndoName, GenerationError, GenerateChain, ConstraintsToReplace, SetUpConstraints, ClipFileName, CreateClip,
+//     ClipError, ReplaceClip.
+//   ConstraintTrainPlan (Editor/VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainPlan.cs)
+//     What TryGather fills: the real bones, start objects, physics chains, settings and avatar root.
 //   ConstraintTrainChains (Editor/VRChat/ConstraintTools/ConstraintTrain/ConstraintTrainChains.cs)
 //     RestPrefix, ChainPrefix(c), TryFollowChain, FindExisting, AnimationPathError, FindSharedTarget, FindAvatarRoot.
 //   Shared with Bezier and Insertable prop (Editor/VRChat/Components/)

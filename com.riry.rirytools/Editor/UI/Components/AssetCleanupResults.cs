@@ -97,5 +97,8 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: AssetCleanupResults
 //   Sources(...)             Asset field + Scan (disabled when empty), then the scene and project scan buttons.
-//   Results(...)             Summary, Clean all (the results with a count), and a row per result: path link (ping), count, Clean.
+//   Results(...)             Summary (summaryStyle: bold, wraps), Clean all (the results with a count), and a row per result:
+//                            path link (ping; shrinks to the room left, cut from the start by FitFromStart; the tooltip from
+//                            the caller, else the full path), count, Clean.
+//   FitFromStart(text, width, style)  The end of text that fits width, with "…" in front when cut (binary search).
 // ============================================================================

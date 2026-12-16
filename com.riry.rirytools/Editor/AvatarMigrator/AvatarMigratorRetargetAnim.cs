@@ -395,6 +395,8 @@ namespace Riry.RiryTools.Editor
 //                        relinked, so the source's trees are never changed.
 //   DuplicateClip        Once per clip: a .anim copied, a clip inside a model saved as a new .anim; then Repath.
 //   Repath(clip, ...)    AnimationBindingPaths.Rewrite through NewPath: old bindings removed, new written.
-//   CheckBlendshapeCurve A blendShape.<name> curve whose mesh at the new path lacks that blendshape is reported, once each.
+//   CheckBlendshapeCurve A blendShape.<name> curve whose mesh at the new path lacks that blendshape is reported, once each
+//                        (reportedCurves).
+//   reportedPaths        A path with no target is reported in NotCopied once per clip, not once per curve on it.
 //   duplicates           Original controller, clip or blend tree to its duplicate (each duplicate also maps to itself, so
 //                        a tree reached twice is not duplicated again); the target is pointed at duplicates with Undo.

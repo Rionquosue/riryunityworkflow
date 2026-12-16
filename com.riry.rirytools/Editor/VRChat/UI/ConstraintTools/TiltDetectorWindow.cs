@@ -156,5 +156,9 @@ namespace Riry.RiryTools.Editor
 // TiltDetectorWindow (this file)
 //   threeAxis                [SerializeField] Three axis detector tab (triangle) when true, else Dual axis (L).
 //   source / relativeTo / plane / space / offset  [SerializeField] The settings (one Undo step per change).
-//   OnGUI()                  Description, the settings, the parameter names, the problem if any, Build, the status.
-//   Build()                  TiltDetectorBuilder.Build; logs the result and selects the receivers' object.
+//   OnGUI()                  Description, the settings, the parameter names (headed "Parameters of a further build" after a
+//                            build, while its status shows), the problem if any, Build, the status.
+//   status / built           [NonSerialized] The last Build's result and whether it succeeded; both cleared by a settings
+//                            change, OnEnable, OnDisable and Undo/Redo (OnUndoRedo).
+//   Build()                  TiltDetectorBuilder.Build; the status names the objects made and their parameters; logs it and
+//                            selects the receivers' object.

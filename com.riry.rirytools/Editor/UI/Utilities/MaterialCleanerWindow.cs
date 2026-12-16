@@ -126,7 +126,9 @@ namespace Riry.RiryTools.Editor
 // MaterialCleanerWindow (this file)
 //   Open()                   The window (Main Menu's General Tools > PopUp Tools sub-tab).
 //   OnGUI                    Material field + Scan, Scan scene materials, Scan all materials in project, Clean all, a row per
-//                            material (path, stale count, Clean).
+//                            material (path, stale count, Clean) through AssetCleanupResults.
+//   StaleTooltip(names)      A row's tooltip: the first 10 unused entries, one per line, then "and n more". One line of
+//                            thousands of names made a tooltip wider than a native window can be, and Unity crashed.
 //   Scan(materials, where) / Clean(chosen)  MaterialCleaner on each; Clean is one undo group and logs the slots removed.
 //   single                   The last scan was the Material field's material.
 //   CleanBroken(result)      Clean broken overrides, shown at the bottom only for that one material when it has broken
