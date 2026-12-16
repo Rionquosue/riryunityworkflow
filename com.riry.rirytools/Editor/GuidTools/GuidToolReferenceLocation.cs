@@ -51,8 +51,9 @@ namespace Riry.RiryTools.Editor
         {
             get
             {
-                // Looked up once per scan; Rescan makes new locations (after opening the scene, say).
-                if (resolved) return found;
+                // Looked up once per scan; Rescan makes new locations (after opening the scene, say). Looked up again
+                // when the object found was destroyed since (its scene closed or reloaded, as Apply does).
+                if (resolved && (found != null || ReferenceEquals(found, null))) return found;
                 resolved = true;
                 found = Resolve();
                 return found;
@@ -244,6 +245,7 @@ namespace Riry.RiryTools.Editor
 //
 // GuidToolReferenceLocation (this file)
 //   Of(file, bytes, offset)  The YAML type and the field in words (Path, Words; Override for a PrefabInstance) of one reference.
-//   Object                   The object holding it, found once (Resolve): GlobalObjectId in an open scene, the loaded object
+//   Object                   The object holding it, found once (Resolve), again if it was destroyed since (scene closed or
+//                            reloaded): GlobalObjectId in an open scene, the loaded object
 //                            with the file ID in a prefab (a nested instance's: PrefabInstance ^ source ID), else the asset.
 //   Label                    "<hierarchy path> (<type>): <field>".
