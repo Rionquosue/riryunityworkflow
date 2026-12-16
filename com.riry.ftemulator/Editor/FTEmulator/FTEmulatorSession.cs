@@ -578,6 +578,8 @@ namespace Riry.RiryTools.Editor
             stateProblem = null;
             FTEmulatorRecording.Advance(now, source as FTEmulatorOscReceiver);
             float delta = lastTick < 0 ? 0f : (float)Math.Min(Math.Max(now - lastTick, 0.0), 0.1);
+            // The fade's grace is at least two of these, so input read once a frame isn't faded between frames.
+            store.FrameSeconds = lastTick < 0 ? 0.0 : Math.Max(now - lastTick, 0.0);
             lastTick = now;
             frame++;
 

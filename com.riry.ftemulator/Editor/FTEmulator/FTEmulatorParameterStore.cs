@@ -12,8 +12,10 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed class FTEmulatorParameterStore
     {
-        /// <summary>How long a Live row keeps its last value after input stops arriving.</summary>
+        /// <summary>How long a Live row keeps its last value after input stops arriving (at least GraceFrames frames).</summary>
         internal const double GraceSeconds = 0.25;
+        /// <summary>The grace is never shorter than this many frames, so a slow editor doesn't fade input that keeps arriving.</summary>
+        internal const int GraceFrames = 2;
         /// <summary>How long it then takes to fade to neutral, after which the row is not driven.</summary>
         internal const double FadeSeconds = 0.2;
         internal const string ControlPrefix = "control:";
@@ -53,6 +55,14 @@ namespace Riry.RiryTools.Editor
         internal bool Frozen { get; private set; }
         /// <summary>The source was stopped (Active listening off): Live rows keep the value they had.</summary>
         internal bool SourceStopped { get; private set; }
+        /// <summary>The time between the last two frames (0 before the second); set by the session each frame.</summary>
+        internal double FrameSeconds { get; set; }
+
+        /// <summary>GraceSeconds, or GraceFrames frames when the editor runs slower than that.</summary>
+        internal double Grace
+        {
+            get { return Math.Max(GraceSeconds, GraceFrames * FrameSeconds); }
+        }
 
         internal IReadOnlyList<Entry> Entries
         {
@@ -264,11 +274,12 @@ namespace Riry.RiryTools.Editor
             }
             if (!entry.HasLive) return false;
             double age = now - entry.LiveTime;
-            if (!entry.Expires || age <= GraceSeconds) { value = entry.Live; return true; }
-            if (age >= GraceSeconds + FadeSeconds) return false;
+            double grace = Grace;
+            if (!entry.Expires || age <= grace) { value = entry.Live; return true; }
+            if (age >= grace + FadeSeconds) return false;
             // Bool and Int do not fade: they keep their value to the end of the fade, then stop being driven.
             if (entry.Type != FTEmulatorValueType.Float) { value = entry.Live; return true; }
-            float fade = (float)((age - GraceSeconds) / FadeSeconds);
+            float fade = (float)((age - grace) / FadeSeconds);
             value = entry.Live + (entry.Neutral - entry.Live) * fade;
             return true;
         }
@@ -309,5 +320,7 @@ namespace Riry.RiryTools.Editor
 //   ClearLive() / ResetOverrides(keepHeld) / Retain(keep)  Drops unread Live values; every row back to its default mode
 //                            (keepHeld: rows keep the value Freeze output or Active listening off holds); removes rows.
 //   TryEffective(key, now, out value)  What the row drives with: Manual, then Held, then Live. A Live value older than
-//                            GraceSeconds (0.25 s) fades to neutral over FadeSeconds (0.2 s), then the row drives nothing.
+//                            Grace fades to neutral over FadeSeconds (0.2 s), then the row drives nothing.
+//   FrameSeconds / Grace     The session sets FrameSeconds each frame; Grace is GraceSeconds (0.25 s) or GraceFrames (2)
+//                            frames, whichever is longer, so input that keeps arriving at a low frame rate doesn't fade.
 //   Owner(entry, ...)        "Live", "Held", "Manual", "Disabled" or "None".
