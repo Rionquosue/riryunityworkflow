@@ -68,3 +68,23 @@ Append to the end of this file below the break line with what the bug is, and re
 ---
 
 1. (U1, U2, U3) Overlapping rects, fixed-width boxes that don't reflow, and crowded long text can only be seen by resizing each window in Unity; reading the code finds none for certain. Recommended fix: open each Main Menu tab and popup at its minimum size and at the Main Menu's narrowest docked width, and list what overlaps.
+
+2. (Z1) `UI/Debug/MenuMockupEditWindow.cs`: Ctrl+Z doesn't undo a resize. It usually takes back the previous action instead (after adding a component and resizing it, the component disappears), and Ctrl+Y never brings the new size back. Recommended fix: record before each change in `Resize`, not only when the handle is pressed, and collapse the undo group when the handle is released.
+
+3. (U) `UI/Debug/MenuMockupEditWindow.cs`: each dragged block leaves a half-transparent copy where it was dropped, also after New, until Edit is closed. The copies are not saved. Recommended fix: remove `dragged` from the overlay in `EndDrag`.
+
+4. (D1) `Debug/MenuMockupFile.cs`: Load accepts any `.yml` as an empty mockup, and Save Mockup then overwrites that file without asking. Recommended fix: throw in `MenuMockupFile.Load` when the file has no `root:` key; Load already reports exceptions.
+
+5. (D) `UI/Debug/MenuMockupEditWindow.cs`: closing Edit with unsaved work asks nothing, and the work is gone. Recommended fix: set `hasUnsavedChanges` on each change and implement `SaveChanges`.
+
+6. (U) `UI/Debug/MenuMockupEditWindow.cs`: the Tab key moves the keyboard into a preview, where typed text shows but isn't part of the mockup. Recommended fix: also set `focusable = false` in `IgnorePointer`.
+
+7. (U) `UI/Debug/MenuMockupPreview.cs`: double-clicking a Tabs block's tabs doesn't open Edit Text; only a few pixels above and below them do. Recommended fix: let double-clicks through in the tab's pointer handler, or add Edit Text to the right-click menu.
+
+8. (U1, U3) `UI/Debug/MenuMockupEditWindow.cs`: with many blocks, Edit squashes them to 12 px and the rest falls outside the window with no way to scroll. A block shorter than its control spills over the next one. Recommended fix: put the canvas in a ScrollView and set `flexShrink` to 0 on blocks.
+
+9. (U1) `UI/Debug/MenuMockupEditWindow.cs`: blocks inside a Scroll View or Foldout are drawn below the control, not in it. Recommended fix: add them to the control's own content container, as Tabs does with its content area.
+
+10. (U) `UI/Debug/MenuMockupEditWindow.cs`: a resize sometimes stops short of where the mouse was released (10 of 168 drags). Recommended fix: call `Resize` with the release position in `OnPointerUp`.
+
+11. (U3) Menu Mockup, small: previews turn `\n` into a line break and read rich text tags; Edit Text joins pasted lines into one and cuts off "(comma separated)"; Return doesn't confirm Save Mockup's name; an unknown block type in a file becomes a Block without a message. Recommended fix: turn off rich text and escape parsing on preview labels, use text areas and wider labels in Edit Text, confirm on Return, and log unknown types.
