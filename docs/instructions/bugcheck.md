@@ -88,3 +88,31 @@ Append to the end of this file below the break line with what the bug is, and re
 10. (U) `UI/Debug/MenuMockupEditWindow.cs`: a resize sometimes stops short of where the mouse was released (10 of 168 drags). Recommended fix: call `Resize` with the release position in `OnPointerUp`.
 
 11. (U3) Menu Mockup, small: previews turn `\n` into a line break and read rich text tags; Edit Text joins pasted lines into one and cuts off "(comma separated)"; Return doesn't confirm Save Mockup's name; an unknown block type in a file becomes a Block without a message. Recommended fix: turn off rich text and escape parsing on preview labels, use text areas and wider labels in Edit Text, confirm on Return, and log unknown types.
+
+12. (D) `BlendshapeSyncJobs.cs`, `BlendshapeSyncJob.cs`: entering and leaving Play Mode ends every job of the scene, and saving or closing the scene then deletes them from the job file. Nothing is logged. Recommended fix: skip Save, Close and Load while playing or changing mode, load the jobs on `EnteredEditMode`, and don't turn Auto off in `OnPlayModeChanged`.
+
+13. (D) `BlendshapeSyncJobs.cs`: Save drops saved jobs that nobody removed: a second job with the same master, and a job whose missing master came back while the scene was open. Recommended fix: keep track of the entries that were not loaded, always write them back, and load them once their master is found.
+
+14. (D) `BlendshapeSyncJob.cs`: a child in another open scene is lost when that scene closes and the job is saved. Recommended fix: keep the child's last known id, or refuse children from another scene.
+
+15. (Z1, D) `UI/RiryToolsRightClickMenu.cs`: Blendshape Sync with several objects selected makes that many jobs and popups, all with the active object as master. Recommended fix: act only on the first call per click.
+
+16. (Z1) `BlendshapeSyncJob.Sync.cs`: dragging a master slider with Auto on often needs two Ctrl+Z. Recommended fix: let the first pass after the slider is released join the drag's undo group.
+
+17. (Z1) `BlendshapeSyncJob.cs`: after a script reload, Ctrl+Z of an earlier automatic sync doesn't turn Auto off, so the next pass does it again. Recommended fix: serialize `ownGroups`.
+
+18. (D) `BlendshapeSyncJob.cs`: the original weights are taken again when the scene reopens or Unity restarts, from weights that are already synced. Recommended fix: save them with the job.
+
+19. (D, L2) `BlendshapeSyncJobs.cs`: an empty job file blocks saving that scene's jobs without a message. Recommended fix: treat an empty file as no file.
+
+20. (U) `BlendshapeSyncJob.Checks.cs`: a child chosen before the master skips the check for a renderer in two jobs; both jobs then pause, and one stays paused after the other is removed. An old refusal also stays in the info box after a correct choice. Recommended fix: always check the child, refresh every job's plan when jobs change, and clear the message on success.
+
+21. (D) `BlendshapeSyncJobs.cs`: a job whose master is missing can't be removed, and jobs stay as "No master yet" after Prefab Mode closes. Recommended fix: list missing jobs with Remove, and end Prefab Mode's jobs on `prefabStageClosing`.
+
+22. (U, L2) `UI/BlendshapeSync/BlendshapeSyncJobList.cs`: Sync Now and Set All to Original do nothing and say nothing while syncing is paused. Recommended fix: show the pause notice and grey the buttons, as the popup does.
+
+23. (D) `BlendshapeSyncJob.cs`: the Case-sensitive dialog's answer, and Auto turned off by Set All to Original in the list, are only saved with a later save. Recommended fix: call `SaveSoon` after each.
+
+24. (U1, U2) `UI/BlendshapeSync/`: the popup scrolls sideways at 440 px once a Manual link is open, and the Main Menu list cuts off Remove at 362 px. The popup also says the originals are kept while the window is open, which is wrong. Recommended fix: allow the two link fields to shrink, let the buttons wrap, and correct the text.
+
+25. (L3) `BlendshapeSyncJob.cs`: typing a manual link with Auto on logs a warning every half second; Auto turned off by Ctrl+Z isn't logged. Recommended fix: use delayed text fields, and log every change of Auto.

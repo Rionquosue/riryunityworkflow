@@ -56,7 +56,7 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 #### Blendshape Sync
 
-1. Blendshape Sync: make a job (body master, shirt child, Run automatically) and close its popup: the shirt keeps following. In the Main Menu tab, untick Auto (stops), Sync Now (catches up), Edit, Set All to Original (restores, still after you Ctrl+Z a Run automatically change), and Remove (asks; stays gone after reopening the scene). Below 570 px the buttons move under the name. Restart Unity: the job comes back with Auto and children. With jobs A and B on Auto, Ctrl+Z of A's sync stops only A. Dragging a master slider for 3 seconds is one Ctrl+Z. Dragging a slider in a job popup writes the job file once, about a second after you let go.
+1. Blendshape Sync: make a job (body master, shirt child, Run automatically) and close its popup: the shirt keeps following. In the Main Menu tab, untick Auto (stops), Sync Now (catches up), Edit, Set All to Original (restores, still after you Ctrl+Z a Run automatically change), and Remove (asks; stays gone after reopening the scene). Below 570 px the buttons move under the name. Restart Unity: the job comes back with Auto and children. With jobs A and B on Auto, Ctrl+Z of A's sync stops only A. Dragging a master slider for 3 seconds is one Ctrl+Z. Typing in a job popup writes the job file once, about a second after you stop.
 
 2. Blendshape Sync job safety: making a renderer a child in two jobs, or two jobs sync each other, is refused. Break a master's link (re-add its prefab instance), reopen and save the scene: the job is skipped with a warning but stays in the file, and comes back once the object is restored.
 

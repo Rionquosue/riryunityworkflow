@@ -62,9 +62,9 @@ namespace Riry.RiryTools.Editor
         // The Undo groups this job's own passes made; IsOwnUndo stops only the job whose pass is undone.
         [NonSerialized] private readonly HashSet<int> ownGroups = new HashSet<int>();
         [SerializeField] private bool caseSensitive;
-        // Window serialization keeps the baseline over assembly reloads.
+        // The job's serialization keeps the baseline over assembly reloads.
         [SerializeField] private List<OriginalState> originals = new List<OriginalState>();
-        // The live snapshots: Undo records this window, so after any Undo or Redo they are put back (OnUndoRedo) and an
+        // The live snapshots: Undo records this job, so after any Undo or Redo they are put back (OnUndoRedo) and an
         // undone setting never wipes snapshots taken after it.
         [NonSerialized] private List<OriginalState> keptOriginals;
 

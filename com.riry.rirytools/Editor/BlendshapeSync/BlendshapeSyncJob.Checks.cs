@@ -98,10 +98,10 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Blendshape Sync checks
-// BlendshapeSyncWindow is one partial class: UI/BlendshapeSync/BlendshapeSyncWindow(.UI).cs and BlendshapeSync/BlendshapeSyncWindow.*.cs, BlendshapeSyncJob.cs.
+// BlendshapeSyncJob is one partial class: BlendshapeSync/BlendshapeSyncJob(.Checks/.Plan/.Sync).cs.
 // ============================================================================
 //
-// BlendshapeSyncWindow (this part)
+// BlendshapeSyncJob (this part)
 //   CanAssign(renderer, index) Refuses invalid or duplicate renderers (LastRefusal says why, for a notification).
 //   RendererError(renderer)    Why a renderer can't be used.
 //   CrossJobError / Reaches / LoopError  Across jobs: a renderer may be a child in one job only, and no job may sync a

@@ -111,10 +111,10 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Blendshape Sync plan
-// BlendshapeSyncWindow is one partial class: UI/BlendshapeSync/BlendshapeSyncWindow(.UI).cs and BlendshapeSync/BlendshapeSyncWindow.*.cs, BlendshapeSyncJob.cs.
+// BlendshapeSyncJob is one partial class: BlendshapeSync/BlendshapeSyncJob(.Checks/.Plan/.Sync).cs.
 // ============================================================================
 //
-// BlendshapeSyncWindow (this part)
+// BlendshapeSyncJob (this part)
 //   PlanIsCurrent()            The plan still matches the master and children (meshes, names, counts).
 //   BuildPlan()                Match blendshape names to indices (BlendshapeNameMatch.TryBuildLinks).
 //   NamesAreCurrent(mesh, names)  Whether a mesh's blendshape names (BlendshapeNames.Of) are unchanged.

@@ -14,7 +14,7 @@ namespace Riry.RiryTools.Editor
     /// children), kept running unseen, so it keeps syncing after its popup closes. Jobs
     /// are saved per scene, for this user, in UserSettings/RiryTools/BlendshapeSync/
     /// &lt;scene GUID&gt;.json and come back when the scene opens. Jobs of an unsaved
-    /// scene or of Prefab Mode last until it closes. The list is in the Main Menu's
+    /// scene last until it closes; those of Prefab Mode stay after it. The list is in the Main Menu's
     /// Blendshape Sync tab and the popup in Editor/UI/BlendshapeSync/BlendshapeSyncJobWindow.cs.
     /// </summary>
     [InitializeOnLoad]
@@ -211,11 +211,11 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Blendshape Sync jobs
-// The Tools > RiryTools > Blendshape Sync entry (Add Job) is in Editor/UI/RiryToolsMenuBar.cs.
+// The Tools > RiryTools > General Tools > Blendshape Sync entry (Add Job) is in Editor/UI/RiryToolsMenuBar.cs.
 // ============================================================================
 //
 // BlendshapeSyncJobs (this file)
-//   All() / Create(master) / Remove(job)  The jobs: BlendshapeSyncJob objects kept running unseen (HideAndDontSave);
+//   All() / Create(master) / Add(master) / Remove(job)  The jobs: BlendshapeSyncJob objects kept running unseen (HideAndDontSave);
 //                                the popup (Add Job, Edit) is BlendshapeSyncJobWindow.
 //   SaveSoon()                   Popup edits: SaveAll once no edit came for SaveDelay (1 s), not on every GUI event.
 //   SaveAll() / Load(scene)      UserSettings/RiryTools/BlendshapeSync/<scene GUID>.json, one file per scene;

@@ -94,6 +94,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `FindReferencingScripts` (field)
     - `FindUnusedAssets` (field)
     - `PipelineManager` (field)
+    - `RefreshScripts` (field)
     - `PhysBoneOverview` (field)
     - `FTEmulator` (field)
     - `ConstraintTool` (field)
@@ -341,7 +342,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `GuidToolIgnoredReferences` (class, `GuidToolIgnoredReferences.cs`): Broken references the user chose to Ignore, per project (UserSettings): a missing GUID, or a missing object ("path (file ID n)").
 
-- `GuidToolInactiveReferences` (class, `GuidToolInactiveReferences.cs`): References a file holds that nothing reads, which the broken-reference scan does not list: in a prefab or an open scene, any reference outside the objects that actually hold a missing reference when loaded (a script's leftover serialized data), and any prefab override whose target object is gone or whose property does not load as missing (an override Unity never applies). A scene that is not open, and a scene's settings documents (render, lightmap, navmesh), are always listed, and so is every material texture slot: Redundant tells which ones the material's active shader does not have. One instance per scanned file; the file is only loaded when asked about.
+- `GuidToolInactiveReferences` (class, `GuidToolInactiveReferences.cs`): References a file holds that nothing reads, which the broken-reference scan does not list: in a prefab or an open scene, any reference outside the objects that actually hold a missing reference when loaded (a script's le
 
 - `GuidToolLog` (class, `GuidToolLog.cs`)
 

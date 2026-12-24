@@ -221,10 +221,10 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Blendshape Sync passes
-// BlendshapeSyncWindow is one partial class: UI/BlendshapeSync/BlendshapeSyncWindow(.UI).cs and BlendshapeSync/BlendshapeSyncWindow.*.cs, BlendshapeSyncJob.cs.
+// BlendshapeSyncJob is one partial class: BlendshapeSync/BlendshapeSyncJob(.Checks/.Plan/.Sync).cs.
 // ============================================================================
 //
-// BlendshapeSyncWindow (this part)
+// BlendshapeSyncJob (this part)
 //   CaptureOriginal(renderer)  Stores a renderer's weights once, for restoring.
 //   SyncNow()                  Copies the master's weights to every child (one Undo step).
 //   AddChange / ApplyChanges(undoName)  Collects weight changes, then applies them; while a control is held (a slider
