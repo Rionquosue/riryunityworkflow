@@ -70,7 +70,6 @@ namespace Riry.RiryTools.Editor
             return null;
         }
 
-        /// <summary>The plane's right and up directions, in Relative to's local space (Local) or in world space (World).</summary>
         // The parameter of each receiver: ParameterPrefix + its name, which the axis detector templates read. When another
         // detector on the same avatar already drives those names, the Source's name goes in between (Tilt/Ear.L/Right),
         // with a number added if that is taken too, so the two detectors don't drive the same parameters.
@@ -90,6 +89,7 @@ namespace Riry.RiryTools.Editor
             return named;
         }
 
+        /// <summary>The plane's right and up directions, in Relative to's local space (Local) or in world space (World).</summary>
         internal static void Axes(Plane plane, out Vector3 right, out Vector3 up)
         {
             switch (plane)

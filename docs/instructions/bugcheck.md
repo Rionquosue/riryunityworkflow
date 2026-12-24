@@ -156,3 +156,37 @@ Append to the end of this file below the break line with what the bug is, and re
 44. (R) `ImportPresets/ImportPresetMarker.cs`: the text in ImportPreset.md says files that already have import settings are never changed, but Apply changes them. `ImportPresetBetterFBX.cs` names a menu path that doesn't exist. Recommended fix: correct both, and accept the old text too, or every existing file counts as hand-edited.
 
 45. (U) Import Presets, small: applying to 50 files freezes Unity for about 11 seconds without a progress bar; Apply acts on the previous folder while another is being typed; the Save sub-tab with nothing selected says "The selected asset is gone"; "Saved" stays after declining Replace; a write-protected ImportPreset.md throws a plain exception; the Stop all notice runs off the edge at 420 px. Recommended fix: a progress bar, and correct each message.
+
+46. (D) `ConstraintTools/InsertableProp/InsertablePropRig.cs`: Update pair makes the drop collider several times too big, and on Android the prop then floats. Recommended fix: in `PropBounds`, use each renderer's local bounds instead of its world bounds.
+
+47. (D) `Components/ConstraintToolSources.cs`, `ConstraintTools/ConstraintTrain/ConstraintTrainPlanner.cs`: Train writes clips that don't work for long chains, without a warning: Unity can't animate more than 16 sources on a constraint. Starts at about 16 bones with 1 physics chain and 12 with 5. Recommended fix: refuse with the longest length possible, or give each bone only the sources it uses.
+
+48. (D) `UI/ConstraintTools/ConstraintTrainWindow.cs`, `ConstraintTools/ConstraintTrain/ConstraintTrainApply.cs`: Build animation after changing Start position or the chains, without setting up again, writes a wrong clip. Recommended fix: compare each bone's sources with the plan and ask to set up again.
+
+49. (D) `ConstraintTools/ConstraintTrain/ConstraintTrainPrefabs.cs`: Save as Prefab Overrides also saves other added objects beside the start named `Rest_` or `Phys1_`. Recommended fix: save only the chains in the slots.
+
+50. (D) `ConstraintTools/ConstraintTrain/ConstraintTrainPrefabs.cs`: Save to `<name>_ROOT.prefab` saves every change on the instance, not only the train. Recommended fix: list the other changes and ask first, or save only the train.
+
+51. (D) `ConstraintTools/ConstraintTrain/ConstraintTrainApply.cs`: once a train is saved to the prefab, Set up constraints refuses to change it. Recommended fix: ask to replace, and replace the sources as an override.
+
+52. (D) `ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs`: with Keep length, bones flip 180° when Anchor End makes the curve much shorter or longer. Recommended fix: aim along the curve's direction.
+
+53. (D) `ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs`: Remove rig leaves empty constraints when a nearer End was chosen, and doesn't find the rig after it or the start bone is renamed; Generate then builds a second one. Recommended fix: find the rig through the constraints below the start.
+
+54. (D) `ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs`: Remove rig leaves the bones bent. Recommended fix: store the pose at Generate and put it back.
+
+55. (D) `ConstraintTools/TiltDetector/TiltDetectorBuilder.cs`: Offset is multiplied by Relative to's scale (0.05 becomes 5 m at scale 100), and with an uneven scale the parameters don't rest at 0.5. Recommended fix: divide by the world scale, and warn when it is uneven.
+
+56. (D) `ConstraintTools/InsertableProp/InsertablePropRig.cs`: Update pair after choosing another Socket leaves the old socket's objects and a second receiver on the same parameter. Recommended fix: look for the pair's objects in the whole avatar.
+
+57. (D) `ConstraintTools/InsertableProp/InsertablePropRig.cs`: on a scaled avatar Entry is in the wrong place, so the prop passes through the socket. Recommended fix: include the prop's world scale.
+
+58. (D) `ConstraintTools/InsertableProp/InsertablePropRig.cs`: renaming the avatar orphans the pair; the window can't remove it and Generate makes a second one. Recommended fix: find the pair by its objects, not the avatar's name.
+
+59. (Z) `ConstraintTools/InsertableProp/InsertablePropAnimator.cs`: each Update or Remove leaves 5 unused blend trees in the controller file, and undoing Generate leaves 4 parameter drivers. Recommended fix: destroy them and register them with Undo.
+
+60. (D) `UI/ConstraintTools/ConstraintTrainWindow.UI.cs`: choosing another Start in the field keeps the earlier chains' slots, and Set up accepts them. Recommended fix: clear them, as the Hierarchy entry does.
+
+61. (L) `UI/ConstraintTools/ConstraintTrainWindow.cs`: Train's messages don't name the chains made or the clip's path. Recommended fix: name them.
+
+62. (U, D) Constraint Tools, small: Insertable prop writes to a write-protected controller, and its Write Defaults choice ignores sub-state machines; its text says "Generate again" where the button is Update pair; the axis detectors don't warn about objects outside the avatar or a very large Offset; cancelling the clip's file panel leaves an empty Assets/RiryTools folder; `ConstraintToolWindow.OpenFromTools` is never called. Recommended fix: check the file attribute, count sub-state machines, use the button's name, add the warnings, make the folder after the choice, and delete the unused method.

@@ -243,8 +243,8 @@ namespace Riry.RiryTools.Editor
 //   SettingsUndo        const string   "Constraint Train settings": Undo name of every field edit.
 //
 // MENU ENTRIES (Editor/VRChat/UI/RiryToolsVRChatMenus.cs; the window is Editor/VRChat/UI/ConstraintTools/ConstraintToolWindow.cs)
-//   Tools/RiryTools/Constraint Tools              -> ConstraintToolWindow.OpenFromTools(): the tab used last
-//   GameObject/RiryTools/Constraint Tools/Train   -> ConstraintToolWindow.OpenTrainFromHierarchy(): this tab, UseSelection
+//   Tools/RiryTools/General Tools/Constraint Tools/<tab>       -> ConstraintToolWindow.Open(tab)
+//   GameObject/RiryTools/General Tools/Constraint Tools/Train  -> ConstraintToolWindow.OpenTrainFromHierarchy(): this tab, UseSelection
 //
 // UI METHODS (ConstraintTrainWindow.UI.cs)
 //   OnGUI()                        Draws the sections in order; blocks them in Play Mode.
