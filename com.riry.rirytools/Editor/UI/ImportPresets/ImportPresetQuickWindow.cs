@@ -189,7 +189,7 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Set Folder Import Presets popup (Project right-click)
-// The menu entry is in RiryToolsMenuBar.cs; the full window (Tools menu) is ImportPresetFolderWindow.
+// The menu entry is in RiryToolsRightClickMenu.cs; the full window (Tools menu) is ImportPresetFolderWindow.
 // ============================================================================
 //
 // ImportPresetQuickWindow (this file)

@@ -116,3 +116,43 @@ Append to the end of this file below the break line with what the bug is, and re
 24. (U1, U2) `UI/BlendshapeSync/`: the popup scrolls sideways at 440 px once a Manual link is open, and the Main Menu list cuts off Remove at 362 px. The popup also says the originals are kept while the window is open, which is wrong. Recommended fix: allow the two link fields to shrink, let the buttons wrap, and correct the text.
 
 25. (L3) `BlendshapeSyncJob.cs`: typing a manual link with Auto on logs a warning every half second; Auto turned off by Ctrl+Z isn't logged. Recommended fix: use delayed text fields, and log every change of Auto.
+
+26. (D) `ImportPresets/ImportPresetFolderRules.cs`: after a script reload with Set Folder Import Presets or its popup open, Apply writes `/` for every type on None. The tool then takes its own file for hand-edited, and new files get no preset. Recommended fix: treat an empty configuration as None in `Entries`, `After` and `Marker.Set`; Unity turns a null text into an empty one on reload.
+
+27. (D) `UI/ImportPresets/ImportPresetQuickWindow.cs`: with several folders selected, Apply without any change gives all of them the first folder's presets. Recommended fix: start with Apply to all off when the folders differ, or show "mixed" and leave those types alone.
+
+28. (D) `ImportPresets/ImportPresetMarker.cs`: configurations named like `_Under_`, `'q'` or `A<!--B` can be saved and chosen, but read back differently, so new files get no preset. Recommended fix: don't trim `_`, `'`, `*` and quotes from values, refuse `<!--`, and refuse `* ? < > | "` on every system.
+
+29. (D) `ImportPresets/ImportPresetFolderRules.cs`: a file with two endings (`Body_NormalGL.png`, `Body_normal_v2.png`) misses the preset of its tag, and `Body_normal.fbx` gets none. Recommended fix: in `Effective`, consider only tags and endings with a preset that fits the file's importer, then the plain type.
+
+30. (D, L2) `ImportPresets/ImportPresetLibrary.cs`: a save to a folder that can't be written, or with a name too long, is reported as saved. With a broken `config.json` the file is written but "Could not save" is shown. Recommended fix: check the folder, name and `config.json` first, and that the file exists afterwards.
+
+31. (D) `UI/ImportPresets/ImportPresetDragOverlay.cs`, `ImportPresets/ImportPresetDropChoices.cs`: a drag can use an old preset: after the folder's presets changed, or from a cancelled drag of a file with the same name within a minute. Recommended fix: clear the files and choices when a drag ends without a drop.
+
+32. (U1, L) `UI/ImportPresets/ImportPresetDragOverlay.cs`: the drag box is drawn under the rows below it and can't be seen under the last visible row. Dragging over a folder without presets logs "Could not read". Recommended fix: draw it after all rows, above the folder when there is no room, and check that the file exists.
+
+33. (U) Import Presets: the drag box never appears on Linux, and no window can write a rule that gives the scroll wheel a choice. Recommended fix: offer "any preset" of a configuration in the windows, or let the wheel go through every fitting preset.
+
+34. (U) `UI/ImportPresets/ImportPresetFolderWindow.UI.cs`: the Filters switches don't update the list until something else changes. Recommended fix: call `Scan` after a change.
+
+35. (D) `UI/ImportPresets/ImportPresetFolderWindow.cs`: closing the window or choosing another folder drops unapplied choices without asking. Recommended fix: set `hasUnsavedChanges`, and ask in `Load`.
+
+36. (D, L2) `ImportPresets/ImportPresetPreferences.cs`: a damaged `preferences.yml` reads as no tags without a message, and the next change overwrites it. Recommended fix: warn, keep a copy and use the default tags.
+
+37. (Z3, L1) `UI/ImportPresets/ImportPresetFolderWindow.UI.cs`: adding or removing a tag changes every project, isn't logged and can't be undone; Return doesn't add the typed tag. Recommended fix: log it, accept Return, and add Restore defaults.
+
+38. (D) `ImportPresets/ImportPresetLibrary.cs`: a saved preset also holds what belongs to one asset (user data, AssetBundle name, a model's clip list, material remaps and avatar mapping). Recommended fix: exclude these properties when saving.
+
+39. (L2) `ImportPresets/ImportPresetLibrary.cs`: a preset of the wrong type is logged without the file or folder, and only once a session. Recommended fix: name the file, and log once per import batch.
+
+40. (U3) `UI/ImportPresets/`: long folder names in the popup and long type names in the window are cut off so that they can't be told apart. Recommended fix: shorten paths from the start, widen the labels and add tooltips.
+
+41. (U) `UI/ImportPresets/ImportPresetFolderWindow.UI.cs`, `ImportPresetSaveWindow.UI.cs`: Close throws a NullReferenceException in the Main Menu. Recommended fix: leave Close out there.
+
+42. (L1) `ImportPresets/ImportPresetPostprocessor.cs`: with Unity's Parallel Import on, applied presets aren't logged and the drag choice is ignored. Recommended fix: pass both through files, as pending extractions do.
+
+43. (D) `UI/ImportPresets/ImportPresetSaveWindow.cs`: the chosen configuration is kept by number, so it can become another one when the library changes and scripts reload. Recommended fix: keep its name.
+
+44. (R) `ImportPresets/ImportPresetMarker.cs`: the text in ImportPreset.md says files that already have import settings are never changed, but Apply changes them. `ImportPresetBetterFBX.cs` names a menu path that doesn't exist. Recommended fix: correct both, and accept the old text too, or every existing file counts as hand-edited.
+
+45. (U) Import Presets, small: applying to 50 files freezes Unity for about 11 seconds without a progress bar; Apply acts on the previous folder while another is being typed; the Save sub-tab with nothing selected says "The selected asset is gone"; "Saved" stays after declining Replace; a write-protected ImportPreset.md throws a plain exception; the Stop all notice runs off the edge at 420 px. Recommended fix: a progress bar, and correct each message.

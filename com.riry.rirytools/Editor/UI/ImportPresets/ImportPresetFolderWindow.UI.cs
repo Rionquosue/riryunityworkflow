@@ -202,7 +202,7 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Set Folder Import Presets window, drawing
-// Menu entries (Set Folder Import Presets, Save Import Preset, Extract Animation and Open Import Preset Library, under Tools > RiryTools > Import Presets and the Project right-click menu) are in Editor/UI/RiryToolsMenuBar.cs and RiryToolsRightClickMenu.cs. The right-click Set Folder Import Presets popup is ImportPresetQuickWindow.cs. Fields and actions are in ImportPresetFolderWindow.cs.
+// Menu entries (Set Folder Import Presets, Save Import Preset, and Open Import Preset Library, under Tools > RiryTools > General Tools > Import Presets, Extract Animations, under Tools > RiryTools > Animator Tools, and the Project right-click menu) are in Editor/UI/RiryToolsMenuBar.cs and RiryToolsRightClickMenu.cs. The right-click Set Folder Import Presets popup is ImportPresetQuickWindow.cs. Fields and actions are in ImportPresetFolderWindow.cs.
 // ============================================================================
 //
 // ImportPresetFolderWindow (this part): edits one folder's ImportPreset.md

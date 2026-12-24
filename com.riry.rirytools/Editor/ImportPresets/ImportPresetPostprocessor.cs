@@ -8,7 +8,7 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// Applies a folder's import presets to files imported for the first time directly in it;
-    /// reimports never change settings, so manual changes stay. Animation
+    /// ordinary reimports change nothing, so manual changes stay. Animation
     /// extraction and Better FBX exports run after the import finishes.
     /// </summary>
     internal sealed class ImportPresetPostprocessor : AssetPostprocessor

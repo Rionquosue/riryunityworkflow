@@ -183,7 +183,7 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Extract Animation window
-// Menu entries (Tools > RiryTools > Import Presets and Project right-click) are in RiryToolsMenuBar.cs and RiryToolsRightClickMenu.cs.
+// Menu entries (Tools > RiryTools > Animator Tools > Extract Animations and Project right-click) are in RiryToolsMenuBar.cs and RiryToolsRightClickMenu.cs.
 // ============================================================================
 //
 // ImportPresetExtractAnimationWindow (this file)

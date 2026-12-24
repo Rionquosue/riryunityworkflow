@@ -444,7 +444,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `ImportPresetOwnedFiles` (class, `ImportPresetOwnedFiles.cs`): Remembers the size and write time of files this tool wrote (exported FBX files and extracted clips), and for a clip the GUID of the model it came from.
 
-- `ImportPresetPostprocessor` (class, `ImportPresetPostprocessor.cs`): Applies a folder's import presets to files imported for the first time directly in it; reimports never change settings, so manual changes stay.
+- `ImportPresetPostprocessor` (class, `ImportPresetPostprocessor.cs`): Applies a folder's import presets to files imported for the first time directly in it; ordinary reimports change nothing, so manual changes stay.
 
 - `ImportPresetPreferences` (class, `ImportPresetPreferences.cs`): Import Presets preferences, kept for this user in every project in Documents/RiryTools/ImportPresets/preferences.yml.
 
