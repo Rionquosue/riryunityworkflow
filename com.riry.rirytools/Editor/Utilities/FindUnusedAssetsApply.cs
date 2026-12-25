@@ -50,6 +50,10 @@ namespace Riry.RiryTools.Editor
                         AnimatorStateMachine owner = AnimatorGraph.OwnerOf(layer.stateMachine, state);
                         if (owner == null) continue;
                         removed.Add(controller.name + ": " + state.name);
+                        // RemoveState deletes the state's blend tree, which another controller may play: the clean below copies it
+                        // there first, so the state lets go of it.
+                        Undo.RecordObject(state, FindUnusedAssets.UndoName);
+                        state.motion = null;
                         owner.RemoveState(state);
                         break;
                     }

@@ -67,8 +67,11 @@ namespace Riry.RiryTools.Editor
             if (unused.Count == 0) return users;
             var sources = new HashSet<string>(unused.Select(AssetDatabase.GetAssetPath));
             // Saved references from the asset database; loaded files too, whose references may not be saved yet.
-            var paths = new HashSet<string>(new[] { "t:AnimatorController", "t:BlendTree" }.SelectMany(filter => AssetDatabase.FindAssets(filter, new[] { "Assets" }))
-                .Distinct().Select(AssetDatabase.GUIDToAssetPath).Where(path => AssetDatabase.GetDependencies(path, false).Any(sources.Contains)));
+            // The search leaves out files whose blend trees are all hidden, so what the found files play is added.
+            string[] found = new[] { "t:AnimatorController", "t:BlendTree" }.SelectMany(filter => AssetDatabase.FindAssets(filter, new[] { "Assets" }))
+                .Distinct().Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            var paths = new HashSet<string>(found.Union(AssetDatabase.GetDependencies(found, true)).Where(path =>
+                path.StartsWith("Assets/", StringComparison.Ordinal) && AssetDatabase.GetDependencies(path, false).Any(sources.Contains)));
             paths.UnionWith(Resources.FindObjectsOfTypeAll<AnimatorController>().Cast<Object>().Concat(Resources.FindObjectsOfTypeAll<BlendTree>())
                 .Select(AssetDatabase.GetAssetPath).Where(path => path.StartsWith("Assets/", StringComparison.Ordinal)));
             foreach (string path in paths)
