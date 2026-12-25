@@ -55,7 +55,7 @@ namespace Riry.RiryTools.Editor
                 {
                     foreach (string guardedPath in guarded) ScriptLoadGuard.SetGuarded(guardedPath, false);
                     if (prefab) StageUtility.GoToMainStage();
-                    // Reopening runs the check again; a second failure blocks again.
+                    // Reopening runs the check again; a second failure blocks again, unless the script throws (then no check runs).
                     else if (scene != null) EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
                     RiryLog.Info(RiryLog.ScriptLoadGuard, (prefab ? "Closed Prefab Mode for " + stagePath : "Reloaded " + (scene ?? path) +
                         " from disk") + "; nothing broken was saved.");

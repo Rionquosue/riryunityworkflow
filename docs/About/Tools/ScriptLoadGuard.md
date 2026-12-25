@@ -4,7 +4,7 @@
 
 | Access | Location | Item |
 | --- | --- | --- |
-| Menu bar | RiryTools > Debug Tools > Script Load Guard (toggle) | |
+| Menu bar | Tools > RiryTools > Debug Tools > Script Load Guard (toggle) | |
 | Main Menu | Debug Tools | Script Load Guard (toggle) |
 
 ## 2. Brief description
@@ -17,16 +17,18 @@ Stops a scene or prefab that loaded with far fewer objects than its file holds f
 
 ## 4. How the tool behaves
 
-- Detects a scene or prefab that loaded with far fewer objects than its file holds.
-- Names the script that logged errors during the load.
-- Blocks saving it, so the good file is not overwritten, and holds the editor in a window until it is resolved.
+- Compares a scene or prefab with its file just after it is opened, and acts when none or fewer than half of the objects loaded.
+- Names the scripts that logged errors during the load, if it can. For a prefab, errors from the 5 seconds before also count.
+- Blocks saving it, so the good file is not overwritten, and holds the editor in a window until it is resolved. Unity doesn't compile scripts while the window is open: choose **Open Empty Scene**, fix the script, then open the file again.
+- **Reload From Disk** and **Open Empty Scene** close every open scene without saving.
+- Not noticed: the scene Unity opens at its start, losses after a script reload or Play Mode, objects lost later, missing scripts on objects that are there, binary files, and lost objects in a scene whose prefab instances make up for the number.
 - Can be turned off from the menu or the Main Menu's Debug Tools tab.
 
 ## 5. Flow chart
 
 ```mermaid
 flowchart TD
-    A[Scene or prefab loaded] --> B{Far fewer objects than the file holds?}
+    A[Scene or prefab opened] --> B{None, or fewer than half, of the objects loaded?}
     B -- No --> Z[Nothing]
     B -- Yes --> C[Find the script that logged errors during the load]
     C --> D[Block saving this file]

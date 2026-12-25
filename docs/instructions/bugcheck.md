@@ -792,3 +792,29 @@ Append to the end of this file below the break line with what the bug is, and re
 362. (U) `Utilities/StopAutoGame.cs`: a popup shown with ShowPopup loses the focus and closes. Recommended fix: as in 355.
 
 363. (S, R) `Utilities/StopAutoGame.cs`, `UI/RiryToolsMainMenu.cs`: the previouslyFocused check can never matter, and the Main Menu tooltip doesn't mention closing Game views. Recommended fix: remove the check, and add "If none was open, Game views are closed when Play Mode ends."
+
+364. (D) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Reload From Disk and Open Empty Scene drop unsaved work in other open scenes without asking. Recommended fix: replace only the blocked scene, or ask first with `EditorSceneManager.SaveModifiedScenesIfUserWantsTo`.
+
+365. (D) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Close Prefab Mode lifts the block before Unity asks to save, so choosing Save there overwrites the good prefab, while the log says "nothing broken was saved". Recommended fix: clear the stage's changed mark, leave Prefab Mode, then lift the block.
+
+366. (D) `Debug/ScriptLoadGuard.cs`: when the script that breaks the load throws in `sceneOpened` or `delayCall`, the guard's own check never runs, and the next save overwrites the file. Recommended fix: note the path in `sceneOpening`, and check it in `EditorApplication.update` until it is done.
+
+367. (D) `Debug/ScriptLoadGuard.cs`: losses at the start of Unity, after a script reload and after Play Mode aren't noticed. Recommended fix: check the open files after each reload and on EnteredEditMode.
+
+368. (D) `Debug/ScriptLoadGuard.cs`, `Debug/ScriptLoadGuardSaveBlocker.cs`: a save before the check overwrites the file unnoticed (Prefab Auto Save, a script that opens and saves at once). Recommended fix: count the file in `sceneOpening`, and check in the save blocker when a file not yet checked is saved.
+
+369. (D) `Debug/ScriptLoadGuard.cs`: prefab instances hide the loss: the file counts one for each, but all their children count as loaded, so a scene can lose all its own objects without an alarm. Recommended fix: count the loaded objects the same way as the file.
+
+370. (U) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: "Remove or update the script (or its package), then reload" can't work, since Unity doesn't compile while the window is open. Recommended fix: a button that closes the scene, refreshes and opens it again after compiling, or a text that says to open an empty scene first.
+
+371. (R, L) `Debug/ScriptLoadGuard.cs`: after Play Mode without domain reload the log event no longer arrives, so the script is never named until the next script reload. Recommended fix: subscribe again on EnteredEditMode.
+
+372. (R) `Debug/ScriptLoadGuard.cs`: the suspect is often missing or wrong: lambdas, nested and generic types aren't read, and for prefabs an unrelated error from up to 5 seconds before is blamed. Recommended fix: a wider pattern, and older errors marked as such.
+
+373. (D) `Debug/ScriptLoadGuardSaveBlocker.cs`, `Debug/ScriptLoadGuard.cs`: the block hangs on the path: Save As over another good scene is allowed, and renaming the file loses the block. Recommended fix: use the GUID, and refuse to save a blocked scene to any path.
+
+374. (D, U, L) `Debug/ScriptLoadGuard.cs`, `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Allow Saving also ignores later failed loads of that file until a script reload; with two blocked scenes the window names the second, reloads the first and closes the second without a word; the guard lists its own message as an error of the load. Recommended fix: allow only this load, reload all blocked scenes and name them, and leave out the tool's own messages.
+
+375. (U) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: on Linux the window stays unpainted until the mouse moves over it, while Unity's menus don't answer. No sure fix found.
+
+376. (U) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: with Auto Save on, Close Prefab Mode first shows Unity's "Saving Failed" dialog. Recommended fix: as in 365.

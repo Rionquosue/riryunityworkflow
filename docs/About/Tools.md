@@ -222,7 +222,7 @@ Where to find it:
 
 ## Script Load Guard
 
-Script Load Guard: detects a scene or prefab that loaded with far fewer objects than its file holds, names the script that logged errors during the load, blocks saving it so the file is not overwritten, and holds the editor in a window until it is resolved. Can be turned off.
+Script Load Guard: detects a scene or prefab that loaded with none or fewer than half of the objects in its file, names the scripts that logged errors during the load, if it can, blocks saving it so the file is not overwritten, and holds the editor in a window until it is resolved. Can be turned off.
 
 Where to find it:
 

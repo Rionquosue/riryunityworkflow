@@ -16,7 +16,7 @@ namespace Riry.RiryTools.Editor
     /// is not overwritten, and holds the editor in a modal window until it is resolved.
     /// The window is in Editor/UI/Debug/ScriptLoadGuardFailureWindow.cs. Like Stop Auto Game, it
     /// can be turned off: its menu toggle is in Editor/UI/RiryToolsMenuBar.cs and the Main Menu's
-    /// Tools tab has the same toggle.
+    /// Debug Tools tab has the same toggle.
     /// </summary>
     internal static class ScriptLoadGuard
     {
@@ -79,7 +79,7 @@ namespace Riry.RiryTools.Editor
             EditorSceneManager.sceneOpening += SceneOpening;
             EditorSceneManager.sceneOpened += SceneOpened;
             PrefabStage.prefabStageOpened += PrefabOpened;
-            // A closed file is no longer in memory, so it can no longer be saved broken.
+            // A closed file is no longer in memory. Unity's own question to save a prefab comes while it closes, after this.
             EditorSceneManager.sceneClosed += SceneClosed;
             PrefabStage.prefabStageClosing += PrefabClosing;
             // A script reload keeps the block: the scene is still the broken one in memory.
@@ -202,7 +202,8 @@ namespace Riry.RiryTools.Editor
             return count;
         }
 
-        /// <summary>The first frame of a stack trace outside Unity, .NET and this package: "Type (path)".</summary>
+        /// <summary>The first frame of a stack trace outside Unity, .NET and this package that the
+        /// pattern can read (no nested or generic types): "Type (path)".</summary>
         internal static List<string> Suspects(string stackTrace)
         {
             var suspects = new List<string>();
@@ -228,7 +229,10 @@ namespace Riry.RiryTools.Editor
 //
 // ScriptLoadGuard (this file)
 //   Current           Failure  Path, Expected and Loaded object counts, Suspects, Errors.
-//   Guarded()         Paths whose saving is blocked (kept for the session).
+//   Guarded()         Paths whose saving is blocked (kept through script reloads, until the file is closed or Unity is).
+//   Enabled / RefreshHook()  The EditorPrefs switch; subscribes the load and log events, or takes them off.
+//   CheckScene / CheckPrefab / Evaluate  Count what loaded one editor update after opening, compare with the file, block and report.
+//   overridden / recent  Files the user allowed to be saved (until a script reload); the last RecentLimit logged errors.
 //   IsGuarded(path) / SetGuarded(path, guarded) / Override(path)
 //   LoadFailed(expected, loaded)  None, or fewer than half, of the objects loaded.
 //   CountSerializedObjects(path)  GameObjects and prefab instances in a scene or prefab file.
