@@ -8,7 +8,8 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// GameObject/RiryTools/Invert Global Position: mirrors the selected objects to the other side of their avatar
     /// (InvertGlobalPosition), then asks each time whether to move them under the mirrored bone, unpacking prefabs only
-    /// after the same warning as Attach To. One undo step for all of it.
+    /// after the same warning as Attach To. One undo step per run; the Hierarchy's right-click runs it once per
+    /// selected object.
     /// </summary>
     internal static class InvertGlobalPositionPrompts
     {
@@ -59,5 +60,6 @@ namespace Riry.RiryTools.Editor
 //   Run()                    The Hierarchy entry: InvertGlobalPosition.Mirror on the top-level selection (AttachTo.Selected),
 //                            then, for objects under a left or right humanoid bone, "Move in hierarchy?" (Yes / No), the
 //                            "Unpack prefabs?" warning for objects inside a prefab instance (Unpack / Skip these), and
-//                            InvertGlobalPosition.MoveUnder. One undo step. Nothing to mirror: a dialog says what to select.
+//                            InvertGlobalPosition.MoveUnder. One undo step. Nothing to mirror: a dialog says what to select,
+//                            and an empty undo step is left.
 // ============================================================================

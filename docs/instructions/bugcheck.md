@@ -836,3 +836,29 @@ Append to the end of this file below the break line with what the bug is, and re
 384. (D) `BlendshapeSync/BlendshapeSyncJobs.cs`: a job whose scene is closed while stopped stays without a master, and is loaded a second time when the scene opens again. Recommended fix: with 21, end jobs whose master is gone when jobs start.
 
 385. (U) `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs`: while stopped, Stop Auto Game and Script Load Guard lose their check mark, the Main Menu has no Documentation link, and nothing is logged when Unity starts with the switch on. Recommended fix: set the check mark before returning false, draw the link in the stopped view, and log one line at the start.
+
+386. (D, Z, L) `UI/RiryToolsRightClickMenu.cs`: Invert Global Position's right-click runs once per selected object. With two objects both end up where they started, or under the other bone but at the old place, while the log says "Mirrored" twice; three objects need three dialogs and three Ctrl+Z. Recommended fix: as in 316, run once through `EditorApplication.delayCall`.
+
+387. (D, R) `Utilities/InvertGlobalPosition.cs`: an object that isn't symmetric along its own x axis points the wrong way on the other side (a pen whose length is its local x). Recommended fix: turn an object whose mesh is symmetric across y or z but not x by 180 degrees, or offer it in the dialog.
+
+388. (Z) `UI/Utilities/InvertGlobalPositionPrompts.cs`: a refused run leaves an empty undo step and drops the redo history. Recommended fix: check that there is something to mirror before opening the undo group.
+
+389. (D) `UI/Utilities/InvertGlobalPositionPrompts.cs`: a selected bone is moved like a prop without a warning (Hand.R is offered LowerArm.L), which breaks the skeleton. Recommended fix: leave out objects that are a humanoid bone or have one below them, and say so.
+
+390. (D, U) `Utilities/InvertGlobalPosition.cs`, `Components/AvatarRoot.cs`: objects under bones outside the humanoid map (ears, shoulder pads) are mirrored but not offered the other side's bone; under palm and twist bones the wrong one is offered; with the Animator on a child of the descriptor nothing is offered; without a descriptor a prop with its own Animator is taken for the avatar. Recommended fix: look for the counterpart by name or mirrored position first, then use the humanoid map.
+
+391. (Z) `Utilities/InvertGlobalPosition.cs`: after No, Ctrl+Z doesn't bring a UI object back to its x and y. Recommended fix: as in 116.
+
+392. (U, S) `UI/Utilities/InvertGlobalPositionPrompts.cs`: with about 53 objects or more the dialog is taller than a 1080 screen, and Yes and No can't be reached. Recommended fix: Attach To's list of at most 10 names.
+
+393. (D, L) `Utilities/InvertGlobalPosition.cs`: objects held by a locked, active constraint jump back, while the log says "Mirrored". Recommended fix: as in 121.
+
+394. (D) `Utilities/InvertGlobalPosition.cs`: while recording in the Animation window, Yes leaves keys on the old path, and the object is misplaced after recording. Recommended fix: refuse while `AnimationMode.InAnimationMode()`, with a message.
+
+395. (L, U) `UI/Utilities/InvertGlobalPositionPrompts.cs`: the log doesn't say what was moved, skipped or left out, and reports skinned meshes as mirrored though nothing visible changes; an object selected together with the avatar root is refused. Recommended fix: one line with all four, leave out skinned meshes and say why, and take the avatar root out before the top level is chosen.
+
+396. (R) `Utilities/InvertGlobalPosition.cs`: the mirror uses the avatar root, not the hands, so with a posed arm or a model turned under its root the object isn't at the other hand, and nothing says so. Recommended fix: say it in the dialog.
+
+397. (R) `UI/Components/PrefabReparentPrompt.cs`: "position, rotation and scale stay the same" isn't true for a rotated object under an unevenly scaled bone. Recommended fix: add that it can be distorted there.
+
+398. (D) `Utilities/InvertGlobalPosition.cs`: with an avatar root rotated inside an unevenly scaled parent, the mirrored position is wrong. Recommended fix: reflect in the plane through the root with the normal `root.right`.

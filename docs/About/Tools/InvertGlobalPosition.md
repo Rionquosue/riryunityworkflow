@@ -12,17 +12,18 @@ Moves the selected objects to the other side of their avatar, with their rotatio
 
 ## 3. What the tool can be used for
 
-- Moving a prop from one hand to the other: a pen in the right hand ends up in the same place relative to the left hand.
-- Mirroring an accessory placed on one side (an ear, a shoulder, a leg) onto the other.
+- Moving a prop from one hand to the other: a pen in the right hand ends up in the same place relative to the left hand. This needs an avatar in a symmetric pose, facing the root's forward direction.
+- Mirroring an accessory placed on one side (a hand, a shoulder, a leg) onto the other. Under a bone that isn't part of the humanoid map, such as an ear, it is mirrored but stays under its bone.
 
 ## 4. How the tool behaves
 
 - Run from the Hierarchy's right-click **RiryTools > Invert Global Position** with objects inside an avatar selected; it has no window.
-- The avatar is the nearest parent with a VRC Avatar Descriptor, or with an Animator if there is none. Each object's global position is mirrored across the avatar root's left/right axis, through the root's position, and its rotation is mirrored the same way. Scale is left alone.
-- The avatar root itself, and objects with no avatar above them, are left out.
-- On a humanoid avatar, an object under a left or right bone (its nearest such parent) is then offered the bone on the other side: **Move in hierarchy?** asks each time, listing each object and its new bone. Yes moves them, keeping their global position, rotation and scale.
+- The avatar is the nearest parent with a VRC Avatar Descriptor, or with an Animator if there is none. Each object's global position is mirrored across the avatar root's left/right axis, through the root's position, and its rotation is mirrored the same way. Scale is left alone. The object is turned, not mirrored: text stays readable, and a left-hand item doesn't become a right-hand one. An object that isn't symmetric along its own x axis can point the wrong way.
+- The avatar root itself, and objects with no avatar above them, are left out, without a message unless nothing is left. If the avatar root is selected, objects below it are left out too.
+- Skinned meshes follow their bones, so mirroring them changes nothing you can see. Objects held by a locked constraint jump back. Don't select bones.
+- On an avatar whose root has the humanoid Animator, an object under a left or right bone (its nearest such parent) is then offered the bone on the other side: **Move in hierarchy?** asks each time, listing each object and its new bone. Yes moves them, keeping their global position, rotation and scale.
 - An object inside a prefab instance is only unpacked after the **Unpack prefabs?** warning, as in Attach To; Skip these leaves it mirrored where it is.
-- The whole action is one undo step.
+- The whole action is one undo step. Right-clicking several objects runs the tool once per object; use the GameObject menu in the menu bar instead.
 
 ## 5. Flow chart
 
@@ -35,7 +36,8 @@ flowchart TD
     D -- No --> H
     D -- Yes --> E{Inside a prefab instance?}
     E -- Yes --> F{Unpack prefabs?}
-    F -- No --> H
+    F -- No --> I[Move only the objects outside a prefab instance]
+    I --> H
     F -- Yes --> G[Unpack, then move under the mirrored bone]
     E -- No --> G
     G --> H

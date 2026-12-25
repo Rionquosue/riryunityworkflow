@@ -179,7 +179,7 @@ Where to find it:
 
 ## Invert Global Position
 
-Invert Global Position (Hierarchy right-click): moves the selected objects to the other side of their avatar, mirrored across the avatar root's left/right axis, with their rotation mirrored to match, so a pen in the right hand ends up in the same place relative to the left hand. On a humanoid avatar it then asks whether to move each one under the bone on the other side; prefabs are only unpacked after a warning. One undo step.
+Invert Global Position (Hierarchy right-click): moves the selected objects to the other side of their avatar, mirrored across the avatar root's left/right axis, with their rotation mirrored to match, so a pen in the right hand ends up in the same place relative to the left hand (in a symmetric pose). On a humanoid avatar it then asks whether to move each one under the bone on the other side; prefabs are only unpacked after a warning. One undo step; with several objects, use the GameObject menu in the menu bar, since the right-click runs once per object.
 
 Where to find it:
 

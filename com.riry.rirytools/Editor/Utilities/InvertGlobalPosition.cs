@@ -8,7 +8,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// Invert Global Position (Hierarchy right-click): moves objects to the other side of their avatar, mirrored across the
     /// avatar root's left/right axis through its position, with their rotation mirrored the same way, so a pen in the right
-    /// hand ends up in the same place relative to the left hand. Also finds the mirrored humanoid bone to move them under
+    /// hand ends up in the same place relative to the left hand (in a symmetric pose). Also finds the mirrored humanoid bone to move them under
     /// (the prompts are in UI/Utilities/InvertGlobalPositionPrompts.cs).
     /// </summary>
     internal static class InvertGlobalPosition
@@ -85,5 +85,6 @@ namespace Riry.RiryTools.Editor
 //                            same way (in the root's space, x kept, y and z negated). Objects without a root, or the root itself,
 //                            are skipped. Records undo; the caller groups it.
 //   MirroredBone(target)     The nearest Left/Right humanoid bone above the object, swapped to the other side (humanoid only).
+//                            Reads only the avatar root's own Animator.
 //   MoveUnder(target, bone)  Undo.SetTransformParent keeping the global pose; false inside a prefab instance (AttachTo.NeedsUnpack).
 // ============================================================================

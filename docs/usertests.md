@@ -118,6 +118,12 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 2. Attach To snapping: a rotated, scaled accessory to Head, No: same global position, rotation and scale unchanged, one Ctrl+Z. Yes: it becomes a child keeping its global transform, one Ctrl+Z. Three accessories: one prompt, all move. A child inside a prefab instance: Skip leaves it packed and snapped; Unpack unpacks only the levels needed. A prefab instance root moves with no warning. Under a non-uniformly scaled bone, note how far off the scale is.
 
+#### Invert Global Position
+
+1. Select one object under the avatar's right hand, right-click > RiryTools > Invert Global Position and choose Yes: it is under the left hand, in the same place relative to it, and one Ctrl+Z puts it back. Do the same with two objects from the GameObject menu in the menu bar: one dialog, both moved, one Ctrl+Z.
+
+2. Select an object inside a prefab instance: Yes then Skip these mirrors it but leaves it under its bone; Yes then Unpack moves it. One Ctrl+Z restores both the object and the prefab link.
+
 #### Constraint Tools
 
 1. Train: Generate all missing chains, Set up constraints, Build animation and Save as Prefab Overrides work in the window and the Main Menu sub-tab. One Ctrl+Z removes every generated chain and empties the slots, Ctrl+Y brings them back. Save as Prefab Overrides applies only the train (an accessory's constraint change and an object named Rest_Test stay as instance overrides). Using the Hierarchy entry on another bone, then Ctrl+Z, returns to the first bone with its chains.
