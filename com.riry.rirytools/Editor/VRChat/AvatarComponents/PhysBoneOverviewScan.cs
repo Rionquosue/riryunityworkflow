@@ -12,7 +12,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// PhysBone and Contact Overview's scan: the SDK's own performance counts (AvatarPerformance.CalculatePerformanceStats)
     /// and rank limits for PC and Quest, and each PhysBone, PhysBone Collider and Contact on the avatar. Read-only, apart from
-    /// the SDK building each PhysBone's bone list, as its own scan does.
+    /// the SDK building each PhysBone's bone list, as its own scan does. In Play Mode that also replaces the stored rest pose.
     /// </summary>
     internal static class PhysBoneOverviewScan
     {

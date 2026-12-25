@@ -190,3 +190,21 @@ Append to the end of this file below the break line with what the bug is, and re
 61. (L) `UI/ConstraintTools/ConstraintTrainWindow.cs`: Train's messages don't name the chains made or the clip's path. Recommended fix: name them.
 
 62. (U, D) Constraint Tools, small: Insertable prop writes to a write-protected controller, and its Write Defaults choice ignores sub-state machines; its text says "Generate again" where the button is Update pair; the axis detectors don't warn about objects outside the avatar or a very large Offset; cancelling the clip's file panel leaves an empty Assets/RiryTools folder; `ConstraintToolWindow.OpenFromTools` is never called. Recommended fix: check the file attribute, count sub-state machines, use the button's name, add the warnings, make the folder after the choice, and delete the unused method.
+
+63. (D, U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: the right-click popup takes over the Main Menu's own copy of the tool: the sub-tab switches avatar and is emptied when the popup closes, and closing the Main Menu breaks the popup. Recommended fix: open it as `MenuToolWindow` does, and put that in Components. From code only, the same happens in `ControllerCleanerWindow`, `AnimationPathRepairWindow`, `ImportPresetFolderWindow`, `ImportPresetExtractAnimationWindow` and `AutoSyncGitConfigureWindow`.
+
+64. (D) `VRChat/AvatarComponents/PhysBoneOverviewScan.cs`: a scan in Play Mode, also the one after any Ctrl+Z, overwrites the PhysBones' rest pose, so one with Reset When Disabled stays bent. Nothing is saved. Recommended fix: don't scan while playing, and say so in the window.
+
+65. (R, D) `PhysBoneOverviewScan.cs`, `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: colliders and contacts are marked wrongly: an EditorOnly collider used by a counted PhysBone reads "not counted"; Local Only contacts and unused colliders aren't marked; colliders outside the avatar are counted but not listed. Recommended fix: count a collider when a counted PhysBone uses it, or when it is global and not EditorOnly, and a contact when it is neither EditorOnly nor Local Only; give the reason on the others.
+
+66. (D) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: the Avatar field takes any object and shows its part as the avatar's result, such as all Excellent for an armature; a prefab asset empties it without a message. Recommended fix: use `AvatarOf` on what is dropped, and say when there is no avatar.
+
+67. (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: the right-click entry or Use selection outside any avatar keeps the previous avatar's numbers without a message. Recommended fix: say so and clear them.
+
+68. (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: in the light theme Very Poor counts and flagged PhysBones aren't red. Recommended fix: a style with red text instead of a tint.
+
+69. (U3) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: the popup opens at 320 px, where the collision checks and the empty and duplicate counts are cut off. Recommended fix: a minimum of about 440 x 400, and the full text in the tooltip.
+
+70. (U, L) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`, `PhysBoneOverviewApply.cs`: changes made elsewhere aren't noticed, so the remove button works from an old list and can log "Removed 0". Recommended fix: scan just before removing, and don't log a removal of 0.
+
+71. (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: every Ctrl+Z scans, also while another Main Menu tab is shown (up to 0.26 s on a very large avatar). Recommended fix: mark the list as old and scan when it is next drawn.

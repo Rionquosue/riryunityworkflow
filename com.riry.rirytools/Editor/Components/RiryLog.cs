@@ -89,7 +89,10 @@ namespace Riry.RiryTools.Editor
 //                                object the line is about (clicking the line pings it), or null.
 //   Exception(tool, what, exception, context)  Debug.LogException of a RiryToolsException whose message is the prefixed
 //                                "<what>: <message>" and whose inner exception is the original, stack included.
-//   Tool constants               AttachTo, AutoSync, AvatarMigration, BlendshapeSync, CleanKeys, ConstraintTool,
-//                                GuidTools, IconCap, ImportPresets, MenuMockup, MenuTool, ProjectFolder, ScriptLoadGuard,
-//                                StopAutoGame: the tool names every line uses.
+//   Tool constants               AnimationPathRepair, AttachTo, AutoSync, AvatarMigration, BlendshapeSync,
+//                                CleanKeys, ConstraintTool, ControllerCleaner, FindNullReferences,
+//                                FindReferencingScripts, FindReplace, FindUnusedAssets, FTEmulator, GuidTools,
+//                                IconCap, ImportPresets, InvertGlobalPosition, MaterialCleaner, MenuMockup,
+//                                MenuTool, PhysBoneOverview, PipelineManager, RefreshScripts, ScriptLoadGuard,
+//                                StopAllToolScripts, StopAutoGame: the tool names every line uses.
 // RiryToolsException             The wrapper above; never thrown.
