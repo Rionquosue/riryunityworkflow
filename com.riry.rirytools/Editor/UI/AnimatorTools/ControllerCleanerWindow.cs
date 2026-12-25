@@ -68,7 +68,7 @@ namespace Riry.RiryTools.Editor
         // One undo group per click, so one Ctrl+Z restores everything it removed; the log lists everything removed.
         private void Clean(List<ControllerCleanerScan.Result> chosen)
         {
-            if (!EditorUtility.DisplayDialog(Title, "Remove " + chosen.Sum(r => r.Unused.Count) + " unused sub-asset(s) from " + chosen.Count + " controller(s)?",
+            if (!EditorUtility.DisplayDialog(Title, "Remove " + chosen.Sum(r => r.Unused.Count) + " unused sub-asset(s) from " + chosen.Count + " controller(s)?" + ControllerCleanerCopies.Note(chosen),
                     "Clean", "Cancel"))
                 return;
             var lines = new List<string>();

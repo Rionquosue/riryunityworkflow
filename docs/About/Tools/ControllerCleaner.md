@@ -21,7 +21,8 @@ Finds and removes animator controller sub-assets that nothing in the controller'
 ## 4. How the tool behaves
 
 - Scans one controller, the controllers the open scenes use (any component that references one, with an override controller's base), or every controller file in the project's Assets (one controller per file; those inside other assets aren't listed). A prefab open in Prefab Mode isn't included.
-- Unused means no layer of the scanned controller reaches it, so parts used only by another controller in the same file, or by another file, count as unused and are removed: state machines, states, transitions, behaviours and blend trees. A synced layer's own motions and behaviours count as used. Clips, masks, materials and behaviours with a missing script inside a controller aren't looked at.
+- Unused means no layer of the scanned controller reaches it, so parts used only by another controller in the same file, or a behaviour used only by another file, count as unused and are removed: state machines, states, transitions, behaviours and blend trees. A synced layer's own motions and behaviours count as used. Clips, masks, materials and behaviours with a missing script inside a controller aren't looked at.
+- An unused blend tree that another controller plays is first copied into that controller, which then plays its own copy. The question names those controllers.
 - The list isn't refreshed: scan again after changing a controller or after Ctrl+Z.
 - Each row shows the unused count with a **Clean** button; **Clean all** cleans every listed controller.
 - Clean asks first. Each Clean click is one undo step, and the log lists everything removed. Ctrl+Z restores the controller in memory; it is written to its file on the next save.
@@ -35,7 +36,8 @@ flowchart TD
     C --> D[Unused = sub-assets not reached]
     D --> E[List results]
     E --> F{Clean?}
-    F -- Yes --> G[Confirm, remove unused sub-assets, log them]
+    F -- Yes --> H[Confirm, copy blend trees other controllers play into them]
+    H --> G[Remove unused sub-assets, log them]
 ```
 
 ## 6. References

@@ -238,7 +238,7 @@ namespace Riry.RiryTools.Editor
                 .Select(ControllerCleanerScan.Scan).Where(r => r.Unused.Count > 0).ToList();
             if (found.Count == 0) return;
             if (!EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, "Run Controller Cleaner on " + found.Count + " affected controller(s)? It removes " +
-                    found.Sum(r => r.Unused.Count) + " unused sub-asset(s) and the broken references in them.", "Clean", "Not now"))
+                    found.Sum(r => r.Unused.Count) + " unused sub-asset(s) and the broken references in them." + ControllerCleanerCopies.Note(found), "Clean", "Not now"))
             {
                 RiryLog.Info(RiryLog.ControllerCleaner, "Not run after the GUID repair; " + found.Count + " controller(s) still have unused sub-assets.");
                 return;

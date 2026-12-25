@@ -553,7 +553,7 @@ Append to the end of this file below the break line with what the bug is, and re
 
 243. (D) `Components/ControllerCleanerScan.cs`: with several controllers in one file, cleaning one deletes the others' states, transitions and blend trees; GUID Tools' offer does the same. Recommended fix: mark what every AnimatorController in the file uses, and list only what none of them reaches.
 
-244. (D) `Components/ControllerCleanerScan.cs`: a blend tree or behaviour that only another file uses is deleted, and that file then points to nothing. Recommended fix: look for other files that refer to the parts before Clean; leave those out or name them in the question.
+244. (D) `Components/ControllerCleanerScan.cs`: a behaviour that only another file uses, or a blend tree that only a file other than an animator controller uses, is deleted, and that file then points to nothing. (Blend trees another controller plays are copied into it first.) Recommended fix: look for such files before Clean, and leave those parts out.
 
 245. (D) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ControllerCleanerClean.cs`: Clean trusts the old list and deletes parts that are in use again, for example after Ctrl+Z. Recommended fix: scan again when Clean is pressed, before the question, and remove only that.
 

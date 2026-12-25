@@ -128,6 +128,7 @@ com.riry.rirytools/
     │   ├── BlendshapeNameMatch.cs
     │   ├── BlendshapeNames.cs
     │   ├── ControllerCleanerClean.cs
+    │   ├── ControllerCleanerCopies.cs
     │   ├── ControllerCleanerScan.cs
     │   ├── FuzzyMatch.cs
     │   ├── GestureManagerNotFoundException.cs

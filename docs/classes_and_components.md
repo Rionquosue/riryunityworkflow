@@ -34,8 +34,12 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `CurvePrefix` (field): A blendshape curve's property name is this followed by the blendshape's name.
     - `Of` (method): The mesh's blendshape names, in index order.
 
-- `ControllerCleanerClean` (class, `ControllerCleanerClean.cs`): Controller Cleaner's clean: removes a scan's unused sub-assets from the controller file, then the transition slots left empty, and saves it.
+- `ControllerCleanerClean` (class, `ControllerCleanerClean.cs`): Controller Cleaner's clean: gives other controllers their own copy of the unused blend trees they play (ControllerCleanerCopies), removes a scan's unused sub-assets from the controller file, then the transition slots lef
     - `Clean` (method): Returns "name (Type)" for each sub-asset removed.
+
+- `ControllerCleanerCopies` (class, `ControllerCleanerCopies.cs`): Controller Cleaner's copies: a blend tree unused in the controller being cleaned may still be played by another controller.
+    - `Make` (method): Copies each unused blend tree another controller plays into that controller and points it at the copy.
+    - `Note` (method): The question's lines naming the controllers that would get copies, or "" when there are none.
 
 - `ControllerCleanerScan` (class, `ControllerCleanerScan.cs`): Controller Cleaner's scan: the sub-assets of a controller (state machines, states, transitions, behaviours, blend trees) that nothing in its layers reaches any more.
     - `Result` (class, `ControllerCleanerScan.cs`)
