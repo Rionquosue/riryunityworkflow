@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Riry.RiryTools.Editor
 {
-    /// <summary>The GUID Tools window. Its menu entries are in RiryToolsMenuBar.cs.</summary>
+    /// <summary>The GUID Tools window. No menu entry opens it.</summary>
     internal sealed class GuidToolsWindow : EditorWindow
     {
         internal static void Open()
@@ -66,13 +66,12 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: GUID Tools window
-// Menu entries (Tools > RiryTools > GUID Tools, and the Project right-click
-// Regenerate GUID / Repair Missing GUID References, which run without the window)
-// are in RiryToolsMenuBar.cs.
+// Nothing opens this window; the tools' own menu entries are in RiryToolsMenuBar.cs and
+// RiryToolsRightClickMenu.cs.
 // ============================================================================
 //
 // GuidToolsWindow (this file)
-//   Open()            Opens the window (called from RiryToolsMenuBar).
+//   Open()            Opens the window (not called from anywhere).
 //   OnGUI()           Regenerate GUID, Repair Missing GUID References, Check for Broken References,
 //                     Delete GUID Reference Cache, and the cache and log locations.
 //   OnSelectionChange()  Repaints so buttons follow the Project selection.

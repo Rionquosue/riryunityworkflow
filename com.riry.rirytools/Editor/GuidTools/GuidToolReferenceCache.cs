@@ -11,7 +11,7 @@ namespace Riry.RiryTools.Editor
     /// The GUID reference cache in Library/RiryTools/GuidReferenceCache: one .rguiddb file per regenerated asset,
     /// listing the files and offsets that referenced its GUID, so the next regeneration of that asset only rescans
     /// changed files. The only code that reads, writes or deletes it. Derived data: deleting it only costs a full scan.
-    /// Cleared from the GUID Tools window (Editor/UI/GuidTools/GuidToolClearReferenceCache.cs).
+    /// Cleared from Tools > RiryTools > Debug Tools (Editor/UI/GuidTools/GuidToolClearReferenceCache.cs).
     /// </summary>
     internal static class GuidToolReferenceCache
     {

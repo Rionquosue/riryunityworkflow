@@ -278,7 +278,7 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Broken References window, drawing
-// Opened from the GUID Tools window (Check for Broken References and Repair Missing GUID References), Project right-click > RiryTools > Repair Missing GUID References (RiryToolsRightClickMenu.cs), and the GuidToolBrokenReferenceMonitor prompt. Fields and actions are in GuidToolBrokenReferenceWindow.cs.
+// Opened from General Tools > PopUp Tools (GUID Broken Reference Checker and GUID Repair), Project right-click > RiryTools > General Tools > PopUp Tools > GUID Repair (RiryToolsRightClickMenu.cs), and the GuidToolBrokenReferenceMonitor prompt. Fields and actions are in GuidToolBrokenReferenceWindow.cs.
 // ============================================================================
 //
 // GuidToolBrokenReferenceWindow (this part)

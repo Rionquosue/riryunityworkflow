@@ -69,7 +69,7 @@ Changes made on `betastaging` after `cf8c34c` to apply the file structure rules 
 ### GUID Tools
 
 - `GuidToolReferenceCache` owns the cache: path (`Library/RiryTools/GuidReferenceCache`), format, load, save, and a one-pass `Measure` plus `Delete`. The window button runs `GuidToolClearReferenceCache` (`UI/GuidTools/`), which asks and reports.
-- `GuidToolRegenerate` is a partial class: data and setup, `.Scan.cs`, `.Patch.cs`, `.Rollback.cs` in `GuidTools/`, and the run's prompts and progress in `UI/GuidTools/GuidToolRegenerate.Prompts.cs`. `GuidToolLog` has its own file.
+- `GuidToolRegenerate` is a partial class: data and setup, `.Scan.cs`, `.Patch.cs`, `.Rollback.cs` in `GuidTools/`, and the run's prompts and progress in `UI/GuidTools/GuidToolRegeneratePrompts.cs`. `GuidToolLog` has its own file.
 - Regeneration and repair share `GuidToolBytes.Matches`.
 - Split and prefixed: `GuidToolMetaHistoryParser`, `GuidToolBrokenReferenceSaveGuard`, `GuidToolRepairPlan`, `GuidToolRepairCache`, `GuidToolRepairCandidate`, `GuidToolBreakDecision`.
 - Windows in `UI/GuidTools/`: `GuidToolsWindow`, `GuidToolBrokenReferenceWindow(.UI)`, `GuidToolBrokenSaveWindow`.

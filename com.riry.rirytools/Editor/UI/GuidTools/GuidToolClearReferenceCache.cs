@@ -5,7 +5,7 @@ using UnityEditor;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Delete GUID Reference Cache in the GUID Tools window: asks first, then deletes the derived cache through
+    /// Delete GUID Reference Cache in Tools > RiryTools > Debug Tools: asks first, then deletes the derived cache through
     /// GuidToolReferenceCache (Editor/GuidTools/GuidToolReferenceCache.cs), which owns it.
     /// </summary>
     internal static class GuidToolClearReferenceCache

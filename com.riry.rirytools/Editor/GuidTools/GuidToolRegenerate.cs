@@ -15,7 +15,7 @@ namespace Riry.RiryTools.Editor
 /// Regenerates GUIDs for selected assets while preserving text-serialized
 /// references. Multi-selection and recursively selected folders are supported.
 /// Folder GUIDs are never changed. Menu entries are in Editor/UI/RiryToolsMenuBar.cs and
-/// the GUID Tools window is in Editor/UI/GuidTools/GuidToolsWindow.cs.
+/// Editor/UI/RiryToolsRightClickMenu.cs.
 /// </summary>
 internal static partial class GuidToolRegenerate
 {

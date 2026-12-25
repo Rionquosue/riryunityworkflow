@@ -537,7 +537,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `GuidToolBrokenSaveWindow` (class, `GuidToolBrokenSaveWindow.cs`): The modal warning before saving with broken references.
 
-- `GuidToolClearReferenceCache` (class, `GuidToolClearReferenceCache.cs`): Delete GUID Reference Cache in the GUID Tools window: asks first, then deletes the derived cache through GuidToolReferenceCache (Editor/GuidTools/GuidToolReferenceCache.cs), which owns it.
+- `GuidToolClearReferenceCache` (class, `GuidToolClearReferenceCache.cs`): Delete GUID Reference Cache in Tools > RiryTools > Debug Tools: asks first, then deletes the derived cache through GuidToolReferenceCache (Editor/GuidTools/GuidToolReferenceCache.cs), which owns it.
 
 - `GuidToolPrefabCleanerWindow` (class, `GuidToolPrefabCleanerWindow.cs`): The Prefab Cleaner popup (the Main Menu's General Tools > PopUp Tools): picks what to clean, then removes unused prefab overrides from it through GuidToolBrokenReferenceWindow.ScrubUnusedOverrides, which asks first.
     - `Target` (enum, `GuidToolPrefabCleanerWindow.cs`)

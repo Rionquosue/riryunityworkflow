@@ -378,3 +378,47 @@ Append to the end of this file below the break line with what the bug is, and re
 155. (U) `UI/Utilities/MaterialCleanerWindow.cs`, `UI/Components/AssetCleanupResults.cs`: below 300 px the scan buttons are cut off; at 320 px materials with the same name can't be told apart; with 355 rows a repaint takes 75 ms. Recommended fix: a minimum width of 320, the full path on the tooltip's first line, and draw only the rows in view.
 
 156. (U) `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/MaterialCleanerWindow.cs`: right-click with several materials takes only one and keeps the old scan's rows, with their Clean buttons; the entry is active without a material. Recommended fix: scan the selected materials when opened this way, and grey the entry when none is selected.
+
+157. (D) `GuidTools/GuidToolReferenceRepair.cs`: redirecting an instance's missing prefab or model source loses all its overrides (name, position, materials), and the window says nothing is broken: only `m_SourcePrefab` is rewritten, not the overrides' own `target` lines. Recommended fix: keep those lines out of the list, but in Apply replace every place of a redirected GUID in the file.
+
+158. (D) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`: ABORT when the save comes from a scene change or from quitting loses the edits, because Unity goes on without saving. Recommended fix: in those two cases save anyway and warn in the Console, or say on the button that the changes will be lost.
+
+159. (D) `GuidTools/GuidToolRegenerate.cs`: Regenerate loses the references in file types it doesn't know (`.scenetemplate`, `.brush`, `.tss`, `.mesh`) and reports success; the checker has the same gap. Recommended fix: also read every file that starts with `%YAML`, and add `.tss`.
+
+160. (D) `GuidTools/GuidToolRegenerate.Scan.cs`, `GuidTools/GuidToolBytes.cs`: GUIDs in upper case, which Unity accepts, are not found, so Regenerate loses those references; a GUID inside a longer hex text is rewritten; UTF-16 text files are skipped without a word. Recommended fix: compare without regard to case, require a non-hex character on both sides, and log skipped files.
+
+161. (D) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `GuidTools/GuidToolReferenceRepair.cs`: a redirect to another kind of object, a model's own material or a sprite of a sheet says "repaired" but leaves the slot empty with the old GUID gone; a single name match is chosen beforehand even when its type is wrong. Recommended fix: write the picked object's own file ID and type, refuse a target without a fitting object, choose only ledger and same-GUID matches beforehand, and leave out name matches of another type.
+
+162. (D) `GuidTools/GuidToolUnusedOverrides.cs`: Prefab Cleaner removes overrides in use when their field was renamed with FormerlySerializedAs, and those of a missing script; in a prefab file this can't be undone. Recommended fix: a path is used when a field has that former name; leave a missing script's overrides alone.
+
+163. (D) `GuidTools/GuidToolReferenceRepair.cs`: redirects inside an animator controller are skipped when the same Apply also restores a file, since the second Scan leaves controllers out. Recommended fix: pass the intoControllers value on.
+
+164. (D, L) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `GuidTools/GuidToolReferenceRepair.cs`: Apply with a prefab open in Prefab Mode closes it halfway; with Auto Save off, Discard loses the repair and the log says "0 file(s)". Recommended fix: don't reload scenes when no file on disk changed, and read the prefab's path first.
+
+165. (D, L) `GuidTools/GuidToolUnusedOverrides.cs`: Prefab Cleaner says "No unused overrides were found" when the last top object of a scene has none, skips a closed scene without a word, logs a prefab with a missing script as cleaned though Unity refused to save it, and counts nested prefabs twice. Recommended fix: `any |=` in Find, name the closed scenes, check SaveAsPrefabAsset's result, and count each instance once.
+
+166. (U) `GuidTools/GuidToolBrokenReferenceMonitor.cs`: some scenes ask at every opening although the checker then finds nothing, because the prompt counts GUIDs the checker leaves out. Recommended fix: use the checker's filter.
+
+167. (U) `GuidTools/GuidToolBrokenReferenceMonitor.cs`: Do Not Show Again can't be turned back on. Recommended fix: a reset in the Broken References window or Debug Tools.
+
+168. (D) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`: Save As, and saving by script to a new path, is not guarded, because the scene is looked up under its new path. Recommended fix: when no open scene has the path, check the scene being saved (the active one, or the changed ones).
+
+169. (U) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`: with Prefab Mode's Auto Save on, the three-click warning comes back at every edit. Recommended fix: ask once per opened prefab.
+
+170. (U) `GuidTools/GuidToolRegenerate.Scan.cs`: a scene with baked lighting can't get a new GUID, and the advice to reserialize as text can't work for LightingData. Recommended fix: for that file say "clear the baked lighting, regenerate, bake again".
+
+171. (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: after a script reload or on entering Play Mode the window is empty without a message. Recommended fix: scan again, or show "Click Rescan".
+
+172. (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
+
+173. (L) `GuidTools/GuidToolReferenceRepair.cs`: 220 restored assets are logged as "repaired references in 440 file(s)"; the progress bar says "Regenerating GUIDs" during a repair; a finished scan, Ignore, Unignore and a stop because of Force Text aren't logged. Recommended fix: count restored assets and rewritten files apart, name the repair in the progress bar, and log the rest.
+
+174. (D, U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `GuidTools/GuidToolRemapLedger.cs`, `UI/GuidTools/GuidToolPrefabCleanerWindow.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs`: an out-of-date list restores a file whose GUID is back already, as a second copy; Save in the close question only keeps the window open; an asset regenerated and later deleted is listed without its old name; the Prefab Cleaner popup takes one of several selected prefabs; a failed Regenerate doesn't say that everything was put back. Recommended fix: check each GUID again before restoring, call the button Keep Open, look names up through the ledger's chain, list all selected prefabs, and say so in the dialog.
+
+175. (R) `GuidTools/GuidToolReferenceRepair.cs`: the checker never looks in `.meta` files, so a model's missing external material isn't listed. Recommended fix: scan the `.meta` files of the models in use too.
+
+176. (S) `GuidTools/GuidToolReferenceCache.cs`: the cache saves almost nothing, since every other file is read in full at each run anyway. Recommended fix: remove the cache and Delete GUID Reference Cache.
+
+177. (S) `UI/GuidTools/GuidToolsWindow.cs`: nothing opens this window. Recommended fix: remove it.
+
+178. (U) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs`: the abort message names a menu that doesn't exist (Tools > RiryTools > GUID Tools), and the dialog calls an `.asmdef` in its list "not Unity references". Recommended fix: "Tools > RiryTools > General Tools > PopUp Tools > GUID Broken Reference Checker", and "are text files or assembly definitions".
