@@ -422,3 +422,51 @@ Append to the end of this file below the break line with what the bug is, and re
 177. (S) `UI/GuidTools/GuidToolsWindow.cs`: nothing opens this window. Recommended fix: remove it.
 
 178. (U) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs`: the abort message names a menu that doesn't exist (Tools > RiryTools > GUID Tools), and the dialog calls an `.asmdef` in its list "not Unity references". Recommended fix: "Tools > RiryTools > General Tools > PopUp Tools > GUID Broken Reference Checker", and "are text files or assembly definitions".
+
+179. (D) `VRChat/MenuTool/MenuToolApply.cs`: deleting, renaming, moving or giving an icon to a native control that a VRCFury Move rule shows in another submenu changes a different control: the menu is taken from where it is shown, the index from where it is stored. Recommended fix: use `entry.OwnerMenu` with `entry.OwnerIndex` everywhere.
+
+180. (D) `VRChat/MenuTool/MenuToolApply.cs`: Ctrl+Z after an Apply that adds a VRCFury rule between two removals from one menu brings a control back damaged (a submenu without its type or menu). Recommended fix: `Undo.RegisterCompleteObjectUndo` in place of `Undo.RecordObject` on menu assets.
+
+181. (D, L) `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`: an Apply that fails halfway keeps the changes made so far and shows only Unity's exception, for example with an avatar name ending in a space or a dot, or a new menu named "con". Recommended fix: catch it, revert the undo group, log and show it; clean the names used for files.
+
+182. (D) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Apply works in Play Mode, where the changes and the plan are lost afterwards. Recommended fix: switch Apply off in Play Mode.
+
+183. (D) `VRChat/MenuTool/MenuToolApply.cs`: a VRCFury item dragged down in its own submenu lands one place too low. Recommended fix: in AddRule take one off the index when moving down within a menu.
+
+184. (D) `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolScanner.VRCFury.cs`: Find Unused Params lists parameters in use by a synced layer's own motions and behaviours, Animator Override Controllers, Animator Play Audio, and VRCFury Toggles without a menu path or with a global parameter; Remove all deletes them without asking. Recommended fix: read those places, and ask before Remove all.
+
+185. (U) `VRChat/MenuTool/MenuToolUnusedParamsScan.cs`: Remove all has to be clicked twice, since an animator parameter counts as declared until its Expression Parameter is gone. Recommended fix: work both lists out together.
+
+186. (D) `VRChat/MenuTool/MenuToolUnusedParamsScan.cs`: with Expression Parameters shared by two avatars, one only the other avatar uses is listed as unused, without a word. Recommended fix: name the other avatars in the open scenes that use the asset.
+
+187. (D) `VRChat/MenuTool/MenuToolPlanner.cs`: of two controls with the same path only the first can be changed; Delete, Rename and the icon on the second change the first. Recommended fix: find the entry by its menu asset and index, or refuse a path that isn't unique.
+
+188. (D) `VRChat/UI/MenuTool/MenuToolWindow.cs`: the Writes list stays when another avatar is chosen, and Set as entry state saves it for that avatar. Recommended fix: clear the writes when the avatar changes.
+
+189. (D) `VRChat/MenuTool/MenuToolPlanner.cs`: menu assets in packages and read-only files are changed without a warning. Recommended fix: refuse them, or name the file before Apply.
+
+190. (D) `VRChat/MenuTool/MenuToolApply.cs`: VRCFury Set Icon and Reorder rules on a single control don't follow it when it is renamed or moved, and old Reorder rules stay behind. Recommended fix: let RepathVrcfury rewrite rules for any control, not only submenus.
+
+191. (D, U) `VRChat/MenuTool/MenuToolScanner.cs`: on an avatar without a VRCFury component a ninth control is accepted, though nothing pages it. Recommended fix: check for a VRCFury component on the avatar, not only for the package.
+
+192. (D) `VRChat/MenuTool/MenuToolScanner.VRCFury.cs`, `VRChat/MenuTool/MenuToolVrcfuryMenu.cs`: the preview differs from VRCFury's build: the order after a Move rule, the SPS menu's entries, a Security Lock nothing uses, sliders counted as 8 bits in place of 7, and Toggles without a menu path not counted. Recommended fix: follow VRCFury's current rules in each.
+
+193. (U) `VRChat/MenuTool/GestureManager/GestureManagerRadial.cs`: the radial doesn't show that a Toggle is on, because RemoveRunning takes Gesture Manager's mark out with its animation. Recommended fix: keep a mark that doesn't move.
+
+194. (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: docked in the default layout, the radial has 286 px and needs 300, so it never shows; Add New Control, Assign Menu Icon and Change order are only on it. Recommended fix: let the radial shrink, and add these entries to the list's right-click menu.
+
+195. (U) `VRChat/MenuTool/MenuToolScanner.Native.cs`: double-click and Select always choose the root menu asset, not the submenu's. Recommended fix: select `entry.OwnerMenu`.
+
+196. (D, U) `VRChat/UI/MenuTool/MenuToolManagerTree.cs`, `VRChat/UI/MenuTool/MenuToolBudgetTree.cs`: rows are remembered by number, so after a delete an open submenu folds and the selection moves to the next row, which a second Delete then deletes. Recommended fix: remember rows by path and source.
+
+197. (U) `VRChat/MenuTool/MenuToolRichText.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`: closing rich text tags show in the plan, Last clicked and the submenu column, since their slash is escaped before tags are taken out. Recommended fix: strip tags first.
+
+198. (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Escape in the icon picker still plans the icon clicked last, and None can't be chosen, so an icon can't be removed. Recommended fix: plan the icon only when the picker closes with a choice, and accept None.
+
+199. (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: "Rename with Move Menu Item (VRCFury)" is cut at the minimum width; the list covers the lower edge of the buttons; Quick Actions is covered with 7 or 8 controls; a reorder reads "B → B" and a move to <NULL> nothing after the arrow; the Apply question can name the wrong menu; Rename then Move and Destructive Move of a Toggle give false warnings. Recommended fix: size the column by its text, leave the buttons their height, say "reordered" and "removed", list the menus really changed, and compare with the plan's final paths.
+
+200. (U) `VRChat/MenuTool/MenuToolIconPreset.cs`: Apply menu_icon leaves an Android override above 256 px. Recommended fix: lower the platform overrides too.
+
+201. (D, U) `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`, `VRChat/MenuTool/MenuToolAvatarKeys.cs`: one drag in Change order can plan nine moves where one is enough; a menu used in two slots changes in both while the preview shows one; Save As of a scene loses the plan; plan files of deleted avatars stay; after a restart an open window has no avatar. Recommended fix: plan only the controls moved, show both slots, carry the plan to the new scene, delete old files, and keep the avatar's id.
+
+202. (L) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Cancel in its questions, Discard plan, and Set and Reset entry state aren't logged. Recommended fix: one RiryLog.Info each.

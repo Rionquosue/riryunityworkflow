@@ -1243,7 +1243,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // MenuToolWindow (this file)
-//   Open() / Open(target, tab)  Its own window (minSize MinWidth 640 x MinHeight 760), on the selection when it has no target;
+//   Open() / Open(target, tab)  Its own window (minSize MinWidth 640 x MinHeight 760), on the avatar shown last, else the selection, when it has no target;
 //                            found among existing windows that are not hosted (never GetWindow, which could show the Main
 //                            Menu's copy as a second window).
 //   CreateHosted / hosted    The Main Menu's copy ([SerializeField] hosted): it shows the Parameter budget and Find Unused Params;
@@ -1277,7 +1277,7 @@ namespace Riry.RiryTools.Editor
 //                            DrawBreadcrumbs; DrawRadial (Gesture Manager, or how to get it; only when it fits and is wholly in
 //                            view, decided on Repaint (radialInView) and hidden only when that turns false, else a grey box
 //                            saying to scroll or widen; placed in rootVisualElement at its GUI spot less guiOrigin); DrawBits
-//                            (last clicked control's parameters: type, sync, bits, live value; the last WriteLog writes).
+//                            (last clicked control's parameters: type, sync, bits, live value; the writes of the clicks so far).
 //   plan / savedPlan         The plan ([SerializeField], so Ctrl+Z restores it) and the file's content as last read or written;
 //                            OnUndoRedo writes the plan back to its avatar's file when an undo or redo changed it.
 //   ChangePlan(name, change) Every plan change (plan a move, choose a source, remove one, Discard): reloads the file (another

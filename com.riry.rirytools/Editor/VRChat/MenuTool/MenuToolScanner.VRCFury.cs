@@ -418,7 +418,7 @@ namespace Riry.RiryTools.Editor
 //                            defaultOn, icon; parameter VF_<whole path>), Puppet (x/y floats only for axes a stop uses; slider
 //                            = radial on X), FullController (menus with prefix, prms, controllers; FullControllerRename),
 //                            MoveMenuItem, ReorderMenuItem and SetIcon as VrcfuryMenuRules (MenuToolVrcfuryMenu.Apply).
-//                            Unique names (Unique) are shown as VF_<name>, Estimated. SPS and other unmodelled features are noted.
+//                            Unique names (Unique) are shown as VF_<name>, Estimated. Unmodelled features are noted.
 //   VrcfuryGlobals           Names VRCFury never renames: BuiltIn plus UserEyeTracking, UserFaceTracking (declared in MenuToolScanner.cs).
 //   FullControllerRename     VRCFury's RewriteParamName: globals, all-non-synced-are-global (undeclared names), GoGo Loco
 //                            ("Go/" prefix), Global Parameters list ("*" prefix, "!" exclusion), else VF_<name>.

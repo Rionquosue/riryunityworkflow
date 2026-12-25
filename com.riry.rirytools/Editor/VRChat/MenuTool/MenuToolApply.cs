@@ -204,8 +204,8 @@ namespace Riry.RiryTools.Editor
 
         private static void MoveNative(MenuToolScan scan, MenuToolEntry entry, MenuToolEntry destination, int at, Report report)
         {
-            // Each menu through the slot on the moved entry's path (its submenu, or the root), so a menu shown twice only
-            // changes in that one place.
+            // Each menu through the slot on the moved entry's path (its submenu, or the root), edited in
+            // place: a menu asset used in two slots changes in both.
             VRCExpressionsMenu from = Owned(scan, entry.Parent);
             VRCExpressionsMenu to = Owned(scan, destination);
             MoveControl(from, to, entry.OwnerIndex, at);
@@ -342,7 +342,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // Add menu as a menu asset: a new empty menu in Assets/RiryTools/MenuTool/<avatar>/, linked by a SubMenu control at the end
-        // of the parent's menu (made safe to change first).
+        // of the parent's menu (edited in place).
         private static void NewMenuAsset(MenuToolScan scan, MenuToolEntry parent, string name, Report report)
         {
             VRCExpressionsMenu holder = Owned(scan, parent);
@@ -366,7 +366,7 @@ namespace Riry.RiryTools.Editor
             EditorUtility.SetDirty(holder);
         }
 
-        // Add New Control in a menu asset: the control at the end of the parent's menu (made safe to change first).
+        // Add New Control in a menu asset: the control at the end of the parent's menu (edited in place).
         private static void NewControlAsset(MenuToolScan scan, MenuToolEntry parent, MenuToolEntry control, Report report)
         {
             VRCExpressionsMenu holder = Owned(scan, parent);
@@ -578,7 +578,6 @@ namespace Riry.RiryTools.Editor
 //                            fresh scan, the move checked alone (MenuToolPlanner), then its edit; afterwards a scan verifies each
 //                            moved entry's path, type, icon and parameters, and each new menu's path (Report.Problems). Logged
 //                            under Menu Tools, with new menu assets (CreatedAssets).
-//   Index                    The ReferenceIndex, built on first need once per Apply.
 //   MoveNative               Removes the control from its menu asset and inserts it in the destination's (RecordObject both).
 //   NewMenuAsset             Add menu: a new empty VRCExpressionsMenu at Assets/RiryTools/MenuTool/<avatar>/<name>.asset (unique
 //                            path; a file Ctrl+Z leaves), and a SubMenu control for it at the end of the parent's menu (Owned).
