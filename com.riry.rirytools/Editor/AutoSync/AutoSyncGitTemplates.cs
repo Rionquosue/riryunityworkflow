@@ -10,7 +10,7 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// Named .gitignore and .gitattributes templates, such as vrcproject.gitignore,
-    /// kept in Documents/RiryTools/AutoSyncGitTemplates. Names follow the import preset name rules.
+    /// kept in Documents/RiryTools/GitTemplates. Names follow the import preset name rules.
     /// </summary>
     internal static class AutoSyncGitTemplates
     {
@@ -90,7 +90,7 @@ namespace Riry.RiryTools.Editor
         /// With no templates, saves GitHub's Unity.gitignore as "Unity", and the
         /// gitattributes project's Unity.gitattributes as "Unity" beside the built-in
         /// "UnityLFS", so there is always a choice. The built-in template is saved
-        /// even when the download fails. Returns true when it saved any.
+        /// even when its companion's download fails, but not when Unity.gitignore's, which comes first, does. Returns true when it saved any.
         /// </summary>
         internal static bool EnsureDefaults()
         {

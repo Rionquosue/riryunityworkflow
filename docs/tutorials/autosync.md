@@ -7,7 +7,8 @@ Commit every scene and prefab save to Git, and recover when something breaks the
 Choose **Tools > RiryTools > General Tools > AutoSync > Sync** (or **Git > Sync**). If Git is not
 installed, the dialog links to the download; install it, restart Unity and choose
 **Sync** again. Without a repository, one is created in the project folder with the
-Unity `.gitignore` and `.gitattributes`, and Git LFS is enabled.
+Unity `.gitignore` and `.gitattributes`, and Git LFS is enabled. The first time, this
+needs the internet. Sync doesn't commit those two files: commit them yourself.
 
 ## 2. Save as usual
 
@@ -19,7 +20,8 @@ Only the saved files and their `.meta` files go into the commit.
 
 1. Choose **Tools > RiryTools > General Tools > AutoSync > Configuration**.
 2. Enter the server address in **Push to remote** and click **Add Remote**.
-3. Every commit is now pushed. When the server asks you to sign in, Git's
+3. Your commits are now pushed with the next save, unless one holds a file over
+   100 MiB and the address is HTTP(S). When the server asks you to sign in, Git's
    credential manager opens its own window.
 
 For a server behind Cloudflare, use an SSH address; the window warns about HTTPS.

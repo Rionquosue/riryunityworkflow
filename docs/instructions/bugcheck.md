@@ -208,3 +208,41 @@ Append to the end of this file below the break line with what the bug is, and re
 70. (U, L) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`, `PhysBoneOverviewApply.cs`: changes made elsewhere aren't noticed, so the remove button works from an old list and can log "Removed 0". Recommended fix: scan just before removing, and don't log a removal of 0.
 
 71. (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: every Ctrl+Z scans, also while another Main Menu tab is shown (up to 0.26 s on a very large avatar). Recommended fix: mark the list as old and scan when it is next drawn.
+
+72. (D) `AutoSync/AutoSync.cs`: after Sync takes in the remote's commits, Unity still holds the old scene until the push has succeeded. Saving again before that, or after a refused push, silently undoes the remote's changes, and that is committed and pushed. Recommended fix: report the rebase before pushing, also when the push fails, and reload the open scenes it changed.
+
+73. (D) `AutoSync/AutoSyncJob.cs`: saves are lost around a rebase. A save while it runs is overwritten by `rebase --abort`; a script reload while it runs leaves it unfinished, and a later pass's abort then drops the saves since from the branch (they stay in `git reflog`). Recommended fix: rebase outside the working folder (a temporary worktree or `git merge-tree`); at least refuse while `rebase-merge` or `rebase-apply` exists, and abort only a rebase this pass started.
+
+74. (D, L2) `AutoSync/AutoSyncJob.cs`: putting other changed files back after a rebase can leave conflict markers in them and a stash behind, without a message; partly staged files come back fully staged. Recommended fix: as 73; else look for unmerged files and a left-over stash, and show a dialog.
+
+75. (D) `AutoSync/AutoSyncJob.cs`, `UI/AutoSync/AutoSyncConflictNotice.cs`: the Sync Conflict dialog's advice doesn't work: the local branch keeps the commits, so merging says "Already up to date" and the next save there conflicts again. An open Configuration still shows the old branch. Recommended fix: point the local branch at the remote's commit after making the conflict branch, and reload Configuration.
+
+76. (D, L2) `AutoSync/AutoSyncJob.cs`: any failed rebase counts as a conflict, also one stopped by the untracked `.gitignore` Sync itself wrote; when pushing the conflict branch fails there is no dialog. Recommended fix: check for unmerged files, otherwise show Git's reason; commit the two files when Sync creates them; put the push error in the outcome.
+
+77. (D) `Components/GitRunner.cs`, `AutoSync/AutoSync.cs`: a server that doesn't answer stops all commits, and the time limit doesn't end the wait, since Git's helper process keeps the error pipe open. Reloads and branch switches then freeze Unity for 10 s. Recommended fix: stop the whole process tree without waiting for its pipes, and commit and push in separate workers.
+
+78. (D) `AutoSync/AutoSync.cs`: a save whose commit fails (locked index, failing hook, no Git) is never tried again. Recommended fix: put it back in the queue, and create the job inside the error handling.
+
+79. (D) `AutoSync/AutoSyncJob.cs`: a save during your own merge marks the conflicted scene as resolved; during your own rebase it takes the place of your commit. Recommended fix: wait while MERGE_HEAD, CHERRY_PICK_HEAD, `rebase-merge` or `rebase-apply` exists, and say so once.
+
+80. (D, L3) `AutoSync/AutoSync.cs`, `UI/AutoSync/AutoSyncGitConfigureWindow.cs`: the detached HEAD warning, repeated on every save, says to check out a branch, but choosing one in Configuration leaves those commits on no branch. Recommended fix: ask before switching, offer to make a branch from them, and log it once.
+
+81. (D) `AutoSync/AutoSync.cs`: saves made while a push runs are put in one commit, titled with the first one's time. Recommended fix: as 77.
+
+82. (D) `AutoSync/AutoSyncJob.cs`: a moved, renamed or deleted scene stays in Git at its old path, so a moved one is there twice with one GUID. Recommended fix: also commit the removal, and new folders' `.meta` files.
+
+83. (D) `Components/ProcessArguments.cs`: on Linux and macOS an apostrophe or backslash in an argument without spaces breaks the command, so `Assets/it's.unity` is never committed and nothing is logged. Recommended fix: quote anything beyond plain characters, and double backslashes there.
+
+84. (D) `AutoSync/AutoSyncGitTemplates.cs`: without internet, Sync can't be turned on the first time. Recommended fix: include a Unity `.gitignore`, save the built-in files first, and only log a failed download.
+
+85. (D) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`: switching branches with unsaved changes in Prefab Mode asks only after the switch; Save then writes the old branch's prefab over the new one's and commits it. Recommended fix: leave Prefab Mode before `git switch`, and stop on Cancel.
+
+86. (L) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`, `AutoSync/AutoSync.cs`: a password in the remote's address is written to the Console and Editor.log. Recommended fix: remove `user:password@` wherever the address is shown, logged or stored.
+
+87. (D) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`: the chosen template is kept by number, so saving a new one changes which one Apply uses; replacing a hand-edited `.gitignore` keeps no copy. Recommended fix: keep the name, go back to "(keep current file)" after Apply, and save the old file as `.gitignore.bak`.
+
+88. (U) `AutoSync/AutoSyncGitLfsQuery.cs`: the Git LFS line is wrong when `core.sshCommand` has options, the address holds a sign-in, a web page answers 200, or the remote is a local path; a hanging SSH never answers. Recommended fix: run the command through a shell, use the address's sign-in, check the content type, test for local paths first, and read both outputs in the background.
+
+89. (D, U) `AutoSync/AutoSyncGitLargeFiles.cs`: two files of 60 MiB, or one of exactly 100 MiB, aren't held; a large file deleted again but still in an unpushed commit isn't found; removing files damages commit messages that aren't UTF-8 and drops empty commits; a file already pushed stays tracked without a message; the hold is logged on every save. Recommended fix: check the unpushed objects and their sum with `git cat-file --batch-check`, handle commits as bytes, say what stays tracked, offer Push Anyway, and log once.
+
+90. (U, R) AutoSync, small: a repository owned by another user reads "not a Git repository"; a branch on two remotes can't be chosen; remotes can't be removed and "not a url" is accepted; a leading dash shows Git's help text; the warning says HTTPS for http too. Recommended fix: show Git's text, use `git switch --track <remote>/<name>`, add Remove and a check, put `--` before the address, and name the protocol used.

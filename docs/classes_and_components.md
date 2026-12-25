@@ -74,7 +74,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Has` (method): Whether the shader has a property of that name.
 
 - `ProcessArguments` (class, `ProcessArguments.cs`): Command-line arguments for Process.Start: Better FBX, Git, AutoSync's Git LFS query and FTEmulator's ffmpeg.
-    - `Join` (method): Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly.
+    - `Join` (method): Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly, except on Linux and macOS an apostrophe or backslash in an argument without spaces.
     - `Quote` (method)
 
 - `ReferencedAssets` (class, `ReferencedAssets.cs`): The assets of one type a tool scans: those any component in the open scenes references, or every one in the project's Assets.
@@ -221,7 +221,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `AutoSyncGitRemotes` (class, `AutoSyncGitRemotes.cs`): The project's remotes and which one Sync pushes to.
 
-- `AutoSyncGitTemplates` (class, `AutoSyncGitTemplates.cs`): Named .gitignore and .gitattributes templates, such as vrcproject.gitignore, kept in Documents/RiryTools/AutoSyncGitTemplates.
+- `AutoSyncGitTemplates` (class, `AutoSyncGitTemplates.cs`): Named .gitignore and .gitattributes templates, such as vrcproject.gitignore, kept in Documents/RiryTools/GitTemplates.
 
 - `AutoSyncJob` (class, `AutoSyncJob.cs`): One Sync pass: commits each save to the checked-out branch, staging only the saved scenes and prefabs and their .meta files, then pushes to the chosen remote.
     - `Save` (class, `AutoSyncJob.cs`)

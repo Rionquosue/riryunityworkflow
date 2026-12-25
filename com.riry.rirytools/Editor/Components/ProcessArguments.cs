@@ -6,7 +6,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>Command-line arguments for Process.Start: Better FBX, Git, AutoSync's Git LFS query and FTEmulator's ffmpeg.</summary>
     internal static class ProcessArguments
     {
-        /// <summary>Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly.</summary>
+        /// <summary>Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly, except on Linux and macOS an apostrophe or backslash in an argument without spaces.</summary>
         internal static string Join(IEnumerable<string> arguments)
         {
             var line = new StringBuilder();
