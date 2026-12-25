@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Controller Cleaner's clean: gives other controllers their own copy of the unused blend trees they play
+    /// Controller Cleaner's clean: gives other files their own copy of the unused blend trees they play
     /// (ControllerCleanerCopies), removes a scan's unused sub-assets from the controller file, then the transition slots
     /// left empty, and saves it. Everything is recorded for Undo, so the caller's undo group is undone with one Ctrl+Z; the
     /// restored controller is written to its file on the next save.
@@ -18,6 +18,12 @@ namespace Riry.RiryTools.Editor
         internal static List<string> Clean(ControllerCleanerScan.Result result)
         {
             var removed = new List<string>();
+            // An earlier clean may have put copies into this controller's unused blend trees since the scan: they go with them.
+            var trees = result.Unused.OfType<BlendTree>().ToList();
+            for (int i = 0; i < trees.Count; i++)
+                trees.AddRange(trees[i] == null ? new BlendTree[0] : trees[i].children.Select(c => c.motion).OfType<BlendTree>().Except(trees).ToArray());
+            if (trees.Count > 0)
+                result.Unused.AddRange(ControllerCleanerScan.Scan(result.Controller).Unused.Where(item => item is BlendTree && trees.Contains(item)).Except(result.Unused).ToList());
             ControllerCleanerCopies.Make(result);
             // The used objects whose transition lists change below, recorded before anything is destroyed.
             Undo.RegisterCompleteObjectUndo(UsedObjects(result).ToArray(), "Controller Cleaner");
@@ -84,7 +90,8 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // ControllerCleanerClean (this file)
-//   Clean(result)            Copies blend trees other controllers play into them (ControllerCleanerCopies), records the used objects for Undo, removes the unused ones, drops the empty transition slots and
+//   Clean(result)            Adds copies made in the unused trees since the scan, copies blend trees other files play into
+//                            them (ControllerCleanerCopies), records the used objects for Undo, removes the unused ones, drops the empty transition slots and
 //                            saves the controller. Returns "name (Type)" per sub-asset removed.
 //   UsedObjects(result) / AddMachine(...)  The controller and every state machine and state its layers still reach.
 //   DropEmptyTransitions(root)  Rewrites the transition lists under a state machine without their empty slots.
