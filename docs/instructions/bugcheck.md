@@ -246,3 +246,49 @@ Append to the end of this file below the break line with what the bug is, and re
 89. (D, U) `AutoSync/AutoSyncGitLargeFiles.cs`: two files of 60 MiB, or one of exactly 100 MiB, aren't held; a large file deleted again but still in an unpushed commit isn't found; removing files damages commit messages that aren't UTF-8 and drops empty commits; a file already pushed stays tracked without a message; the hold is logged on every save. Recommended fix: check the unpushed objects and their sum with `git cat-file --batch-check`, handle commits as bytes, say what stays tracked, offer Push Anyway, and log once.
 
 90. (U, R) AutoSync, small: a repository owned by another user reads "not a Git repository"; a branch on two remotes can't be chosen; remotes can't be removed and "not a url" is accepted; a leading dash shows Git's help text; the warning says HTTPS for http too. Recommended fix: show Git's text, use `git switch --track <remote>/<name>`, add Remove and a check, put `--` before the address, and name the protocol used.
+
+91. (Z, D) `AvatarMigrator/AvatarMigratorCopyRun.cs`: undo then redo breaks a copy: every repointed reference points at the old avatar again, and scale and rotation corrections are lost, since components are added and corrected in one undo group. Recommended fix: start a new undo group between copying and repointing, then collapse them.
+
+92. (D) `AvatarMigrator/AvatarMigratorCopyRun.Prefabs.cs`: child prefabs inside the avatar's own prefab lose their changes (name, material, switched off) and get the avatar root's instead, without a report line: GetPropertyModifications returns the outermost prefab's. Recommended fix: take only the changes whose object belongs to the child prefab, and set the name after them.
+
+93. (D) `AvatarMigrator/AvatarMigratorCopyRun.UpgradeConstraints.cs`: "Upgrade to VRCConstraints" fails for ordinary constraints: the SDK converter's false is taken as failure, but it returns true when there were issues. Recommended fix: go on after false, and report true as a warning.
+
+94. (D) `AvatarMigrator/AvatarMigratorCopyRun.cs`: Copy works in Play Mode but ends in an exception after adding components, with no report and the undo steps not joined. Recommended fix: block Copy, Dry run and Retarget in Play Mode with a message.
+
+95. (D) `AvatarMigrator/AvatarMigratorCopyRun.cs`, `AvatarMigratorCopyRun.Prefabs.cs`: with another armature scale or bone roll, created objects and child prefabs land in the wrong place and size (0.2 m becomes 20 m), and joint anchors aren't scaled. Recommended fix: place them by their pose relative to the avatar root, as CopyTransforms does, and scale joint anchors.
+
+96. (D) `AvatarMigrator/AvatarMigratorCopyRun.CorrectScale.cs`: Parent constraint offsets are scaled although the constraint ignores the source's scale, for Unity and VRC. Recommended fix: leave the offsets as they are.
+
+97. (D) `AvatarMigrator/AvatarMigratorCopyRun.CorrectRotation.cs`: bone roll is corrected wrongly for Rotation, Look At and Position constraints, and not at all for PhysBone colliders, contacts, box colliders and joint axes. Parent and Aim are right. Recommended fix: include the source's roll in the Rotation offset, and rotate positions and axes stored in bone space.
+
+98. (D) `AvatarMigrator/AvatarMigratorMatchObjects.cs`: an object can be matched by position to one that belongs to another (Hat's collider lands on Glasses), without being listed. Recommended fix: skip targets already taken or with a namesake on the source, as the mesh match does.
+
+99. (D) `AvatarMigrator/AvatarMigratorMatchObjects.cs`: two siblings with the same name both go to the first one. Recommended fix: pair same-named siblings in order.
+
+100. (D) `AvatarMigrator/AvatarMigratorCopyRun.RepointReferences.cs`: copying again on Add duplicates PhysBones that list colliders, since they are compared before references to dropped colliders are redirected. Recommended fix: redirect first, and repeat until nothing is dropped.
+
+101. (D) `AvatarMigrator/AvatarMigratorRetargetAnim.cs`: Retarget leaves old paths, unreported, in override clips of synced layers, avatar masks and the source path of VRC Animator Play Audio. Recommended fix: handle all three, or report them.
+
+102. (D) `AvatarMigrator/AvatarMigratorCopyRun.cs`: Replace leaves the old AudioSource (or Rigidbody) beside the new one when another component needs it; Unity logs an error, the report says nothing. Recommended fix: remove dependent components first (RequiredBy exists), and report what stays.
+
+103. (D) `AvatarMigrator/AvatarMigratorCopyRun.cs`: Lights and Unity constraints aren't copied on Add when the target has one, since OncePerObject doesn't know them. Recommended fix: treat them as one-per-object types.
+
+104. (D) `AvatarMigrator/AvatarMigratorCopyRun.TypeRules.cs`: Avatar scale together with Viewpoint moves the viewpoint twice. Recommended fix: scale it only when Viewpoint isn't copied.
+
+105. (D) `AvatarMigrator/AvatarMigratorMatchObjects.cs`: a renamed armature leaves the whole skeleton unmatched, humanoid bones too (typing its path once fills in the rest). Recommended fix: match humanoid bones first whatever the parent, then the same name under the matched parent, then position.
+
+106. (U) `UI/AvatarMigrator/AvatarMigratorMatchWindow.cs`: "Matched by" says "None" for rows filled in automatically, a horizontal scroll bar always shows, and the heading isn't above its column; in the main window at 420 px two labels are cut off. Recommended fix: show the row's automatic method, subtract the scroll bar and spacing from the widths, and widen the labels.
+
+107. (D) `AvatarMigrator/AvatarMigratorCopyRun.CorrectScale.cs`: a target whose root is scaled gets the old world size, so colliders are too small for the avatar. Recommended fix: compare scales without the avatar root, if that is the size wanted.
+
+108. (D) `AvatarMigrator/AvatarMigratorPrefabScope.cs`, `AvatarMigratorCopyRun.Prefabs.cs`: the report says an added object in a prefab wasn't copied though it was; an object removed on the old avatar comes back without a word; prefabs the target already has are skipped with only a count. Recommended fix: correct the line, carry over removals, and list missing components.
+
+109. (D, L) `AvatarMigrator/AvatarMigratorCopyTypes.cs`: a damaged `types.yml` gives an empty or short list without a message, and Copy then copies nothing. Recommended fix: log it and show it in the window.
+
+110. (D, U) `AvatarMigrator/AvatarMigratorCopyRun.TypeRules.cs`, `AvatarMigratorCopyRun.RepointReferences.cs`: descriptor fields that aren't copied (face tracking, "use all tracking keys", viseme dampening, network IDs) aren't mentioned; references to ignored objects are reported as "has no match on the target". Recommended fix: copy the fields or name them, and say that the component wasn't copied.
+
+111. (D) `AvatarMigrator/AvatarMigratorRetargetAnim.cs`: running Retarget again nests Migrated folders, and VRChat's `proxy_` clips are copied too. Recommended fix: leave proxy clips alone, and drop the migrated folder from the path.
+
+112. (L, U) Avatar Migration, small: Dry run marks the scene as unsaved and its tooltip promises a list of what was copied; the report window leaves out "Unpacked prefabs placed"; the last result stays after other avatars are chosen. Recommended fix: mark the scene only after a real run, use the About page's wording, add the line, and clear the result.
+
+113. (U) `UI/RiryToolsMenuBar.cs`: on Linux the menu shows the "&" meant for menu keys ("Avatar Migratio&n Assistant", "Ic&onCap"). Recommended fix: add it on Windows only.

@@ -17,7 +17,7 @@ namespace Riry.RiryTools.Editor
     /// run (AvatarMigratorCopyRun.cs and its parts) and its report (AvatarMigratorRunReport.cs). Retarget animations:
     /// AvatarMigratorRetargetAnim.cs, AvatarMigratorRetargetAnim.VRCFuryMover.cs and AvatarMigratorMigratedFolder.cs. Without the VRChat
     /// SDK it still runs with the VRChat parts left out; opening it then shows the VRC SDK
-    /// notice (AvatarMigratorSdkNoticeWindow.cs). Opened from Tools > RiryTools > Avatar Migration Assistant
+    /// notice (AvatarMigratorSdkNoticeWindow.cs). Opened from Tools > RiryTools > General Tools > PopUp Tools > Avatar Migration Assistant
     /// and the Main Menu's General Tools > PopUp Tools sub-tab (in its own window).
     /// </summary>
     internal sealed class AvatarMigratorWindow : EditorWindow
@@ -505,9 +505,9 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Avatar Migration Assistant window
-// The menu entry, Tools > RiryTools > Avatar Migration Assistant (menu key N), is in RiryToolsMenuBar.cs;
+// The menu entry, Tools > RiryTools > General Tools > PopUp Tools > Avatar Migration Assistant (menu key N), is in RiryToolsMenuBar.cs;
 // the Main Menu's General Tools > PopUp Tools sub-tab opens it in its own window (OpenPopup). Its parts are in Editor/AvatarMigrator/:
-//   AvatarMigratorMatchObjects.cs (1, the object map), AvatarMigratorMatchWindow.cs (2), types.yml (3 and 14, the type list, read in this file),
+//   AvatarMigratorMatchObjects.cs (1, the object map), AvatarMigratorMatchWindow.cs (2), types.yml (3 and 14, the type list, read in AvatarMigratorCopyTypes.cs),
 //   AvatarMigratorSettings.cs (EditorPrefs),
 //   AvatarMigratorPreFlightWindow.cs (everything up front), AvatarMigratorCopyRun.cs (the run, 4 and 15), AvatarMigratorCopyRun.TypeRules.cs, AvatarMigratorCopyRun.Prefabs.cs (11),
 //   AvatarMigratorCopyRun.UpgradeConstraints.cs, AvatarMigratorCopyRun.RepointReferences.cs (5 and 12), AvatarMigratorCopyRun.CorrectRotation.cs (7), AvatarMigratorCopyRun.CorrectScale.cs (6), AvatarMigratorIgnoreList.cs (13),
@@ -533,7 +533,7 @@ namespace Riry.RiryTools.Editor
 //   [SerializeField]         source, target, lastRun, ignore, includedPrefabs, lastMap, the fold states, openTypes, scroll.
 //   DropLastMap()            Undo.undoRedoPerformed: forgets lastMap, so Retarget rebuilds the map after Undo or Redo.
 //
-// ---- Type list (this file) ----
+// ---- Type list (AvatarMigratorCopyTypes.cs) ----
 // AvatarMigrator/types.yml  The template: every type from Pumkin's Avatar Tools, sorted by kind into categories;
 //                       each entry has id, label, common, enabled, sdk, rule and types.
 // Documents/RiryTools/migrator/types.yml  The copy the tool reads (made from the template when missing); users edit it.
