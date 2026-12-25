@@ -350,3 +350,31 @@ Append to the end of this file below the break line with what the bug is, and re
 141. (U) `UI/IconCap/IconCapWindow.cs`: the preview renders about four times a second while nothing changes, also when scrolled out of view; generator results stay old after a source is updated outside Unity, and a deleted source leaves the list as the window draws. Recommended fix: render only on change, and add `imageContentsHash` to the key.
 
 142. (L, U) IconCap, missing messages: Regenerate logs no count or undo note; a damaged preset stays chosen though not applied; a capture in a never-saved scene can't be found after a reload; Through generator shows effects that Capture doesn't save. Recommended fix: log or show each.
+
+143. (D) `Components/MaterialShaderProperties.cs` (Material Cleaner, Broken References): with a shader file Unity can't parse, Clean empties the whole material: such a shader has an empty name and no properties, so every entry counts as unused. Recommended fix: ShaderOf returns null also when the name is empty, or when the shader has errors and no properties.
+
+144. (D) `Components/MaterialShaderProperties.cs`: a material variant is judged by the old copy of its parent's shader until it is drawn, so Clean can remove an override in use. Recommended fix: go up `material.parent` to the root and use its shader.
+
+145. (D) `Utilities/MaterialCleaner.cs`: Clean broken overrides removes references to textures that exist but failed to import. Recommended fix: call a slot broken only when its GUID has no file; show the others as "failed to import".
+
+146. (D) `UI/Components/AssetCleanupResults.cs`: Clean all after a project scan changes every material on one click, without asking or saying that settings kept for other shaders are lost. Recommended fix: ask first, and say it in a tooltip on Clean and Clean all; the text comes from the window, since Controller Cleaner shares the button.
+
+147. (L) `UI/Utilities/MaterialCleanerWindow.cs`, `UI/Components/RiryToolGUI.cs`: a cancelled scan looks complete ("40 material(s) in the project" of 355). Recommended fix: ProgressEach returns false when cancelled; show and log "cancelled: 40 of 355".
+
+148. (U) `UI/Utilities/MaterialCleanerWindow.cs`, `Utilities/MaterialCleaner.cs`: the list is out of date after Ctrl+Z, and the broken texture warning after Clean. Recommended fix: scan the listed materials again on undo and redo, and each cleaned one after Clean.
+
+149. (U) `UI/Components/AssetCleanupResults.cs`: a skipped material reads "Clean", next to a button of that name. Recommended fix: show "shader missing" and "nothing unused".
+
+150. (R) `Components/ReferencedAssets.cs`: Scan scene materials misses the skybox, materials in animation clips and a prefab open in Prefab Mode. Recommended fix: add each scene's skybox, the prefab stage's objects and the clips' dependencies.
+
+151. (D) `Utilities/MaterialCleaner.cs`: unused integer properties (m_Ints) are never found; further materials inside a `.mat` or `.asset` file are left out of the project scan, and the scene scan shows them with the main material's path. Recommended fix: add m_Ints, list all materials of a file, and add the name when it isn't the main asset.
+
+152. (D, L) `UI/Utilities/MaterialCleanerWindow.cs`: when the shader was changed after the scan, Clean removes something else than the list shows, or logs "Removed 0". Recommended fix: scan again before cleaning and show the new list if it differs; don't log materials with 0 removed.
+
+153. (L) `UI/Utilities/MaterialCleanerWindow.cs`: one failing material stops Clean all, and the error doesn't name it. Recommended fix: put the try inside the loop, and log the path.
+
+154. (D) `Utilities/MaterialCleaner.cs`: a change made to the file outside Unity after the scan is overwritten when it wasn't imported yet. Recommended fix: import the file before reading a material that isn't dirty.
+
+155. (U) `UI/Utilities/MaterialCleanerWindow.cs`, `UI/Components/AssetCleanupResults.cs`: below 300 px the scan buttons are cut off; at 320 px materials with the same name can't be told apart; with 355 rows a repaint takes 75 ms. Recommended fix: a minimum width of 320, the full path on the tooltip's first line, and draw only the rows in view.
+
+156. (U) `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/MaterialCleanerWindow.cs`: right-click with several materials takes only one and keeps the old scan's rows, with their Clean buttons; the entry is active without a material. Recommended fix: scan the selected materials when opened this way, and grey the entry when none is selected.

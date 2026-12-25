@@ -590,7 +590,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `InvertGlobalPositionPrompts` (class, `InvertGlobalPositionPrompts.cs`): GameObject/RiryTools/Invert Global Position: mirrors the selected objects to the other side of their avatar (InvertGlobalPosition), then asks each time whether to move them under the mirrored bone, unpacking prefabs only
 
-- `MaterialCleanerWindow` (class, `MaterialCleanerWindow.cs`): Tools > Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture, float and color entries their shader does not have (MaterialCleaner), and removes them on Cle
+- `MaterialCleanerWindow` (class, `MaterialCleanerWindow.cs`): Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture, float and color entries their shader does not have 
 
 ### `Utilities/`
 

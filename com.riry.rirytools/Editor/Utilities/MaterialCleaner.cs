@@ -118,7 +118,7 @@ namespace Riry.RiryTools.Editor
             return cleared;
         }
 
-        // A texture reference Unity can't load but still holds (shown as Missing): its GUID is not in the project.
+        // A texture reference Unity can't load but still holds (shown as Missing): deleted, or its import failed.
         private static bool IsBroken(SerializedProperty slot)
         {
             SerializedProperty texture = slot.FindPropertyRelative("second.m_Texture");
@@ -132,10 +132,10 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // MaterialCleaner (this file)
-//   Title                    "Material Cleaner": window title, dialogs and Undo name.
-//   Result                   A material and its Stale texture slots (names the shader does not have).
-//   Scan(material)           The stale slots; none when the shader is missing.
-//   Clean(result)            Deletes them (SerializedObject, so Ctrl+Z undoes it); returns the names removed.
-//   Result.Broken            Texture slots whose texture is missing (GUID not in the project); scanned even when the shader is missing.
-//   CleanBroken(result)      Sets those textures to None, keeping the slots (Ctrl+Z undoes it); returns the slot names.
+//   Title                    "Material Cleaner": window title, progress bar and Undo name.
+//   Result                   A material and its Stale texture, float and color entries (that the shader does not have), as "name (kind)".
+//   Scan(material)           The stale entries; none when the shader is missing.
+//   Clean(result)            Deletes them (SerializedObject, so Ctrl+Z undoes it) and saves the material; returns the entries removed.
+//   Result.Broken            Texture slots whose texture can't be loaded (deleted, or its import failed); scanned even when the shader is missing.
+//   CleanBroken(result)      Sets those textures to None, keeping the slots (Ctrl+Z undoes it), and saves the material; returns the slot names.
 //   IsBroken(slot)           objectReferenceValue null with a nonzero instance ID: a reference Unity shows as Missing.

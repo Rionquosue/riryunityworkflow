@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Tools > Material Cleaner: scans one material, the materials the open scenes use, or every material in the project
+    /// Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, the materials the open scenes use, or every material in the project
     /// for texture, float and color entries their shader does not have (MaterialCleaner), and removes them on Clean (one Ctrl+Z per click).
     /// </summary>
     internal sealed class MaterialCleanerWindow : EditorWindow
@@ -142,7 +142,7 @@ namespace Riry.RiryTools.Editor
 //                            material (path, stale count, Clean) through AssetCleanupResults.
 //   StaleTooltip(names)      A row's tooltip: the first 10 unused entries, one per line, then "and n more". One line of
 //                            thousands of names made a tooltip wider than a native window can be, and Unity crashed.
-//   Scan(materials, where) / Clean(chosen)  MaterialCleaner on each; Clean is one undo group and logs the slots removed.
+//   Scan(materials, where) / Clean(chosen)  MaterialCleaner on each; Clean is one undo group and logs the entries removed.
 //   single                   The last scan was the Material field's material.
 //   CleanBroken(result)      Clean broken overrides, shown at the bottom only for that one material when it has broken
 //                            texture references: sets them to None in one undo group and logs the slots.
