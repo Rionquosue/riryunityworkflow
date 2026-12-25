@@ -744,3 +744,33 @@ Append to the end of this file below the break line with what the bug is, and re
 338. (D) `Utilities/FindUnusedAssetsScan.cs`: folders in Packages can be scanned, and Move all or Delete all would change the package (moving from code only). Recommended fix: accept only folders in Assets.
 
 339. (L) `UI/Utilities/FindUnusedAssetsWindow.cs`: the files moved or trashed aren't listed in the log, though it can't be undone; Cancel isn't logged; states and errors stand on one line; Move all asks nothing when no states are affected. Recommended fix: one entry with a line per file, and a question with the number of files.
+
+340. (D) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: after Detach the scene file still holds the avatar IDs until the scene is saved, and the dialog doesn't say so; a package exported right away holds them. Recommended fix: say it in the dialog, or offer to save.
+
+341. (D) `Debug/PipelineManagerAttach.cs`: prefab assets keep their IDs and go along with an exported scene, and the dialog doesn't say so. Recommended fix: list the prefabs that still hold an ID.
+
+342. (U, D) `UI/Debug/PipelineManagerAttachPrompts.cs`: a script reload while Re-attach asks VRChat leaves the progress bar standing, and Unity takes no clicks. Recommended fix: lock reloads during the check, clear the bar before a reload, or use no modal bar.
+
+343. (D, R) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: "VRChat did not find this avatar", with the advice to change the ID by hand, also shows for no connection, too many requests and an expired login; world IDs are detached but looked up as avatars. Recommended fix: only a 404 is "not found", otherwise "couldn't be checked, try again"; leave world IDs or look them up as worlds.
+
+344. (D) `Debug/PipelineManagerAttach.cs`: a second Detach replaces an object's saved ID without a word when it has another one by then, as after the SDK's Build & Test (from code). Recommended fix: keep both, or ask.
+
+345. (D, L) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: an error leaves the work half done without a dialog: a damaged saved file of one scene stops the rest, and in Play Mode both entries stop with an exception after one manager. Recommended fix: grey out in Play Mode, and catch errors per scene.
+
+346. (D, R) `Debug/PipelineManagerAttach.cs`: after unpacking a prefab instance or making the object into a prefab, its saved ID isn't found, and the message says the object is gone. Recommended fix: fall back to the saved path.
+
+347. (R) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: after Save As or duplicating the scene the saved IDs aren't found, and the message doesn't say why. Recommended fix: name the scenes that have saved IDs.
+
+348. (U) `UI/Debug/PipelineManagerAttachPrompts.cs`, `Debug/PipelineManagerAttach.cs`: Re-attach's wait has no Cancel, the bar stands at half, and IDs are asked one after another, up to 30 s each (from code). Recommended fix: a cancellable bar with the count.
+
+349. (R, D) `Debug/PipelineManagerAttach.cs`: nothing says that an open prefab or a scene that isn't loaded was left out. Recommended fix: a line for each in the dialog.
+
+350. (Z) `Debug/PipelineManagerAttach.cs`: Detach and Re-attach leave an empty undo step when nothing was changed. Recommended fix: start the group only when there is something to change.
+
+351. (U) `UI/Debug/PipelineManagerAttachPrompts.cs`: with many failed IDs the dialog is taller than the screen and OK can't be reached; "Ctrl+Z undoes it" also shows when nothing changed; a scene without a name gives ": not saved yet". Recommended fix: the first ten in the dialog and the rest in the log, the sentence only after a change, and "Untitled".
+
+352. (R, D) `Debug/PipelineManagerAttach.cs`: saved IDs stay for ever and go along when the project folder is shared. Recommended fix: say it in the dialog, and offer to forget them.
+
+353. (L) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: the Console text holds the user's full path and the avatar IDs; the endings "Log in" and "No saved avatar IDs" aren't logged. Recommended fix: the path from the project folder, IDs only in the dialog, and one entry per ending.
+
+354. (D, U, S) `Debug/PipelineManagerAttach.cs`, `UI/RiryToolsMainMenu.cs`: an ID override stays on prefab instances that had none; a renamed SDK field would read as "No attached Pipeline Manager" (from code); the two Main Menu buttons have no tooltip; FileFor repeats the method in `BlendshapeSyncJobs`. Recommended fix: revert the override when the prefab has the same value, warn when the field is missing, add tooltips, and share the method.

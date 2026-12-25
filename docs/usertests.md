@@ -40,6 +40,10 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 1. Find Unused Assets: on a test folder with a used material, an unused material and a clip in a controller state nothing leads to, only the last two are listed. Move all asks, moves them and removes the state; one Ctrl+Z brings the state back with its clip.
 
+#### Pipeline Manager Detach and Re-attach
+
+1. Pipeline Manager Detach: with two avatars that have an ID, one of them inactive, both IDs are empty afterwards; one Ctrl+Z brings both back and your own last step stays. Detach again, save, and the .unity file holds no ID. Logged in to the SDK, Re-attach puts both back.
+
 #### Refresh Scripts
 
 1. Refresh Scripts: from Tools > RiryTools > Debug Tools and the Main Menu's Debug Tools tab, scripts reload once (InitializeOnLoad logs run again) without recompiling unchanged code.

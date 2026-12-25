@@ -12,8 +12,8 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// Pipeline Manager Detach and Re-attach: every VRChat Pipeline Manager in the open scenes has its avatar ID (blueprintId)
-    /// saved to UserSettings/RiryTools/PipelineManager/&lt;scene GUID&gt;.json and then cleared, so a scene can be shared
-    /// without them. Re-attach checks each saved ID with VRChat (it exists and belongs to the logged-in account) and puts the
+    /// saved to UserSettings/RiryTools/PipelineManager/&lt;scene GUID&gt;.json and then cleared, so a scene, once saved,
+    /// can be shared without them (prefab assets keep theirs). Re-attach checks each saved ID with VRChat (it exists and belongs to the logged-in account) and puts the
     /// valid ones back; the rest are reported for the user to fix by hand. The SDK is reached by type name, so this works
     /// without a compile-time reference. The prompts are UI/Debug/PipelineManagerAttachPrompts.cs.
     /// </summary>
@@ -112,8 +112,9 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// Saves every attached Pipeline Manager's ID in each open scene's file, then clears the IDs (one Undo step). An ID
-        /// is cleared only after its file is written. Entries saved by an earlier Detach whose manager is still detached are
-        /// kept. Returns one line per scene; unsaved scenes are skipped (they have no GUID to save under).
+        /// is cleared only after its file is written. All other entries saved by an earlier Detach are kept, also when
+        /// their object is gone. Returns one line per scene that has attached managers; unsaved scenes are left as they are
+        /// (they have no GUID to save under).
         /// </summary>
         internal static List<string> Detach()
         {
@@ -150,7 +151,7 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// The saved entries of every open scene, each checked: its object still has a detached Pipeline Manager, and VRChat
-        /// says the avatar exists and belongs to the logged-in account. Null with error when nobody is logged in to the SDK.
+        /// says the avatar exists and belongs to the logged-in account. Null when nobody is logged in to the SDK.
         /// </summary>
         internal static async Task<List<Check>> CheckSaved()
         {
@@ -217,7 +218,7 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// Puts the valid checks' IDs back (one Undo step). The saved files keep every entry, so a Ctrl+Z after Re-attach
-        /// loses nothing; the next Detach replaces them. Returns how many were re-attached.
+        /// loses nothing; a later Detach replaces only those of objects that have an ID then. Returns how many were re-attached.
         /// </summary>
         internal static int Reattach(List<Check> checks)
         {
@@ -264,5 +265,9 @@ namespace Riry.RiryTools.Editor
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
 //   CheckSaved()             Each saved entry checked (object present and detached; VRCApi.GetAvatar finds the avatar and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
-//   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces them).
+//   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of
+//                            objects that have an ID then).
+//   FileFor / Read / Write   A scene's saved file (null for a scene never saved), read and written as JSON.
+//   Managers / IdOf / SetId  A scene's Pipeline Managers (inactive too); one's blueprintId, read and set with Undo.
+//   CurrentUser / Member     The SDK's logged-in APIUser; a property or field read by name.
 // ============================================================================

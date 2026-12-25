@@ -5,7 +5,7 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// A scene object kept as a string (its GlobalObjectId), so it can be saved in a file and found again; used by
-    /// Blendshape Sync's saved jobs and IconCap's captures.
+    /// Blendshape Sync's saved jobs, IconCap's captures and Pipeline Manager Detach's saved IDs.
     /// </summary>
     internal static class SceneObjectId
     {

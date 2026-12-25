@@ -130,7 +130,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `RiryToolsTypes` (class, `RiryToolsTypes.cs`): Finds a type by full name in any loaded assembly, for optional packages read by reflection.
     - `Named` (method): The type with this full name ("Namespace.Outer+Inner"), or null; results are cached.
 
-- `SceneObjectId` (class, `SceneObjectId.cs`): A scene object kept as a string (its GlobalObjectId), so it can be saved in a file and found again; used by Blendshape Sync's saved jobs and IconCap's captures.
+- `SceneObjectId` (class, `SceneObjectId.cs`): A scene object kept as a string (its GlobalObjectId), so it can be saved in a file and found again; used by Blendshape Sync's saved jobs, IconCap's captures and Pipeline Manager Detach's saved IDs.
     - `Of` (method): The object's id, or "" for none.
 
 - `SerializedReferences` (class, `SerializedReferences.cs`): The object reference fields of a serialized object, and the test for a reference to an object that is gone.
@@ -324,7 +324,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `MenuMockupTypes` (class, `MenuMockupTypes.cs`): The component types, and what Label and Content mean for each (null when unused).
     - `Kind` (class, `MenuMockupTypes.cs`)
 
-- `PipelineManagerAttach` (class, `PipelineManagerAttach.cs`): Pipeline Manager Detach and Re-attach: every VRChat Pipeline Manager in the open scenes has its avatar ID (blueprintId) saved to UserSettings/RiryTools/PipelineManager/<scene GUID>.json and then cleared, so a scene can b
+- `PipelineManagerAttach` (class, `PipelineManagerAttach.cs`): Pipeline Manager Detach and Re-attach: every VRChat Pipeline Manager in the open scenes has its avatar ID (blueprintId) saved to UserSettings/RiryTools/PipelineManager/<scene GUID>.json and then cleared, so a scene, once
     - `SavedEntry` (class, `PipelineManagerAttach.cs`)
     - `SavedScene` (class, `PipelineManagerAttach.cs`)
     - `Check` (class, `PipelineManagerAttach.cs`): A saved entry and what Re-attach found for it: null Problem means it can be put back (or already is).

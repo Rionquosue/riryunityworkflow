@@ -13,17 +13,17 @@ Detach saves and clears the avatar ID on every VRChat Pipeline Manager in the op
 
 ## 3. What the tool can be used for
 
-- Large avatar scenes with many variants, each uploaded and tested: detach before sharing or releasing the scene, so no one gets a Pipeline Manager pointing at your avatars, and re-attach afterwards in one click.
+- Large avatar scenes with many variants, each uploaded and tested: detach and save the scene before sharing or releasing it, so its Pipeline Managers don't point at your avatars, and re-attach afterwards. Prefabs the scene uses keep their own IDs: clear those by hand.
 
 ## 4. How the tool behaves
 
 - Needs the VRChat SDK; without it, a dialog says so.
-- **Detach** goes through every open scene. Each Pipeline Manager with an avatar ID (`blueprintId`) has it saved in `UserSettings/RiryTools/PipelineManager/<scene GUID>.json` (for this user only; never exported with the project), then cleared. The file is written before anything is cleared. One Ctrl+Z puts the IDs back. A scene that was never saved has no GUID to save under, so its Pipeline Managers are left as they are and the dialog says to save it first.
+- **Detach** goes through every open scene. Each Pipeline Manager with an avatar ID (`blueprintId`) has it saved in `UserSettings/RiryTools/PipelineManager/<scene GUID>.json` (for this user only; not part of an exported package, but part of the project folder: leave UserSettings out when you share the folder or a repository), then cleared. The file is written before anything is cleared. One Ctrl+Z puts the IDs back. The scene file on disk holds the IDs until you save the scene. Scenes that aren't loaded and a prefab open in Prefab Mode aren't changed. World IDs are detached too, but Re-attach can't confirm them. A scene that was never saved has no GUID to save under, so its Pipeline Managers are left as they are and the dialog says to save it first.
 - **Re-attach** needs you logged in through the VRChat SDK control panel; otherwise it says so and changes nothing. Each saved ID is checked:
-  - its Pipeline Manager is still in the scene and has no ID now;
+  - its object is found again (not after it was unpacked or made into a prefab, nor in a copy of the scene) and its Pipeline Manager has no ID now;
   - VRChat finds the avatar, and it belongs to the logged-in account.
-- Valid IDs are put back as one Ctrl+Z; one that already has its ID is skipped. The others are listed (object path, ID, reason) to change by hand in each Pipeline Manager. Every ID stays saved, so a Ctrl+Z after Re-attach loses nothing and Re-attach can try again; the next Detach replaces the saved entries.
-- Both log what they did under "Pipeline Manager".
+- Valid IDs are put back as one Ctrl+Z; one that already has its ID is skipped. The others are listed (object path, ID, reason) to change by hand in each Pipeline Manager. "VRChat did not find this avatar" is also shown when VRChat couldn't be reached: then try again and don't change the ID. Every ID stays saved, so a Ctrl+Z after Re-attach loses nothing and Re-attach can try again; the next Detach replaces the entry of each object that has an ID then, also when it is a different ID. Entries are never removed.
+- Both log what they did under "Pipeline Manager". The messages that nobody is logged in, that nothing is saved and that the SDK is missing are only shown in a dialog.
 
 ## 5. Flow chart
 

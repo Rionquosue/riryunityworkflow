@@ -249,7 +249,7 @@ Where to find it:
 
 ## Pipeline Manager Detach and Re-attach
 
-Pipeline Manager Detach: saves the avatar ID of every VRChat Pipeline Manager in the open scenes to `UserSettings/RiryTools/PipelineManager/<scene GUID>.json` (this user only), then clears them, so a scene with many avatar variants can be shared or released without IDs that point at your uploads. One Ctrl+Z. Pipeline Manager Re-attach checks each saved ID with VRChat (logged in through the SDK): IDs whose avatar exists and belongs to your account are put back, as one Ctrl+Z; the rest are listed with the reason, to change by hand. Every ID stays saved until the next Detach.
+Pipeline Manager Detach: saves the avatar ID of every VRChat Pipeline Manager in the open scenes to `UserSettings/RiryTools/PipelineManager/<scene GUID>.json` (this user only), then clears them, so a scene with many avatar variants, once saved, can be shared or released without IDs that point at your uploads (prefabs keep theirs). One Ctrl+Z. Pipeline Manager Re-attach checks each saved ID with VRChat (logged in through the SDK): IDs whose avatar exists and belongs to your account are put back, as one Ctrl+Z; the rest are listed with the reason, to change by hand. Every ID stays saved; a later Detach replaces it only for an object that has an ID again.
 
 Where to find it:
 

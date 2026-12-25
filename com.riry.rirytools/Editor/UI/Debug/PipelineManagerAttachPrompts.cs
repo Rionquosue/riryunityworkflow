@@ -70,7 +70,8 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: PipelineManagerAttachPrompts
-//   Detach()                 PipelineManagerAttach.Detach, then a dialog and a log line with what was detached.
+//   Detach()                 PipelineManagerAttach.Detach, then a dialog and a log line with what was detached. Without the
+//                            SDK only a dialog.
 //   Reattach()               A progress bar while PipelineManagerAttach.CheckSaved asks VRChat, the log-in message when
 //                            nobody is logged in, Reattach, then the IDs to change by hand (path, ID, reason).
 // ============================================================================
