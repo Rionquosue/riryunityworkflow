@@ -51,8 +51,9 @@ namespace Riry.RiryTools.Editor
                         if (owner == null) continue;
                         removed.Add(controller.name + ": " + state.name);
                         // RemoveState deletes the state's blend tree, which another controller may play: the clean below copies it
-                        // there first, so the state lets go of it.
-                        Undo.RecordObject(state, FindUnusedAssets.UndoName);
+                        // there first, so the state lets go of it. RecordObject would store the state too late, after RemoveState
+                        // has deleted it, and one undo would bring it back without its motion.
+                        Undo.RegisterCompleteObjectUndo(state, FindUnusedAssets.UndoName);
                         state.motion = null;
                         owner.RemoveState(state);
                         break;
