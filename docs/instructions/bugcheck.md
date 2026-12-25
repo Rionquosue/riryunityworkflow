@@ -314,3 +314,39 @@ Append to the end of this file below the break line with what the bug is, and re
 123. (D) `UI/Components/PrefabReparentPrompt.cs`: Unpack inside a variant opened in Prefab Mode turns the variant into a normal prefab, saved by Auto Save, without the dialog saying so. Recommended fix: say that the prefab file loses its base.
 
 124. (L, U) `UI/Utilities/AttachToPrompts.cs`: after "Skip these" the log leaves out the skipped objects ("Snapped  to Head and moved them under it."); the question spreads the names over lines inside its sentence and calls one object "their". Recommended fix: keep the full list for "Snapped", name what was moved and skipped, and list the names below the question.
+
+125. (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapData.cs`: after a script reload an exported icon isn't the one captured: the image is gone, so the scene as it is now is rendered, without a message. Recommended fix: keep the image in a Temp file or serialized bytes.
+
+126. (D) `IconCap/IconGenerator.cs`: a duplicated Icon Generator overwrites, renames or moves the original's icons, without reporting a problem. Recommended fix: accept an Output only if its import mark names this generator.
+
+127. (Z) `UI/IconCap/IconCapEffectStackGUI.cs`: + Add effect can't be undone in a capture's stack; Ctrl+Z undoes the action before it. Recommended fix: record the window in the menu's callback.
+
+128. (D) `IconCap/IconCapRenderer.cs`: glass, transparent textures, particles, shadow-only objects and LODs come out black or solid, and a UI canvas in front is drawn over the icon. Recommended fix: draw on black and on white and work out alpha from the difference; turn canvases off.
+
+129. (D) `IconCap/Shaders/IconCapEffects.shader`: effect colours come out too light in Linear projects, since `_Tint` and `_Colour` aren't declared as Color properties; Invert, Contrast, Brightness and Posterize work on linear values. Recommended fix: declare both, and do those four in sRGB.
+
+130. (D) `IconCap/IconCapFiles.cs`, `UI/IconCap/IconCapWindow.cs`: Run with another scene open replaces the icons with that scene's objects and logs success. Recommended fix: save the renderers' ids also when Capture only selected is off, and report missing ones.
+
+131. (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapRenderer.cs`: deleting the isolated item captures the whole avatar instead, without a message, and Clear is grey. Recommended fix: treat a missing item as a problem.
+
+132. (L) `UI/IconCap/IconCapWindow.UI.cs`: Add to job throws every time (GUILayout error and NullReferenceException), though the job is written. Recommended fix: `delayCall`, as the other buttons do.
+
+133. (D, Z) `UI/IconCap/IconCapEffectStackGUI.cs`, `IconCapWindow.UI.cs`, `IconCap/IconCapData.cs`: a missing material or HDRI is forgotten just by showing it, with an undo step of its own; a material inside another file loads that file's main one. Recommended fix: write the GUID only on change, and keep the local file id.
+
+134. (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapFiles.cs`: work is lost without asking: closing the window drops captures and settings, Save job over a damaged `.iconcap.json` deletes the old jobs, and a Run that fails halfway leaves some icons replaced and unlogged. Recommended fix: `hasUnsavedChanges`; refuse when the file can't be read; write temporary files first, roll back and log.
+
+135. (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapRenderer.cs`: memory is never given back: 128 MB per 4096 capture until Unity restarts, a hidden camera per reload, three RenderTextures per failed render. Recommended fix: destroy images and camera, and release textures in `finally`.
+
+136. (D) `IconCap/IconCapFiles.cs`: Run gives icons the wrong texture when an effect cycles several. Recommended fix: save the index in the entry.
+
+137. (U, L) `UI/IconCap/IconCapWindow.cs`: Save job stays grey when the export folder ends in "/"; a cancelled Save as PNG still creates the folder; a read-only folder or very long name gives only a raw exception; cancelling "Replace it?" isn't logged. Recommended fix: remove the slash in `FullPath`, create the folder on writing, and log each.
+
+138. (D) `IconCap/IconCapFiles.cs`: on Linux names Windows can't use are written, and one starting with "." is ignored by Unity; a 4096 icon imports at 2048 with Alpha Is Transparency off. Recommended fix: a fixed list of forbidden characters, and set both import settings.
+
+139. (U) `UI/IconCap/IconCapWindow.cs`: Restore camera is wrong in 2D mode or after the field of view changed. Recommended fix: turn 2D off and restore the saved field of view.
+
+140. (U) IconCap, small: a job name wider than the window scrolls it sideways; thick outlines on thin lines show spikes; Sharpen draws a light rim; non-square textures are stretched. Recommended fix: shorten the name with a tooltip, sample more directions, sharpen premultiplied colour, and fit the texture.
+
+141. (U) `UI/IconCap/IconCapWindow.cs`: the preview renders about four times a second while nothing changes, also when scrolled out of view; generator results stay old after a source is updated outside Unity, and a deleted source leaves the list as the window draws. Recommended fix: render only on change, and add `imageContentsHash` to the key.
+
+142. (L, U) IconCap, missing messages: Regenerate logs no count or undo note; a damaged preset stays chosen though not applied; a capture in a never-saved scene can't be found after a reload; Through generator shows effects that Capture doesn't save. Recommended fix: log or show each.

@@ -219,7 +219,7 @@ namespace Riry.RiryTools.Editor
     }
 
     /// <summary>
-    /// One capture: everything needed to make it again. Listed under This session,
+    /// One capture: everything needed to make it again. Listed under Jobs > Current job,
     /// and saved in a job of an export folder's .iconcap.json.
     /// </summary>
     [Serializable]

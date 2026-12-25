@@ -9,7 +9,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// IconCap: square PNG icons captured from the Scene View, run through an effect
     /// stack and saved to an export folder; captures can be saved as jobs and remade
-    /// with Run. Opened from Tools > RiryTools > IconCap and the Main Menu's General Tools > PopUp Tools sub-tab (in its own window).
+    /// with Run. Opened from Tools > RiryTools > General Tools > PopUp Tools > IconCap and the Main Menu's General Tools > PopUp Tools sub-tab (in its own window).
     /// The live preview renders only while the window is shown: it is requested when the
     /// window draws and rendered on the next editor update (Watch).
     /// </summary>
@@ -736,7 +736,7 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: IconCap window, state and actions
-// IconCapWindow is one partial class: IconCapWindow.cs (state, previews, actions) and IconCapWindow.UI.cs (drawing). The menu entry, Tools > RiryTools > IconCap, is in Editor/UI/RiryToolsMenuBar.cs; the Main Menu's General Tools > PopUp Tools sub-tab opens it in its own window.
+// IconCapWindow is one partial class: IconCapWindow.cs (state, previews, actions) and IconCapWindow.UI.cs (drawing). The menu entry, Tools > RiryTools > General Tools > PopUp Tools > IconCap, is in Editor/UI/RiryToolsMenuBar.cs; the Main Menu's General Tools > PopUp Tools sub-tab opens it in its own window.
 // ============================================================================
 //
 // IconCapWindow (this part)

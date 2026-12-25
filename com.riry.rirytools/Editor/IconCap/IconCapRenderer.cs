@@ -13,7 +13,7 @@ namespace Riry.RiryTools.Editor
     /// was. Only the captured renderers draw: every other renderer is turned off for the
     /// render (Renderer.forceRenderingOff, which is not saved). Lighting overrides and
     /// exclusions are set for the render and put back straight after, so every change
-    /// to the scene is undone. Processing order: render with the camera, then the effect
+    /// to the scene is undone. Exclude shadows also marks Quality Settings as changed; its values are put back. Processing order: render with the camera, then the effect
     /// stack (IconCapEffects). Transparent backgrounds take their alpha from a second pass
     /// that draws only the captured renderers (Shaders/IconCapDraw.shader).
     /// </summary>
