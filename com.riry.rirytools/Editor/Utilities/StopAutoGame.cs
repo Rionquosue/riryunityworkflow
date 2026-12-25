@@ -9,9 +9,9 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Stop Auto Game: when Play Mode starts, the windows that had focus get it
-    /// back from the Game view, and a Game view that Play Mode opened (the layout
-    /// had none) is closed when Play Mode ends, unless it was one of those windows. Behaves like DreadScripts' NoAutoGame with AutoUnfocus
+    /// Stop Auto Game: when Play Mode starts, the front tab of every dock and
+    /// every floating window is focused again, and if the layout had no Game view, every
+    /// Game view is closed when Play Mode ends. Behaves like DreadScripts' NoAutoGame with AutoUnfocus
     /// on and AutoClose off. Its menu toggle is in Editor/UI/RiryToolsMenuBar.cs.
     /// </summary>
     internal static class StopAutoGame
@@ -41,7 +41,7 @@ namespace Riry.RiryTools.Editor
             get { return EditorPrefs.GetBool(EnabledPref, true); }
             set
             {
-                // No log: the menu checkmark and the Tools tab toggle already show it.
+                // No log: the menu checkmark and the Debug Tools tab toggle already show it.
                 EditorPrefs.SetBool(EnabledPref, value);
                 RefreshHook();
             }
@@ -142,8 +142,11 @@ namespace Riry.RiryTools.Editor
 //
 // StopAutoGame (this file)
 //   Enabled             EditorPrefs RiryTools.StopAutoGame.Enabled (on by default); setting it re-hooks Play Mode.
-//   PlayModeChanged     Exiting Edit Mode: RememberWindows (focused windows, whether a Game view was open). Entered Play
-//                       Mode: RestoreFocus after HandleDelayMs (100 ms; errors logged). Entered Edit Mode: closes a Game
-//                       view Play Mode opened, unless it was focused before, and logs that.
+//   PlayModeChanged     Exiting Edit Mode: RememberWindows (front windows, whether a Game view was open). Entered Play
+//                       Mode: RestoreFocus after HandleDelayMs (100 ms; errors logged). Entered Edit Mode: closes every
+//                       Game view if none was open before, and logs that.
+//   RefreshHook         On load and when Enabled changes: subscribes PlayModeChanged, or takes it off.
+//   RememberWindows     Saves the front windows' instance IDs and whether a Game view exists in SessionState.
+//   RestoreFocus        After the delay, focuses the saved windows one by one.
 //   Missing(what, effect)  EditorWindow.hasFocus or UnityEditor.GameView not found: that part is off, warned once per
 //                       session.

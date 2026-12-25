@@ -625,7 +625,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `RefreshScripts` (class, `RefreshScripts.cs`): Refresh Scripts: closes every open RiryTools window, imports changed files (so scripts edited outside Unity, or with Auto Refresh off, are compiled), reloads the script domain, then reopens those windows at their old pos
     - `Reopen` (class, `RefreshScripts.cs`)
 
-- `StopAutoGame` (class, `StopAutoGame.cs`): Stop Auto Game: when Play Mode starts, the windows that had focus get it back from the Game view, and a Game view that Play Mode opened (the layout had none) is closed when Play Mode ends, unless it was one of those wind
+- `StopAutoGame` (class, `StopAutoGame.cs`): Stop Auto Game: when Play Mode starts, the front tab of every dock and every floating window is focused again, and if the layout had no Game view, every Game view is closed when Play Mode ends.
 
 ### `VRChat/`
 

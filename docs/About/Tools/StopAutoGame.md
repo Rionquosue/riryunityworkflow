@@ -4,12 +4,12 @@
 
 | Access | Location | Item |
 | --- | --- | --- |
-| Menu bar | RiryTools > Debug Tools > Stop Auto Game (toggle) | |
+| Menu bar | Tools > RiryTools > Debug Tools > Stop Auto Game (toggle) | |
 | Main Menu | Debug Tools | Stop Auto Game (toggle) |
 
 ## 2. Brief description
 
-Keeps entering Play Mode from switching focus to the Game view.
+Takes the focus back from the Game view after Play Mode starts.
 
 ## 3. What the tool can be used for
 
@@ -18,8 +18,10 @@ Keeps entering Play Mode from switching focus to the Game view.
 ## 4. How the tool behaves
 
 - On by default, per user, for every project on the computer.
-- About a tenth of a second after Play Mode starts, the windows that had focus get it back from the Game view.
-- If Play Mode opened a Game view because the layout had none, it is closed when Play Mode ends, unless it was one of the windows that had focus.
+- Shortly after Play Mode starts (usually within a second), the front tab of every dock and every floating window is focused again, one after another. The last one keeps the focus; it may not be the window you were in.
+- If the layout had no Game view, every Game view is closed when Play Mode ends, also one you opened yourself.
+- With Play Maximized the Game view stays maximised.
+- Unity has its own settings for this: Play Unfocused in the Game view's toolbar, and Create Game View On Play in Preferences > General. With Play Unfocused, turn this tool off.
 
 ## 5. Flow chart
 
@@ -27,11 +29,11 @@ Keeps entering Play Mode from switching focus to the Game view.
 flowchart TD
     A[Play Mode starts] --> B{On?}
     B -- No --> Z[Nothing]
-    B -- Yes --> C[Note focused windows]
-    C --> D[After about 0.1 s give them focus back]
+    B -- Yes --> C[Note the front windows, and whether a Game view is open]
+    C --> D[Shortly after, focus them one by one]
     D --> E[Play Mode ends]
-    E --> F{Game view opened by Play Mode?}
-    F -- Yes --> G[Close it]
+    E --> F{No Game view before Play Mode?}
+    F -- Yes --> G[Close every Game view]
 ```
 
 ## 6. References

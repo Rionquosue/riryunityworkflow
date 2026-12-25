@@ -122,8 +122,8 @@ Until the editor quits; survives script reloads.
 | `RiryTools.MenuTool.UnsavedAvatars` | `<instance ID>=<key>` lines: keys of avatars in scenes not saved yet; moved into `avatars.json` when the scene is saved. | `VRChat/MenuTool/MenuToolAvatarKeys.cs` |
 | `RiryTools.RefreshScripts.Reopen` | JSON of the RiryTools windows to reopen after **Refresh Scripts** reloads scripts (assembly-qualified type names, positions, titles and minimum sizes); erased when the reopen runs, so a further reload before then reschedules it. Lost when Unity quits; a second run before the reload replaces it. | `Utilities/RefreshScripts.cs` |
 | `RiryTools.ScriptLoadGuard.Guarded` | Newline-separated asset paths Script Load Guard is guarding. | `Debug/ScriptLoadGuard.cs`, `UI/Debug/ScriptLoadGuardFailureWindow.cs` |
-| `RiryTools.StopAutoGame.FocusedWindows` | Comma-separated instance IDs of the windows focused when Play Mode started. | `Utilities/StopAutoGame.cs` |
-| `RiryTools.StopAutoGame.GameViewWasOpen` | Bool: a Game view existed before Play Mode. | `Utilities/StopAutoGame.cs` |
+| `RiryTools.StopAutoGame.FocusedWindows` | Comma-separated instance IDs of the front tab of every dock and floating window when Play Mode started. | `Utilities/StopAutoGame.cs` |
+| `RiryTools.StopAutoGame.GameViewWasOpen` | Bool: a Game view existed before Play Mode. Kept from the last start with the tool on; not erased. | `Utilities/StopAutoGame.cs` |
 | `RiryTools.StopAutoGame.Missing.<what>` | Bool: the warning about a reflection lookup this Unity version lacks was already logged this session. | `Utilities/StopAutoGame.cs` |
 
 ### Other keys
@@ -308,7 +308,7 @@ Moving or renaming a file must move its `.meta` with it.
 | `RiryToolsMainMenu.ActiveTabs` / `ActiveTabText` | Active tab colour per level, both skins: `#96D2FF` light blue (MainTabs), `#5FA0E1` darker blue (SubTabs), `#50CDA5` seafoam green (ToolTabs); active tab text `#141414`. | `UI/RiryToolsMainMenu.cs`, `UI/Debug/MenuMockupPreview.cs` |
 | `RiryToolsMenuBar.DocumentationLink` | `https://github.com/Rionquosue/riryunityworkflow`: opened by **Documentation**. Change it when the wiki is up. | `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs` |
 | Settings Undo names | `Constraint Train settings`, `Bezier settings`, `Insertable prop settings`, `Axis detector settings`, `Blendshape Sync settings`, `Clean Animation Keys settings`, `Extract Animation settings`, `IconCap settings`: Undo steps of window settings edits, through `RiryToolGUI.Set`. | `UI/Components/RiryToolGUI.cs`, `UI/BlendshapeSync/BlendshapeSyncWindow.UI.cs`, `UI/BlendshapeSync/BlendshapeSyncJobList.cs`, `UI/AnimatorTools/CleanAnimationKeysWindow.cs`, `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`, `UI/IconCap/IconCapWindow.cs`, `UI/IconCap/IconCapWindow.UI.cs`, `VRChat/UI/ConstraintTools/ConstraintBezierWindow.UI.cs`, `VRChat/UI/ConstraintTools/ConstraintTrainWindow.UI.cs`, `VRChat/UI/ConstraintTools/InsertablePropWindow.UI.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs` |
-| `StopAutoGame.HandleDelayMs` | `100`: delay after Play Mode starts before focus is restored. | `Utilities/StopAutoGame.cs` |
+| `StopAutoGame.HandleDelayMs` | `100`: shortest delay after Play Mode starts before focus is restored (0.17 to 1 s measured). | `Utilities/StopAutoGame.cs` |
 
 ### Attach To
 

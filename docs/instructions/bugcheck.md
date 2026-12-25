@@ -774,3 +774,21 @@ Append to the end of this file below the break line with what the bug is, and re
 353. (L) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: the Console text holds the user's full path and the avatar IDs; the endings "Log in" and "No saved avatar IDs" aren't logged. Recommended fix: the path from the project folder, IDs only in the dialog, and one entry per ending.
 
 354. (D, U, S) `Debug/PipelineManagerAttach.cs`, `UI/RiryToolsMainMenu.cs`: an ID override stays on prefab instances that had none; a renamed SDK field would read as "No attached Pipeline Manager" (from code); the two Main Menu buttons have no tooltip; FileFor repeats the method in `BlendshapeSyncJobs`. Recommended fix: revert the override when the prefab has the same value, warn when the field is missing, add tooltips, and share the method.
+
+355. (U, R) `Utilities/StopAutoGame.cs`: after Play Mode starts the focus often goes to the wrong window: `EditorWindow.hasFocus` is true for the front tab of every dock and every floating window, all are focused, and the last one wins (from the Inspector or the Game view to the Scene view, from the Scene view to an open Profiler). Recommended fix for 355, 356 and 358 to 360: on ExitingEditMode save `EditorWindow.focusedWindow` and the front tabs; on EnteredPlayMode, in delayCall, stop unless a Game view has the focus and isn't set to Play Maximized; bring covered tabs back with ShowTab and focus only the saved window.
+
+356. (U) `Utilities/StopAutoGame.cs`: with Unity's own Play Unfocused the tool moves focus that Unity would have left alone, and brings Unity in front of another application. Recommended fix: as in 355.
+
+357. (D, U) `Utilities/StopAutoGame.cs`: Game views that Play Mode didn't open are closed: one the user opens during Play Mode, and the user's own when the saved answer is from an earlier run. Recommended fix: save the ID of the one new Game view and close only that; erase the key at the end and when the tool is turned off.
+
+358. (U) `Utilities/StopAutoGame.cs`: a click in the first 0.2 to 0.5 s of Play Mode is taken back. Recommended fix: as in 355.
+
+359. (U, R) `Utilities/StopAutoGame.cs`: the 100 ms delay was 0.17 to 1.02 s in 101 runs, and the Game view shows meanwhile. Recommended fix: as in 355.
+
+360. (U) `Utilities/StopAutoGame.cs`: with Play Maximized the tool does nothing or focuses a floating window. Recommended fix: as in 355.
+
+361. (U) `Utilities/StopAutoGame.cs`: the Game view Play Mode opened stays when Unity is closed during Play Mode, or when the tool or Stop all tool scripts is switched during Play Mode. Recommended fix: clean up at the next start, or mention Unity's own preference Create Game View On Play, which avoids opening one.
+
+362. (U) `Utilities/StopAutoGame.cs`: a popup shown with ShowPopup loses the focus and closes. Recommended fix: as in 355.
+
+363. (S, R) `Utilities/StopAutoGame.cs`, `UI/RiryToolsMainMenu.cs`: the previouslyFocused check can never matter, and the Main Menu tooltip doesn't mention closing Game views. Recommended fix: remove the check, and add "If none was open, Game views are closed when Play Mode ends."

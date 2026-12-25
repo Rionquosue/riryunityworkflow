@@ -213,7 +213,7 @@ Where to find it:
 
 ## Stop Auto Game
 
-Stop Auto Game: when Play Mode starts, gives focus back to the windows that had it instead of the Game view, and closes a Game view that Play Mode opened when Play Mode ends.
+Stop Auto Game: when Play Mode starts, focuses the front windows again instead of the Game view, and, if the layout had no Game view, closes every Game view when Play Mode ends.
 
 Where to find it:
 
