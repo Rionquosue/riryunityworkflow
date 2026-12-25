@@ -76,3 +76,13 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Controller Cleaner clean (window: Editor/UI/AnimatorTools/ControllerCleanerWindow.cs)
+// ============================================================================
+//
+// ControllerCleanerClean (this file)
+//   Clean(result)            Records the used objects for Undo, removes the unused ones, drops the empty transition slots and
+//                            saves the controller. Returns "name (Type)" per sub-asset removed.
+//   UsedObjects(result) / AddMachine(...)  The controller and every state machine and state its layers still reach.
+//   DropEmptyTransitions(root)  Rewrites the transition lists under a state machine without their empty slots.

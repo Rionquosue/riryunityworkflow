@@ -550,3 +550,31 @@ Append to the end of this file below the break line with what the bug is, and re
 241. (D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: Configure stays open when Extract Animation is closed; its changes are no longer saved, and the menu entries then add animations to it. Recommended fix: close it with its owner.
 
 242. (L) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`, `AnimatorTools/CleanAnimationKeys.cs`: Cancel isn't logged, animations with nothing removed are counted as cleaned, and the question is asked for 0 curves. Recommended fix: log Cancel, count only changed animations, and say that there is nothing to remove.
+
+243. (D) `Components/ControllerCleanerScan.cs`: with several controllers in one file, cleaning one deletes the others' states, transitions and blend trees; GUID Tools' offer does the same. Recommended fix: mark what every AnimatorController in the file uses, and list only what none of them reaches.
+
+244. (D) `Components/ControllerCleanerScan.cs`: a blend tree or behaviour that only another file uses is deleted, and that file then points to nothing. Recommended fix: look for other files that refer to the parts before Clean; leave those out or name them in the question.
+
+245. (D) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ControllerCleanerClean.cs`: Clean trusts the old list and deletes parts that are in use again, for example after Ctrl+Z. Recommended fix: scan again when Clean is pressed, before the question, and remove only that.
+
+246. (D, U) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ControllerCleanerClean.cs`: after Ctrl+Z the row still says "Clean", and the file on disk stays cleaned until the project is saved. Recommended fix: scan and save the listed controllers again on undo and redo.
+
+247. (U) `Components/ControllerCleanerClean.cs`: on a controller with 5000 states Clean takes 12 s and Ctrl+Z 13 s, without a progress bar, since DropEmptyTransitions rewrites every transition list. Recommended fix: write a list only when it holds an empty slot, and record only those objects for undo.
+
+248. (D) `Components/ControllerCleanerClean.cs`: write-protected controllers and ones in packages are changed without a word. Recommended fix: skip write-protected files with a reason, and name or refuse packages.
+
+249. (L, D) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/Components/RiryToolGUI.cs`: a cancelled scan is shown and logged as complete. Recommended fix: let ProgressEach return whether it was cancelled, and say "stopped after n of m".
+
+250. (D, U) `UI/AnimatorTools/ControllerCleanerWindow.cs`: the right-click entry takes over the Main Menu's copy, and closing it empties the tab. Recommended fix: skip windows with hideFlags HideAndDontSave (as in bug 63).
+
+251. (D) `Components/ControllerCleanerScan.cs`: a transition that leads to an unused state counts as used, so a second scan and Clean are needed. Recommended fix: count it only when its state or state machine is reached.
+
+252. (U) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ReferencedAssets.cs`: the right-click entry is greyed out for override controllers and for avatars whose controllers are only in the avatar's layers; a prefab in Prefab Mode isn't scanned; a second controller in a file and controllers inside other assets aren't listed. Recommended fix: use the override's base, offer the avatar's controllers, read the open prefab, and load every controller in a file.
+
+253. (L) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: when one controller fails the rest aren't cleaned, and the log doesn't name them. Recommended fix: catch per controller, go on, and name the ones that failed.
+
+254. (U, L) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/Components/AssetCleanupResults.cs`: nothing shows what will be removed before Clean; rows with unused parts aren't first; unnamed transitions are logged as " (AnimatorStateTransition)"; Cancel isn't logged. Recommended fix: the first names in the tooltip and the question, those rows first, transitions named by their two ends, long lists shortened, and Cancel logged.
+
+255. (D) `Components/ControllerCleanerClean.cs`: Clean adds an empty entry to the file for each sub-state machine without transitions, so it differs beyond the removed parts. Recommended fix: write a list only when it holds an empty slot.
+
+256. (S) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: the loop that cleans a list, makes the undo step and logs exists twice. Recommended fix: one shared method.

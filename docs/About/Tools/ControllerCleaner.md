@@ -5,7 +5,7 @@
 | Access | Location | Item |
 | --- | --- | --- |
 | Menu bar | RiryTools > Animator Tools > Controller Cleaner | |
-| Right Click (hierarchy) | RiryTools > Animator Tools > Controller Cleaner | the selected Animator's controller |
+| Right Click (hierarchy) | RiryTools > Animator Tools > Controller Cleaner | the controller of the selected Animator, or of the nearest one above; greyed out for an override controller or no controller |
 | Main Menu | Animator Tools | Controller Cleaner |
 | GUID Tools | Offered after Apply in the broken-reference window | |
 
@@ -20,8 +20,9 @@ Finds and removes animator controller sub-assets that nothing in the controller'
 
 ## 4. How the tool behaves
 
-- Scans one controller, the controllers the open scenes use (any component that references one, with an override controller's base), or every controller in the project's Assets.
-- Unused means no layer reaches it: state machines, states, transitions, behaviours and blend trees. A synced layer's own motions and behaviours count as used.
+- Scans one controller, the controllers the open scenes use (any component that references one, with an override controller's base), or every controller file in the project's Assets (one controller per file; those inside other assets aren't listed). A prefab open in Prefab Mode isn't included.
+- Unused means no layer of the scanned controller reaches it, so parts used only by another controller in the same file, or by another file, count as unused and are removed: state machines, states, transitions, behaviours and blend trees. A synced layer's own motions and behaviours count as used. Clips, masks, materials and behaviours with a missing script inside a controller aren't looked at.
+- The list isn't refreshed: scan again after changing a controller or after Ctrl+Z.
 - Each row shows the unused count with a **Clean** button; **Clean all** cleans every listed controller.
 - Clean asks first. Each Clean click is one undo step, and the log lists everything removed. Ctrl+Z restores the controller in memory; it is written to its file on the next save.
 

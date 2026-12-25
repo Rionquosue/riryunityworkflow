@@ -127,12 +127,12 @@ Where to find it:
 
 ## Controller Cleaner
 
-Controller Cleaner (Animator Tools): scans one animator controller, the controllers the open scenes use, or every controller in the project for sub-assets no layer reaches (states, state machines, transitions, blend trees and behaviours), and removes them on Clean. It asks first; each Clean is one undo step and is logged.
+Controller Cleaner (Animator Tools): scans one animator controller, the controllers the open scenes use, or every controller in the project for sub-assets no layer of that controller reaches (states, state machines, transitions, blend trees and behaviours), and removes them on Clean. It asks first; each Clean is one undo step and is logged.
 
 Where to find it:
 
 - **Menu bar:** Tools > RiryTools > Animator Tools > Controller Cleaner
-- **Right-click (Hierarchy):** RiryTools > Animator Tools > Controller Cleaner (the selected Animator's controller)
+- **Right-click (Hierarchy):** RiryTools > Animator Tools > Controller Cleaner (the controller of the selected Animator, or of the nearest one above)
 - **Main Menu:** Animator Tools tab (Controller Cleaner)
 - **GUID Tools:** Offered after Apply in the broken-reference window
 

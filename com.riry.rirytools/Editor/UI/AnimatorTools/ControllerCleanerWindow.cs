@@ -98,7 +98,7 @@ namespace Riry.RiryTools.Editor
 }
 
 // ============================================================================
-// GLOSSARY: Controller Cleaner window (scan: Editor/AnimatorTools/ControllerCleanerScan.cs, clean: ControllerCleanerClean.cs;
+// GLOSSARY: Controller Cleaner window (scan: Editor/Components/ControllerCleanerScan.cs, clean: ControllerCleanerClean.cs;
 // layout shared with Material Cleaner: Editor/UI/Components/AssetCleanupResults.cs)
 // ============================================================================
 //

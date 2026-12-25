@@ -90,3 +90,16 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Controller Cleaner scan (window: Editor/UI/AnimatorTools/ControllerCleanerWindow.cs)
+// ============================================================================
+//
+// ControllerCleanerScan (this file)
+//   Result                   Controller and its Unused sub-assets.
+//   Scan(controller)         Marks what the controller's layers reach (synced layers' own motions and behaviours too); the
+//                            other parts of the file that Scanned accepts are unused.
+//   Scanned(item)            State machines, states, transitions, behaviours and blend trees.
+//   Layer(root, used)        Marks everything under a layer's state machine.
+//   Transitions(transitions, used)  Marks those that still have a destination or lead to Exit.
+//   Tree(tree, used)         Marks a blend tree and the blend trees in it.
