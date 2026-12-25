@@ -671,7 +671,7 @@ Append to the end of this file below the break line with what the bug is, and re
 
 302. (U) `UI/RiryToolsMainMenu.cs`: the Refresh Scripts button has no tooltip, and nothing says that it closes windows with unsaved work. Recommended fix: a tooltip with what the tool does after 293 is decided.
 
-303. (D) `Components/SerializedReferences.cs`: Unity freezes for good and fills the memory when a component's [SerializeReference] data points back at itself: Each goes round in circles. Seen with Find Null References; from code only, the same in Find scripts that reference this, Avatar Migration, `ReferencedAssets` and GUID Tools, whose check on saving a scene also uses it. Recommended fix: remember the managedReferenceIds visited and don't enter one twice.
+303. (D) `Components/SerializedReferences.cs`: Unity freezes for good and fills the memory when a component's [SerializeReference] data points back at itself: Each goes round in circles. Seen with Find Null References, with Find scripts that reference this and with plain File > Save, through GUID Tools' check on saving (the scene isn't written, so unsaved work is lost; not with Stop all tool scripts on). From code only, the same in Avatar Migration, `ReferencedAssets` and the rest of GUID Tools. Recommended fix: remember the managedReferenceIds visited and don't enter one twice.
 
 304. (R) `Debug/FindNullReferences.cs`: the component that threw is not looked at: an error in its Update gives "No empty or missing references found" although it has empty fields. Recommended fix: use the entry's instanceID and the class of the first project frame, and give the scene scan its own text.
 
@@ -696,3 +696,21 @@ Append to the end of this file below the break line with what the bug is, and re
 314. (U) `UI/Debug/FindNullReferencesWindow.cs`: the window is blank after a script reload or theme switch; each run opens one more window on top of the last; the list goes out of date and can't be run again from the window. Recommended fix: one window, results that are kept, and a Run again button.
 
 315. (L, U) `Debug/FindNullReferences.cs`, `UI/RiryToolsMainMenu.cs`: the log says "1 report(s)" when there was no error; "Nothing found from the log" stands under a location that was found; the source line is wrong when the file changed since; the Main Menu button has no tooltip. Recommended fix: count errors and hits, reword the title, say when the file is newer than the error, and add a tooltip.
+
+316. (U, L) `UI/RiryToolsRightClickMenu.cs`: the Hierarchy's right-click with several objects opens one identical popup, with one log line, per selected top-level object, and each searches everything again. Recommended fix: run once through `EditorApplication.delayCall`.
+
+317. (R) `UI/Utilities/FindReferencingScriptsWindow.cs`: "No component in its avatar references it." can read as safe to delete: other scene objects, other avatars and animation paths aren't searched, and objects in no avatar get the same text. Recommended fix: name what was searched and that animation paths aren't.
+
+318. (R) `Components/AvatarRoot.cs`: without a descriptor, an Animator inside another one (a prop) counts as the avatar root, so references above it are missed. Recommended fix: without a descriptor, take the topmost Animator.
+
+319. (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: the popup is blank without a word after a script reload, a scene change, Play Mode, leaving Prefab Mode or deleting the object; it lists references removed since; popups pile up. Recommended fix: one window that keeps its objects, a line when they are gone, and a Search again button.
+
+320. (R) `Utilities/FindReferencingScripts.cs`: a component's own field named m_GameObject is skipped. Recommended fix: skip only the top-level m_GameObject.
+
+321. (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: the popup scrolls sideways at its normal width. Recommended fix: wrap or shorten the rows, with the full text in the tooltip.
+
+322. (U) `UI/Utilities/FindReferencingScriptsWindow.cs`, `Utilities/FindReferencingScripts.cs`: different hits look the same (several components of one type, objects of one name), field names are Unity's raw ones, and VRCFury rows don't name the feature. Recommended fix: the object's path in the tooltip, a number for several components, and the Inspector's names.
+
+323. (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: rows can't be reached by keyboard. Recommended fix: focusable buttons.
+
+324. (L) `UI/Utilities/FindReferencingScriptsWindow.cs`: the log line names every selected object, however many there are. Recommended fix: the first few names and the count.

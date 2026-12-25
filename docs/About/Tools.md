@@ -187,7 +187,7 @@ Where to find it:
 
 ## Find scripts that reference this
 
-Find scripts that reference this (Hierarchy right-click): a popup listing the components in the selected object's avatar whose fields point at it or one of its components (constraints, joints and so on), each a link that selects that component's object. Nothing is changed.
+Find scripts that reference this (Hierarchy right-click): a popup listing the components in the selected object's avatar whose fields point at it or one of its components (constraints, joints and so on), each a link that selects that component's object. Other scene objects and animation paths are not searched. Nothing is changed.
 
 Where to find it:
 

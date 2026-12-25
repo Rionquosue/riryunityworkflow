@@ -5,6 +5,7 @@
 | Access | Location | Item |
 | --- | --- | --- |
 | Right Click (hierarchy) | RiryTools > Find scripts that reference this | |
+| Menu bar | GameObject > RiryTools > Find scripts that reference this | |
 
 ## 2. Brief description
 
@@ -12,15 +13,15 @@ Lists the components in the same avatar that reference the selected object, each
 
 ## 3. What the tool can be used for
 
-- Finding which constraints, joints, PhysBones, contacts or other components point at a bone or object before moving, renaming or deleting it.
+- Finding which constraints, joints, PhysBones, contacts or other components point at a bone or object before moving, renaming or deleting it. Animations that use the object by its path are not found; Animation Path Repair covers those.
 
 ## 4. How the tool behaves
 
 - Run from the Hierarchy's right-click **RiryTools > Find scripts that reference this** with objects selected; it opens a popup.
-- The search covers every component under the selected object's avatar root (the nearest parent with a VRC Avatar Descriptor, else with an Animator; the top of its hierarchy when it is in no avatar).
-- A component is listed for each field that points at the selected object itself or one of its components; references to its children are not counted. A component's link to its own GameObject and Transforms' parent and child links are left out.
+- The search covers every component under the selected object's avatar root (the nearest parent with a VRC Avatar Descriptor, else with an Animator; the top of its hierarchy when it is in no avatar). Other objects in the scene, other avatars, assets and everything that uses the object by name (animation paths, humanoid bones, avatar masks) are not searched. Without a descriptor, a prop's own Animator counts as the root, so references above it are missed.
+- A component is listed for each field that points at the selected object itself or one of its components; references to its children are not counted. Transforms and every field named m_GameObject are left out.
 - Each result reads "Component on Object: field" (with the referenced component's type when the field points at a component). Clicking it selects that object in the Hierarchy and pings it.
-- With several objects selected, each gets its own list. The results are worked out when the popup opens; nothing is changed.
+- With several objects selected, each gets its own list; the Hierarchy's right-click then opens one popup per selected object, all with the same lists. The results are worked out when the popup opens and don't follow later changes; they are lost when scripts reload or the scene is closed. Nothing is changed.
 
 ## 5. Flow chart
 

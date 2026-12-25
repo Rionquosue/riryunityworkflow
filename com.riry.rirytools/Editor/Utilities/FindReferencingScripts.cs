@@ -62,5 +62,6 @@ namespace Riry.RiryTools.Editor
 //   Result                   Source (the component holding the field), Field (its path, ".Array.data[" shortened to "["), Target
 //                            (the object or component it points at).
 //   Find(target)             Walks every serialized object reference of every component under the avatar root (or the top of
-//                            the hierarchy), skipping Transforms and m_GameObject.
+//                            the hierarchy), skipping Transforms and any field named m_GameObject. Never returns when
+//                            [SerializeReference] data loops (bug 303).
 // ============================================================================

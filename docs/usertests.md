@@ -32,6 +32,10 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 1. Find Null References: run a component that throws in a method taking another component with an empty field: the popup shows the error's file and line and lists that field. With an empty Console and a missing material and a missing script in the scene, both are listed. On the demo avatar without errors nothing is listed. The scene isn't marked as changed.
 
+#### Find scripts that reference this
+
+1. Find scripts that reference this: on a bone used by a constraint, a PhysBone and a VRCFury Toggle, all three are listed and a click selects each one's object. The scene isn't marked as changed.
+
 #### Refresh Scripts
 
 1. Refresh Scripts: from Tools > RiryTools > Debug Tools and the Main Menu's Debug Tools tab, scripts reload once (InitializeOnLoad logs run again) without recompiling unchanged code.

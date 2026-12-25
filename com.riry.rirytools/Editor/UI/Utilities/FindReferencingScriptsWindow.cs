@@ -63,7 +63,9 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: FindReferencingScriptsWindow
-//   found                    Per selected scene object, FindReferencingScripts.Find's results, worked out when opened.
+//   found                    Per selected scene object, FindReferencingScripts.Find's results, worked out when opened, lost on a
+//                            script reload.
+//   scroll                   The list's scroll position.
 //   Open()                   The popup (ShowUtility) for Selection.gameObjects in scenes or Prefab Mode.
 //   OnGUI()                  Per object: its name and count, then a link per result ("Type on Object: Field", and the
 //                            component pointed at when it is not the object itself) that selects and pings the component's object.

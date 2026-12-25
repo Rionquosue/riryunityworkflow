@@ -4,8 +4,8 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// The avatar an object belongs to: the nearest parent (or the object) with a VRC Avatar Descriptor, else the nearest
-    /// with an Animator. Used by Invert Global Position, Find scripts that reference this, Menu Tools, Avatar Migration
-    /// and Animation Path Repair.
+    /// with an Animator. Used by Invert Global Position, Find scripts that reference this, Menu Tools, Avatar Migration,
+    /// Animation Path Repair and PhysBone and Contact Overview.
     /// </summary>
     internal static class AvatarRoot
     {

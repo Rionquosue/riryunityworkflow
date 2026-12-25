@@ -42,6 +42,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: SerializedReferences
 //   Script / ObjectLinks     Property names to skip: m_Script / m_Script, m_GameObject and the prefab links.
-//   Each(serialized, skip)   Every ObjectReference property (Next(true)), minus the skipped names.
+//   Each(serialized, skip)   Every ObjectReference property (Next(true)), minus the skipped names. Never ends when
+//                            [SerializeReference] data loops (bug 303).
 //   IsMissing(property)      No object but a nonzero instance ID: a reference to something no longer there.
 // ============================================================================
