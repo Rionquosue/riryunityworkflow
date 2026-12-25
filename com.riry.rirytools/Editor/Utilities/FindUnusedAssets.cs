@@ -4,7 +4,8 @@ using UnityEditor.Animations;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Find Unused Assets: the files in a folder (recursively) that nothing in the project references by GUID, plus the clips
+    /// Find Unused Assets: the files in a folder (recursively) that no saved asset references by GUID (Project Settings aren't
+    /// seen), plus the clips
     /// of that folder's animator controllers that only sit in states nothing transitions to. The scan is FindUnusedAssetsScan,
     /// the move, trash and controller edits FindUnusedAssetsApply; this holds their names and result.
     /// </summary>

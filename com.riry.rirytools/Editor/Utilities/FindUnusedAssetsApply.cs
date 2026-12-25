@@ -124,12 +124,12 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: FindUnusedAssetsApply
-//   RemoveUnreachedStates(result)  Clears synced override motions, removes the states, then runs Controller Cleaner's clean
+//   RemoveUnreachedStates(result)  Clears synced override motions (an empty entry per state stays in each synced layer), removes the
+//                            states, then runs Controller Cleaner's clean
 //                            on only the sub-assets that removal left unused. One Undo group.
 //   StatesToRemoveCount(result)  The states RemoveUnreachedStates would remove, for Move all's confirmation.
 //   TargetError(relative)    Why a Move to path can't be used, or null.
 //   Move(result, relative)   Moves each asset under Assets/relative, keeping its path inside the scanned folder (unique name
-//                            on a clash). Asset moves can't be undone.
+//                            on a clash; files already under it are skipped but not reported). Asset moves can't be undone.
 //   Trash(result)            AssetDatabase.MoveAssetsToTrash. Can't be undone in Unity; recoverable from the system trash.
-// ============================================================================
 // ============================================================================

@@ -5,25 +5,27 @@
 | Access | Location | Item |
 | --- | --- | --- |
 | Right Click (project) | RiryTools > Find Unused Assets | One selected folder |
+| Menu bar | Assets > RiryTools > Find Unused Assets | One selected folder |
 
 ## 2. Brief description
 
-Lists the files in a folder that nothing in the project uses, and moves them to another folder or to the system trash.
+Lists the files in a folder that no saved file in the project references, and moves them to another folder or to the system trash.
 
 ## 3. What the tool can be used for
 
 - Moving unused files out of a folder before exporting the whole folder, instead of exporting from a scene or prefab.
-- Finding clips left in animator controller states that can never play.
+- Finding clips left in animator controller states that nothing leads to.
 
 ## 4. How the tool behaves
 
-- Only runs from the Project window's right-click on exactly one folder; there is no Main Menu or menu bar entry, since a scan without a folder would be too heavy.
-- Every asset in the project is read for its direct GUID references (Unity's dependency data). A file in the folder (recursively) is unused when nothing else references it. Scripts, shaders (`.shader`, `.cginc`, `.hlsl`), assembly definitions, DLLs and anything under an `Editor` folder are never listed. Unreferenced scenes and prefabs are listed.
-- For each animator controller in the folder, a state is unreached when it is no state machine's default and no transition (entry, Any State on the layer's own state machine, state or state machine transitions) leads to it. A clip that only those states play (their motion, blend trees and synced layer motions), and that nothing else references, is listed with the controllers it sits in.
+- Only runs on exactly one selected folder, from the Project window's right-click or the menu bar's Assets menu; there is no Main Menu entry, since a scan without a folder would be too heavy.
+- Every asset in the project is read for its direct GUID references (Unity's dependency data). A file in the folder (recursively) is unused when nothing else references it. Scripts, shaders (`.shader`, `.cginc`, `.hlsl`), assembly definitions, DLLs and anything under an `Editor` folder are never listed. Unreferenced scenes, prefabs (also the avatar's own) and text files are listed, and single files can't be left out.
+- Not recognised as used: files that only the Project Settings use (build scenes, icons, default presets), files loaded by name or path (Resources, StreamingAssets, link.xml, lilToon's .lilblock), AssetBundle names, GUIDs kept as text, and files used only by unsaved scenes, prefabs or assets. Check the list before Delete all. Files used only by another unused file appear after a second run; files that only use each other never do.
+- For each animator controller in the folder, a state is unreached when it is no state machine's default and no transition (entry, Any State on the layer's own state machine, state or state machine transitions) leads to it. A clip that only those states play (their motion, blend trees and synced layer motions), and that no other file references, is listed with the controllers it sits in. Other uses in the same controller file aren't noticed.
 - The popup lists the results in a scroll box; each entry selects and pings the file. Below is **Move to**, a folder inside Assets (the `Assets/` part is not shown), starting at `unused/`.
-- **Move all** keeps each file's path inside the scanned folder under the Move to folder, creates missing folders and picks a unique name on a clash. When unreached states will be removed, Move all asks first. **Delete all** asks first, then moves the files to the system trash.
-- Before either, the unreached states holding the listed clips are removed from their controllers, then Controller Cleaner purges only the sub-assets that removal left unused, so the controller keeps no broken local references. Those controller edits are one Undo step; Unity can't undo moving or trashing files.
-- Results are worked out when the popup opens; nothing changes until Move all or Delete all.
+- **Move all** keeps each file's path inside the scanned folder under the Move to folder, creates missing folders and picks a unique name on a clash. When unreached states will be removed, Move all asks first. **Delete all** asks first, then moves the files to the system trash. Its question doesn't name the states. Ctrl+Z brings the states back, but their clips stay in the trash.
+- Before either, the unreached states holding the listed clips are removed from their controllers, then Controller Cleaner purges only the sub-assets that removal left unused, so no states without their clips stay. Synced layers keep an empty entry for each removed state. States are removed before the files, also when a file then can't be moved. Those controller edits are one Undo step; Unity can't undo moving or trashing files.
+- Results are worked out when the popup opens; nothing changes until Move all or Delete all. They aren't checked again then, and a script reload closes the popup.
 
 ## 5. Flow chart
 

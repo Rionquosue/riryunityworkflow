@@ -256,6 +256,7 @@ namespace Riry.RiryTools.Editor
 //   Animator Tools/Extract Animations (2012)   -> ImportPresetExtractAnimationWindow.Open; only for a model with embedded animations
 //   Animator Tools/Animation Path Repair (2013) -> AnimationPathRepairWindow.OpenForSelectedClips: the selected clips and the clips in
 //                                                selected folders, checked against an avatar chosen in the window
+//   Find Unused Assets (2030)                  -> FindUnusedAssetsWindow.Open with the one selected folder
 //
 // HIERARCHY RIGHT-CLICK (GameObject/RiryTools/..., also in the GameObject menu)
 //   General Tools/Blendshape Sync (10)          -> BlendshapeSyncJobWindow.OpenNew with the selected Skinned Mesh Renderer as the master

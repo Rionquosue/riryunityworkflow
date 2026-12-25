@@ -242,7 +242,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `TargetError` | Text shown through a variable (3, lines 77-81: the Move to warning) |
+| `TargetError` | Text shown through a variable (3, lines 82-86: the Move to warning) |
 
 ## Invert Global Position
 

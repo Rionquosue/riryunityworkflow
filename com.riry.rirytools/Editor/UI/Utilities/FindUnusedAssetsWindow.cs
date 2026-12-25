@@ -134,7 +134,9 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: FindUnusedAssetsWindow
 //   ListHeight               240: the scroll box of unused assets.
-//   result / moveTo          The scan of the right-clicked folder / the Move to field, relative to Assets/ ("unused/").
+//   result / moveTo          The scan of the right-clicked folder / the Move to field, relative to Assets/ ("unused/"). Lost
+//                            on a script reload, which closes the popup.
+//   scroll                   The list's scroll position.
 //   Open(folder)             Scans with a cancellable progress bar, then shows the popup (ShowUtility).
 //   OnGUI()                  The list (links that select and ping each asset; clips only in unreached states name their
 //                            controllers), Move to with its warning, then Cancel, Move all and Delete all.

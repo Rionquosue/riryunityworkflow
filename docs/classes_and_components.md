@@ -608,7 +608,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `FindReferencingScripts` (class, `FindReferencingScripts.cs`): Find scripts that reference this (Hierarchy right-click): the components in the same avatar whose fields point at the object or one of its components, such as a constraint's source or a joint's connected body.
     - `Result` (class, `FindReferencingScripts.cs`)
 
-- `FindUnusedAssets` (class, `FindUnusedAssets.cs`): Find Unused Assets: the files in a folder (recursively) that nothing in the project references by GUID, plus the clips of that folder's animator controllers that only sit in states nothing transitions to.
+- `FindUnusedAssets` (class, `FindUnusedAssets.cs`): Find Unused Assets: the files in a folder (recursively) that no saved asset references by GUID (Project Settings aren't seen), plus the clips of that folder's animator controllers that only sit in states nothing transiti
     - `Result` (class, `FindUnusedAssets.cs`)
 
 - `FindUnusedAssetsApply` (class, `FindUnusedAssetsApply.cs`): Find Unused Assets' changes: removes the unreached states holding the listed clips (only what that removal leaves is purged), then moves the files or sends them to the system trash.

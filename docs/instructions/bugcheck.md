@@ -714,3 +714,33 @@ Append to the end of this file below the break line with what the bug is, and re
 323. (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: rows can't be reached by keyboard. Recommended fix: focusable buttons.
 
 324. (L) `UI/Utilities/FindReferencingScriptsWindow.cs`: the log line names every selected object, however many there are. Recommended fix: the first few names and the count.
+
+325. (D) `Utilities/FindUnusedAssetsScan.cs`: files in use are listed as unused, so Delete all can remove them: files only the Project Settings use (build scenes, icon, cursor, preloaded assets, default presets), files loaded by name or path (Resources, StreamingAssets, link.xml, csc.rsp, .compute, AssetBundle names, lilToon's .lilblock, a package's package.json), VRCFury entries that hold only the GUID as text, and pictures in a folder a Sprite Atlas packs. Recommended fix: read the GUIDs in ProjectSettings as text, never list these kinds of file, count everything in a referenced folder as used, and say in the popup what can't be recognised.
+
+326. (D) `UI/Utilities/FindUnusedAssetsWindow.cs`, `Utilities/FindUnusedAssets.cs`: Move all and Delete all trust the list made when the popup opened: a file put to use since, another file at a listed path and a state connected since are trashed or removed. Recommended fix: scan again on the button and compare by GUID.
+
+327. (D) `Utilities/FindUnusedAssetsScan.cs`: a clip is listed although its own controller file uses it elsewhere: in a behaviour on a reached state, in a second controller in the file, or in a leftover blend tree. Recommended fix: check every reference in the file.
+
+328. (D) `Utilities/FindUnusedAssetsScan.cs`: uses in unsaved scenes, prefabs and assets aren't seen or mentioned, so a new avatar's FX controller, menu and parameters are listed. Recommended fix: ask to save first.
+
+329. (D) `Utilities/FindUnusedAssetsApply.cs`: each removed state leaves an empty entry in every synced layer. Recommended fix: remove those entries.
+
+330. (D) `UI/Utilities/FindUnusedAssetsWindow.cs`: states are removed even when their clip then can't be moved or trashed. Recommended fix: the files first, then the states of those that went.
+
+331. (D, Z) `UI/Utilities/FindUnusedAssetsWindow.cs`: Delete all's question doesn't say that states are removed too; after Ctrl+Z they point to clips in the trash. Recommended fix: name the number of files and states in the question, and that Ctrl+Z restores only the states.
+
+332. (D, U, L) `Utilities/FindUnusedAssetsApply.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs`: Move to accepts names it can't use: nothing moves, but states are gone and stray folders stay; "Assets/..." gives Assets/Assets/...; files already under the target are logged as moved. Recommended fix: check the name fully first, take off "Assets/", create the target once, and count real moves.
+
+333. (U) `Utilities/FindUnusedAssetsApply.cs`: Move all freezes Unity without a progress bar, 39 s for 1000 small files. Recommended fix: AssetDatabase.StartAssetEditing and StopAssetEditing around the moves (200 files took 0.16 s instead of 7.8 s), and a progress bar.
+
+334. (Z) `Utilities/FindUnusedAssetsApply.cs`: Move all and Delete all leave an empty undo step when no states are removed, so the first Ctrl+Z does nothing. Recommended fix: return at once when there is nothing to remove.
+
+335. (U) `UI/Utilities/FindUnusedAssetsWindow.cs`: a script reload or theme switch closes the popup without a word. Recommended fix: keep the folder and offer a new scan.
+
+336. (R) `UI/Utilities/FindUnusedAssetsWindow.cs`, `Utilities/FindUnusedAssetsScan.cs`: "Every file in this folder is referenced by something in the project." also shows for empty folders, folders with only scripts and files that only use each other, and nothing says that a second run can find more. Recommended fix: reword, and repeat the scan with the unused files left out.
+
+337. (U, D) `UI/Utilities/FindUnusedAssetsWindow.cs`: single files can't be left out, though the avatar's own scene and main prefab are listed when nothing references them; the list's height is fixed; long paths scroll sideways; rows can't be reached by keyboard; 5000 rows take up to 0.7 s per draw; popups pile up. Recommended fix: a tick per row, a list that grows and draws only what shows, paths cut at the front, and one window.
+
+338. (D) `Utilities/FindUnusedAssetsScan.cs`: folders in Packages can be scanned, and Move all or Delete all would change the package (moving from code only). Recommended fix: accept only folders in Assets.
+
+339. (L) `UI/Utilities/FindUnusedAssetsWindow.cs`: the files moved or trashed aren't listed in the log, though it can't be undone; Cancel isn't logged; states and errors stand on one line; Move all asks nothing when no states are affected. Recommended fix: one entry with a line per file, and a question with the number of files.

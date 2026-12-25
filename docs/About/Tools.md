@@ -195,11 +195,12 @@ Where to find it:
 
 ## Find Unused Assets
 
-Find Unused Assets (Project right-click on a folder): lists the files in the folder, recursively, that nothing in the project references by GUID, plus clips of the folder's controllers that only sit in states nothing transitions to. Move all moves them under a folder in Assets (default `Assets/unused/`); Delete all moves them to the system trash. Unreached states holding those clips are removed from their controllers first.
+Find Unused Assets (Project right-click on a folder): lists the files in the folder, recursively, that no saved asset references by GUID (uses by path or in the Project Settings aren't seen), plus clips of the folder's controllers that only sit in states nothing transitions to. Move all moves them under a folder in Assets (default `Assets/unused/`); Delete all moves them to the system trash. Unreached states holding those clips are removed from their controllers first.
 
 Where to find it:
 
 - **Right-click (Project):** RiryTools > Find Unused Assets
+- **Menu bar:** Assets > RiryTools > Find Unused Assets
 
 ## Refresh Scripts
 

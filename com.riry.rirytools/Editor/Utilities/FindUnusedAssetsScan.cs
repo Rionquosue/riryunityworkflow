@@ -12,7 +12,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>Find Unused Assets' scan: which files of a folder nothing uses, and the unreached controller states holding clips.</summary>
     internal static class FindUnusedAssetsScan
     {
-        // Used without a GUID reference, so never listed.
+        // Often used without a GUID reference, so never listed. Other such files (Resources, .compute, .lilblock) are.
         private static readonly string[] SkippedExtensions = { ".cs", ".shader", ".cginc", ".hlsl", ".asmdef", ".asmref", ".dll" };
 
         /// <summary>The selected Project folder, or null when the selection is not exactly one folder.</summary>

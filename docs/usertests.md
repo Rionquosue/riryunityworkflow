@@ -36,6 +36,10 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 1. Find scripts that reference this: on a bone used by a constraint, a PhysBone and a VRCFury Toggle, all three are listed and a click selects each one's object. The scene isn't marked as changed.
 
+#### Find Unused Assets
+
+1. Find Unused Assets: on a test folder with a used material, an unused material and a clip in a controller state nothing leads to, only the last two are listed. Move all asks, moves them and removes the state; one Ctrl+Z brings the state back with its clip.
+
 #### Refresh Scripts
 
 1. Refresh Scripts: from Tools > RiryTools > Debug Tools and the Main Menu's Debug Tools tab, scripts reload once (InitializeOnLoad logs run again) without recompiling unchanged code.
