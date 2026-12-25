@@ -470,3 +470,41 @@ Append to the end of this file below the break line with what the bug is, and re
 201. (D, U) `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`, `VRChat/MenuTool/MenuToolAvatarKeys.cs`: one drag in Change order can plan nine moves where one is enough; a menu used in two slots changes in both while the preview shows one; Save As of a scene loses the plan; plan files of deleted avatars stay; after a restart an open window has no avatar. Recommended fix: plan only the controls moved, show both slots, carry the plan to the new scene, delete old files, and keep the avatar's id.
 
 202. (L) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Cancel in its questions, Discard plan, and Set and Reset entry state aren't logged. Recommended fix: one RiryLog.Info each.
+
+203. (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: an empty Search finds every string, also empty ones, and Apply overwrites them all without asking. Recommended fix: refuse an empty search in Search() and say why.
+
+204. (D) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: a Map to parameter chosen for an earlier search beats Replace with in the next one, without its hint. Recommended fix: clear mapChosen on every search the user starts.
+
+205. (D) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`, `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: Apply works from an old list: it changes strings edited since the search, a driver row that moved into a removed one's place, and the last search's strings after Search was edited; after Ctrl+Z the lists stay as they were. Recommended fix: skip a string that no longer equals `hit.Value` and say so, clear the list when Search is edited, and search again after undo and redo.
+
+206. (D) `VRChat/AnimatorTools/BehaviourFindReplaceUsers.cs`, `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: a controller shared by two avatars in one scene is changed without a question, since files are counted, not users; an unsaved scene counts as none. Recommended fix: also look for other users in the open scenes, and ask when there is one.
+
+207. (D) `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: Apply to child prefab reports success while the avatar keeps the old strings: when its controller is a scene override, when the outfit's prefab is nested in the avatar's, and when avatar and outfit share a controller. Recommended fix: point every use at the copies, scene overrides included, and override nested references in the outer child prefab, or refuse beforehand.
+
+208. (D) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: the list stays usable after its avatar was deleted or another scene was opened, and Apply still changes the controller. Recommended fix: clear the list when the source is destroyed.
+
+209. (D, L) `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: when the child prefab can't be saved (for example a missing script), the controller copies stay behind and aren't named; each try adds another. Recommended fix: delete the files made in this run, or name them with the error.
+
+210. (D) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: repathing to an object outside the avatar writes the Replace with text into Source Path. Recommended fix: refuse, and say the object isn't under the avatar or the Full Controller's root object.
+
+211. (D, L) `VRChat/AnimatorTools/BehaviourFindReplace.cs`, `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: a slow regular expression stops Apply halfway with a raw exception, and a search leaves out strings that take too long without a word. Recommended fix: work out all new values before writing any, log a failure, and report the strings left out.
+
+212. (U) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: a result inside a sub-state machine isn't opened in the Animator window, since `AddBreadCrumb` takes two parameters in this Unity version. Recommended fix: look for the version with (Object, Boolean).
+
+213. (U) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: with Partial or Regex and an empty Replace with, Apply does nothing and doesn't say why, so text can't be removed. Recommended fix: allow an empty replacement for these two, or switch Apply off with a hint.
+
+214. (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: behaviours a synced layer puts in place of the original aren't found. Recommended fix: read them with GetOverrideBehaviours, as Controller Cleaner does.
+
+215. (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`, `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: Animator Override Controllers are left out without a note, and refused as Source without a message. Recommended fix: search the controller below them, or say they were left out.
+
+216. (D, L) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: the changed controllers aren't saved to disk, a child prefab's copies included, and nothing says so. Recommended fix: save them, or say in the log that the project must be saved.
+
+217. (D) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: for a controller in a package the question names neither the package nor the controller, and a write-protected controller is overwritten at the next save. Recommended fix: name both, and check for write protection.
+
+218. (U) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`, `VRChat/AnimatorTools/BehaviourFindReplace.cs`: the lists are hard to read: rows are cut off and scroll sideways, stay about 160 px high in a large window, and look the same for states with one name in different sub-state machines. Recommended fix: wrap the rows, add the sub-state machine path, and let the lists grow.
+
+219. (U) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: every menu click opens another popup on top of the last. Recommended fix: reuse the open one.
+
+220. (D) `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: swapping an avatar for the child prefab loses its name in the scene. Recommended fix: keep the name and set it again after the swap.
+
+221. (Z) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`, `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: updating the scene for two prefabs takes three Ctrl+Z. Recommended fix: one undo group for all swaps.

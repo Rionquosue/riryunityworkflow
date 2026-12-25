@@ -41,7 +41,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Result` (class, `ControllerCleanerScan.cs`)
     - `Scan` (method)
 
-- `FuzzyMatch` (class, `FuzzyMatch.cs`): Ranks how well a name matches typed text; used by Clean Animation Keys, GUID Tools and Import Presets.
+- `FuzzyMatch` (class, `FuzzyMatch.cs`): Ranks how well a name matches typed text; used by Clean Animation Keys, Find and Replace, GUID Tools and Import Presets.
     - `Score` (method): 3 when the name starts with the text, 2 when it contains it, 1 when it holds its letters in order, else 0.
     - `Ranked` (method): The items scoring at least minimum, best first, ties by name (case-insensitive), at most limit of them.
 

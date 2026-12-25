@@ -11,9 +11,9 @@ using Object = UnityEngine.Object;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// The Find and Replace window (logic in Editor/VRChat/AnimatorTools/BehaviourFindReplace.cs). Animator Tools > Find and Replace: finds the strings of state behaviours (case-insensitive, FuzzyMatch "contains")
+    /// The Find and Replace window (logic in Editor/VRChat/AnimatorTools/BehaviourFindReplace.cs). Animator Tools > Find and Replace: finds the strings of state behaviours (case-insensitive, FuzzyMatch "contains" or a regular expression)
     /// in an avatar's controllers (its playable layers, VRCFury Full Controllers and Modular Avatar Merge Animators, as the
-    /// Menu Tools' scan finds them) or one animator controller, and replaces whole strings on Apply, as one undo step.
+    /// Menu Tools' scan finds them) or one animator controller, and replaces the whole string, the searched text or the regex matches on Apply, as one undo step.
     /// VRC Animator Play Audio paths can be repathed to a scene object (relative to the avatar, or to a VRCFury Full
     /// Controller's root object), and VRC Avatar Parameter Driver names mapped to one of the controller's parameters.
     /// </summary>
@@ -308,7 +308,7 @@ namespace Riry.RiryTools.Editor
 //   map / mapChosen     Map to parameter. Search fills map with the best-ranked driver parameter for the search (often
 //                       the searched name) and clears mapChosen; typing or picking a suggestion sets it. ChosenMap is
 //                       map only while mapChosen, else null, so until then a Parameter Driver takes Replace with.
-//   OnGUI()             Source, Search for / Replace with / Match, Search and Apply, the Play Audio repath field, Map
+//   OnGUI()             Source, Search / Replace with / Match, Search and Apply, the Play Audio repath field, Map
 //                       to parameter (DrawMap), then the Found and Changed lists (links reveal the behaviour).
 //   DrawMap() / Ranked(typed)  The Map field, a hint while it is still filled in from the search, and up to 6
 //                       FuzzyMatch-ranked parameter suggestions while it names none.

@@ -288,3 +288,28 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Find and Replace search (window: Editor/VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs)
+// ============================================================================
+//
+// BehaviourFindReplace (this file)
+//   Kind / Match             What a found string is (Other, PlayAudio, Driver) / how it is found and replaced (Whole, Partial,
+//                            Regex).
+//   RegexTimeout             200 ms: the longest a regular expression may run on one string.
+//   Hit                      A found string: Controller, Layer, Machines (down to the one holding Owner), Owner, Behaviour,
+//                            Property, Value, Kind, Root (what Play Audio paths are relative to), Source (the component
+//                            using the controller), Label, and the Search and Match that found it.
+//   Change                   Hit, Before, After: what Apply changed.
+//   Place                    Where a behaviour sits in its controller: Layer, Owner, Machines, Behaviour.
+//   Usage                    A controller's Label, Root and Source.
+//   Find(from, text, match)  Every matching string property of every behaviour in the source's controllers.
+//   PatternError(pattern)    Null for a valid regular expression, otherwise why it is not.
+//   Matches(value, text, match)  Whether a string is found; a regular expression that times out finds nothing.
+//   Replaced(hit, value, replace)  The string after Apply: whole, each occurrence, or each regex match.
+//   Walk(root, visit)        Each behaviour under a state machine, in AnimatorGraph order.
+//   Places(controller)       Every behaviour of a controller in that order (the child prefab's Remap matches by it).
+//   Controllers(from)        The source's controllers, each once with its first Usage. Synced layers' own behaviours and
+//                            Animator Override Controllers are left out.
+//   RootOf(usageSource, controller)  The avatar, or for VRCFury the Full Controller's root object.
+//   Reveal(hit)              Shows the hit's controller and layer in the Animator window, selects its state and frames it.

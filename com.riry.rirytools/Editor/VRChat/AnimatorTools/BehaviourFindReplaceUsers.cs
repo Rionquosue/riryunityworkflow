@@ -41,3 +41,12 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// ============================================================================
+// GLOSSARY: Find and Replace shared-controller check (window: Editor/VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs)
+// ============================================================================
+//
+// BehaviourFindReplaceUsers (this file)
+//   Searched                 The file types read: .prefab, .unity, .asset, .controller, .overrideController.
+//   Of(controller)           The files in Assets that name the controller's GUID, without the controller itself. Files, not
+//                            objects: two avatars in one scene count once, and an unsaved scene not at all.

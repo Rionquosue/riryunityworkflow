@@ -16,7 +16,7 @@ namespace Riry.RiryTools.Editor
     /// Find and Replace's Apply to child prefab: copies the changed controllers next to the main prefab, makes a child
     /// prefab (a Prefab Variant) of it there whose components use the copies (as overrides), and moves the found
     /// behaviours onto the copies so Apply changes those. Then, when asked, swaps the active scene's instances of the main
-    /// prefab for the child prefab with Unity's ReplacePrefabAssetOfPrefabInstance, which keeps their scene overrides.
+    /// prefab for the child prefab with Unity's ReplacePrefabAssetOfPrefabInstance, which keeps their scene overrides except the name.
     /// </summary>
     internal static class BehaviourFindReplaceChildPrefab
     {
@@ -178,7 +178,7 @@ namespace Riry.RiryTools.Editor
 //                            copied controller in it at the copy, as overrides. Names are made unique; throws on failure.
 //   Remap(hits, copies)      The hits moved onto the copied controllers (the same behaviour by its place); others as they are.
 //   SwapInActiveScene(mainPath, variantPath, skipped)  Swaps the active scene's outermost instances of the main prefab for
-//                            the child prefab (ReplacePrefabAssetOfPrefabInstance, overrides kept), one undo step named
+//                            the child prefab (ReplacePrefabAssetOfPrefabInstance, overrides kept except the name), one undo step named
 //                            "Find and Replace: use the child prefab" after the swaps; nested instances go to skipped.
 //                            Returns how many were swapped.
 
