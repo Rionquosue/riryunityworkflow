@@ -286,7 +286,7 @@ Where to find it:
 
 ## Stop all tool scripts
 
-Stop all tool scripts (Debug Tools): an emergency switch that keeps every RiryTools script from running. While on, load hooks, importers and save processors do nothing, windows show only a notice and menu entries are greyed out, except this toggle, the Main Menu and Documentation. It stays on for this user and project until turned off; toggling it reloads scripts.
+Stop all tool scripts (Debug Tools): an emergency switch that keeps every RiryTools script from running. While on, load hooks, importers and save processors do nothing, windows except Menu Mockup show only a notice and menu entries are greyed out, except this toggle, the Main Menu and Documentation. It stays on for this user and project until turned off; it takes effect when scripts reload, which toggling asks for.
 
 Where to find it:
 

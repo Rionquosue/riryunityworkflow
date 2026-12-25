@@ -142,7 +142,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `StopAllToolScripts` (class, `StopAllToolScripts.cs`): Stop all tool scripts: an emergency switch that keeps every RiryTools script from running.
     - `DisplayName` (field)
     - `Active` (property): True while every RiryTools script is stopped.
-    - `Set` (method): Turns the stop on or off, logs it and reloads scripts.
+    - `Set` (method): Turns the stop on or off, logs it and asks for a script reload.
 
 - `VrcSdkNotFoundException` (class, `VrcSdkNotFoundException.cs`): Thrown by VRChat tools when the VRChat Avatars SDK 3.7.0 or newer is not installed.
 

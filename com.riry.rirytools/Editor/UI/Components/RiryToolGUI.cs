@@ -71,6 +71,9 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: shared IMGUI helpers
 // ============================================================================
 //
+// RiryToolGUI.Stopped()     Draws the Stop all tool scripts notice and returns true while it is on; the window then draws
+//                           nothing else.
+// RiryToolGUI.ProgressEach(title, items, label, each)  Runs each on every item behind a cancellable progress bar.
 // RiryToolGUI.Set(owner, name, current, edited)  A window setting's new value, after recording the owner for Undo when it
 //                           changed, so Ctrl+Z puts the setting back.
 // RiryToolGUI.ExitAfterModal()  After a dialog or file panel opened from OnGUI: GUIUtility.ExitGUI when inside OnGUI

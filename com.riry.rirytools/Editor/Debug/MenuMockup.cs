@@ -13,7 +13,7 @@ namespace Riry.RiryTools.Editor
     /// block type to click or drag in, New, Save Mockup and Load). Every component is a block, any
     /// block holds blocks, and blocks lay out like flexbox. Mockups are saved as
     /// annotated .yml files in Documents/RiryTools/Mockups, which Unity never compiles.
-    /// The menu entry, Tools > RiryTools > Menu Mockup, is in Editor/UI/RiryToolsMenuBar.cs.
+    /// The menu entry, Tools > RiryTools > Debug Tools > Menu Mockup, is in Editor/UI/RiryToolsMenuBar.cs.
     /// </summary>
     internal static class MenuMockup
     {

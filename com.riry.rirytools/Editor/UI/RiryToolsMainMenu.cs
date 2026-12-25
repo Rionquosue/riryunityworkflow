@@ -491,7 +491,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // RiryToolsMainMenu (this file): the dockable "RiryTools" window
-//   Tabs                     Tools, Menu Tools, Animator Tools, Debug Tools, FTEmulator (not Menu Mockup or Documentation).
+//   Tabs                     General Tools, Menu Tools, Animator Tools, Debug Tools, FTEmulator (not Menu Mockup or Documentation).
 //                            Current is the selected tab's name; Section is the General Tools tab's sub-tab or the current tab;
 //                            tabs are handled by name.
 //   Menu Tools tab            CreateMenuTool (set by Editor/VRChat/UI/RiryToolsVRChatMenus.cs; null without the VRChat SDK) makes the

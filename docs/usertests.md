@@ -28,6 +28,10 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 1. Stop Auto Game: with it on, entering Play Mode gives focus back to the window you had (not the Game view); with a layout without a Game view, the one Play Mode opens closes again. Off: plain Unity behaviour.
 
+#### Stop all tool scripts
+
+1. Turn it on in Debug Tools: the Console shows one line, and every RiryTools entry is grey except the toggle, Main Menu and Documentation. Open tool windows show only the notice. Turn it off in the Main Menu: every entry and window is back.
+
 #### Find Null References
 
 1. Find Null References: run a component that throws in a method taking another component with an empty field: the popup shows the error's file and line and lists that field. With an empty Console and a missing material and a missing script in the scene, both are listed. On the demo avatar without errors nothing is listed. The scene isn't marked as changed.

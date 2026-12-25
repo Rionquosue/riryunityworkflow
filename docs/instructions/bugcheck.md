@@ -818,3 +818,21 @@ Append to the end of this file below the break line with what the bug is, and re
 375. (U) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: on Linux the window stays unpainted until the mouse moves over it, while Unity's menus don't answer. No sure fix found.
 
 376. (U) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: with Auto Save on, Close Prefab Mode first shows Unity's "Saving Failed" dialog. Recommended fix: as in 365.
+
+377. (D, S) `Components/StopAllToolScripts.cs`: says "stopped" while every hook still runs when Unity can't reload scripts: with a compile error until it is fixed, and in Play Mode with Recompile After Finished Playing until it ends (AutoSync still commits, FTEmulator keeps its ports open). Turned off with a compile error, it says the scripts run again while almost none do. Hooks check the switch only when they are installed. Recommended fix: check it inside the handlers and stop running tools by an event; at the least, log that it takes effect later.
+
+378. (D, L) `Components/StopAllToolScripts.cs`: turned on in Play Mode with that preference, the switch is lost if Unity crashes, since Unity writes EditorUserSettings later. Recommended fix: write it at once to a small file of its own in UserSettings/RiryTools that `Active` also reads.
+
+379. (D, S) `UI/Components/RiryToolUndoWindow.cs`, `BlendshapeSync/BlendshapeSyncJob.cs`: while stopped, any Undo or Redo makes open tool windows write files: Extract Animation its settings file beside the model (and `git add --force`), Menu Tools its plan, Blendshape Sync its jobs. Recommended fix: return in the undo handlers while `StopAllToolScripts.Active`.
+
+380. (S, L) `UI/Debug/MenuMockupEditWindow.cs`, `UI/Debug/MenuMockupComponentsWindow.cs`: Menu Mockup isn't stopped; both windows work and Save Mockup writes its file. Recommended fix: in CreateGUI, show only an IMGUIContainer with `RiryToolGUI.Stopped()` while active.
+
+381. (U, L) `Components/StopAllToolScripts.cs`: when a tool freezes Unity at its start, the switch can only be turned on by editing UserSettings/EditorUserSettings.asset. Recommended fix: also accept a marker file, as in 378.
+
+382. (S, L) `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsRightClickMenu.cs`: without the VRChat SDK, 15 entries that only say "VRCSDK not found" aren't greyed out while stopped. Recommended fix: validators that return `!StopAllToolScripts.Active`.
+
+383. (U) `Components/StopAllToolScripts.cs`, `AutoSync/AutoSync.cs`: scenes and prefabs saved while stopped aren't committed until saved again, and files imported meanwhile never get their folder presets. Recommended fix: AutoSync commits what changed when the switch is turned off; the page says it for imports.
+
+384. (D) `BlendshapeSync/BlendshapeSyncJobs.cs`: a job whose scene is closed while stopped stays without a master, and is loaded a second time when the scene opens again. Recommended fix: with 21, end jobs whose master is gone when jobs start.
+
+385. (U) `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs`: while stopped, Stop Auto Game and Script Load Guard lose their check mark, the Main Menu has no Documentation link, and nothing is logged when Unity starts with the switch on. Recommended fix: set the check mark before returning false, draw the link in the stopped view, and log one line at the start.
