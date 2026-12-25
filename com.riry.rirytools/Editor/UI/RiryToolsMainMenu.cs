@@ -507,10 +507,11 @@ namespace Riry.RiryTools.Editor
 //   AnimatorTabs             Find and Replace, Clean Animation Keys, Controller Cleaner, Extract Animations, Animation Path
 //                            Repair (AnimationPathRepairWindow, hosted).
 //   General / PopupTools     A button per tool that needs more room (Avatar Migration Assistant, IconCap); each opens
-//                            the tool in its own floating window (OpenPopup), not inside this one; then Material Cleaner, Find
-//                            Null references, Refresh Scripts (RefreshScripts.Run), the Stop Auto Game toggle
-//                            (StopAutoGame.Enabled, set only when clicked) and the Script Load Guard toggle
-//                            (ScriptLoadGuard.Enabled, the same way).
+//                            the tool in its own floating window (OpenPopup), not inside this one; then Material Cleaner.
+//   Debug Tools tab          Refresh Scripts (RefreshScripts.Run), Find Null References, Menu Mockup, Delete GUID Reference
+//                            Cache, Pipeline Manager Detach and Re-attach, and the toggles Stop Auto Game
+//                            (StopAutoGame.Enabled), Script Load Guard (ScriptLoadGuard.Enabled) and Stop all tool
+//                            scripts, each set only when clicked.
 //   FTEmulator tab           CreateFTEmulator (set by Editor/VRChat/UI/RiryToolsVRChatMenus.cs; null without the VRChat SDK,
 //                            and the sub-tab says so) makes the hosted FTEmulatorWindow (FTEmulatorWindow.CreateHosted,
 //                            com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorWindow.cs), hosted under the key "FTEmulator".

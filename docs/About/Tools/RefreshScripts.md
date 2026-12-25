@@ -4,7 +4,7 @@
 
 | Access | Location | Item |
 | --- | --- | --- |
-| Menu bar | RiryTools > Debug Tools > Refresh Scripts | |
+| Menu bar | Tools > RiryTools > Debug Tools > Refresh Scripts | |
 | Main Menu | Debug Tools | Refresh Scripts |
 
 ## 2. Brief description
@@ -17,14 +17,16 @@ Reloads all scripts and reopens the open RiryTools windows.
 
 ## 4. How the tool behaves
 
-- Imports changed files, closes the open RiryTools windows, reloads all scripts, then reopens those windows at their old positions with fresh state.
+- Closes the open RiryTools windows, imports changed files, reloads all scripts, then reopens those windows at their old positions.
+- The windows start fresh: unsaved work, lists and choices in them are lost. Docked windows and popups reopen as floating windows.
+- If a script doesn't compile, the windows stay closed until it does. In Play Mode they can stay closed until it ends (Unity's Script Changes While Playing setting).
 
 ## 5. Flow chart
 
 ```mermaid
 flowchart TD
-    A[Run] --> B[Import changed files]
-    B --> C[Note and close open RiryTools windows]
+    A[Run] --> B[Note and close open RiryTools windows]
+    B --> C[Import changed files]
     C --> D[Reload scripts]
     D --> E[Reopen those windows at their old positions]
 ```

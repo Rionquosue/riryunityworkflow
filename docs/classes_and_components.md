@@ -622,7 +622,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `MaterialCleanerSources` (class, `MaterialCleanerSources.cs`): Material Cleaner's materials to scan: those the open scenes use, or every one in the project's Assets.
 
-- `RefreshScripts` (class, `RefreshScripts.cs`): Refresh Scripts: imports changed files (so scripts edited outside Unity, or with Auto Refresh off, are compiled), closes every open RiryTools window, reloads the script domain, then reopens those windows at their old pos
+- `RefreshScripts` (class, `RefreshScripts.cs`): Refresh Scripts: closes every open RiryTools window, imports changed files (so scripts edited outside Unity, or with Auto Refresh off, are compiled), reloads the script domain, then reopens those windows at their old pos
     - `Reopen` (class, `RefreshScripts.cs`)
 
 - `StopAutoGame` (class, `StopAutoGame.cs`): Stop Auto Game: when Play Mode starts, the windows that had focus get it back from the Game view, and a Game view that Play Mode opened (the layout had none) is closed when Play Mode ends, unless it was one of those wind

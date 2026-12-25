@@ -30,7 +30,7 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 #### Refresh Scripts
 
-1. Reload domain: from Tools > RiryTools > Debug Tools and the Main Menu's Debug Tools tab, scripts reload once (InitializeOnLoad logs run again) without recompiling unchanged code.
+1. Refresh Scripts: from Tools > RiryTools > Debug Tools and the Main Menu's Debug Tools tab, scripts reload once (InitializeOnLoad logs run again) without recompiling unchanged code.
 
 #### Clean Animation Keys
 

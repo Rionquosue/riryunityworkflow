@@ -650,3 +650,23 @@ Append to the end of this file below the break line with what the bug is, and re
 291. (D, U) `UI/AnimatorTools/AnimationPathRepairWindow.cs`: when a listed object or clip is deleted, rows and the Repair button disappear and every repaint logs errors until the next Scan. Recommended fix: skip deleted items when drawing, and scan again when the hierarchy or project changes.
 
 292. (U, L) `UI/AnimatorTools/AnimationPathRepairWindow.cs`: Move to opens as nested menus, one per object level; long paths are cut at the end without a full tooltip; with a long list nothing shows which rows are ready; there is no minimum size; a prefab dropped into Avatar empties the field without a word; "Moved 3 path(s)" is logged for two paths in two clips; the tooltips of Move to ("closest", "best first") and Or pick ("Any object") and the Clips label ("VRCFury, Modular Avatar") promise more than the tool does. Recommended fix: a flat list, paths cut at the front with full tooltips, ready rows first, a minSize, paths and clips counted apart, and texts that say "same or similar name", "needs the component the clip animates" and "VRCFury Full Controllers, Modular Avatar Merge Animators".
+
+293. (D, L) `Utilities/RefreshScripts.cs`: windows are closed before it is known whether scripts will reload. When a script doesn't compile they stay gone without a warning until it does; a second run in that time loses the first windows for good; in Play Mode with Recompile After Finished Playing they stay away until it ends; when Unity quits first they are gone after the restart. Recommended fix for 293 to 300: close nothing in Run, since a plain reload already redraws the windows with the new code; warn when scripts don't compile.
+
+294. (D) `Utilities/RefreshScripts.cs`, `UI/GuidTools/GuidToolTargetsWindow.cs`: GUID Repair reopens as the GUID Regenerator under the title "GUID Repair", with the button "Regenerate GUID". Recommended fix: as in 293, or reopen it by its Open method.
+
+295. (D, U) `Utilities/RefreshScripts.cs`: popups reopen without their Open method: AutoSync's Configuration and the Set Folder Import Presets popup throw a NullReferenceException on each repaint, Save Import Preset says its asset is gone, Find Null References, Find scripts that reference this and Broken References are empty, Extract Animation's Configure loses its link, and Large Files would list 0 files (from code). Recommended fix: as in 293, or reopen only windows that can start empty.
+
+296. (D, L) `Utilities/RefreshScripts.cs`: Find Unused Assets, the Avatar Migration report and the Blendshape Sync job popup don't come back but are counted as reopened. Recommended fix: as in 293, or count a window only if it still exists on the next update.
+
+297. (D) `Utilities/RefreshScripts.cs`: work in the windows is lost without a question: Menu Mockup's blocks and file name, Avatar Migration's source, the Clean Animation Keys whitelist, IconCap's preset name; the Main Menu and Constraint Tools return on their first tab. Recommended fix: as in 293, or ask first.
+
+298. (U) `Utilities/RefreshScripts.cs`: docked windows, tabs and popups return as separate floating windows; one hidden behind a tab then covers it, and a maximised one fills the screen. Recommended fix: as in 293, or dock them again and use ShowUtility for popups.
+
+299. (U) `Utilities/RefreshScripts.cs`: each run makes normal windows 1 px higher; only the last window keeps its name in the desktop's title bar; focus, stacking order and a window's own icon are lost. Recommended fix: as in 293, or restore size, order, focus and icon.
+
+300. (Z) `Utilities/RefreshScripts.cs`: undo steps of the closed windows stay, so the first Ctrl+Z presses do nothing. Recommended fix: as in 293, or Undo.ClearUndo before Close.
+
+301. (L) `Utilities/RefreshScripts.cs`: no completion entry in the log when no RiryTools window was open. Recommended fix: save the mark also with an empty list.
+
+302. (U) `UI/RiryToolsMainMenu.cs`: the Refresh Scripts button has no tooltip, and nothing says that it closes windows with unsaved work. Recommended fix: a tooltip with what the tool does after 293 is decided.

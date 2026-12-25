@@ -203,7 +203,7 @@ Where to find it:
 
 ## Refresh Scripts
 
-Refresh Scripts: imports changed files, closes the open RiryTools windows, reloads all scripts, then reopens those windows at their old positions with fresh state, so UI changes show without restarting Unity.
+Refresh Scripts: closes the open RiryTools windows, imports changed files, reloads all scripts, then reopens those windows at their old positions with fresh state, so UI changes show without restarting Unity. Unsaved work in them is lost.
 
 Where to find it:
 
