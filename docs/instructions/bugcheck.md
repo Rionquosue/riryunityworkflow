@@ -292,3 +292,25 @@ Append to the end of this file below the break line with what the bug is, and re
 112. (L, U) Avatar Migration, small: Dry run marks the scene as unsaved and its tooltip promises a list of what was copied; the report window leaves out "Unpacked prefabs placed"; the last result stays after other avatars are chosen. Recommended fix: mark the scene only after a real run, use the About page's wording, add the line, and clear the result.
 
 113. (U) `UI/RiryToolsMenuBar.cs`: on Linux the menu shows the "&" meant for menu keys ("Avatar Migratio&n Assistant", "Ic&onCap"). Recommended fix: add it on Windows only.
+
+114. (D, L) `Utilities/AttachTo.cs` (Attach To, Invert Global Position): an object inside a prefab variant is never moved in the hierarchy, but the prefab loses its link to the variant; the log says both "not moved under it" and "moved it under it". Unpack stops because the root is the same object after one level. Recommended fix: stop only when the root's source prefab (`GetCorrespondingObjectFromSource`) didn't change either.
+
+115. (D) `UI/Utilities/AttachToWindow.cs`, `Utilities/AttachToAvatarTracker.cs`: in Prefab Mode an object can be moved out of the prefab under a scene avatar's bone, and Auto Save writes the prefab without it. Recommended fix: only use an avatar from the same stage as the objects, and refuse others.
+
+116. (Z) `Utilities/AttachTo.cs`: Ctrl+Z doesn't bring a UI object back to its x and y after a snap, since RecordObject misses the anchored position. Recommended fix: `Undo.RegisterCompleteObjectUndo` for a RectTransform.
+
+117. (D, L) `UI/Components/PrefabReparentPrompt.cs`: an object already under the bone still unpacks its prefab, and the log says it was moved. Recommended fix: leave such objects out of the question and the unpack.
+
+118. (D) `Utilities/AttachToBones.cs`: name matching takes the object nearest the root, so a mesh named "Head", a clothing armature or a copy "Hand_L.001" can win over the bone; without an Avatar on the root, a humanoid pet or outfit inside the avatar supplies all bones. Recommended fix: find the hips first and take only bones below them, prefer names without a number, skip objects with a renderer, and use a child's Animator only when the root has no armature.
+
+119. (D) `Utilities/AttachToBones.cs`: "Left leg" and "Left knee" (MMD and Cats names) both count as the lower leg, so Left Lower Leg points at the thigh and Left Upper Leg is missing. Recommended fix: when a knee, calf, shin or lower leg lies below a "leg", the "leg" is the upper leg.
+
+120. (U) `Utilities/AttachToAvatarTracker.cs`: a selected outfit with its own humanoid Animator replaces the target avatar with itself. Recommended fix: when the last avatar is one of the selected objects, use the one before it.
+
+121. (D, L) `Utilities/AttachTo.cs`: objects held by an active constraint jump back, while the log says "Snapped"; with an active, unlocked Unity constraint the object stays at the bone after Ctrl+Z. Recommended fix: warn in the dialog and in the log, naming the objects.
+
+122. (U) `UI/Utilities/AttachToWindow.cs`: "No bones found under …" is wrong when the avatar or its hips are selected; a prefab asset dropped into Target avatar is ignored without a message. Recommended fix: say that the avatar itself is selected, and show a hint for the asset.
+
+123. (D) `UI/Components/PrefabReparentPrompt.cs`: Unpack inside a variant opened in Prefab Mode turns the variant into a normal prefab, saved by Auto Save, without the dialog saying so. Recommended fix: say that the prefab file loses its base.
+
+124. (L, U) `UI/Utilities/AttachToPrompts.cs`: after "Skip these" the log leaves out the skipped objects ("Snapped  to Head and moved them under it."); the question spreads the names over lines inside its sentence and calls one object "their". Recommended fix: keep the full list for "Snapped", name what was moved and skipped, and list the names below the question.
