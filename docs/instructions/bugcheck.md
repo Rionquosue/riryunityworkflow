@@ -508,3 +508,45 @@ Append to the end of this file below the break line with what the bug is, and re
 220. (D) `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: swapping an avatar for the child prefab loses its name in the scene. Recommended fix: keep the name and set it again after the swap.
 
 221. (Z) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`, `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: updating the scene for two prefabs takes three Ctrl+Z. Recommended fix: one undo group for all swaps.
+
+222. (D) `AnimatorTools/CleanAnimationKeys.cs`: a bone that holds still is removed whatever its pose, so a bent finger goes straight and a bone hidden with scale 0 shows again, with every Keep rule on and no warning. Recommended fix: keep constant values that differ from the rest pose; without a rig to compare with, keep them or name them in Preview; never remove a constant scale other than 1 by default.
+
+223. (D) `AnimatorTools/CleanAnimationKeys.cs`: an "off" animation of zero shapekeys is emptied, so with Write Defaults off the toggle stays on. Recommended fix: keep a zero curve when another animation of the same controller sets that shapekey; at the least warn about animations that end up empty.
+
+224. (D) `AnimatorTools/CleanAnimationKeys.cs`: bone movement below 0.001 with flat tangents is removed, which is 4 cm under an armature with scale 100. Recommended fix: compare the unrounded values with a much smaller limit.
+
+225. (D) `AnimatorTools/CleanAnimationKeys.cs`: an animation gets shorter when its longest curves are removed (1 s when all go), so loops run faster and exit times shift, without a message. Recommended fix: keep the first and last key of one removable curve, or name the new length in Preview and the question.
+
+226. (D) `AnimatorTools/CleanAnimationKeys.cs`: still bones with a key on every frame aren't removed, since more than two key times count as movement; with that rule off, bones that move and come back go too. Recommended fix: count mid-keys only when a value differs.
+
+227. (D, U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: the menu entries take over the Main Menu's copy: it opens as a narrow popup titled with its class name, and closing it empties the tab. Recommended fix: skip windows with hideFlags HideAndDontSave (as in bug 63).
+
+228. (L, U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: opening Preview logs a NullReferenceException, since the list is built before the foldout is read. Recommended fix: build it after the Foldout call.
+
+229. (D, U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: the question counts animations that are then skipped, and Preview's line for a skipped one is cut to one of its several lines. Recommended fix: use TryValidateEditableClip in Clean() too, and a short reason in Preview.
+
+230. (D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: animations past 64 are left out without a word. Recommended fix: say how many, or lift the limit.
+
+231. (U, D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: Preview keeps old lines after an animation is edited or deleted; a deleted animation can't be taken off the list; the empty row's picker adds every animation clicked. Recommended fix: drop missing animations on each draw, rebuild Preview on project changes, and take only the picker's last choice.
+
+232. (D) `AnimatorTools/CleanAnimationKeys.cs`: write-protected animations and ones in packages are changed without a word. Recommended fix: skip write-protected files with a reason, and name packages in the question.
+
+233. (D, U) `AnimatorTools/CleanAnimationKeys.cs`, `UI/AnimatorTools/CleanAnimationKeysWhitelistWindow.cs`, `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: the whitelist knows bare names only: one entry keeps every bone and shapekey of that name, rows look the same for different bones, and an entry in other letter case protects nothing. Recommended fix: show path and kind, tell bones and shapekeys apart, and mark entries that match nothing.
+
+234. (U) `UI/AnimatorTools/CleanAnimationKeysWhitelistWindow.cs`: opened for a second animation, the window keeps the first one's title, and its list doesn't follow a changed rule. Recommended fix: set titleContent on every Open, and refresh when the owner changes.
+
+235. (D) `AnimatorTools/CleanAnimationKeys.cs`: Clean saves at once but Ctrl+Z doesn't, so the file on disk stays cleaned until the project is saved. Recommended fix: save the animations again after undo and redo, or say that the project must be saved.
+
+236. (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: dragging several animations onto the list adds one. Recommended fix: accept every dragged animation on the whole list.
+
+237. (Z) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`, `AnimatorTools/CleanAnimationKeys.cs`: an animation added by a menu entry isn't an undo step and is lost with another action's Ctrl+Z; a Clean that removes nothing leaves an empty step. Recommended fix: record Add, and start no group when there is nothing to remove.
+
+238. (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: with Preview open the whitelist shrinks to one and a half rows, the lists stay 150 px high in a large window, and long names are cut without a tooltip. Recommended fix: a smallest height for the whitelist, and lists that grow.
+
+239. (U) `UI/AnimatorTools/CleanAnimationKeysButton.cs`: Clean Keys covers Dopesheet and Curves at the Animation window's default pane width (300 px). Recommended fix: place it at the bar's left edge.
+
+240. (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: after a script reload an empty message box stands above Clean, since the saved text turns from null into "". Recommended fix: use string.IsNullOrEmpty.
+
+241. (D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: Configure stays open when Extract Animation is closed; its changes are no longer saved, and the menu entries then add animations to it. Recommended fix: close it with its owner.
+
+242. (L) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`, `AnimatorTools/CleanAnimationKeys.cs`: Cancel isn't logged, animations with nothing removed are counted as cleaned, and the question is asked for 0 curves. Recommended fix: log Cancel, count only changed animations, and say that there is nothing to remove.

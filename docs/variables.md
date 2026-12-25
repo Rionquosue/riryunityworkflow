@@ -379,7 +379,7 @@ Moving or renaming a file must move its `.meta` with it.
 | `MaterialCleaner.Title` | `Material Cleaner`: window title and Undo name of Clean (one undo step per click; removes a material's texture, float and color entries its shader doesn't have). | `Utilities/MaterialCleaner.cs`, `UI/Utilities/MaterialCleanerWindow.cs` |
 | `CleanAnimationKeys.DisplayName` | `Clean Animation Keys`: dialog, window and Undo name. | `AnimatorTools/CleanAnimationKeys.cs`, `UI/AnimatorTools/CleanAnimationKeysWindow.cs` |
 | `CleanAnimationKeysButton.ButtonElementName` | `rirytools-clean-animation-keys`: UI Toolkit name of the **Clean Keys** button. | `UI/AnimatorTools/CleanAnimationKeysButton.cs` |
-| `CleanAnimationKeysButton.ButtonLeft` / `ButtonBottom` | `170` / `1`: **Clean Keys** button in the Animation window's hierarchy-pane bottom bar, right of Dopesheet and Curves. | `UI/AnimatorTools/CleanAnimationKeysButton.cs` |
+| `CleanAnimationKeysButton.ButtonLeft` / `ButtonBottom` | `170` / `1`: **Clean Keys** button in the Animation window's hierarchy-pane bottom bar, 170 px from its left and 1 px from its bottom. | `UI/AnimatorTools/CleanAnimationKeysButton.cs` |
 | `CleanAnimationKeysButton.ScanIntervalSeconds` | `0.5`: how often the focused Animation window is checked. | `UI/AnimatorTools/CleanAnimationKeysButton.cs` |
 | `CleanAnimationKeysWindow.AnimationListHeight` | `150`: height of the scrolling Animations list. | `UI/AnimatorTools/CleanAnimationKeysWindow.cs` |
 | `CleanAnimationKeysWindow.MaxAnimations` | `64`: animations in the list. | `UI/AnimatorTools/CleanAnimationKeysWindow.cs` |

@@ -21,7 +21,7 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private CleanAnimationKeys.Options options = new CleanAnimationKeys.Options();
         [SerializeField] private string search = "";
         [SerializeField] private string summary;
-        // Preview: what Clean would remove, built only while the foldout is open and cleared by any change.
+        // Preview: what Clean would remove, built only while the foldout is open and cleared by any change made in this window.
         [SerializeField] private bool showPreview;
         [NonSerialized] private List<string> preview;
         [NonSerialized] private int previewCurves;
@@ -368,11 +368,16 @@ namespace Riry.RiryTools.Editor
 //   keyedNames               List<string>    Names keyed in the listed animations, for suggestions.
 //   AnimationListHeight      const float     Height of the scrolling Animations list (150).
 //   MaxSuggestions           const int       Suggestions shown (8).
+//   showPreview / preview / previewCurves  The Preview foldout, its lines and their curve count; null until built.
 //   extract                  ImportPresetExtractAnimationWindow  Set for Configure: options and whitelist are its settings.
 //   Open(clips)              Opens the window and adds clips (Project selection or Animation window clip).
 //   OpenFor(owner, name)     Opens a separate window for Extract Animation's Configure.
+//   HardLeft(window)         Places a new window against the left edge of Unity's main window.
+//   Add(clips)               Adds clips not listed yet, up to MaxAnimations.
 //   Changed()                Clears the summary; in Configure, saves the Extract Animation settings.
 //   DrawAnimations()         One row per animation with Whitelist, plus an empty row while under 64.
+//   DrawPreview() / BuildPreview()  Per animation, what Clean would remove and which are skipped.
+//   KeyedNames()             Every shapekey and bone name keyed in the listed animations.
 //   DrawWhitelist()          Search field with Add, fuzzy suggestions, entries with x.
 //   Suggestions(typed)       Ranks names with FuzzyMatch.Score (Editor/Components/FuzzyMatch.cs): starts with, contains, letters in order.
 //   AddToWhitelist(names)    Adds names (from Add, a suggestion, or APPLY).

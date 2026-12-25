@@ -438,5 +438,6 @@ namespace Riry.RiryTools.Editor
 //   Groups(clip) / Removable(clip, options, whitelist)  Every group; the ones Clean would remove.
 //   Clean(clips, options, whitelist)  Removes them from every editable clip as one Undo step; returns the summary. A clip
 //                            that fails is put back and the rest still cleaned; then it throws listing each failed clip.
+//   TryValidateEditableClip(clip, error)  Whether a clip is a native asset open for edit; error says why not.
 //   TryRemoveBindings(...)   Removes curves, rolling back on failure.
 //   RepaintAnimationWindows()  Refreshes open Animation windows after a change.
