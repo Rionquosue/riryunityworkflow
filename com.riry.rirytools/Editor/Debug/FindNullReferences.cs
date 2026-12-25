@@ -14,7 +14,8 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// Find Null References: reads the Console's NullReferenceException entries, shows where each was thrown (the first
     /// frame in a project or package file), and scans the open scenes' components of the types that error's frames were
-    /// handed for empty or missing references. If the log gives nothing, it scans every component in the open scenes.
+    /// handed for empty or missing references. If the log gives nothing, it scans every component in the open scenes
+    /// for missing references, null fields and missing scripts.
     /// Runs once; its popup is Editor/UI/Debug/FindNullReferencesWindow.cs.
     /// </summary>
     internal static class FindNullReferences
@@ -287,9 +288,16 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: Find Null References
 // ============================================================================
 //
-// FindNullReferences        Popup: Run() reads the Console once and shows the reports.
+// FindNullReferences        Reads the Console and scans the open scenes; no UI (FindNullReferencesWindow.Run calls Find once).
+//   Report                  Title, Location (method, file and line), Source (that line's text) and Hits.
+//   FrameAt / InProject     A stack frame's "(at path:line)"; whether the path is in Assets, Packages or the package cache.
 //   Find                    One report per NullReferenceException entry (first project/package frame, its source line, hits on
 //                           the scene components of the frames' argument types); a whole-scene report when none has hits.
 //   NullReferenceEntries    The Console's NullReferenceException texts (UnityEditor.LogEntries by reflection), each once.
 //   Scan                    A component's null serialized fields, missing references and (log reports) empty references.
-//   Label / PathOf          "Avatar > VRC Avatar Descriptor > FX layer > Animator Controller" style names.
+//   UnitySerializes         Whether Unity saves a plain field of this type.
+//   UnderDefault / Elements Whether an array element above the property is a layer left default (isDefault); those elements.
+//   Label                   A property's display names, "FX layer > Animator Controller"; the object's path is HierarchyPath.Of.
+//   SourceLine / Method     The text of a file's line; a frame's method without its arguments.
+//   ArgumentTypes / Resolve The UnityEngine.Object types among a frame's arguments, found by name.
+//   Roots / SceneComponents The root objects of the loaded scenes, and every component under them.

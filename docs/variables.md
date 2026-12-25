@@ -535,7 +535,7 @@ Laid out like the Main Menu's tabs.
 | `Tools/RiryTools/Animator Tools/Extract Animations` | (2073) The Extract Animation window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Animator Tools/Animation Path Repair` | (2074) The Animation Path Repair window. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Refresh Scripts` | (2080) `RefreshScripts.Run`: closes open RiryTools windows, `AssetDatabase.Refresh`, `EditorUtility.RequestScriptReload`, reopens them at their old positions. | `UI/RiryToolsMenuBar.cs` |
-| `Tools/RiryTools/Debug Tools/Find Null References` | (2081) Reads the Console's NullReferenceException entries once and lists the references involved. | `UI/RiryToolsMenuBar.cs` |
+| `Tools/RiryTools/Debug Tools/Find Null References` | (2081) Reads the Console's NullReferenceException entries once and lists the references involved, or scans the open scenes when they give none. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Menu Mockup` | (2082) Opens the Edit and Components windows. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Delete GUID Reference Cache` | (2083) `GuidToolClearReferenceCache.Run`. | `UI/RiryToolsMenuBar.cs` |
 | `Tools/RiryTools/Debug Tools/Pipeline Manager Detach` | (2084) `PipelineManagerAttachPrompts.Detach`: saves every attached Pipeline Manager's avatar ID in the open scenes, then clears them. Also a Main Menu Debug Tools button. | `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs` |

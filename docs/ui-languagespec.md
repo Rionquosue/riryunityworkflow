@@ -1275,6 +1275,13 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Debug Tools: Find Null References
 
+### `Debug/FindNullReferences.cs`
+
+| Method | Text |
+|---|---|
+| `Find` | Text shown through a variable (3, lines 67-68: the whole-scene titles, line 75: Missing script), Console lines (1, line 83) |
+| `Scan` | Text shown through a variable (2, lines 217-227: null, missing, empty) |
+
 ### `UI/Debug/FindNullReferencesWindow.cs`
 
 | Method | Text |

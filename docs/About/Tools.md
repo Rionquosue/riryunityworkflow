@@ -239,7 +239,7 @@ Where to find it:
 
 ## Find Null References
 
-Find Null References: reads the Console's NullReferenceException entries, shows the project or package file and line each was thrown at, and lists empty or missing references on the scene components those errors involved. If the log gives nothing, it scans the whole open scene for missing references and missing scripts. Runs once and shows the results in a popup.
+Find Null References: reads the Console's NullReferenceException entries, shows the project or package file and line each was thrown at, and lists empty or missing references on the scene components whose type is an argument in the error's stack trace. If that gives nothing, it scans all open scenes for missing references, null fields and missing scripts. Runs once and shows the results in a popup.
 
 Where to find it:
 

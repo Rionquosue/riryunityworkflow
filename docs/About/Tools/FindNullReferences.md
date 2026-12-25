@@ -4,7 +4,7 @@
 
 | Access | Location | Item |
 | --- | --- | --- |
-| Menu bar | RiryTools > Debug Tools > Find Null References | |
+| Menu bar | Tools > RiryTools > Debug Tools > Find Null References | |
 | Main Menu | Debug Tools | Find Null References |
 
 ## 2. Brief description
@@ -17,10 +17,10 @@ Shows where the Console's NullReferenceExceptions come from and the empty or mis
 
 ## 4. How the tool behaves
 
-- Reads the Console's NullReferenceException entries and shows the project or package file and line each was thrown at.
-- Lists empty or missing references on the scene components those errors involved.
-- If the log gives nothing, it scans the whole open scene for missing references and missing scripts.
-- Runs once and shows the results in a popup.
+- Reads the Console entries that contain the word NullReferenceException, as far as the Console's filters show them, and gives the first project or package file and line in each. UnassignedReferenceException, MissingReferenceException and MissingComponentException are not read.
+- Lists empty or missing references on the scene components whose type is an argument of a method in the error's stack trace. The component that threw is not looked at.
+- If no error gives such a reference, it scans all open scenes for missing references, null fields and missing scripts. Empty references are not listed then. An open prefab (Prefab Mode) and DontDestroyOnLoad objects are not scanned.
+- Runs once and shows the results in a popup, as text to copy. They are lost when scripts reload.
 
 ## 5. Flow chart
 
@@ -29,8 +29,10 @@ flowchart TD
     A[Run] --> B[Read Console NullReferenceException entries]
     B --> C{Any?}
     C -- Yes --> D[File and line for each, references on the components involved]
-    C -- No --> E[Scan open scene: missing references and scripts]
-    D --> F[Results popup]
+    C -- No --> E[Scan open scenes: missing references, null fields, missing scripts]
+    D --> G{Any reference found?}
+    G -- Yes --> F[Results popup]
+    G -- No --> E
     E --> F
 ```
 

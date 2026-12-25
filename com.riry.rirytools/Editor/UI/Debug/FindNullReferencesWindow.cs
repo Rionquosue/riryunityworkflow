@@ -37,3 +37,8 @@ namespace Riry.RiryTools.Editor
         }
     }
 }
+
+// GLOSSARY: FindNullReferencesWindow
+//   Run()                    Opens a new popup (ShowUtility) with the reports of one FindNullReferences.Find().
+//   reports / scroll         The reports shown, lost on a script reload; the list's scroll position.
+//   OnGUI()                  Per report: title, location, source line and hits, as text to select.
