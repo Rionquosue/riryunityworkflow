@@ -4,7 +4,7 @@
 
 | Access | Location | Item |
 | --- | --- | --- |
-| Menu bar | RiryTools > Animator Tools > Extract Animations | |
+| Menu bar | Tools > RiryTools > Animator Tools > Extract Animations | |
 | Main Menu | Animator Tools | Extract Animations |
 | Right Click (project) | RiryTools > Animator Tools > Extract Animations | |
 
@@ -18,10 +18,11 @@ Copies a model's animation clips into separate clips.
 
 ## 4. How the tool behaves
 
-- Opened from the Project window's right-click **RiryTools > Animator Tools > Extract Animations** (only for a model with embedded animations), from **Tools > RiryTools > Animator Tools**, or the Main Menu's Animator Tools tab.
-- Copies the model's clips into an `Animations` folder (or a chosen destination) as plain bone-curve clips, importing the model as Generic for the copy.
+- Opened from the Project window's right-click **RiryTools > Animator Tools > Extract Animations** (only for a model with embedded animations; greyed out when Import Animation is off or the model has no rig, where the other two ways still work), from **Tools > RiryTools > Animator Tools**, or the Main Menu's Animator Tools tab.
+- Copies the model's clips into an `Animations` folder (or a chosen destination) as plain bone-curve clips, importing the model as Generic for the copy and putting its import settings back afterwards. One Ctrl+Z after Extract brings back replaced clips; new files stay.
 - Can clean the copies with Clean Animation Keys, with its own options and whitelist.
-- Can run automatically on import. Its settings are kept beside the model.
+- Can run automatically when the model is first imported into a folder with import presets, when a folder preset is applied to it, or after a Better FBX export. It doesn't run when an existing model file changes.
+- Its settings are kept beside the model in a hidden file, which is staged in Git. They don't follow the model when it is renamed or moved.
 
 ## 5. Flow chart
 
@@ -29,10 +30,11 @@ Copies a model's animation clips into separate clips.
 flowchart TD
     A[Model with embedded animations] --> B[Import as Generic for the copy]
     B --> C[Copy each clip as a bone-curve clip]
-    C --> D{Clean keys on?}
-    D -- Yes --> E[Clean Animation Keys with its options]
-    D -- No --> F[Save into Animations folder or destination]
-    E --> F
+    C --> F[Save into Animations folder or destination]
+    F --> D{Clean keys on?}
+    D -- Yes --> E[Clean Animation Keys with its options, saved again]
+    D -- No --> G[Put the import settings back]
+    E --> G
 ```
 
 ## 6. References

@@ -578,3 +578,41 @@ Append to the end of this file below the break line with what the bug is, and re
 255. (D) `Components/ControllerCleanerClean.cs`: Clean adds an empty entry to the file for each sub-state machine without transitions, so it differs beyond the removed parts. Recommended fix: write a list only when it holds an empty slot.
 
 256. (S) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: the loop that cleans a list, makes the undo step and logs exists twice. Recommended fix: one shared method.
+
+257. (D) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`: a Destination typed without Enter is ignored when Extract is pressed: the clips go to the old folder and replace those there. Recommended fix: end text editing before Extract, as Save Import Preset does.
+
+258. (D) `ImportPresets/ImportPresetOwnedFiles.cs`, `ImportPresets/ImportPresetAnimations.cs`: a clip with unsaved changes counts as unchanged, so an automatic run replaces it and clears its undo steps; the button does so without asking. Recommended fix: count a clip that is dirty as edited.
+
+259. (D) `ImportPresets/ImportPresetOwnedFiles.cs`, `ImportPresets/ImportPresetAnimations.cs`: a clip brought back with Ctrl+Z is replaced by the next Extract without a question, and its file stays the new one until the project is saved. Recommended fix: as in 258, and save the clips again after undo and redo.
+
+260. (D) `ImportPresets/ImportPresetAnimations.cs`: clip names that become the same file name are numbered by their order in the model, so adding or removing a clip swaps the contents of two files. Recommended fix: keep each file's clip name and ID in owned.txt, and give new names the free number.
+
+261. (D) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`: after any undo or redo each open window writes its own settings to the settings file, which overwrites or deletes changes made by another window or by Git. Recommended fix: save only when this window's settings changed, and read the file again when it changed on disk.
+
+262. (Z) `ImportPresets/ImportPresetAnimations.cs`: an automatic run leaves an empty undo step, so the user's next Ctrl+Z does nothing; so does the button when it only makes new clips. Recommended fix: no undo group in automatic runs, and one for the button only when a clip is replaced or cleaned.
+
+263. (D, R) `ImportPresets/ImportPresetPostprocessor.cs`: Automatically extract animations doesn't run when the model file changes, or on a first import into a folder without import presets, and the window doesn't say so. Recommended fix: run it in both cases, or say in the tooltip when it runs.
+
+264. (D) `ImportPresets/ImportPresetAnimations.cs`: when automatic extraction fails, or the model is renamed right after the import, the model stays Generic without its preset, and nothing says so or tries again. Recommended fix: apply the preset in a finally block, log it, and keep the model's GUID in the marker.
+
+265. (D) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`, `ImportPresets/ImportPresetAnimationExtraction.cs`: the default Destination is saved as a full path, so clips go to the old folder after a rename; the settings file doesn't follow a renamed, moved or deleted model, and a new model of the old name takes it. Recommended fix: save an empty Destination for the default, and move or delete the file with the model.
+
+266. (D) `ImportPresets/ImportPresetAnimationExtraction.cs`: two models of one name in a folder (Body.fbx, Body.obj) share a settings file. Recommended fix: keep the extension in its name, and still read the old name.
+
+267. (D, L) `ImportPresets/ImportPresetFolderRules.cs`: Apply extracts again without logging it, and one failing model stops the rest. Recommended fix: catch per model, log each result, and name the ones that failed.
+
+268. (D, L) `ImportPresets/ImportPresetAnimations.cs`: a Destination that is a file, starts with a dot or ends with "~", and very long clip names, are found too late: stray folders, clips Unity ignores, or Unity's own error; clips written before a failure then count as edited. Recommended fix: refuse them in DestinationProblem, use the error of AssetFolders.Ensure, shorten file names, and record each clip when it is written.
+
+269. (D) `ImportPresets/ImportPresetAnimations.cs`: the question about replacing gives a number but no names and has no Cancel (Escape means Keep); with Import Animation off it isn't asked, so edited clips can't be replaced; Replace also overwrites files that aren't animations. Recommended fix: ask after the Generic import, list the first names, add Cancel, and name files that aren't animations.
+
+270. (D, U) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`: the right-click entry takes over the Main Menu's copy under its class name, and closing it loses unsaved settings. Recommended fix: skip windows with hideFlags HideAndDontSave (as in bug 63).
+
+271. (L) `ImportPresets/ImportPresetAnimations.cs`, `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`: every line ends with "Ctrl+Z doesn't undo writing the clips", also when it brings replaced clips back; cleaning is logged twice; 0 clips is logged as a normal result; writing the settings file isn't logged. Recommended fix: end the line according to the run, drop the separate cleaning line, warn for 0 clips, and log the settings file.
+
+272. (D) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`, `ImportPresets/ImportPresetAnimationExtraction.cs`, `ImportPresets/ImportPresetAnimations.cs`: a changed Destination and unsaved cleaning options are lost when another model is selected; turning cleaning off deletes the saved whitelist; write-protected clips and settings files are overwritten. Recommended fix: save whatever differs from the defaults, keep the options when cleaning is off, and skip write-protected files with a reason.
+
+273. (U) `UI/RiryToolsRightClickMenu.cs`, `ImportPresets/ImportPresetAnimations.cs`: the right-click entry is greyed out for models with Import Animation off or without a rig, which the tool can extract; of several selected models one is taken without a word. Recommended fix: allow every model file, and say which one was taken.
+
+274. (U) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`, `ImportPresets/ImportPresetAnimations.cs`: a trailing slash or a backslash in Destination is refused though the folder exists; long folders are cut without a tooltip or a Browse button; Configure is empty for a model never extracted; nothing in the window says that automatic runs don't clean while Save is off. Recommended fix: trim slashes and accept backslashes, add a tooltip and Browse, list the model's own clips in Configure, and show a line under the checkbox.
+
+275. (D) `ImportPresets/ImportPresetOwnedFiles.cs`: clips are recognised by size and file time, so after a Git checkout every clip counts as edited, and on another computer as not made by the tool. Recommended fix: compare a checksum of the contents.

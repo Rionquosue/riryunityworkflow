@@ -8,8 +8,8 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// The Extract Animation window: Target, Destination, Automatically clean keys
     /// (with Configure and Save animation extract settings), Automatically extract
-    /// animations, and Extract. Every change is saved to the target's settings file
-    /// (Editor/ImportPresets/ImportPresetAnimationExtraction.cs); extraction is in
+    /// animations, and Extract. Changes are saved to the target's settings file while there is something to
+    /// keep: Automatically extract, or cleaning with Save (Editor/ImportPresets/ImportPresetAnimationExtraction.cs); extraction is in
     /// Editor/ImportPresets/ImportPresetAnimations.cs.
     /// </summary>
     internal sealed class ImportPresetExtractAnimationWindow : RiryToolUndoWindow

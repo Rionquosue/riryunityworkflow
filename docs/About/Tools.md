@@ -257,7 +257,7 @@ Where to find it:
 
 ## Extract Animations
 
-Extract Animations (Animator Tools): copies a model's animation clips into an Animations folder (or a chosen destination) as plain bone-curve clips, importing the model as Generic for the copy, optionally cleaning them with Clean Animation Keys. Can run automatically on import.
+Extract Animations (Animator Tools): copies a model's animation clips into an Animations folder (or a chosen destination) as plain bone-curve clips, importing the model as Generic for the copy, optionally cleaning them with Clean Animation Keys. Can run automatically when the model is first imported into a folder with import presets or a folder preset is applied to it.
 
 Where to find it:
 

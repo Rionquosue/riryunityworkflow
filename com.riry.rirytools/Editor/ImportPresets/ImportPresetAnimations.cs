@@ -13,8 +13,8 @@ namespace Riry.RiryTools.Editor
     /// Copies a model's clips into Animations/ next to it (or the Destination in
     /// its Extract Animation settings) while the model is imported as Generic, so
     /// the copies keep plain bone curves instead of Humanoid muscle curves. The
-    /// model's real preset is applied afterwards. With saved cleaning settings, the
-    /// copies are cleaned with Clean Animation Keys.
+    /// model's real preset is applied afterwards. With Automatically clean keys on in
+    /// the settings given, the copies are cleaned with Clean Animation Keys.
     /// </summary>
     internal static class ImportPresetAnimations
     {
@@ -415,7 +415,7 @@ namespace Riry.RiryTools.Editor
 //                            Animations/; why a Destination can't be used.
 //   HasClips / Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
 //   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),
-//                            skipping files mayReplace refuses; cleans them (Clean) with saved cleaning settings; records
+//                            skipping files mayReplace refuses; cleans them (Clean) when the settings given say so; records
 //                            them as owned (ImportPresetOwnedFiles).
 //   ClipFileName / Sanitize  "Model_Clip.anim", unsafe characters replaced, numbered when used twice.
 //   ReportSkipped(modelPath, skipped)  A warning listing the clips that were kept.
