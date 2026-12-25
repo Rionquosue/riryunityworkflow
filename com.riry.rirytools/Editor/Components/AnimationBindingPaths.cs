@@ -66,5 +66,5 @@ namespace Riry.RiryTools.Editor
 // AnimationBindingPaths (this file)
 //   Bindings(clip)           Float curve bindings, then object-reference curve bindings.
 //   Rewrite(clip, newPath)   Moves each binding newPath gives a different path to (null: left), removing the old binding
-//                            and writing the same curve at the new path; SetDirty; returns how many moved. No Undo of its own.
+//                            and writing the same curve at the new path (a binding already there is replaced); SetDirty; returns how many moved. No Undo of its own.
 // ============================================================================

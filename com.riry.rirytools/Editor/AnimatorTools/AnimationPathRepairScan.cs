@@ -324,5 +324,6 @@ namespace Riry.RiryTools.Editor
 //                            avatar, else from Owner and each parent up to the avatar. Others: from Owner. The object must be
 //                            in the avatar and have the animated component.
 //   Suggest / Score          Objects in the avatar (MA relative: in the root), FuzzyMatch.Ranked on the last path part:
-//                            exact 100, starts with 30, contains 20, +5 with the animated components; top 5, the best chosen.
+//                            exact 100, starts with 30, contains 20, +5 with the animated components; ties by path in
+//                            alphabetical order; siblings with one name count once; top 5, the first chosen.
 // ============================================================================

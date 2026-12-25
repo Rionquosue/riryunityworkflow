@@ -116,7 +116,7 @@ Where to find it:
 
 ## Animation Path Repair
 
-Animation Path Repair (Animator Tools): finds animation binding paths that reach no object on the avatar, in the clips of its descriptor layers, VRCFury Full Controllers and Modular Avatar Merge Animators (each read the way that tool reads paths) or in clips chosen in the Project window, suggests the closest existing object, and moves the bindings there as one undo step.
+Animation Path Repair (Animator Tools): finds animation binding paths that reach no object on the avatar, in the clips of its descriptor layers, VRCFury Full Controllers and Modular Avatar Merge Animators (each read the way that tool reads paths) or in clips chosen in the Project window, suggests objects whose name is the same or contains the old name, and moves the bindings to the chosen one as one undo step.
 
 Where to find it:
 

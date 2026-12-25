@@ -64,5 +64,6 @@ namespace Riry.RiryTools.Editor
 //                            Path Rewrite Rules, else "/" + the path from the avatar. Others: relative to the root's Owner;
 //                            null outside it, or outside the avatar.
 //   Repair(rows)             Rows whose Chosen has a PathTo; one Undo group (Undo.RecordObjects on their clips); each clip's
-//                            bindings on the row's path moved (AnimationBindingPaths.Rewrite). Returns the changes for the log.
+//                            bindings on the row's path moved (AnimationBindingPaths.Rewrite), also ones that resolve; a binding already
+//                            at the new path is replaced. Returns the changes for the log.
 // ============================================================================
