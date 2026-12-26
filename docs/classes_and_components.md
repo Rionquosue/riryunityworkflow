@@ -749,7 +749,6 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `MenuToolApply` (class, `MenuToolApply.cs`): Applies a menu plan to its sources as one undo step: native controls move between menu assets (edited in place), VRCFury entries get an avatar-level Move Menu Item rule (an existing rule that put the entry where it is no
     - `Report` (class, `MenuToolApply.cs`)
-    - `Expected` (class, `MenuToolApply.cs`)
 
 - `MenuToolAvatarKeys` (class, `MenuToolAvatarKeys.cs`): A GUID stamped on each avatar the Menu Tools plans for, kept in UserSettings (never on the avatar): avatars.json maps each avatar's GlobalObjectId to its key.
     - `Entry` (class, `MenuToolAvatarKeys.cs`)

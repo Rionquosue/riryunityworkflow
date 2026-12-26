@@ -1195,22 +1195,22 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawMenuChecks` | Foldouts (2, lines 832-860: the two warning boxes' titles), Labels (2, lines 837-863), Links (1, line 845: each asset's name, with a tooltip), Buttons (1, line 865) |
 | `ApplyIconPreset` | Dialogs (1, line 875) |
 | `DrawNotes` | Foldouts (1, line 899) |
-| `DrawManager` | Help boxes (1, line 925), Buttons (3, lines 931-936), Labels (1, line 941) |
-| `DrawPlan` | Labels (1, line 957) |
-| `ChangePlan` | Buttons (1, line 990) |
-| `DrawRadial` | Help boxes (1, line 1051), Labels (1, line 1073) |
-| `DrawBits` | Labels (2, lines 1100-1111), Foldouts (1, line 1113) |
-| `DrawEntryState` | Buttons (3, lines 1129-1144) |
-| `Discard` | Dialogs (1, line 1221) |
-| `ApplyPlan` | Text shown through a variable (1, line 1237), Dialogs (2, lines 1242-1258) |
+| `DrawManager` | Help boxes (1, line 925), Buttons (3, lines 932-937), Labels (1, line 942) |
+| `DrawPlan` | Labels (1, line 958) |
+| `ChangePlan` | Buttons (1, line 992) |
+| `DrawRadial` | Help boxes (1, line 1076), Labels (1, line 1098) |
+| `DrawBits` | Labels (2, lines 1125-1136), Foldouts (1, line 1138) |
+| `DrawEntryState` | Buttons (3, lines 1154-1169) |
+| `Discard` | Dialogs (1, line 1246) |
+| `ApplyPlan` | Text shown through a variable (1, line 1262), Dialogs (2, lines 1267-1283) |
 
 ### `VRChat/MenuTool/MenuToolApply.cs`
 
 | Method | Text |
 |---|---|
-| `Repath` | Text shown through a variable (1, line 341) |
-| `NewRule` | Text shown through a variable (1, line 485) |
-| `NewMaObject` | Text shown through a variable (1, line 516) |
+| `Repath` | Text shown through a variable (1, line 339) |
+| `NewRule` | Text shown through a variable (1, line 483) |
+| `NewMaObject` | Text shown through a variable (1, line 514) |
 
 ### `VRChat/MenuTool/MenuToolBudget.cs`
 
@@ -1222,16 +1222,16 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Check` | Text shown through a variable (2, lines 90-100) |
-| `CheckIcon` | Text shown through a variable (1, line 150) |
-| `CheckRename` | Text shown through a variable (1, line 238) |
-| `Decide` | Text shown through a variable (1, line 319: the default "choose one" warning) |
-| `CheckAdd` | Text shown through a variable (3, lines 284-289: messages passed to Decide) |
-| `CheckAddControl` | Text shown through a variable (1, line 313: passed to Decide) |
-| `CheckNewItem` | Text shown through a variable (2, lines 344-345) |
-| `Ownership` | Text shown through a variable (1, line 396) |
-| `IsInstallRoot` | Text shown through a variable (2, lines 424-433) |
-| `Destructive` | Text shown through a variable (7, lines 474-515: Destructive Change order's two, then Destructive Move's) |
+| `Check` | Text shown through a variable (2, lines 93-103) |
+| `CheckIcon` | Text shown through a variable (1, line 153) |
+| `CheckRename` | Text shown through a variable (1, line 241) |
+| `Decide` | Text shown through a variable (1, line 322: the default "choose one" warning) |
+| `CheckAdd` | Text shown through a variable (3, lines 287-292: messages passed to Decide) |
+| `CheckAddControl` | Text shown through a variable (1, line 316: passed to Decide) |
+| `CheckNewItem` | Text shown through a variable (2, lines 347-348) |
+| `Ownership` | Text shown through a variable (1, line 399) |
+| `IsInstallRoot` | Text shown through a variable (2, lines 427-436) |
+| `Destructive` | Text shown through a variable (7, lines 477-518: Destructive Change order's two, then Destructive Move's) |
 
 ### `VRChat/MenuTool/MenuToolScanner.ModularAvatar.cs`
 

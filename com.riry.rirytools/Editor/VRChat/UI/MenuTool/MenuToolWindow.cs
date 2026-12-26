@@ -925,7 +925,8 @@ namespace Riry.RiryTools.Editor
                 EditorGUILayout.HelpBox("The Menu manager needs a window at least " + MinWidth + " px wide.", MessageType.Info);
             using (new EditorGUILayout.HorizontalScope())
             {
-                managerTree.searchString = search.OnGUI(GUILayoutUtility.GetRect(100f, 10000f, 18f, 18f), managerTree.searchString);
+                // With the buttons' margins, so the row is as high as they are.
+                managerTree.searchString = search.OnGUI(GUILayoutUtility.GetRect(100f, 10000f, 18f, 18f, GUI.skin.button), managerTree.searchString);
                 using (new EditorGUI.DisabledScope(plan.Moves.Count == 0))
                 {
                     if (GUILayout.Button("Discard plan", GUILayout.Width(90f))) Discard();
@@ -958,6 +959,7 @@ namespace Riry.RiryTools.Editor
             float height = Mathf.Min(160f, 44f * checks.Count);
             planScroll = EditorGUILayout.BeginScrollView(planScroll, GUILayout.Height(height));
             MenuToolPlannedMove remove = null;
+            float editWidth = EditWidth();
             for (int i = 0; i < checks.Count; i++)
             {
                 MenuToolMoveCheck check = checks[i];
@@ -965,7 +967,7 @@ namespace Riry.RiryTools.Editor
                 {
                     string status = check.Ok ? "✓" : "✕";
                     // A new menu reads "New menu  →  its path".
-                    EditorGUILayout.LabelField(new GUIContent(status + " " + (check.Before.Length == 0 ? "?" : MenuToolRichText.Plain(check.Before)) + "  →  " + (check.After.Length == 0 ? "?" : MenuToolRichText.Plain(check.After)),
+                    EditorGUILayout.LabelField(new GUIContent(status + " " + (check.Before.Length == 0 ? "?" : MenuToolRichText.Plain(check.Before)) + "  →  " + ShownAfter(check),
                         string.Join("\n", check.Affected.Where(a => a != null).Select(a => a.name))), GUILayout.MinWidth(0f));
                     if (check.Candidates.Count > 1)
                     {
@@ -974,7 +976,7 @@ namespace Riry.RiryTools.Editor
                         List<string> options = check.Candidates.Select(MenuToolPlanner.Describe).ToList();
                         if (unchosen) options.Insert(0, MenuToolPlanner.Describe(MenuToolMoveEdit.Ambiguous));
                         int current = unchosen ? 0 : Mathf.Max(0, check.Candidates.IndexOf(check.Edit));
-                        int picked = EditorGUILayout.Popup(current, options.ToArray(), GUILayout.Width(200f));
+                        int picked = EditorGUILayout.Popup(current, options.ToArray(), GUILayout.Width(editWidth));
                         if (picked != current && !(unchosen && picked == 0))
                         {
                             string choice = check.Candidates[unchosen ? picked - 1 : picked].ToString();
@@ -986,7 +988,7 @@ namespace Riry.RiryTools.Editor
                             });
                         }
                     }
-                    else EditorGUILayout.LabelField(MenuToolPlanner.Describe(check.Edit), EditorStyles.miniLabel, GUILayout.Width(200f));
+                    else EditorGUILayout.LabelField(MenuToolPlanner.Describe(check.Edit), EditorStyles.miniLabel, GUILayout.Width(editWidth));
                     if (GUILayout.Button(new GUIContent("✕", "Remove this move from the plan."), GUILayout.Width(24f))) remove = check.Move;
                 }
                 foreach (string error in check.Errors) EditorGUILayout.LabelField("    " + MenuToolRichText.Plain(error), ErrorStyle);
@@ -1002,6 +1004,29 @@ namespace Riry.RiryTools.Editor
                     if (at >= 0) moves.RemoveAt(at);
                 });
             }
+        }
+
+        private static string ShownAfter(MenuToolMoveCheck check)
+        {
+            if (check.Move.ToNull) return "removed";
+            if (check.After.Length == 0) return "?";
+            return check.After == check.Before ? "reordered" : MenuToolRichText.Plain(check.After);
+        }
+
+        // The edit column: wide enough for the longest edit or source choice shown.
+        private float EditWidth()
+        {
+            float width = 0f;
+            foreach (MenuToolMoveCheck check in checks)
+            {
+                if (check.Candidates.Count > 1)
+                {
+                    foreach (MenuToolMoveEdit edit in check.Candidates.Append(MenuToolMoveEdit.Ambiguous))
+                        width = Mathf.Max(width, EditorStyles.popup.CalcSize(new GUIContent(MenuToolPlanner.Describe(edit))).x);
+                }
+                else width = Mathf.Max(width, EditorStyles.miniLabel.CalcSize(new GUIContent(MenuToolPlanner.Describe(check.Edit))).x);
+            }
+            return Mathf.Ceil(width);
         }
 
         private static GUIStyle errorStyle;
@@ -1297,7 +1322,7 @@ namespace Riry.RiryTools.Editor
 //                            Notes.
 //   Menu manager tab         Search, Discard plan, Add menu, Apply (disabled until every move checks out); MenuToolManagerTree; then, in
 //                            a scroll view (managerScroll; managerView its screen rect), DrawPlan
-//                            (before -> after, edit, choice popup when several sources fit, errors, warnings, remove);
+//                            (before -> after, "reordered" or "removed" (ShownAfter), edit (EditWidth), choice popup when several sources fit, errors, warnings, remove);
 //                            DrawBreadcrumbs; DrawRadial (Gesture Manager, or how to get it; only when it fits and is wholly in
 //                            view, decided on Repaint (radialInView) and hidden only when that turns false, else a grey box
 //                            saying to scroll or widen; placed in rootVisualElement at its GUI spot less guiOrigin); DrawBits

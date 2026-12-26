@@ -71,6 +71,9 @@ namespace Riry.RiryTools.Editor
                 if (check.Entry.Parent == check.Destination && index > check.Destination.Children.IndexOf(check.Entry)) index--;
                 check.Destination.Add(check.Entry, index);
                 check.After = check.Entry.Path;
+                // The menu asset it is in from here on, for the moves after this one (a menu the plan adds has none yet).
+                if (check.Edit == MenuToolMoveEdit.NativeAssets || check.Edit == MenuToolMoveEdit.DestructiveAsset)
+                    check.Entry.OwnerMenu = check.Affected.OfType<VRCExpressionsMenu>().LastOrDefault() ?? check.Entry.OwnerMenu;
             }
             return root;
         }
