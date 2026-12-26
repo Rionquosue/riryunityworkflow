@@ -43,14 +43,15 @@ namespace Riry.RiryTools.Editor
             return CreateInstance<BehaviourFindReplaceWindow>();
         }
 
-        /// <summary>The popup, with this source (the right-clicked object or controller, or none).</summary>
+        /// <summary>The popup (the open one when there is one), with the right-clicked object or controller as the source.</summary>
         internal static void OpenPopup(Object with)
         {
-            var window = CreateInstance<BehaviourFindReplaceWindow>();
-            window.titleContent = new GUIContent("Find and Replace");
-            window.source = Usable(with) ? with : null;
+            var window = ToolWindow.Open<BehaviourFindReplaceWindow>("Find and Replace", true);
             window.minSize = new Vector2(460f, 420f);
-            window.ShowUtility();
+            if (!Usable(with) || with == window.source) return;
+            window.source = with;
+            window.searched = false;
+            window.hits.Clear();
         }
 
         private static bool Usable(Object value)
@@ -306,7 +307,7 @@ namespace Riry.RiryTools.Editor
 //
 // BehaviourFindReplaceWindow (this file)
 //   CreateHosted() / OpenPopup(with)  The Main Menu's Animator Tools > Find and Replace tab / the Tools, Assets and
-//                       Hierarchy menu entries (a utility window, min 460 x 420, source set when usable).
+//                       Hierarchy menu entries (a utility window, reused while open, min 460 x 420, source set when usable).
 //   Usable(value)       A GameObject or an AnimatorController can be the source.
 //   [SerializeField]    source, search, replace, match, repath, map, mapChosen, foundScroll, changedScroll.
 //   map / mapChosen     Map to parameter. Search fills map with the best-ranked driver parameter for the search (often
