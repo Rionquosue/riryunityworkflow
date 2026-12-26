@@ -75,10 +75,10 @@ namespace Riry.RiryTools.Editor
         private static bool SaveImportPresetValid() { return !StopAllToolScripts.Active && (ImportPresetActions.ValidateSaveToLibrary()); }
 
         [MenuItem(MaterialCleanerAssets, false, 2002)]
-        private static void MaterialCleanerAssetsItem() { MaterialCleanerWindow.Open(Selection.activeObject as UnityEngine.Material); }
+        private static void MaterialCleanerAssetsItem() { MaterialCleanerWindow.OpenSelection(Selection.GetFiltered<UnityEngine.Material>(SelectionMode.Unfiltered)); }
 
         [MenuItem(MaterialCleanerAssets, true)]
-        private static bool MaterialCleanerAssetsValid() { return !StopAllToolScripts.Active; }
+        private static bool MaterialCleanerAssetsValid() { return !StopAllToolScripts.Active && Selection.GetFiltered<UnityEngine.Material>(SelectionMode.Unfiltered).Length > 0; }
 
         [MenuItem(PrefabCleanerAssets, false, 2003)]
         private static void PrefabCleanerAssetsItem()

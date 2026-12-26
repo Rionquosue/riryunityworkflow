@@ -35,6 +35,16 @@ namespace Riry.RiryTools.Editor
 
         // Broken References' Material Cleaner: the material whose shader doesn't use a broken texture slot fills the Material
         // field and is scanned, as Scan would.
+        internal static void OpenSelection(Material[] selected)
+        {
+            if (selected.Length == 0) return;
+            Open(selected[0]);
+            var window = GetWindow<MaterialCleanerWindow>();
+            window.Scan(selected.Distinct().ToList(), "the selection");
+            window.single = selected.Length == 1;
+            window.scroll = Vector2.zero;
+        }
+
         internal static void OpenScanned(Material material)
         {
             Open(material);
@@ -95,7 +105,7 @@ namespace Riry.RiryTools.Editor
                 material => results.Add(MaterialCleaner.Scan(material)));
             scanned = complete ? where : where + " (cancelled: " + results.Count + " of " + materials.Count + ")";
             single = false;
-            GUI.FocusControl(null);
+            if (Event.current != null) GUI.FocusControl(null);
             RiryLog.Info(RiryLog.MaterialCleaner, "Scanned " + results.Count + " material(s) in " + scanned + ": " +
                 results.Count(r => r.Stale.Count > 0) + " with entries their shader doesn't have.");
         }
