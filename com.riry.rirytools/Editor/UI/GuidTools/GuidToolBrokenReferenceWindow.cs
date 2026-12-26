@@ -259,6 +259,7 @@ namespace Riry.RiryTools.Editor
             }
             // The prefab open in Prefab Mode is repaired in memory (GuidToolPrefabStageRepair), not rewritten on disk.
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            string stagePath = stage?.assetPath;
             if (stage != null && !EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, "Repair GUID in prefab mode?", "Yes", "No"))
             {
                 RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": cancelled; nothing repaired.");
@@ -278,8 +279,8 @@ namespace Riry.RiryTools.Editor
             // open scenes are reloaded from disk instead of saved.
             if (!EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title,
                     (restores.Count > 0 ? "Restore " + restores.Count + " asset(s) from Git, then r" : "R") +
-                    "ewrite " + Redirects().Count + " missing GUID(s) on disk, then reload the open scenes from disk?" +
-                    (GuidToolRegenerate.ScenesAreSaved() ? "" : "\n\nUnsaved scene changes are discarded.") +
+                    "ewrite " + Redirects().Count + " missing GUID(s) on disk? Open scenes reload only if files change." +
+                    (GuidToolRegenerate.ScenesAreSaved() ? "" : "\n\nReloading discards unsaved scene changes.") +
                     "\n\nThis bypasses Unity Undo.", "Apply", "Cancel"))
             {
                 RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": cancelled; nothing repaired.");
@@ -296,16 +297,16 @@ namespace Riry.RiryTools.Editor
             {
                 int inStage = 0;
                 var unresolved = new List<string>();
-                if (stage != null && plan.References.ContainsKey(stage.assetPath))
+                if (stage != null && plan.References.ContainsKey(stagePath))
                 {
                     inStage = GuidToolPrefabStageRepair.Apply(stage, Redirects(), unresolved);
-                    plan.References.Remove(stage.assetPath);
-                    plan.Files.Remove(stage.assetPath);
+                    plan.References.Remove(stagePath);
+                    plan.Files.Remove(stagePath);
                 }
                 int changed = GuidToolReferenceRepair.Apply(plan, Redirects(), restores, restoredFiles, log);
                 RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": rewrote " + changed + " file(s), restored " + restoredFiles.Count + " asset(s)" +
                     (restoredFiles.Count > 0 ? ", restored paths: " + string.Join(", ", restoredFiles) : "") +
-                    (stage != null ? "; set " + inStage + " reference(s) in " + stage.assetPath + " in Prefab Mode (not saved yet)" : "") +
+                    (stagePath != null ? "; set " + inStage + " reference(s) in " + stagePath + " in Prefab Mode (not saved yet)" : "") +
                     (unresolved.Count > 0 ? "; no matching object for " + string.Join(", ", unresolved) : "") + ".");
                 applied = true;
             }

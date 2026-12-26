@@ -597,6 +597,11 @@ namespace Riry.RiryTools.Editor
                     patches.Add(patch);
                 }
 
+                if (patches.Count == 0 && restored.Count == 0)
+                {
+                    log.Write("No disk changes. Open scenes and Prefab Mode were left in place.");
+                    return 0;
+                }
                 GuidToolRegenerate.ApplyPatches(patches, written, log, (message, done) =>
                 {
                     EditorUtility.DisplayProgressBar(Title, message, done);

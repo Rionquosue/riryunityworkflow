@@ -297,8 +297,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **163.** (D) `GuidTools/GuidToolReferenceRepair.cs`: redirects inside an animator controller are skipped when the same Apply also restores a file, since the second Scan leaves controllers out. Recommended fix: pass the intoControllers value on.
 
-**164.** (D, L) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `GuidTools/GuidToolReferenceRepair.cs`: Apply with a prefab open in Prefab Mode closes it halfway; with Auto Save off, Discard loses the repair and the log says "0 file(s)". Recommended fix: don't reload scenes when no file on disk changed, and read the prefab's path first.
-
 **165.** (D, L) `GuidTools/GuidToolUnusedOverrides.cs`: Prefab Cleaner says "No unused overrides were found" when the last top object of a scene has none, skips a closed scene without a word, logs a prefab with a missing script as cleaned though Unity refused to save it, and counts nested prefabs twice. Recommended fix: `any |=` in Find, name the closed scenes, check SaveAsPrefabAsset's result, and count each instance once.
 
 **167.** (U) `GuidTools/GuidToolBrokenReferenceMonitor.cs`: Do Not Show Again can't be turned back on. Recommended fix: a reset in the Broken References window or Debug Tools.
