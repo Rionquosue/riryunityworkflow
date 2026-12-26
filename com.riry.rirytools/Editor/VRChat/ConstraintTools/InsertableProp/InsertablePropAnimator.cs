@@ -195,27 +195,47 @@ namespace Riry.RiryTools.Editor
             return controller.layers.Any(layer => names.Contains(layer.name));
         }
 
-        private static void CollectOwnedTrees(BlendTree tree, AnimatorController controller, string id, HashSet<BlendTree> trees)
+        // A generated layer can also contain user states, and surviving layers
+        // can share a generated tree. Only remove unreferenced pair-owned trees.
+        private static void KeepTree(BlendTree tree, HashSet<BlendTree> keep)
         {
-            if (tree == null || AssetDatabase.GetAssetPath(tree) != AssetDatabase.GetAssetPath(controller) ||
-                (trees.Count == 0 && tree.name != LayerName(id, "Blend")) || !trees.Add(tree)) return;
-            foreach (var child in tree.children) CollectOwnedTrees(child.motion as BlendTree, controller, id, trees);
+            if (tree == null || !keep.Add(tree)) return;
+            foreach (var child in tree.children) KeepTree(child.motion as BlendTree, keep);
         }
 
         private static void RemoveLayers(AnimatorController controller, string id)
         {
             var names = new HashSet<string>(Layers.Select(layer => LayerName(id, layer)));
+            var trees = new HashSet<BlendTree>();
+            var keep = new HashSet<BlendTree>();
+            string path = AssetDatabase.GetAssetPath(controller);
+            string marker = Parameter(id, Grip) + "_SenderLocalPosition";
+            var generated = new HashSet<string> { marker + "X", marker + "Y", marker + "Z", Parameter(id, Sheath) };
             for (int i = controller.layers.Length - 1; i >= 0; i--)
             {
                 var layer = controller.layers[i];
-                if (!names.Contains(layer.name)) continue;
-                var trees = new HashSet<BlendTree>();
-                foreach (var state in layer.stateMachine.states)
-                    CollectOwnedTrees(state.state.motion as BlendTree, controller, id, trees);
-                controller.RemoveLayer(i);
-                foreach (var tree in trees)
-                    if (tree != null) Undo.DestroyObjectImmediate(tree);
+                bool remove = names.Contains(layer.name);
+                foreach (var state in NestedStates(layer.stateMachine))
+                {
+                    var root = state.state.motion as BlendTree;
+                    if (root == null) continue;
+                    if (layer.name != LayerName(id, "Blend") || root.name != layer.name ||
+                        AssetDatabase.GetAssetPath(root) != path)
+                    {
+                        KeepTree(root, keep);
+                        continue;
+                    }
+                    trees.Add(root);
+                    foreach (var child in root.children)
+                    {
+                        if (child.motion is BlendTree tree && generated.Contains(tree.name) &&
+                            AssetDatabase.GetAssetPath(tree) == path) trees.Add(tree);
+                    }
+                }
+                if (remove) controller.RemoveLayer(i);
             }
+            foreach (var tree in trees)
+                if (tree != null && !keep.Contains(tree)) Undo.DestroyObjectImmediate(tree);
         }
 
         private static void EnsureParameter(AnimatorController controller, string name, AnimatorControllerParameterType type)
