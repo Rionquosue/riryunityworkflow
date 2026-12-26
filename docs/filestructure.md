@@ -251,8 +251,7 @@ com.riry.rirytools/
     │   │   ├── GuidToolClearReferenceCache.cs
     │   │   ├── GuidToolPrefabCleanerWindow.cs
     │   │   ├── GuidToolRegeneratePrompts.cs
-    │   │   ├── GuidToolTargetsWindow.cs
-    │   │   └── GuidToolsWindow.cs
+    │   │   └── GuidToolTargetsWindow.cs
     │   ├── IconCap/
     │   │   ├── IconCapEffectStackGUI.cs
     │   │   ├── IconCapNamePrompt.cs

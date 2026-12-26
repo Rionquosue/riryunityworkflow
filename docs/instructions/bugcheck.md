@@ -321,6 +321,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **175.** (R) `GuidTools/GuidToolReferenceRepair.cs`: the checker never looks in `.meta` files, so a model's missing external material isn't listed. Recommended fix: scan the `.meta` files of the models in use too.
 
-**177.** (S) `UI/GuidTools/GuidToolsWindow.cs`: nothing opens this window. Recommended fix: remove it.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

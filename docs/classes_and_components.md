@@ -585,8 +585,6 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `GuidToolTargetsWindow` (class, `GuidToolTargetsWindow.cs`): The GUID Regenerator and GUID Repair popups (the Main Menu's General Tools > PopUp Tools): a list of assets and folders under Assets, filled from the Project window's selection when opened, then Regenerate GUID (GuidTool
 
-- `GuidToolsWindow` (class, `GuidToolsWindow.cs`): The GUID Tools window.
-
 ### `UI/IconCap/`
 
 - `IconCapEffectStackGUI` (class, `IconCapEffectStackGUI.cs`): Draws an effect stack (IconCapEffects): one row per effect, which can be dragged to reorder, toggled on and off, and removed with x; Add effect below.

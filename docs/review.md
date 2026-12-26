@@ -72,7 +72,7 @@ Changes made on `betastaging` after `cf8c34c` to apply the file structure rules 
 - `GuidToolRegenerate` is a partial class: data and setup, `.Scan.cs`, `.Patch.cs`, `.Rollback.cs` in `GuidTools/`, and the run's prompts and progress in `UI/GuidTools/GuidToolRegeneratePrompts.cs`. `GuidToolLog` has its own file.
 - Regeneration and repair share `GuidToolBytes.Matches`.
 - Split and prefixed: `GuidToolMetaHistoryParser`, `GuidToolBrokenReferenceSaveGuard`, `GuidToolRepairPlan`, `GuidToolRepairCache`, `GuidToolRepairCandidate`, `GuidToolBreakDecision`.
-- Windows in `UI/GuidTools/`: `GuidToolsWindow`, `GuidToolBrokenReferenceWindow(.UI)`, `GuidToolBrokenSaveWindow`.
+- Windows in `UI/GuidTools/`: `GuidToolBrokenReferenceWindow(.UI)`, `GuidToolBrokenSaveWindow`.
 
 ### IconCap
 

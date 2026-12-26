@@ -919,13 +919,6 @@ settings keys, file contents and other strings the user never sees as UI.
 | `ReconcileAfterRefresh` | Dialogs (1, line 233) |
 | `ConfirmUnusualFiles` | Dialogs (1, line 274) |
 
-### `UI/GuidTools/GuidToolsWindow.cs`
-
-| Method | Text |
-|---|---|
-| `Open` | Window titles (1, line 12) |
-| `OnGUI` | Labels (3, lines 22-56), Help boxes (1, line 23), Buttons (4, lines 30-48) |
-
 ### `UI/GuidTools/GuidToolPrefabCleanerWindow.cs`
 
 | Method | Text |
