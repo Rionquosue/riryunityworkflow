@@ -39,7 +39,7 @@ namespace Riry.RiryTools.Editor
                     (path, value, resolved) =>
                     {
                         if (resolved == null)
-                            report.ReferencesCleared.Add(Describe(written) + " > " + path + ": " + value.name + " has no match on the target.");
+                            report.ReferencesCleared.Add(Describe(written) + " > " + path + ": " + value.name + (value is Component ? ": the referenced component was not copied or matched." : ": the object was ignored or has no target match."));
                     });
             }
         }

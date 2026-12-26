@@ -341,6 +341,7 @@ namespace Riry.RiryTools.Editor
             else Undo.RecordObject(target, AvatarMigratorWindow.Title);
 
             var names = new List<string>();
+            report.NotCopied.Add("Avatar Descriptor: face tracking, use all tracking keys, viseme dampening and network IDs are not copied.");
             if (settings.DescriptorViewpoint) names.Add("ViewPosition");
             if (settings.DescriptorLipSync) names.AddRange(LipSyncNames);
             if (settings.DescriptorPlayableLayers) names.AddRange(PlayableLayerNames);
