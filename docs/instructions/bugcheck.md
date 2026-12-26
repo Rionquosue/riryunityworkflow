@@ -219,8 +219,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **121.** (D, L) `Utilities/AttachTo.cs`: objects held by an active constraint jump back, while the log says "Snapped"; with an active, unlocked Unity constraint the object stays at the bone after Ctrl+Z. Recommended fix: warn in the dialog and in the log, naming the objects.
 
-**122.** (U) `UI/Utilities/AttachToWindow.cs`: "No bones found under …" is wrong when the avatar or its hips are selected; a prefab asset dropped into Target avatar is ignored without a message. Recommended fix: say that the avatar itself is selected, and show a hint for the asset.
-
 **123.** (D) `UI/Components/PrefabReparentPrompt.cs`: Unpack inside a variant opened in Prefab Mode turns the variant into a normal prefab, saved by Auto Save, without the dialog saying so. Recommended fix: say that the prefab file loses its base.
 
 **124.** (L, U) `UI/Utilities/AttachToPrompts.cs`: after "Skip these" the log leaves out the skipped objects ("Snapped  to Head and moved them under it."); the question spreads the names over lines inside its sentence and calls one object "their". Recommended fix: keep the full list for "Snapped", name what was moved and skipped, and list the names below the question.
