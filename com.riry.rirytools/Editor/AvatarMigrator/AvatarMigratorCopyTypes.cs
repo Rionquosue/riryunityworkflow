@@ -111,6 +111,14 @@ namespace Riry.RiryTools.Editor
         private static DateTime loadedStamp;
         // The last read problem: All runs on every draw, so one problem is logged once, not every repaint.
         private static string lastProblem;
+        internal static string Problem
+        {
+            get
+            {
+                _ = All;
+                return lastProblem == null ? null : "Cannot use " + FilePath + ": " + lastProblem;
+            }
+        }
 
         internal static string FilePath
         {
@@ -164,15 +172,15 @@ namespace Riry.RiryTools.Editor
             var entries = new List<AvatarMigratorCopyType>();
             var root = AvatarMigratorYaml.Parse(File.ReadAllLines(path)) as List<KeyValuePair<string, object>>;
             var categories = root != null ? AvatarMigratorYaml.Get(root, "categories") as List<KeyValuePair<string, object>> : null;
-            if (categories == null) return entries;
+            if (categories == null || categories.Count == 0) throw new InvalidDataException("Missing or empty categories.");
             foreach (KeyValuePair<string, object> category in categories)
             {
                 var items = category.Value as List<object>;
-                if (items == null) continue;
+                if (items == null) throw new InvalidDataException("Expected a list in " + category.Key);
                 foreach (object item in items)
                 {
                     var map = item as List<KeyValuePair<string, object>>;
-                    if (map == null) continue;
+                    if (map == null) throw new InvalidDataException("Invalid entry in " + category.Key);
                     var entry = new AvatarMigratorCopyType
                     {
                         Category = category.Key,
@@ -193,7 +201,10 @@ namespace Riry.RiryTools.Editor
                     }
                     if (entry.Id.Length == 0) entry.Id = entry.Label;
                     if (entry.Label.Length == 0) entry.Label = entry.Id;
-                    if (entry.Id.Length > 0 && !entries.Exists(other => other.Id == entry.Id)) entries.Add(entry);
+                    if (entry.Id.Length == 0 || entries.Exists(other => other.Id == entry.Id) ||
+                        (entry.TypeNames.Count == 0 && entry.Rule.Length == 0))
+                        throw new InvalidDataException("Missing or duplicate entry or missing type in " + category.Key + ": " + entry.Id);
+                    entries.Add(entry);
                 }
             }
             // Built-in places first, in feature 3's order; the rest keep their file order.
@@ -207,6 +218,7 @@ namespace Riry.RiryTools.Editor
             {
                 if (!ordered.Contains(entry)) ordered.Add(entry);
             }
+            if (ordered.Count == 0) throw new InvalidDataException("No copy types found.");
             return ordered;
         }
 

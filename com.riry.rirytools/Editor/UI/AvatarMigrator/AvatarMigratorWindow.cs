@@ -372,6 +372,7 @@ namespace Riry.RiryTools.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return "Exit Play Mode to copy, run a dry run or retarget animations.";
+            if (AvatarMigratorCopyTypes.Problem != null) return AvatarMigratorCopyTypes.Problem;
             if (source == null || target == null) return "Set the source and the target avatar.";
             if (source == target || target.transform.IsChildOf(source.transform) || source.transform.IsChildOf(target.transform))
                 return "The source and target must be two separate avatars.";
