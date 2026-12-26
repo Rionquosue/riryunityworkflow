@@ -86,6 +86,14 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            float oldWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = Mathf.Clamp(EditorGUIUtility.currentViewWidth * 0.48f, 120f, 320f);
+            try { DrawContents(); }
+            finally { EditorGUIUtility.labelWidth = oldWidth; }
+        }
+
+        private void DrawContents()
+        {
             EditorGUILayout.Space(4.0f);
             applyToAll = EditorGUILayout.ToggleLeft("Apply to all", applyToAll);
             scroll = EditorGUILayout.BeginScrollView(scroll);
@@ -118,7 +126,7 @@ namespace Riry.RiryTools.Editor
             int index = group.Configuration == null ? 0 : Math.Max(0,
                 configurations.FindIndex(name => string.Equals(name, group.Configuration, StringComparison.OrdinalIgnoreCase)) + 1);
             // The title is a folder path, cut at the label width; the tooltip shows it whole.
-            int chosen = EditorGUILayout.Popup(new GUIContent(title, title), index, Array.ConvertAll(configurationNames, name => new GUIContent(name)));
+            int chosen = EditorGUILayout.Popup(new GUIContent(RiryToolGUI.FitFromStart(title, EditorGUIUtility.labelWidth - 10f, EditorStyles.label), title), index, Array.ConvertAll(configurationNames, name => new GUIContent(name)));
             if (chosen != index)
             {
                 group.Configuration = chosen == 0 ? null : configurations[chosen - 1];
@@ -136,7 +144,9 @@ namespace Riry.RiryTools.Editor
                     ImportPresetFolderRules.Pick pick = PickFor(group, type.Label);
                     int current;
                     string[] names = ImportPresetFolderRules.Entries(type, pick, out current);
-                    int picked = EditorGUILayout.Popup(type.Label, current, names);
+                    int picked = EditorGUILayout.Popup(
+                        new GUIContent(RiryToolGUI.FitFromStart(type.Label, EditorGUIUtility.labelWidth - 12f, EditorStyles.label), type.Label),
+                        current, System.Array.ConvertAll(names, name => new GUIContent(name, name)));
                     if (picked == current) continue;
                     group.Picks.RemoveAll(item => string.Equals(item.Label, type.Label, StringComparison.OrdinalIgnoreCase));
                     group.Picks.Add(ImportPresetFolderRules.Chosen(type, pick, picked));

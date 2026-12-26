@@ -31,6 +31,14 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            float oldWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = Mathf.Clamp(EditorGUIUtility.currentViewWidth * 0.48f, 120f, 320f);
+            try { DrawContents(); }
+            finally { EditorGUIUtility.labelWidth = oldWidth; }
+        }
+
+        private void DrawContents()
+        {
             EditorGUILayout.Space(6);
             string typed = EditorGUILayout.TextField(new GUIContent("Folder", "Type part of a folder's name or path."), search);
             if (typed != search)
@@ -78,7 +86,9 @@ namespace Riry.RiryTools.Editor
                     ImportPresetFolderRules.Pick pick = PickFor(type.Label);
                     int index;
                     string[] names = ImportPresetFolderRules.Entries(type, pick, out index);
-                    int chosen = EditorGUILayout.Popup(type.Label, index, names);
+                    int chosen = EditorGUILayout.Popup(
+                        new GUIContent(RiryToolGUI.FitFromStart(type.Label, EditorGUIUtility.labelWidth - 12f, EditorStyles.label), type.Label),
+                        index, System.Array.ConvertAll(names, name => new GUIContent(name, name)));
                     if (chosen != index) SetPick(ImportPresetFolderRules.Chosen(type, pick, chosen));
                 }
                 if (hasBlend)
