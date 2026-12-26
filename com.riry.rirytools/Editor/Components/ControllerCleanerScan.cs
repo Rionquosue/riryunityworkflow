@@ -17,6 +17,8 @@ namespace Riry.RiryTools.Editor
         {
             internal AnimatorController Controller;
             internal readonly List<Object> Unused = new List<Object>();
+            // The files Clean changed: the controller's and those that got copies; empty before the first Clean.
+            internal readonly HashSet<string> Changed = new HashSet<string>();
         }
 
         internal static Result Scan(AnimatorController controller)
@@ -143,7 +145,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // ControllerCleanerScan (this file)
-//   Result                   Controller and its Unused sub-assets.
+//   Result                   Controller, its Unused sub-assets, and the files Clean Changed.
 //   Scan(controller)         Marks what the layers of every controller in the file reach (Mark; synced layers' own motions and
 //                            behaviours too), then the transitions that lead to Exit or to something reached; the other parts
 //                            of the file that Scanned accepts are unused.

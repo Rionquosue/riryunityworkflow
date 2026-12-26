@@ -11,7 +11,7 @@ namespace Riry.RiryTools.Editor
     /// Animator Tools > Controller Cleaner: scans one controller, the controllers the open scenes use, or every controller
     /// in the project for unused sub-assets (ControllerCleanerScan), and removes them on Clean (ControllerCleanerClean).
     /// </summary>
-    internal sealed class ControllerCleanerWindow : EditorWindow
+    internal sealed class ControllerCleanerWindow : RiryToolUndoWindow
     {
         internal const string Title = "Controller Cleaner";
 
@@ -39,6 +39,13 @@ namespace Riry.RiryTools.Editor
             var window = ToolWindow.Open<ControllerCleanerWindow>(Title);
             if (selected.Count == 1) window.controller = selected[0];
             if (selected.Count > 1) window.Scan(selected, where);
+        }
+
+        protected override void OnUndoRedo()
+        {
+            foreach (ControllerCleanerScan.Result result in results.Where(r => r.Changed.Count > 0)) ControllerCleanerClean.Refresh(result);
+            tooltips.Clear();
+            Repaint();
         }
 
         private void OnGUI()
@@ -100,6 +107,7 @@ namespace Riry.RiryTools.Editor
 //   Open() / OpenForSelection()  The window; the Hierarchy entry fills in the selection's controller, or scans the several an
 //                            avatar has in its layers (ControllerCleanerSources.Of).
 //   [SerializeField]         controller, scroll. results / scanned ([NonSerialized]): the last scan and where it ran.
+//   OnUndoRedo()             ControllerCleanerClean.Refresh on the listed controllers that were cleaned.
 //   OnGUI()                  Controller field + Scan, Scan scene controllers, Scan all controllers in project, then the
 //                            summary, Clean all and a row per controller (AssetCleanupResults).
 //   Tooltip(result) / tooltips  A row's path and the first 10 unused parts; emptied by Scan and Clean.

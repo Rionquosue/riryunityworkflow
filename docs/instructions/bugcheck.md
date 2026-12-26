@@ -432,5 +432,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **242.** (L) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`, `AnimatorTools/CleanAnimationKeys.cs`: Cancel isn't logged, animations with nothing removed are counted as cleaned, and the question is asked for 0 curves. Recommended fix: log Cancel, count only changed animations, and say that there is nothing to remove.
 
 **245.** (D) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ControllerCleanerClean.cs`: Clean trusts the old list and deletes parts that are in use again, for example after Ctrl+Z. Recommended fix: scan again when Clean is pressed, before the question, and remove only that.
-
-**246.** (D, U) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ControllerCleanerClean.cs`: after Ctrl+Z the row still says "Clean", and the file on disk stays cleaned until the project is saved. Recommended fix: scan and save the listed controllers again on undo and redo.

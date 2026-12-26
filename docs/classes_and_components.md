@@ -37,6 +37,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `ControllerCleanerClean` (class, `ControllerCleanerClean.cs`): Controller Cleaner's clean: gives other files their own copy of the unused blend trees they play (ControllerCleanerCopies), removes a scan's unused sub-assets from the controller file, then the transition slots left empt
     - `All` (method): Cleans each result as one Undo step and logs what was removed; one that fails is logged by its path and the others go on.
     - `Clean` (method): Returns ControllerCleanerScan.Names of what it removed.
+    - `Refresh` (method): After an Undo or Redo: saves the files a clean changed, when they changed again, and scans the controller again.
+    - `Rescan` (method): Finds the controller's unused sub-assets again.
 
 - `ControllerCleanerCopies` (class, `ControllerCleanerCopies.cs`): Controller Cleaner's copies: a blend tree unused in the controller being cleaned may still be played by another controller, or be part of a blend tree stored in another file.
     - `Make` (method): Copies each unused blend tree another file plays into that file and points it at the copy.

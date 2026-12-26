@@ -51,6 +51,7 @@ namespace Riry.RiryTools.Editor
                 Object main = AssetDatabase.LoadMainAssetAtPath(file);
                 EditorUtility.SetDirty(main);
                 AssetDatabase.SaveAssetIfDirty(main);
+                result.Changed.Add(file);
                 lines.Add(file + ": " + string.Join(", ", copies.Keys.Select(t => t.name)));
             }
             if (lines.Count > 0)

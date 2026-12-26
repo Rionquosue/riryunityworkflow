@@ -10,7 +10,7 @@ namespace Riry.RiryTools.Editor
     /// Controller Cleaner's clean: gives other files their own copy of the unused blend trees they play
     /// (ControllerCleanerCopies), removes a scan's unused sub-assets from the controller file, then the transition slots
     /// left empty, and saves it. Everything is recorded for Undo, so the caller's undo group is undone with one Ctrl+Z; the
-    /// restored controller is written to its file on the next save.
+    /// window then saves the restored controller (Refresh).
     /// </summary>
     internal static class ControllerCleanerClean
     {
@@ -79,8 +79,29 @@ namespace Riry.RiryTools.Editor
             DropEmptyTransitions(losing);
             EditorUtility.SetDirty(result.Controller);
             AssetDatabase.SaveAssetIfDirty(result.Controller);
+            result.Changed.Add(AssetDatabase.GetAssetPath(result.Controller));
             result.Unused.Clear();
             return removed;
+        }
+
+        /// <summary>After an Undo or Redo: saves the files a clean changed, when they changed again, and scans the controller again.</summary>
+        internal static void Refresh(ControllerCleanerScan.Result result)
+        {
+            foreach (string file in result.Changed)
+            {
+                Object main = AssetDatabase.LoadMainAssetAtPath(file);
+                if (main == null || !AssetDatabase.LoadAllAssetsAtPath(file).Any(item => item != null && EditorUtility.IsDirty(item))) continue;
+                EditorUtility.SetDirty(main);
+                AssetDatabase.SaveAssetIfDirty(main);
+            }
+            Rescan(result);
+        }
+
+        /// <summary>Finds the controller's unused sub-assets again.</summary>
+        internal static void Rescan(ControllerCleanerScan.Result result)
+        {
+            result.Unused.Clear();
+            if (result.Controller != null) result.Unused.AddRange(ControllerCleanerScan.Scan(result.Controller).Unused);
         }
 
         // The state machines and states the layers still reach whose transition lists hold an empty slot, or a transition
@@ -144,5 +165,7 @@ namespace Riry.RiryTools.Editor
 //   Clean(result)            Adds copies made in the unused trees since the scan, copies blend trees other files play into
 //                            them (ControllerCleanerCopies), records the objects whose transition lists change (Losing) for Undo, removes the unused ones, drops the empty transition slots and
 //                            saves the controller. Returns the Names of what it removed.
+//   Refresh(result) / Rescan(result)  After Undo or Redo: saves the Changed files that changed again, and scans again / only
+//                            scans again.
 //   Losing(result)           The reached state machines and states whose transition lists have an empty slot or lose one.
 //   DropEmptyTransitions(losing)  Rewrites their lists that hold an empty slot, without it.
