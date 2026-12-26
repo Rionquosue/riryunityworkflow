@@ -37,6 +37,7 @@ namespace Riry.RiryTools.Editor
         private static readonly Regex Item = new Regex(@"^\s*-\s*(.*?)\s*$", RegexOptions.CultureInvariant);
         private static List<string> cached;
         private static DateTime cachedStamp;
+        private static bool writeBlocked;
 
         internal static string FilePath
         {
@@ -78,27 +79,48 @@ namespace Riry.RiryTools.Editor
                     if (line.Trim().Length == 0) continue;
                     if (!line.StartsWith(" ", StringComparison.Ordinal) && !line.StartsWith("-", StringComparison.Ordinal))
                     {
-                        inTags = line.Trim() == "tags:";
+                        if (inTags || line.Trim() != "tags:") throw new InvalidDataException("Expected one tags list.");
+                        inTags = true;
                         continue;
                     }
                     Match match = Item.Match(line);
-                    if (!inTags || !match.Success) continue;
+                    if (!inTags || !match.Success) throw new InvalidDataException("Invalid tag list item.");
                     string tag = match.Groups[1].Value.Trim('"', '\'').ToLowerInvariant();
-                    if (ValidateTag(tag) == null && !tags.Contains(tag)) tags.Add(tag);
+                    if (ValidateTag(tag) != null) throw new InvalidDataException("Invalid tag: " + tag);
+                    if (!tags.Contains(tag)) tags.Add(tag);
                 }
+                if (!inTags) throw new InvalidDataException("Missing tags list.");
                 cached = tags;
+                writeBlocked = false;
                 cachedStamp = stamp;
                 return new List<string>(tags);
             }
             catch (Exception exception)
             {
                 ImportPresetLibrary.ReportOnce("preferences:" + path, "Could not read " + path + ": " + exception.Message);
-                return new List<string>();
+                if (exception is InvalidDataException)
+                {
+                    try
+                    {
+                        string backup = path + "." + Guid.NewGuid().ToString("N") + ".bak";
+                        File.Copy(path, backup);
+                        RiryLog.Warn(RiryLog.ImportPresets, "Kept damaged preferences at " + backup + ". Using default tags.");
+                        SaveTags(DefaultTags);
+                    }
+                    catch (Exception backupError)
+                    {
+                        RiryLog.Exception(RiryLog.ImportPresets, "Could not back up damaged preferences", backupError);
+                        writeBlocked = true;
+                    }
+                }
+                else writeBlocked = true;
+                return new List<string>(DefaultTags);
             }
         }
 
         internal static void SaveTags(IEnumerable<string> tags)
         {
+            if (writeBlocked && File.Exists(FilePath)) throw new IOException("Read or back up the existing preferences before editing tags.");
             Directory.CreateDirectory(ImportPresetLibrary.RootPath);
             var text = new StringBuilder();
             text.Append("# RiryTools Import Presets preferences\n");

@@ -115,8 +115,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **35.** (D) `UI/ImportPresets/ImportPresetFolderWindow.cs`: closing the window or choosing another folder drops unapplied choices without asking. Recommended fix: set `hasUnsavedChanges`, and ask in `Load`.
 
-**36.** (D, L2) `ImportPresets/ImportPresetPreferences.cs`: a damaged `preferences.yml` reads as no tags without a message, and the next change overwrites it. Recommended fix: warn, keep a copy and use the default tags.
-
 **37.** (Z3, L1) `UI/ImportPresets/ImportPresetFolderWindow.UI.cs`: adding or removing a tag changes every project, isn't logged and can't be undone; Return doesn't add the typed tag. Recommended fix: log it, accept Return, and add Restore defaults.
 
 **39.** (L2) `ImportPresets/ImportPresetLibrary.cs`: a preset of the wrong type is logged without the file or folder, and only once a session. Recommended fix: name the file, and log once per import batch.
