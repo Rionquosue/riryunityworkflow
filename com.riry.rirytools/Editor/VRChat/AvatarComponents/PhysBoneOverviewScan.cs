@@ -47,6 +47,7 @@ namespace Riry.RiryTools.Editor
             foreach (VRCPhysBoneColliderBase collider in avatar.GetComponentsInChildren<VRCPhysBoneColliderBase>(true))
             {
                 var entry = new PhysBoneOverview.Collider { Component = collider, EditorOnly = EditorOnly(collider.transform) };
+                entry.Counted = collider.isGlobalCollider && !entry.EditorOnly;
                 colliders[collider] = entry;
                 result.Colliders.Add(entry);
             }
@@ -56,7 +57,14 @@ namespace Riry.RiryTools.Editor
                 result.Bones.Add(bone);
                 foreach (VRCPhysBoneColliderBase collider in (physBone.colliders ?? new List<VRCPhysBoneColliderBase>()).Where(c => c != null).Distinct())
                 {
-                    if (colliders.TryGetValue(collider, out PhysBoneOverview.Collider entry)) entry.UsedBy.Add(physBone);
+                    if (!colliders.TryGetValue(collider, out PhysBoneOverview.Collider entry))
+                    {
+                        entry = new PhysBoneOverview.Collider { Component = collider, EditorOnly = EditorOnly(collider.transform) };
+                        colliders.Add(collider, entry);
+                        result.Colliders.Add(entry);
+                    }
+                    entry.UsedBy.Add(physBone);
+                    entry.Counted |= !bone.EditorOnly;
                 }
             }
             foreach (ContactBase contact in avatar.GetComponentsInChildren<ContactBase>(true))
@@ -65,7 +73,7 @@ namespace Riry.RiryTools.Editor
                 result.Contacts.Add(new PhysBoneOverview.Contact
                 {
                     Component = contact, Receiver = receiver != null, Parameter = receiver != null ? receiver.parameter ?? "" : "",
-                    EditorOnly = EditorOnly(contact.transform)
+                    LocalOnly = contact.localOnly, EditorOnly = EditorOnly(contact.transform)
                 });
             }
             return result;

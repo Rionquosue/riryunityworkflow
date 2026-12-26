@@ -152,7 +152,7 @@ namespace Riry.RiryTools.Editor
             foreach (PhysBoneOverview.Collider collider in result.Colliders.Where(c => c.Component != null))
             {
                 Row(collider.Component, collider.Component.gameObject.name + "  —  used by " + collider.UsedBy.Count + " PhysBone(s)" +
-                    (collider.EditorOnly ? "  (EditorOnly, not counted)" : ""), false);
+                    (collider.Counted ? "" : collider.EditorOnly ? "  (EditorOnly, not counted)" : "  (unused, not counted)"), false);
             }
         }
 
@@ -163,7 +163,7 @@ namespace Riry.RiryTools.Editor
             foreach (PhysBoneOverview.Contact contact in result.Contacts.Where(c => c.Component != null))
             {
                 string kind = contact.Receiver ? "Receiver" + (contact.Parameter.Length > 0 ? ", " + contact.Parameter : "") : "Sender";
-                Row(contact.Component, contact.Component.gameObject.name + "  —  " + kind + (contact.EditorOnly ? "  (EditorOnly, not counted)" : ""), false);
+                Row(contact.Component, contact.Component.gameObject.name + "  —  " + kind + (contact.EditorOnly ? "  (EditorOnly, not counted)" : contact.LocalOnly ? "  (Local Only, not counted)" : ""), false);
             }
         }
 
