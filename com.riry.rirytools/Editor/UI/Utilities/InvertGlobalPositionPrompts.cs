@@ -39,7 +39,9 @@ namespace Riry.RiryTools.Editor
             }
             var targets = reparent.Select(p => p.Key).ToList();
             if (reparent.Count > 0 && PrefabReparentPrompt.Ask("Move these under the bone on the other side?\n\n" +
-                    string.Join("\n", reparent.Select(p => p.Key.name + " → " + p.Value.name)), targets, "mirrored", names => string.Join("\n", names)))
+                    string.Join("\n", reparent.Select(p => p.Key.name + " → " + p.Value.name)) +
+                    "\n\nThey were mirrored across the avatar root, not from bone to bone: in a pose that isn't symmetric, or with the model " +
+                    "turned under its root, they aren't in the same place relative to the other bone.", targets, "mirrored", names => string.Join("\n", names)))
             {
                 reparent.RemoveAll(p => !targets.Contains(p.Key));
                 foreach (KeyValuePair<Transform, Transform> pair in reparent)
