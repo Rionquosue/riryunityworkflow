@@ -99,7 +99,10 @@ namespace Riry.RiryTools.Editor
                         "Empty entries and repeats of a collider already in the same PhysBone's list; the first entry of each collider stays."),
                         GUILayout.Height(28f)))
                 {
+                    Scan(false);
+                    if (result == null || result.Flagged == 0) return;
                     int removed = PhysBoneOverviewApply.RemoveFlagged(result.Bones);
+                    if (removed == 0) return;
                     RiryLog.Info(RiryLog.PhysBoneOverview, "Removed " + removed + " empty or duplicate collider entr" + (removed == 1 ? "y" : "ies") + " on " + avatar.name + ".");
                     Scan(false);
                 }
