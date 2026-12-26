@@ -568,5 +568,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **334.** (Z) `Utilities/FindUnusedAssetsApply.cs`: Move all and Delete all leave an empty undo step when no states are removed, so the first Ctrl+Z does nothing. Recommended fix: return at once when there is nothing to remove.
 
 **335.** (U) `UI/Utilities/FindUnusedAssetsWindow.cs`: a script reload or theme switch closes the popup without a word. Recommended fix: keep the folder and offer a new scan.
-
-**336.** (R) `UI/Utilities/FindUnusedAssetsWindow.cs`, `Utilities/FindUnusedAssetsScan.cs`: "Every file in this folder is referenced by something in the project." also shows for empty folders, folders with only scripts and files that only use each other, and nothing says that a second run can find more. Recommended fix: reword, and repeat the scan with the unused files left out.

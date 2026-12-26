@@ -58,23 +58,31 @@ namespace Riry.RiryTools.Editor
                 if (controller != null) unreachedClips[controller] = UnreachedClips(controller);
             }
 
+            // Again with the unused files left out as users, until no more are found. What an unused scene or prefab uses still
+            // counts as used: nothing references an avatar's own scene, and its files must not be listed for that.
+            var unusedSoFar = new HashSet<string>();
+            int before;
+            do
+            {
+                before = unusedSoFar.Count;
+                foreach (KeyValuePair<string, List<string>> entry in referrers)
+                {
+                    if (!unusedSoFar.Contains(entry.Key) && entry.Value.TrueForAll(referrer => Ignored(referrer, unusedSoFar) ||
+                            OnlyUnreached(referrer, entry.Key, unreachedClips) != null))
+                        unusedSoFar.Add(entry.Key);
+                }
+            }
+            while (unusedSoFar.Count > before);
+
             foreach (KeyValuePair<string, List<string>> entry in referrers)
             {
-                bool unused = true;
+                if (!unusedSoFar.Contains(entry.Key)) continue;
                 var via = new List<AnimatorController>();
                 foreach (string referrer in entry.Value)
                 {
-                    var controller = AssetDatabase.LoadMainAssetAtPath(referrer) as AnimatorController;
-                    Dictionary<string, List<AnimatorState>> clips;
-                    if (controller != null && unreachedClips.TryGetValue(controller, out clips) && clips.ContainsKey(entry.Key))
-                    {
-                        via.Add(controller);
-                        continue;
-                    }
-                    unused = false;
-                    break;
+                    AnimatorController controller = Ignored(referrer, unusedSoFar) ? null : OnlyUnreached(referrer, entry.Key, unreachedClips);
+                    if (controller != null) via.Add(controller);
                 }
-                if (!unused) continue;
                 result.Unused.Add(entry.Key);
                 if (via.Count == 0) continue;
                 result.UnreachedIn[entry.Key] = via;
@@ -90,6 +98,22 @@ namespace Riry.RiryTools.Editor
             }
             result.Unused.Sort(StringComparer.OrdinalIgnoreCase);
             return result;
+        }
+
+        // An unused file doesn't make what it uses used, unless it is a scene or prefab.
+        private static bool Ignored(string referrer, HashSet<string> unused)
+        {
+            return unused.Contains(referrer) && !referrer.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) &&
+                !referrer.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // The controller at referrer when only its unreached states hold the clip, else null.
+        private static AnimatorController OnlyUnreached(string referrer, string clip, Dictionary<AnimatorController, Dictionary<string, List<AnimatorState>>> unreachedClips)
+        {
+            if (!referrer.EndsWith(".controller", StringComparison.OrdinalIgnoreCase)) return null;
+            var controller = AssetDatabase.LoadMainAssetAtPath(referrer) as AnimatorController;
+            Dictionary<string, List<AnimatorState>> clips;
+            return controller != null && unreachedClips.TryGetValue(controller, out clips) && clips.ContainsKey(clip) ? controller : null;
         }
 
         private static bool Skipped(string path)
@@ -189,7 +213,10 @@ namespace Riry.RiryTools.Editor
 //   SkippedExtensions        .cs, .shader, .cginc, .hlsl, .asmdef, .asmref, .dll: never listed (nor anything under an Editor folder).
 //   SelectedFolder()         The one selected folder in Assets, else null.
 //   Scan(folder, progress)   Reads every project asset's direct dependencies (AssetDatabase.GetDependencies) and lists the
-//                            folder's files nothing else references, or only the folder's controllers through unreached states.
+//                            folder's files nothing else references, or only the folder's controllers through unreached states; repeated
+//                            with the unused files left out until no more are found.
+//   Ignored / OnlyUnreached  An unused file (not a scene or prefab) no longer counts as a user / the controller when only its
+//                            unreached states hold the clip.
 //   UnreachedClips / Reach (AnimatorGraph) / Lead / Clips / Collect   A controller's states nothing leads to (not a default, no transition
 //                            target; Any State only on a layer's root) and the clips only they play, synced motions and
 //                            blend trees included.

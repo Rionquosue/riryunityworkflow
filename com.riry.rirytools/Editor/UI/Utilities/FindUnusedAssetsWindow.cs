@@ -55,7 +55,7 @@ namespace Riry.RiryTools.Editor
             {
                 scroll = view.scrollPosition;
                 if (result.Unused.Count == 0)
-                    EditorGUILayout.LabelField("Every file in this folder is referenced by something in the project.", EditorStyles.wordWrappedMiniLabel);
+                    EditorGUILayout.LabelField("No unused files found. Scripts, shaders, assembly definitions, DLLs, Editor folders and files that only use each other aren't listed.", EditorStyles.wordWrappedMiniLabel);
                 foreach (string path in result.Unused)
                 {
                     string label = path.Substring(result.Folder.Length).TrimStart('/');
