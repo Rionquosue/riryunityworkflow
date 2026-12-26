@@ -21,7 +21,7 @@ Lays out an example editor window from blocks.
 - Two windows open side by side: **Edit**, the mockup itself, and **Components**, the palette with **New**, **Save Mockup** and **Load**.
 - The handles on a block's sides resize it, double-clicking a block edits its text, and right-clicking it sets its layout or deletes it.
 - Mockups are saved as `.yml` files in `Documents/RiryTools/Mockups`; nothing is compiled.
-- Closing Edit doesn't ask about unsaved work. Known bugs are listed at the end of `docs/instructions/bugcheck.md`.
+- Closing Edit doesn't ask about unsaved work. Known bugs are listed in `docs/instructions/bugcheck.md` and `docs/instructions/bugcheck-review.md`.
 
 ## 5. Flow chart
 

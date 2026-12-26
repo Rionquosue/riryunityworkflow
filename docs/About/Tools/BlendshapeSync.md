@@ -23,7 +23,7 @@ Copies the blendshape weights of a master mesh to child meshes that have blendsh
 - Names match ignoring case. If two blendshapes on a child differ only by case, the pass stops and offers exact matching; **Case-sensitive** switches it by hand.
 - **Manual link** maps a master blendshape to a differently named child blendshape.
 - Ctrl+Z undoes a sync and stops automatic syncing. **Set All to Original** puts every weight back as it was when its renderer was assigned, or when the scene was last opened if that was later.
-- Syncing pauses during animation preview or recording, and Animator graph editing. Play Mode currently ends the scene's jobs. Known bugs are listed at the end of `docs/instructions/bugcheck.md`.
+- Syncing pauses during animation preview or recording, and Animator graph editing. Play Mode currently ends the scene's jobs. Known bugs are listed in `docs/instructions/bugcheck.md` and `docs/instructions/bugcheck-review.md`.
 - Jobs keep running after their window closes, are listed in the Main Menu's General Tools > Blendshape Sync sub-tab, and are saved per scene for this user.
 - Only renderer weights change; meshes and animation clips are never changed.
 
