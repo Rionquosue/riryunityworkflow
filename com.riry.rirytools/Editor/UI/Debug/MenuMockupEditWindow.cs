@@ -303,7 +303,12 @@ namespace Riry.RiryTools.Editor
         private static void IgnorePointer(VisualElement element)
         {
             element.pickingMode = PickingMode.Ignore;
-            element.Query<VisualElement>().ForEach(child => child.pickingMode = PickingMode.Ignore);
+            element.focusable = false;
+            element.Query<VisualElement>().ForEach(child =>
+            {
+                child.pickingMode = PickingMode.Ignore;
+                child.focusable = false;
+            });
         }
 
         // ---- Side handles ---------------------------------------------------

@@ -73,8 +73,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **5.** (D) `UI/Debug/MenuMockupEditWindow.cs`: closing Edit with unsaved work asks nothing, and the work is gone. Recommended fix: set `hasUnsavedChanges` on each change and implement `SaveChanges`.
 
-**6.** (U) `UI/Debug/MenuMockupEditWindow.cs`: the Tab key moves the keyboard into a preview, where typed text shows but isn't part of the mockup. Recommended fix: also set `focusable = false` in `IgnorePointer`.
-
 **7.** (U) `UI/Debug/MenuMockupPreview.cs`: double-clicking a Tabs block's tabs doesn't open Edit Text; only a few pixels above and below them do. Recommended fix: let double-clicks through in the tab's pointer handler, or add Edit Text to the right-click menu.
 
 **9.** (U1) `UI/Debug/MenuMockupEditWindow.cs`: blocks inside a Scroll View or Foldout are drawn below the control, not in it. Recommended fix: add them to the control's own content container, as Tabs does with its content area.
