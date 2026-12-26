@@ -140,7 +140,17 @@ namespace Riry.RiryTools.Editor
         // =====================================================================
 
         [MenuItem(BlendshapeSyncHierarchy, false, 10)]
-        private static void BlendshapeSyncHierarchyItem() { BlendshapeSyncJobWindow.OpenNew(SelectedRenderer()); }
+        private static void BlendshapeSyncHierarchyItem()
+        {
+            EditorApplication.delayCall -= OpenSelectedBlendshapeJob;
+            EditorApplication.delayCall += OpenSelectedBlendshapeJob;
+        }
+
+        private static void OpenSelectedBlendshapeJob()
+        {
+            var master = SelectedRenderer();
+            if (master != null) BlendshapeSyncJobWindow.OpenNew(master);
+        }
 
         [MenuItem(BlendshapeSyncHierarchy, true)]
         private static bool BlendshapeSyncHierarchyValid() { return !StopAllToolScripts.Active && (SelectedRenderer() != null); }

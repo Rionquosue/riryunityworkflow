@@ -89,8 +89,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **11.** (U3) Menu Mockup, small: previews turn `\n` into a line break and read rich text tags; Edit Text joins pasted lines into one and cuts off "(comma separated)"; Return doesn't confirm Save Mockup's name; an unknown block type in a file becomes a Block without a message. Recommended fix: turn off rich text and escape parsing on preview labels, use text areas and wider labels in Edit Text, confirm on Return, and log unknown types.
 
-**15.** (Z1, D) `UI/RiryToolsRightClickMenu.cs`: Blendshape Sync with several objects selected makes that many jobs and popups, all with the active object as master. Recommended fix: act only on the first call per click.
-
 **16.** (Z1) `BlendshapeSyncJob.Sync.cs`: dragging a master slider with Auto on often needs two Ctrl+Z. Recommended fix: let the first pass after the slider is released join the drag's undo group.
 
 **17.** (Z1) `BlendshapeSyncJob.cs`: after a script reload, Ctrl+Z of an earlier automatic sync doesn't turn Auto off, so the next pass does it again. Recommended fix: serialize `ownGroups`.
