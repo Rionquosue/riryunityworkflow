@@ -141,6 +141,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `SerializedReferences` (class, `SerializedReferences.cs`): The object reference fields of a serialized object, and the test for a reference to an object that is gone.
     - `Script` (field): The script link only.
     - `ObjectLinks` (field): Links every component has to its script, object and prefab, not data the user set.
+    - `Walk` (method): Every property, all depths.
     - `Each` (method): Each object reference property, all depths, skipping those whose name is in skip.
     - `IsMissing` (method): A reference Unity can't load but still holds (the Inspector's "Missing"): it keeps an instance ID, no object.
 

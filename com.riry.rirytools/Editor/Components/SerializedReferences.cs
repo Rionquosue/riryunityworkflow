@@ -17,13 +17,28 @@ namespace Riry.RiryTools.Editor
         internal static readonly string[] ObjectLinks = { "m_Script", "m_GameObject", "m_PrefabInstance", "m_PrefabAsset", "m_CorrespondingSourceObject" };
 
         /// <summary>
+        /// Every property, all depths. [SerializeReference] data is entered once per object: data that points back at itself
+        /// would otherwise go round for ever. The same iterator is returned each time, moved on (Copy() to keep one).
+        /// </summary>
+        internal static IEnumerable<SerializedProperty> Walk(SerializedObject serialized)
+        {
+            var entered = new HashSet<long>();
+            SerializedProperty property = serialized.GetIterator();
+            bool enter = true;
+            while (property.Next(enter))
+            {
+                enter = property.propertyType != SerializedPropertyType.ManagedReference || entered.Add(property.managedReferenceId);
+                yield return property;
+            }
+        }
+
+        /// <summary>
         /// Each object reference property, all depths, skipping those whose name is in skip. The same iterator is returned
         /// each time, moved on: use it inside the loop (Copy() to keep one).
         /// </summary>
         internal static IEnumerable<SerializedProperty> Each(SerializedObject serialized, ICollection<string> skip = null)
         {
-            SerializedProperty property = serialized.GetIterator();
-            while (property.Next(true))
+            foreach (SerializedProperty property in Walk(serialized))
             {
                 if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
                 if (skip != null && skip.Contains(property.name)) continue;

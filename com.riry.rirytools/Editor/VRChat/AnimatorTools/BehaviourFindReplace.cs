@@ -101,8 +101,7 @@ namespace Riry.RiryTools.Editor
                     {
                         if (behaviour == null) return;
                         var serialized = new SerializedObject(behaviour);
-                        SerializedProperty property = serialized.GetIterator();
-                        while (property.Next(true))
+                        foreach (SerializedProperty property in SerializedReferences.Walk(serialized))
                         {
                             if (property.propertyType != SerializedPropertyType.String || property.name == "m_Name" || property.name == "m_EditorClassIdentifier") continue;
                             string value = property.stringValue ?? "";

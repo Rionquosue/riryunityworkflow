@@ -80,9 +80,8 @@ namespace Riry.RiryTools.Editor
                 {
                     if (component == null) continue;
                     var serialized = new SerializedObject(component);
-                    SerializedProperty property = serialized.GetIterator();
                     bool changed = false;
-                    while (property.Next(true))
+                    foreach (SerializedProperty property in SerializedReferences.Walk(serialized))
                     {
                         if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
                         if (property.objectReferenceValue is AnimatorController old && result.Copies.TryGetValue(old, out AnimatorController copy))

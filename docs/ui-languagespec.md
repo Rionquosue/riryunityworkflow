@@ -134,7 +134,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Make` | Text shown through a variable (2, lines 55-66) |
-| `Remap` | Text shown through a variable (1, line 122) |
+| `Remap` | Text shown through a variable (1, line 121) |
 
 ## Animator Tools: Animation Path Repair
 
@@ -1256,7 +1256,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Scan` | Text shown through a variable (1, line 84) |
-| `CollectParameterUse` | Text shown through a variable (1, line 252) |
+| `CollectParameterUse` | Text shown through a variable (1, line 251) |
 
 ### `VRChat/MenuTool/MenuToolVrcfuryMenu.cs`
 

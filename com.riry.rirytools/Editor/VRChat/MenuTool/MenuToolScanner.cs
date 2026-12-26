@@ -175,8 +175,7 @@ namespace Riry.RiryTools.Editor
                 string type = component.GetType().FullName ?? "";
                 if (type.StartsWith("VRC.", StringComparison.Ordinal) || type.StartsWith("VF.", StringComparison.Ordinal) ||
                     type.StartsWith("nadena.dev.", StringComparison.Ordinal)) continue;
-                SerializedProperty property = new SerializedObject(component).GetIterator();
-                while (property.Next(true))
+                foreach (SerializedProperty property in SerializedReferences.Walk(new SerializedObject(component)))
                 {
                     if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
                     UnityEngine.Object value = property.objectReferenceValue;
