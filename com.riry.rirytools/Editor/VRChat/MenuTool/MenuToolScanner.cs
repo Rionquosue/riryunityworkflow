@@ -132,7 +132,7 @@ namespace Riry.RiryTools.Editor
         {
             for (Type type = component.GetType(); type != null; type = type.BaseType)
             {
-                if (type.FullName == "VF.Component.VRCFuryDebugInfo") return false;
+                if (type.FullName == "VF.Model.VRCFuryDebugInfo") return false;
                 if (type.FullName == "VF.Component.VRCFuryComponent") return true;
             }
             return false;

@@ -25,6 +25,7 @@ namespace Riry.RiryTools.Editor
                 {
                     MenuToolMoveCheck added = CheckAdd(scan, root, move);
                     checks.Add(added);
+                    CheckWritable(added);
                     CheckCapacity(scan, checks, added);
                     if (added.Errors.Count > 0) continue;
                     var made = new MenuToolEntry
@@ -48,6 +49,7 @@ namespace Riry.RiryTools.Editor
                 {
                     MenuToolMoveCheck renamed = CheckRename(scan, root, move);
                     checks.Add(renamed);
+                    CheckWritable(renamed);
                     if (renamed.Errors.Count == 0) renamed.Entry.Name = move.Rename.Trim();
                     continue;
                 }
@@ -55,6 +57,7 @@ namespace Riry.RiryTools.Editor
                 {
                     MenuToolMoveCheck removed = CheckRemove(scan, root, move);
                     checks.Add(removed);
+                    CheckWritable(removed);
                     if (removed.Errors.Count == 0) removed.Entry.Parent.Children.Remove(removed.Entry);
                     continue;
                 }
@@ -62,11 +65,13 @@ namespace Riry.RiryTools.Editor
                 {
                     MenuToolMoveCheck icon = CheckIcon(scan, root, move);
                     checks.Add(icon);
+                    CheckWritable(icon);
                     if (icon.Errors.Count == 0) icon.Entry.Icon = move.IconTexture;
                     continue;
                 }
                 MenuToolMoveCheck check = Check(scan, root, move);
                 checks.Add(check);
+                CheckWritable(check);
                 CheckCapacity(scan, checks, check);
                 if (check.Entry == null || check.Destination == null || check.Errors.Count > 0) continue;
                 int index = move.Index;
@@ -330,6 +335,17 @@ namespace Riry.RiryTools.Editor
 #endif
             else if (check.Edit == MenuToolMoveEdit.NewControlVrcfury) check.Affected.Add(scan.Avatar.gameObject);
             return check;
+        }
+
+        // Menu assets the edit changes must be writable.
+        private static void CheckWritable(MenuToolMoveCheck check)
+        {
+            foreach (VRCExpressionsMenu menu in check.Affected.OfType<VRCExpressionsMenu>())
+            {
+                string reason = ReadOnlyAsset.Reason(menu);
+                if (reason != null) check.Errors.Add(AssetDatabase.GetAssetPath(menu) + " is " + reason + ", so it can't be changed" +
+                    (check.Candidates.Any(ByVrcfury) ? "; choose the VRCFury edit instead." : "."));
+            }
         }
 
         /// <summary>Whether VRCFury pages menus over MaxControls: it runs on the avatar, or a planned edit adds a rule of its own.</summary>
@@ -675,6 +691,7 @@ namespace Riry.RiryTools.Editor
 //                            (with MA, as NewMaItem), NewControlVrcfury (VRCFury installed, Toggle only). Warns on an undeclared
 //                            parameter (not for VRCFury, which makes its own) and on puppets with more than one axis (only the
 //                            first is set). ControlOf / Axes: the planned entry's fields.
+//   CheckWritable            A menu asset the edit changes is in a package or read-only (ReadOnlyAsset): an error.
 //   CheckCapacity            After a move's or an add's edit is known: over MaxControls warns when VRCFury pages the rest
 //                            (Pages: it runs on the avatar, or a planned edit adds its component), else errors.
 //   CheckNewItem / CanAddNative / CanAddMa  Shared by both adds: name, parent and duplicate checks; whether the parent
