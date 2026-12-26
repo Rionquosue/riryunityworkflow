@@ -63,7 +63,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `StopAllToolScripts` | Text shown through a variable (1, line 15) |
+| `StopAllToolScripts` | Text shown through a variable (1, line 17) |
 
 ## Animator Tools: Clean Animation Keys
 

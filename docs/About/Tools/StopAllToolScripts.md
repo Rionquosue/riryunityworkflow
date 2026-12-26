@@ -23,7 +23,7 @@ An emergency switch that keeps every RiryTools script from running.
 - Turning it on or off reloads scripts, and tools stop or start with that reload. With a compile error in the project, that is only once the error is fixed. In Play Mode with **Recompile After Finished Playing** (Preferences > General), it is when Play Mode ends.
 - Files imported while it is on don't get folder import presets later, and scenes or prefabs saved meanwhile aren't committed by AutoSync until saved again.
 - RiryTools only runs in the editor, so builds and uploaded avatars aren't affected.
-- If Unity doesn't get as far as its menus: close Unity, open `UserSettings/EditorUserSettings.asset` in a text editor, and set `value: 52` under `RiryTools.StopAllToolScripts.Enabled:` (52 is on, 53 is off). The entry is there once the switch has been used in the project.
+- If Unity doesn't get as far as its menus: close Unity, make an empty text file `UserSettings/RiryTools/StopAllToolScripts.txt` in the project folder, and open the project again. Turn the stop off with the toggle as usual, or by deleting the file.
 
 ## 5. Flow chart
 

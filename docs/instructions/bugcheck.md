@@ -624,5 +624,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **379.** (D, S) `UI/Components/RiryToolUndoWindow.cs`, `BlendshapeSync/BlendshapeSyncJob.cs`: while stopped, any Undo or Redo makes open tool windows write files: Extract Animation its settings file beside the model (and `git add --force`), Menu Tools its plan, Blendshape Sync its jobs. Recommended fix: return in the undo handlers while `StopAllToolScripts.Active`.
 
 **380.** (S, L) `UI/Debug/MenuMockupEditWindow.cs`, `UI/Debug/MenuMockupComponentsWindow.cs`: Menu Mockup isn't stopped; both windows work and Save Mockup writes its file. Recommended fix: in CreateGUI, show only an IMGUIContainer with `RiryToolGUI.Stopped()` while active.
-
-**381.** (U, L) `Components/StopAllToolScripts.cs`: when a tool freezes Unity at its start, the switch can only be turned on by editing UserSettings/EditorUserSettings.asset. Recommended fix: also accept a marker file, as in 378.

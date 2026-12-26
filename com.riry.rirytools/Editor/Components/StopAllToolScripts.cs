@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using UnityEditor;
 
 namespace Riry.RiryTools.Editor
@@ -28,10 +30,29 @@ namespace Riry.RiryTools.Editor
             {
                 if (!read)
                 {
-                    active = EditorUserSettings.GetConfigValue(Key) == "1";
+                    active = ReadFile() ?? EditorUserSettings.GetConfigValue(Key) == "1";
                     read = true;
                 }
                 return active;
+            }
+        }
+
+        private static string FilePath
+        {
+            get { return Path.Combine(RiryToolsPaths.ProjectRoot, "UserSettings", "RiryTools", "StopAllToolScripts.txt"); }
+        }
+
+        // What the file says: off when it holds 0, on for anything else, also when it is empty. Null without a file.
+        private static bool? ReadFile()
+        {
+            try
+            {
+                return File.Exists(FilePath) ? File.ReadAllText(FilePath).Trim() != "0" : (bool?)null;
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                RiryLog.Exception(RiryLog.StopAllToolScripts, "Couldn't read " + FilePath, exception);
+                return null;
             }
         }
 
@@ -49,6 +70,8 @@ namespace Riry.RiryTools.Editor
         {
             if (on == Active) return;
             EditorUserSettings.SetConfigValue(Key, on ? "1" : "0");
+            // The file made by hand would keep the stop on.
+            if (File.Exists(FilePath)) File.Delete(FilePath);
             active = on;
             RiryLog.Warn(RiryLog.StopAllToolScripts, on
                 ? StoppedMessage
@@ -64,6 +87,8 @@ namespace Riry.RiryTools.Editor
 //
 // StopAllToolScripts (this file)
 //   DisplayName              "Stop all tool scripts": menu entry and Main Menu toggle.
-//   Active                   Read once per domain from UserSettings ("RiryTools.StopAllToolScripts.Enabled" = "1"); Set changes it at once, before the reload.
+//   Active                   Read once per domain from UserSettings ("RiryTools.StopAllToolScripts.Enabled" = "1") or the file; Set changes it at once, before the reload.
+//   FilePath / ReadFile()    UserSettings/RiryTools/StopAllToolScripts.txt: made by hand when Unity freezes before its menus. It
+//                            decides when it is there: 0 is off, anything else, or nothing, on.
 //   LogAtStart               The first load after Unity starts (SessionState StartLoggedKey): warns once that the stop is on.
 //   Set(on)                  Sets it (Unity writes the file later), logs it, and asks for the script reload with which every tool stops or starts.
