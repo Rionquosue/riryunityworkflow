@@ -221,7 +221,8 @@ namespace Riry.RiryTools.Editor
         // Types Unity allows only once per GameObject: "add" pastes into the existing one.
         private static bool OncePerObject(Type type)
         {
-            if (typeof(Transform).IsAssignableFrom(type) || typeof(Rigidbody).IsAssignableFrom(type) || typeof(Renderer).IsAssignableFrom(type) ||
+            if (typeof(Light).IsAssignableFrom(type) || typeof(UnityEngine.Animations.IConstraint).IsAssignableFrom(type) ||
+                typeof(Transform).IsAssignableFrom(type) || typeof(Rigidbody).IsAssignableFrom(type) || typeof(Renderer).IsAssignableFrom(type) ||
                 typeof(MeshFilter).IsAssignableFrom(type) || typeof(Animator).IsAssignableFrom(type) || typeof(ParticleSystem).IsAssignableFrom(type))
                 return true;
             for (Type current = type; current != null && current != typeof(Component); current = current.BaseType)
