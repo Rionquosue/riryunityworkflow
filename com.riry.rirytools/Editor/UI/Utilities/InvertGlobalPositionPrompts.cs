@@ -24,17 +24,17 @@ namespace Riry.RiryTools.Editor
             }
             var leftOut = new List<string>();
             List<Transform> selected = InvertGlobalPosition.Targets(Selection.transforms, leftOut);
-            Undo.IncrementCurrentGroup();
-            int group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(InvertGlobalPosition.UndoName);
-            List<Transform> moved = InvertGlobalPosition.Mirror(selected);
-            if (moved.Count == 0)
+            if (selected.Count == 0)
             {
                 const string refused = "Select objects inside an avatar (under a VRC Avatar Descriptor or an Animator), not the avatar root itself.";
                 RiryLog.Warn(RiryLog.InvertGlobalPosition, "Nothing mirrored: " + refused + LeftOut(leftOut));
                 EditorUtility.DisplayDialog(InvertGlobalPosition.UndoName, refused + (leftOut.Count > 0 ? "\n\nLeft out:\n" + PrefabReparentPrompt.Names(leftOut) : ""), "OK");
                 return;
             }
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName(InvertGlobalPosition.UndoName);
+            List<Transform> moved = InvertGlobalPosition.Mirror(selected);
             // Commit the recorded moves before the dialogs: a modal dialog otherwise drops them from the undo group, and
             // Ctrl+Z put the objects back under their old bone but left them mirrored.
             Undo.FlushUndoRecordObjects();
@@ -86,7 +86,7 @@ namespace Riry.RiryTools.Editor
 //                            then, for objects under a left or right humanoid bone, "Move in hierarchy?" (Yes / No), the
 //                            "Unpack prefabs?" warning for objects inside a prefab instance (Unpack / Skip these), and
 //                            InvertGlobalPosition.MoveUnder. One undo step. Refused while the Animation window records or previews. Nothing to mirror: a dialog says what to select,
-//                            and an empty undo step is left. One log line: mirrored, moved under a bone, stayed, left out; and a warning naming the
+//                            and there is no undo step. One log line: mirrored, moved under a bone, stayed, left out; and a warning naming the
 //                            objects a locked constraint moves back (LockedConstraints.Hold).
 //   LeftOut(names)           The log line's " Left out: ..." part, or nothing.
 // ============================================================================
