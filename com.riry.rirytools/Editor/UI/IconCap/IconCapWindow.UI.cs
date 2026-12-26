@@ -105,7 +105,8 @@ namespace Riry.RiryTools.Editor
             }
             if (previewProblem != null) EditorGUILayout.HelpBox(previewProblem, MessageType.Info);
             throughGenerator = (IconGenerator)EditorGUILayout.ObjectField(new GUIContent("Through generator",
-                "Shows the capture with this Icon Generator's effect stack applied too."), throughGenerator, typeof(IconGenerator), false);
+                "Preview only. Capture does not include these generator effects."), throughGenerator, typeof(IconGenerator), false);
+            if (throughGenerator != null) EditorGUILayout.HelpBox("Generator effects are preview only and are not captured.", MessageType.Info);
         }
 
         private void DrawCaptureStack()

@@ -438,6 +438,8 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.DisplayDialog("IconCap", problem, "OK");
                 return;
             }
+            if (targets.Exists(renderer => renderer != null && string.IsNullOrEmpty(renderer.gameObject.scene.path)))
+                RiryLog.Warn(RiryLog.IconCap, "Save the scene before capturing to reuse these objects in jobs after reload.");
             var entry = new IconCapEntry { TextureIndex = session.Count, HasTextureIndex = true, FileName = NewName(), Settings = Snapshot(view), Objects = CurrentObjects() };
             RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, session.Count);
             try { entry.Image = IconCapEffects.Read(image); }
@@ -670,7 +672,12 @@ namespace Riry.RiryTools.Editor
         // A preset's settings; the view stays where it is.
         private void ApplyPreset(IconCapSettings preset)
         {
-            if (preset == null) return;
+            if (preset == null || preset.Camera == null)
+            {
+                RiryLog.Warn(RiryLog.IconCap, "Could not apply preset " + presetName + ". The current settings were kept.");
+                presetName = "";
+                return;
+            }
             Undo.RecordObject(this, SettingsUndo);
             IconCapCamera camera = settings.Camera;
             camera.FovMode = preset.Camera.FovMode;
