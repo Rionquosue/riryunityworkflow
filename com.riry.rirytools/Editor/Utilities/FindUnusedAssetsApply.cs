@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -79,13 +80,33 @@ namespace Riry.RiryTools.Editor
         /// <summary>Why a Move to path (relative to Assets/) can't be used, or null.</summary>
         internal static string TargetError(string relative)
         {
-            string trimmed = (relative ?? "").Trim().Trim('/');
+            string trimmed = Target(relative).Substring(FindUnusedAssets.AssetsRoot.Length);
             if (trimmed.Length == 0) return "Enter a folder to move to.";
             if (trimmed.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || trimmed.IndexOfAny(new[] { ':', '*', '?', '"', '<', '>', '|', '\\' }) >= 0)
                 return "The folder name has characters that can't be used in a path.";
             if (trimmed.Split('/').Any(part => part.Trim().Length == 0 || part == "." || part == ".."))
                 return "Each folder in the path needs a name (no empty, \".\" or \"..\" parts).";
+            // Unity leaves out folders like these, and Windows can't keep them.
+            if (trimmed.Split('/').Any(part => part != part.Trim() || part.StartsWith(".") || part.EndsWith(".") || part.EndsWith("~") || Reserved.IsMatch(part)))
+                return "A folder name can't start or end with a space or a dot, end with ~, or be a Windows device name such as con.";
+            string path = FindUnusedAssets.AssetsRoot.TrimEnd('/');
+            foreach (string part in trimmed.Split('/'))
+            {
+                path += "/" + part;
+                if (File.Exists(Path.Combine(RiryToolsPaths.ProjectRoot, path))) return path + " is a file, not a folder.";
+            }
             return null;
+        }
+
+        private static readonly Regex Reserved = new Regex(@"^(con|prn|aux|nul|com\d|lpt\d|cvs)(\..*)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        /// <summary>The Move to field as a path under Assets/; an "Assets/" typed in front isn't doubled.</summary>
+        internal static string Target(string relative)
+        {
+            string trimmed = (relative ?? "").Trim().Trim('/');
+            if (trimmed.Equals("Assets", StringComparison.OrdinalIgnoreCase)) trimmed = "";
+            if (trimmed.StartsWith(FindUnusedAssets.AssetsRoot, StringComparison.OrdinalIgnoreCase)) trimmed = trimmed.Substring(FindUnusedAssets.AssetsRoot.Length).Trim('/');
+            return FindUnusedAssets.AssetsRoot + trimmed;
         }
 
         /// <summary>
@@ -95,13 +116,17 @@ namespace Riry.RiryTools.Editor
         internal static List<string> Move(FindUnusedAssets.Result result, string relative)
         {
             var errors = new List<string>();
-            string target = FindUnusedAssets.AssetsRoot + relative.Trim().Trim('/');
+            string target = Target(relative);
             // The folders and free names first: inside the batch below, Unity doesn't see what was just made or moved.
             var moves = new List<KeyValuePair<string, string>>();
             var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string path in result.Unused)
             {
-                if (path.StartsWith(target + "/", StringComparison.Ordinal)) continue;
+                if (path.StartsWith(target + "/", StringComparison.Ordinal))
+                {
+                    errors.Add(path + ": already in " + target);
+                    continue;
+                }
                 string inside = path.Substring(result.Folder.Length).TrimStart('/');
                 string destination = target + "/" + inside;
                 string folder = Path.GetDirectoryName(destination).Replace('\\', '/');
@@ -150,9 +175,10 @@ namespace Riry.RiryTools.Editor
 //                            states, then runs Controller Cleaner's clean
 //                            on only the sub-assets that removal left unused. One Undo group.
 //   StatesToRemoveCount(result)  The states RemoveUnreachedStates would remove, for Move all's confirmation.
-//   TargetError(relative)    Why a Move to path can't be used, or null.
+//   TargetError(relative)    Why a Move to path can't be used (characters, empty or Reserved names, a file in the way), or null.
+//   Target(relative)         The Move to field as a path under Assets/, without a doubled "Assets/".
 //   Move(result, relative)   Moves each asset under Assets/relative, keeping its path inside the scanned folder (unique name
-//                            on a clash; files already under it are skipped but not reported), in one
+//                            on a clash; files already under it are reported as not moved), in one
 //                            StartAssetEditing batch. Asset moves can't be undone.
 //   Trash(result)            AssetDatabase.MoveAssetsToTrash. Can't be undone in Unity; recoverable from the system trash.
 // ============================================================================

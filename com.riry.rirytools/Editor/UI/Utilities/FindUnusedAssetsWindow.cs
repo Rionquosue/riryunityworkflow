@@ -120,7 +120,7 @@ namespace Riry.RiryTools.Editor
         {
             int states = FindUnusedAssetsApply.StatesToRemoveCount(result);
             if (!EditorUtility.DisplayDialog(FindUnusedAssets.Title,
-                    "Move " + result.Unused.Count + " asset(s) to " + FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/') + "? Unity can't undo this." +
+                    "Move " + result.Unused.Count + " asset(s) to " + FindUnusedAssetsApply.Target(moveTo) + "? Unity can't undo this." +
                     (states > 0 ? "\n\nThis also removes " + states + " unreached state(s) holding the listed clips from their controllers " +
                         "(one Ctrl+Z restores them)." : ""), "Move all", "Cancel"))
             {
@@ -138,7 +138,7 @@ namespace Riry.RiryTools.Editor
             {
                 EditorUtility.ClearProgressBar();
             }
-            Report("Moved", FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/'), removed, errors);
+            Report("Moved", FindUnusedAssetsApply.Target(moveTo), removed, errors);
         }
 
         private void DeleteAll()
