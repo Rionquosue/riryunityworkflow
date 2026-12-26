@@ -14,7 +14,9 @@ namespace Riry.RiryTools.Editor
         internal static Shader ShaderOf(Material material)
         {
             if (material == null || material.shader == null) return null;
-            return material.shader.name == ErrorShader ? null : material.shader;
+            Shader shader = material.shader;
+            if (string.IsNullOrEmpty(shader.name) || shader.name == ErrorShader) return null;
+            return shader.GetPropertyCount() == 0 && UnityEditor.ShaderUtil.ShaderHasError(shader) ? null : shader;
         }
 
         /// <summary>Whether the shader has a property of that name.</summary>
