@@ -34,15 +34,8 @@ namespace Riry.RiryTools.Editor
                 if (controller == null) continue;
                 var before = new HashSet<Object>(ControllerCleanerScan.Scan(controller).Unused);
 
-                // Synced layers keep their own motion per state: clear it so the clip is not still referenced.
-                Undo.RecordObject(controller, FindUnusedAssets.UndoName);
-                AnimatorControllerLayer[] layers = controller.layers;
-                foreach (AnimatorControllerLayer layer in layers)
-                {
-                    if (layer.syncedLayerIndex < 0) continue;
-                    foreach (AnimatorState state in entry.Value) layer.SetOverrideMotion(state, null);
-                }
-                controller.layers = layers;
+                // Synced layers keep an own motion and own behaviours per state: those entries go with it.
+                DropSyncedEntries(controller, entry.Value);
 
                 foreach (AnimatorState state in entry.Value)
                 {
@@ -68,6 +61,25 @@ namespace Riry.RiryTools.Editor
             }
             Undo.CollapseUndoOperations(group);
             return removed;
+        }
+
+        private static void DropSyncedEntries(AnimatorController controller, List<AnimatorState> states)
+        {
+            var serialized = new SerializedObject(controller);
+            SerializedProperty layers = serialized.FindProperty("m_AnimatorLayers");
+            for (int i = 0; i < layers.arraySize; i++)
+            {
+                foreach (string list in new[] { "m_Motions", "m_Behaviours" })
+                {
+                    SerializedProperty entries = layers.GetArrayElementAtIndex(i).FindPropertyRelative(list);
+                    for (int e = entries.arraySize - 1; e >= 0; e--)
+                    {
+                        if (states.Contains(entries.GetArrayElementAtIndex(e).FindPropertyRelative("m_State").objectReferenceValue as AnimatorState))
+                            entries.DeleteArrayElementAtIndex(e);
+                    }
+                }
+            }
+            serialized.ApplyModifiedProperties();
         }
 
         /// <summary>
@@ -193,7 +205,7 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: FindUnusedAssetsApply
 //   StatesToRemove(result)   The states to remove per controller, without controllers that go themselves; read before the files go.
 //   KeepStatesOf(result, states, failed)  Leaves out states none of whose clips could be moved or trashed.
-//   RemoveUnreachedStates(states)  Clears synced override motions (an empty entry per state stays in each synced layer), removes the
+//   RemoveUnreachedStates(states)  Drops the states' entries in synced layers (DropSyncedEntries), removes the
 //                            states, then runs Controller Cleaner's clean
 //                            on only the sub-assets that removal left unused. One Undo group.
 //   StatesToRemoveCount(result)  The states RemoveUnreachedStates would remove, for Move all's confirmation.

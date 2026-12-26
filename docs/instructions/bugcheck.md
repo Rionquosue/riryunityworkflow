@@ -554,5 +554,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **327.** (D) `Utilities/FindUnusedAssetsScan.cs`: a clip is listed although its own controller file uses it elsewhere: in a behaviour on a reached state, in a second controller in the file, or in a leftover blend tree. Recommended fix: check every reference in the file.
 
 **328.** (D) `Utilities/FindUnusedAssetsScan.cs`: uses in unsaved scenes, prefabs and assets aren't seen or mentioned, so a new avatar's FX controller, menu and parameters are listed. Recommended fix: ask to save first.
-
-**329.** (D) `Utilities/FindUnusedAssetsApply.cs`: each removed state leaves an empty entry in every synced layer. Recommended fix: remove those entries.
