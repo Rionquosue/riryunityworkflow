@@ -154,7 +154,7 @@ internal static partial class GuidToolRegenerate
                         {
                             FullPath = patch.File.FullPath,
                             Offset = operation.Offset,
-                            OldBytes = operation.Target.OldBytes,
+                            OldBytes = (byte[])check.Clone(),
                             NewBytes = operation.Target.NewBytes
                         };
 

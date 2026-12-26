@@ -148,6 +148,8 @@ internal static partial class GuidToolRegenerate
 
             if (!LooksLikeText(file.FullPath, scanBuffer))
             {
+                if ((scanBuffer[0] == 0xff && scanBuffer[1] == 0xfe) || (scanBuffer[0] == 0xfe && scanBuffer[1] == 0xff))
+                    log.Write("Skipped UTF-16 file: " + file.RelativePath);
                 ThrowIfBinaryDependency(
                     file,
                     targetsToScan,
@@ -232,16 +234,17 @@ internal static partial class GuidToolRegenerate
             while (readPosition < stream.Length)
             {
                 stream.Position = readPosition;
-                int bytesRead = stream.Read(buffer, carry, ScanBlockSize);
+                int bytesRead = stream.Read(buffer, carry, Math.Min(ScanBlockSize, buffer.Length - carry));
                 if (bytesRead <= 0)
                     break;
 
                 long bufferStart = readPosition - carry;
                 readPosition += bytesRead;
                 int total = carry + bytesRead;
-                int lastStart = total - GuidLength;
+                // Keep the left neighbour and defer the final candidate until its right neighbour is known.
+                int lastStart = total - GuidLength - (readPosition < stream.Length ? 1 : 0);
 
-                for (int i = 0; i <= lastStart; i++)
+                for (int i = bufferStart == 0 ? 0 : 1; i <= lastStart; i++)
                 {
                     List<Target> bucket;
                     if (!byPrefix.TryGetValue(ReadPrefix(buffer, i), out bucket))
@@ -250,7 +253,9 @@ internal static partial class GuidToolRegenerate
                     foreach (Target target in bucket)
                     {
                         byte[] token = useNewGuid ? target.NewBytes : target.OldBytes;
-                        if (!GuidToolBytes.Matches(buffer, i, token))
+                        if ((i > 0 && GuidToolBytes.Hex(buffer[i - 1])) ||
+                            (i + GuidLength < total && GuidToolBytes.Hex(buffer[i + GuidLength])) ||
+                            !GuidToolBytes.Matches(buffer, i, token))
                             continue;
 
                         List<long> offsets;
@@ -263,7 +268,7 @@ internal static partial class GuidToolRegenerate
                     }
                 }
 
-                carry = Math.Min(GuidLength - 1, total);
+                carry = Math.Min(GuidLength + 1, total);
                 if (carry > 0)
                     Buffer.BlockCopy(buffer, total - carry, buffer, 0, carry);
             }
@@ -289,10 +294,10 @@ internal static partial class GuidToolRegenerate
 
     private static uint ReadPrefix(byte[] bytes, int offset)
     {
-        return ((uint)bytes[offset] << 24) |
-               ((uint)bytes[offset + 1] << 16) |
-               ((uint)bytes[offset + 2] << 8) |
-               bytes[offset + 3];
+        return ((uint)GuidToolBytes.Fold(bytes[offset]) << 24) |
+               ((uint)GuidToolBytes.Fold(bytes[offset + 1]) << 16) |
+               ((uint)GuidToolBytes.Fold(bytes[offset + 2]) << 8) |
+               GuidToolBytes.Fold(bytes[offset + 3]);
     }
 
     internal static bool LooksLikeText(string fullPath, byte[] sample)

@@ -898,7 +898,7 @@ namespace Riry.RiryTools.Editor
                     continue;
                 }
                 found.Add(new KeyValuePair<long, string>(start,
-                    Encoding.ASCII.GetString(bytes, start, GuidToolRegenerate.GuidLength)));
+                    Encoding.ASCII.GetString(bytes, start, GuidToolRegenerate.GuidLength).ToLowerInvariant()));
                 i = start + GuidToolRegenerate.GuidLength - 1;
             }
             return found;

@@ -18,7 +18,7 @@ namespace Riry.RiryTools.Editor
         private const string CacheExtension = ".rguiddb";
         private const int CacheNameLength = 40;
         private const int CacheMagic = 0x58494752; // RGIX
-        private const int CacheVersion = 1;
+        private const int CacheVersion = 2;
 
         internal static string CacheDirectoryPath
         {
@@ -249,7 +249,7 @@ namespace Riry.RiryTools.Editor
 //
 // GuidToolReferenceCache (this file): owns Library/RiryTools/GuidReferenceCache
 //   CacheDirectoryPath              The folder (RiryToolsPaths.Library).
-//   CacheExtension / CacheMagic / CacheVersion  .rguiddb / RGIX / 1: the file format. CacheNameLength (40): readable
+//   CacheExtension / CacheMagic / CacheVersion  .rguiddb / RGIX / 2: the file format. CacheNameLength (40): readable
 //                                   part of a file name, before an 8-byte hash of the asset path (GetCachePath).
 //   Load(targets, log) / TryLoad    Each target's cache, rejected on any mismatch; unreadable ones are counted and rebuilt.
 //   Save(targets, projectRoot, scanStartedUtcTicks, log)  Writes each target's references atomically.

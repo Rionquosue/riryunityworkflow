@@ -289,8 +289,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **156.** (U) `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/MaterialCleanerWindow.cs`: right-click with several materials takes only one and keeps the old scan's rows, with their Clean buttons; the entry is active without a material. Recommended fix: scan the selected materials when opened this way, and grey the entry when none is selected.
 
-**160.** (D) `GuidTools/GuidToolRegenerate.Scan.cs`, `GuidTools/GuidToolBytes.cs`: GUIDs in upper case, which Unity accepts, are not found, so Regenerate loses those references; a GUID inside a longer hex text is rewritten; UTF-16 text files are skipped without a word. Recommended fix: compare without regard to case, require a non-hex character on both sides, and log skipped files.
-
 **162.** (D) `GuidTools/GuidToolUnusedOverrides.cs`: Prefab Cleaner removes overrides in use when their field was renamed with FormerlySerializedAs, and those of a missing script; in a prefab file this can't be undone. Recommended fix: a path is used when a field has that former name; leave a missing script's overrides alone.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
