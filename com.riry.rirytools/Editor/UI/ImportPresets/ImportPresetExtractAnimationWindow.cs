@@ -50,11 +50,17 @@ namespace Riry.RiryTools.Editor
             if (UseSelection()) Repaint();
         }
 
+        // How many models were selected when the target was taken from the selection.
+        [NonSerialized] private int selectedModels;
+
         // A model selected in the Project window becomes the target.
         private bool UseSelection()
         {
-            string path = ImportPresetAnimations.SelectedModel();
-            if (path == null || path == TargetPath) return false;
+            string path = ImportPresetAnimations.SelectedModel(out int count);
+            if (path == null) return false;
+            bool noted = selectedModels != count;
+            selectedModels = count;
+            if (path == TargetPath) return noted;
             SetTarget(AssetDatabase.LoadMainAssetAtPath(path) as GameObject);
             return true;
         }
@@ -99,9 +105,15 @@ namespace Riry.RiryTools.Editor
             if (chosen != target)
             {
                 if (chosen == null || AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(chosen)) is ModelImporter)
+                {
+                    selectedModels = 0;
                     SetTarget(chosen);
+                }
                 GUIUtility.ExitGUI();
             }
+
+            if (selectedModels > 1 && target != null)
+                EditorGUILayout.HelpBox(selectedModels + " models are selected; only " + target.name + " is extracted.", MessageType.Info);
 
             string path = TargetPath;
             using (new EditorGUI.DisabledScope(path == null))
@@ -214,6 +226,7 @@ namespace Riry.RiryTools.Editor
 //   Open()                   Opens the window with the selected model.
 //   ShowSelection()          The same for the Main Menu tab.
 //   UseSelection() / SetTarget(model)  Changes the target and loads its settings file, or the defaults.
+//   selectedModels           How many models were selected; the window says which one it took.
 //   OnGUI()                  Target; Destination with Browse; Automatically clean keys with Configure; Save animation extract
 //                            settings (only while cleaning); Automatically extract animations; Extract.
 //   OpenConfigure(path)      Opens Clean Animation Keys for these settings, listing the clips already in Destination,

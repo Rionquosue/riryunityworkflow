@@ -132,9 +132,7 @@ namespace Riry.RiryTools.Editor
         private static bool ExtractAnimationsValid()
         {
             if (StopAllToolScripts.Active) return false;
-            // Only a model with embedded animations.
-            string model = ImportPresetAnimations.SelectedModel();
-            return model != null && ImportPresetAnimations.HasClips(model);
+            return ImportPresetAnimations.SelectedModel() != null;
         }
 
         // =====================================================================
@@ -290,7 +288,7 @@ namespace Riry.RiryTools.Editor
 //   General Tools/PopUp Tools/GUID Repair (2005) -> GuidToolReferenceRepair.RepairSelected -> GuidToolBrokenReferenceWindow
 //   Animator Tools/Find and Replace (2010)     -> RiryToolsVRChatMenus.cs, for an animator controller
 //   Animator Tools/Clean Animation Keys (2011) -> CleanAnimationKeysWindow.Open with the selected clips
-//   Animator Tools/Extract Animations (2012)   -> ImportPresetExtractAnimationWindow.Open; only for a model with embedded animations
+//   Animator Tools/Extract Animations (2012)   -> ImportPresetExtractAnimationWindow.Open; for any model file
 //   Animator Tools/Animation Path Repair (2013) -> AnimationPathRepairWindow.OpenForSelectedClips: the selected clips and the clips in
 //                                                selected folders, checked against an avatar chosen in the window
 //   Find Unused Assets (2030)                  -> FindUnusedAssetsWindow.Open with the one selected folder

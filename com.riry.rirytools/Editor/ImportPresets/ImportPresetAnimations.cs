@@ -209,12 +209,6 @@ namespace Riry.RiryTools.Editor
             return clips;
         }
 
-        /// <summary>True when the model has embedded animations.</summary>
-        internal static bool HasClips(string modelPath)
-        {
-            return Clips(modelPath).Count > 0;
-        }
-
         /// <summary>Paths the model's clips extract to. Clip names do not depend on the rig type.</summary>
         private static List<string> PlannedPaths(string modelPath, string folder)
         {
@@ -395,11 +389,24 @@ namespace Riry.RiryTools.Editor
             result.Log(importer.assetPath, "Extracted " + result.Written + " clip(s) from " + importer.assetPath + " to " + result.Folder);
         }
 
-        /// <summary>The model selected in the Project window, or null.</summary>
+        /// <summary>The model selected in the Project window (of several, the active one, else the first), or null.</summary>
         internal static string SelectedModel()
         {
-            string path = AssetDatabase.GetAssetPath(Selection.activeObject);
-            return !string.IsNullOrEmpty(path) && AssetImporter.GetAtPath(path) is ModelImporter ? path : null;
+            return SelectedModel(out _);
+        }
+
+        /// <summary>The same; count is how many models are selected.</summary>
+        internal static string SelectedModel(out int count)
+        {
+            var models = new List<string>();
+            string active = AssetDatabase.GetAssetPath(Selection.activeObject);
+            foreach (UnityEngine.Object selected in Selection.objects)
+            {
+                string path = AssetDatabase.GetAssetPath(selected);
+                if (!string.IsNullOrEmpty(path) && !models.Contains(path) && AssetImporter.GetAtPath(path) is ModelImporter) models.Add(path);
+            }
+            count = models.Count;
+            return models.Contains(active) ? active : count > 0 ? models[0] : null;
         }
     }
 }
@@ -422,7 +429,7 @@ namespace Riry.RiryTools.Editor
 //   ShouldExtract / Normalized / Destination / DestinationProblem  Automatically extract animations; the Destination (Normalized: "/" only, none
 //                            at the end) when valid, else
 //                            Animations/; why a Destination can't be used.
-//   HasClips / Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
+//   Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
 //   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),
 //                            skipping files mayReplace refuses; cleans them (Clean) when the settings given say so; records
 //                            them as owned (ImportPresetOwnedFiles).
@@ -430,5 +437,6 @@ namespace Riry.RiryTools.Editor
 //   ReportSkipped(modelPath, skipped)  A warning listing the clips that were kept.
 //   Extract(importer, settings)  The Extract Animation window's Extract: asks once whether to replace edited or foreign clips
 //                            (another model's are always kept), extracts, logs.
-//   SelectedModel()          The model selected in the Project window, or null.
+//   SelectedModel([count])   The model selected in the Project window (the active one, else the first), or null; count: how
+//                            many are selected.
 

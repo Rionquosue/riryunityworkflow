@@ -166,15 +166,15 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Field labels (2, lines 96-114), Toggles (1, line 122), Buttons (3, lines 116-157), Labels (1, line 133) |
-| `SettingsChanged` | Dialogs (1, line 185) |
+| `OnGUI` | Field labels (2, lines 102-126), Toggles (1, line 134), Buttons (3, lines 128-169), Labels (1, line 145), Help boxes (1, line 116) |
+| `SettingsChanged` | Dialogs (1, line 197) |
 
 ### `ImportPresets/ImportPresetAnimations.cs`
 
 | Method | Text |
 |---|---|
 | `Extraction.Log` | Console lines (1, lines 113-114: Extracted, with the cleaning, not undoable) |
-| `Extract` | Dialogs (1, line 389) |
+| `Extract` | Dialogs (1, line 383) |
 
 ## Prefab reparent prompt (Attach To and Invert Global Position)
 
@@ -339,11 +339,11 @@ settings keys, file contents and other strings the user never sees as UI.
 
 ## Avatar Migration Assistant
 
-### `UI/AvatarMigrator/AvatarMigratorFolderPrompt.cs`
+### `UI/Components/AssetFolderPanel.cs` (shared with Extract Animations)
 
 | Method | Text |
 |---|---|
-| `Choose` | Dialogs (1, line 22) |
+| `Choose` | Dialogs (1, line 23) |
 
 ### `UI/AvatarMigrator/AvatarMigratorMatchWindow.cs`
 
