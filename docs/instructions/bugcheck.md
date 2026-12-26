@@ -303,8 +303,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **167.** (U) `GuidTools/GuidToolBrokenReferenceMonitor.cs`: Do Not Show Again can't be turned back on. Recommended fix: a reset in the Broken References window or Debug Tools.
 
-**168.** (D) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`: Save As, and saving by script to a new path, is not guarded, because the scene is looked up under its new path. Recommended fix: when no open scene has the path, check the scene being saved (the active one, or the changed ones).
-
 **169.** (U) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`: with Prefab Mode's Auto Save on, the three-click warning comes back at every edit. Recommended fix: ask once per opened prefab.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

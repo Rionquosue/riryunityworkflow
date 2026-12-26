@@ -58,6 +58,17 @@ namespace Riry.RiryTools.Editor
             {
                 Scene scene = SceneManager.GetSceneByPath(path);
                 if (scene.IsValid() && scene.isLoaded) roots.AddRange(scene.GetRootGameObjects());
+                else if (!scene.IsValid())
+                {
+                    // Save As supplies the destination before Unity changes the loaded scene path.
+                    Scene active = SceneManager.GetActiveScene();
+                    for (int i = 0; i < SceneManager.sceneCount; i++)
+                    {
+                        Scene candidate = SceneManager.GetSceneAt(i);
+                        if (candidate.isLoaded && (candidate == active || candidate.isDirty))
+                            roots.AddRange(candidate.GetRootGameObjects());
+                    }
+                }
             }
             else if (path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
             {
