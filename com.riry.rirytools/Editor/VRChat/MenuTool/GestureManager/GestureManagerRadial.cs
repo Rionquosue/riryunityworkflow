@@ -23,8 +23,8 @@ namespace Riry.RiryTools.Editor
     /// in-memory menu and parameters, and its parameters are filled directly. No animation plays and the real avatar is
     /// never touched. Parameter writes are reported (Written) and kept in memory. One module and one radial are kept for
     /// the window's life, so a new menu rebuilds the radial's pages in place instead of replacing the element. The
-    /// thumbstick cursor is hidden (hover selection still uses its position) and the spinning "running" icons are taken
-    /// out, so the radial does not animate. Gesture Manager's internals used here (RadialMenu._menuPath, OpenMenu,
+    /// thumbstick cursor is hidden (hover selection still uses its position) and the spinning "running" icons are
+    /// replaced with still ones, so the radial does not animate. Gesture Manager's internals used here (RadialMenu._menuPath, OpenMenu,
     /// _cursor, GetOrCreateRadial(editor, official), RadialPage._menu) are found by reflection; when a Gesture Manager
     /// version renames the menu ones, the preview says so instead of drawing (a renamed _cursor only leaves the cursor
     /// shown). Built against Gesture Manager 3.9.9.
@@ -64,6 +64,8 @@ namespace Riry.RiryTools.Editor
         // The key Gesture Manager files its radial under (any ScriptableObject).
         private ScriptableObject owner;
         private VRCExpressionParameters shownParameters;
+        // Gesture Manager's "running" icons, taken out, and the still icon shown for each.
+        private readonly List<KeyValuePair<VisualRunningElement, VisualElement>> marks = new List<KeyValuePair<VisualRunningElement, VisualElement>>();
 
         public event Action<string, float> Written;
         public event Action<VRCExpressionsMenu.Control> ContextClicked;
@@ -154,11 +156,30 @@ namespace Riry.RiryTools.Editor
             RemoveRunning();
         }
 
-        // Gesture Manager gives every Button and Toggle a spinning "running" icon whose animation never ends; taken out of
-        // the radial after each page is built, so it neither spins nor keeps the window repainting.
+        // Gesture Manager gives every Button and Toggle a spinning "running" icon whose animation never ends; after each page
+        // is built, a still icon takes its place, so it neither spins nor keeps the window repainting. Gesture Manager goes on
+        // showing and hiding its own icon when the value changes, and the still one follows it.
         private void RemoveRunning()
         {
-            foreach (VisualRunningElement running in radial.Query<VisualRunningElement>().ToList()) running.RemoveFromHierarchy();
+            foreach (VisualRunningElement running in radial.Query<VisualRunningElement>().ToList())
+            {
+                var still = new VisualElement { pickingMode = PickingMode.Ignore };
+                still.style.width = running.style.width;
+                still.style.height = running.style.height;
+                still.style.position = running.style.position;
+                still.style.backgroundImage = running.style.backgroundImage;
+                VisualElement parent = running.parent;
+                parent.Insert(parent.IndexOf(running), still);
+                running.RemoveFromHierarchy();
+                marks.Add(new KeyValuePair<VisualRunningElement, VisualElement>(running, still));
+                still.visible = running.visible;
+            }
+            // Those of pages that were closed.
+            marks.RemoveAll(mark => !radial.Contains(mark.Value));
+            foreach (KeyValuePair<VisualRunningElement, VisualElement> mark in marks)
+            {
+                if (mark.Value.visible != mark.Key.visible) mark.Value.visible = mark.Key.visible;
+            }
         }
 
         public List<VRCExpressionsMenu> Path
@@ -247,6 +268,7 @@ namespace Riry.RiryTools.Editor
         {
             Hide();
             radial = null;
+            marks.Clear();
             module = null;
             if (avatar != null) Object.DestroyImmediate(avatar);
             if (owner != null) Object.DestroyImmediate(owner);
@@ -269,8 +291,8 @@ namespace Riry.RiryTools.Editor
 //                            root.
 //   Navigate / Path          GestureManagerMenuPath.Open (RadialMenu._menuPath cleared, OpenMenu per menu), then RemoveRunning; Path reads each
 //                            RadialPage._menu.
-//   RemoveRunning            Takes every VisualRunningElement (Gesture Manager's endlessly spinning icon on Buttons and Toggles)
-//                            out of the radial, which stops its animation.
+//   RemoveRunning            Puts a still icon in place of every VisualRunningElement (Gesture Manager's endlessly spinning icon
+//                            on Buttons and Toggles), which stops its animation; the still one is shown while the control is on (marks).
 //   Draw(rect, local, root)  Rect (mouse maths) in GUI coordinates; Render places the element at local in root (the window's
 //                            rootVisualElement), then RemoveRunning (a click may have opened a page). The window hides it (Hide)
 //                            when it is not in view or another view is shown.

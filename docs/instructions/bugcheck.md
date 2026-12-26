@@ -349,6 +349,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **191.** (D, U) `VRChat/MenuTool/MenuToolScanner.cs`: on an avatar without a VRCFury component a ninth control is accepted, though nothing pages it. Recommended fix: check for a VRCFury component on the avatar, not only for the package.
 
-**193.** (U) `VRChat/MenuTool/GestureManager/GestureManagerRadial.cs`: the radial doesn't show that a Toggle is on, because RemoveRunning takes Gesture Manager's mark out with its animation. Recommended fix: keep a mark that doesn't move.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.
