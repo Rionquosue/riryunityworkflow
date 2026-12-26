@@ -60,7 +60,7 @@ namespace Riry.RiryTools.Editor
             public void Set(string label, string configuration, string preset)
             {
                 TypeRules.RemoveAll(item => string.Equals(item.Label, label, StringComparison.OrdinalIgnoreCase));
-                if (configuration != null) TypeRules.Add(new TypeRule { Label = label, Configuration = configuration, Preset = preset });
+                if (!string.IsNullOrEmpty(configuration)) TypeRules.Add(new TypeRule { Label = label, Configuration = configuration, Preset = preset });
                 TypeRules.Sort((left, right) => string.Compare(left.Label, right.Label, StringComparison.OrdinalIgnoreCase));
             }
 

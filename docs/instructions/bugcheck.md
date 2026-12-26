@@ -107,8 +107,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **25.** (L3) `BlendshapeSyncJob.cs`: typing a manual link with Auto on logs a warning every half second; Auto turned off by Ctrl+Z isn't logged. Recommended fix: use delayed text fields, and log every change of Auto.
 
-**26.** (D) `ImportPresets/ImportPresetFolderRules.cs`: after a script reload with Set Folder Import Presets or its popup open, Apply writes `/` for every type on None. The tool then takes its own file for hand-edited, and new files get no preset. Recommended fix: treat an empty configuration as None in `Entries`, `After` and `Marker.Set`; Unity turns a null text into an empty one on reload.
-
 **27.** (D) `UI/ImportPresets/ImportPresetQuickWindow.cs`: with several folders selected, Apply without any change gives all of them the first folder's presets. Recommended fix: start with Apply to all off when the folders differ, or show "mixed" and leave those types alone.
 
 **30.** (D, L2) `ImportPresets/ImportPresetLibrary.cs`: a save to a folder that can't be written, or with a name too long, is reported as saved. With a broken `config.json` the file is written but "Could not save" is shown. Recommended fix: check the folder, name and `config.json` first, and that the file exists afterwards.

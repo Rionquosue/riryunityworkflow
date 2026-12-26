@@ -246,7 +246,7 @@ namespace Riry.RiryTools.Editor
         internal static string[] Entries(FileType type, Pick pick, out int index)
         {
             index = 0;
-            if (pick == null || pick.Configuration == null) return type.Names;
+            if (pick == null || string.IsNullOrEmpty(pick.Configuration)) return type.Names;
             int found = type.Presets.FindIndex(target => Same(target, Target(pick)));
             if (found >= 0)
             {
@@ -364,7 +364,7 @@ namespace Riry.RiryTools.Editor
         private static ImportPresetMarker.Rules After(string folder, IEnumerable<Pick> picks, bool? betterFbx)
         {
             ImportPresetMarker.Rules after = Read(folder);
-            foreach (Pick pick in picks) after.Set(pick.Label, pick.Configuration, pick.Configuration != null ? pick.Preset : null);
+            foreach (Pick pick in picks) after.Set(pick.Label, pick.Configuration, !string.IsNullOrEmpty(pick.Configuration) && !string.IsNullOrEmpty(pick.Preset) ? pick.Preset : null);
             if (betterFbx.HasValue)
             {
                 after.BetterFbx.Remove(ImportPresetBetterFBX.SourceExtension);
