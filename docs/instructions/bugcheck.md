@@ -269,8 +269,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **152.** (D, L) `UI/Utilities/MaterialCleanerWindow.cs`: when the shader was changed after the scan, Clean removes something else than the list shows, or logs "Removed 0". Recommended fix: scan again before cleaning and show the new list if it differs; don't log materials with 0 removed.
 
-**153.** (L) `UI/Utilities/MaterialCleanerWindow.cs`: one failing material stops Clean all, and the error doesn't name it. Recommended fix: put the try inside the loop, and log the path.
-
 **154.** (D) `Utilities/MaterialCleaner.cs`: a change made to the file outside Unity after the scan is overwritten when it wasn't imported yet. Recommended fix: import the file before reading a material that isn't dirty.
 
 **155.** (U) `UI/Utilities/MaterialCleanerWindow.cs`, `UI/Components/AssetCleanupResults.cs`: below 300 px the scan buttons are cut off; at 320 px materials with the same name can't be told apart; with 355 rows a repaint takes 75 ms. Recommended fix: a minimum width of 320, the full path on the tooltip's first line, and draw only the rows in view.

@@ -122,14 +122,18 @@ namespace Riry.RiryTools.Editor
             {
                 foreach (MaterialCleaner.Result result in chosen)
                 {
-                    List<string> removed = MaterialCleaner.Clean(result);
-                    count += removed.Count;
-                    lines.Add(AssetDatabase.GetAssetPath(result.Material) + ": " + string.Join(", ", removed));
+                    string path = AssetDatabase.GetAssetPath(result.Material);
+                    try
+                    {
+                        List<string> removed = MaterialCleaner.Clean(result);
+                        count += removed.Count;
+                        lines.Add(path + ": " + string.Join(", ", removed));
+                    }
+                    catch (Exception exception)
+                    {
+                        RiryLog.Exception(RiryLog.MaterialCleaner, "Cleaning failed for " + path, exception);
+                    }
                 }
-            }
-            catch (Exception exception)
-            {
-                RiryLog.Exception(RiryLog.MaterialCleaner, "Cleaning failed after " + lines.Count + " material(s)", exception);
             }
             finally
             {
