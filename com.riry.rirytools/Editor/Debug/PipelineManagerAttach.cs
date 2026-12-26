@@ -168,20 +168,29 @@ namespace Riry.RiryTools.Editor
                     lines.Add((scene.name.Length > 0 ? scene.name : "Untitled") + ": not saved yet, so its " + attached.Count + " Pipeline Manager(s) were left attached. Save the scene first.");
                     continue;
                 }
-                SavedScene saved = Read(file);
-                foreach (Component manager in attached)
+                try
                 {
-                    string id = SceneObjectId.Of(manager.gameObject);
-                    saved.Entries.RemoveAll(entry => entry.Object == id);
-                    saved.Entries.Add(new SavedEntry { Object = id, Path = HierarchyPath.Of(manager.transform), BlueprintId = IdOf(manager) });
+                    SavedScene saved = Read(file);
+                    foreach (Component manager in attached)
+                    {
+                        string id = SceneObjectId.Of(manager.gameObject);
+                        saved.Entries.RemoveAll(entry => entry.Object == id);
+                        saved.Entries.Add(new SavedEntry { Object = id, Path = HierarchyPath.Of(manager.transform), BlueprintId = IdOf(manager) });
+                    }
+                    Write(file, saved);
+                    // The undo step starts with the first change, so none is left when there is nothing to detach.
+                    if (!Changed) group = StartUndo(DetachTitle);
+                    foreach (Component manager in attached) SetId(manager, "", DetachTitle);
+                    Changed = true;
+                    lines.Add(scene.name + ": detached " + attached.Count + " Pipeline Manager(s); their IDs are saved in " +
+                        file.Substring(RiryToolsPaths.ProjectRoot.Length).Replace('\\', '/').TrimStart('/') + ".");
                 }
-                Write(file, saved);
-                // The undo step starts with the first change, so none is left when there is nothing to detach.
-                if (!Changed) group = StartUndo(DetachTitle);
-                foreach (Component manager in attached) SetId(manager, "", DetachTitle);
-                Changed = true;
-                lines.Add(scene.name + ": detached " + attached.Count + " Pipeline Manager(s); their IDs are saved in " +
-                    file.Substring(RiryToolsPaths.ProjectRoot.Length).Replace('\\', '/').TrimStart('/') + ".");
+                catch (Exception exception)
+                {
+                    // Such as a damaged saved file: this scene's IDs stay, and the other scenes go on.
+                    RiryLog.Exception(RiryLog.PipelineManager, "Could not detach " + scene.path, exception);
+                    lines.Add(scene.name + ": not detached: " + exception.Message);
+                }
             }
             if (Changed) Undo.CollapseUndoOperations(group);
             return lines;
@@ -205,12 +214,24 @@ namespace Riry.RiryTools.Editor
                 Scene scene = SceneManager.GetSceneAt(i);
                 string file = FileFor(scene);
                 if (file == null || !File.Exists(file)) continue;
-                foreach (SavedEntry entry in Read(file).Entries) checks.Add(new Check { ScenePath = scene.path, Entry = entry });
+                try
+                {
+                    foreach (SavedEntry entry in Read(file).Entries) checks.Add(new Check { ScenePath = scene.path, Entry = entry });
+                }
+                catch (Exception exception)
+                {
+                    RiryLog.Exception(RiryLog.PipelineManager, "Could not read the saved IDs of " + scene.path, exception);
+                    checks.Add(new Check
+                    {
+                        ScenePath = scene.path, Entry = new SavedEntry { Path = scene.name }, Problem = "its saved IDs can't be read", Detail = exception.Message
+                    });
+                }
             }
             for (int i = 0; i < checks.Count; i++)
             {
                 Check check = checks[i];
                 SavedEntry entry = check.Entry;
+                if (check.Problem != null) continue;
                 if (!progress(i, checks.Count)) throw new OperationCanceledException();
                 GameObject owner = SceneObjectId.Find<GameObject>(entry.Object);
                 Type type = RiryToolsTypes.Named(PipelineManagerType);

@@ -256,10 +256,14 @@ namespace Riry.RiryTools.Editor
                     if (GUILayout.Button("Find Null References", GUILayout.Height(28f))) EditorApplication.delayCall += FindNullReferencesWindow.Run;
                     if (GUILayout.Button("Menu Mockup", GUILayout.Height(28f))) EditorApplication.delayCall += MenuMockup.Open;
                     if (GUILayout.Button("Delete GUID Reference Cache", GUILayout.Height(28f))) EditorApplication.delayCall += GuidToolClearReferenceCache.Run;
-                    if (GUILayout.Button(new GUIContent(PipelineManagerAttach.DetachTitle,
-                        "Save the avatar IDs of the open scenes for this project, then clear them."), GUILayout.Height(28f))) EditorApplication.delayCall += PipelineManagerAttachPrompts.Detach;
-                    if (GUILayout.Button(new GUIContent(PipelineManagerAttach.ReattachTitle,
-                        "Check the saved avatar IDs with VRChat, then put them back."), GUILayout.Height(28f))) EditorApplication.delayCall += PipelineManagerAttachPrompts.Reattach;
+                    // Scenes can't be changed for good in Play Mode.
+                    using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+                    {
+                        if (GUILayout.Button(new GUIContent(PipelineManagerAttach.DetachTitle,
+                            "Save the avatar IDs of the open scenes for this project, then clear them."), GUILayout.Height(28f))) EditorApplication.delayCall += PipelineManagerAttachPrompts.Detach;
+                        if (GUILayout.Button(new GUIContent(PipelineManagerAttach.ReattachTitle,
+                            "Check the saved avatar IDs with VRChat, then put them back."), GUILayout.Height(28f))) EditorApplication.delayCall += PipelineManagerAttachPrompts.Reattach;
+                    }
                     EditorGUILayout.Space(4f);
                     // Set only when clicked: the setters log, so assigning them every draw spammed the Console.
                     bool stop = EditorGUILayout.ToggleLeft(new GUIContent("Stop Auto Game",

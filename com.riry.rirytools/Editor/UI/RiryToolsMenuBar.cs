@@ -231,13 +231,13 @@ namespace Riry.RiryTools.Editor
         private static void PipelineDetachItem() { PipelineManagerAttachPrompts.Detach(); }
 
         [MenuItem(PipelineDetachMenu, true)]
-        private static bool PipelineDetachValid() { return !StopAllToolScripts.Active; }
+        private static bool PipelineDetachValid() { return !StopAllToolScripts.Active && !EditorApplication.isPlayingOrWillChangePlaymode; }
 
         [MenuItem(PipelineReattachMenu, false, 2085)]
         private static void PipelineReattachItem() { PipelineManagerAttachPrompts.Reattach(); }
 
         [MenuItem(PipelineReattachMenu, true)]
-        private static bool PipelineReattachValid() { return !StopAllToolScripts.Active; }
+        private static bool PipelineReattachValid() { return !StopAllToolScripts.Active && !EditorApplication.isPlayingOrWillChangePlaymode; }
 
         [MenuItem(StopAutoGameMenu, false, 2086)]
         private static void StopAutoGameItem() { StopAutoGame.Enabled = !StopAutoGame.Enabled; }

@@ -40,7 +40,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `RiryToolsMainMenu` | Tabs and toolbars (4, lines 29-43: ToolsTabs with `RiryLog.PhysBoneOverview`, AnimatorTabs with `AnimationPathRepair.Title`) |
 | `Open` | Window titles (1, line 101) |
 | `OnGUI` | Buttons (1, line 107) |
-| `DrawTab` | Toggles (3, lines 183-268), Help boxes (6, lines 185-240: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 234-260: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 251-252) |
+| `DrawTab` | Toggles (3, lines 183-272), Help boxes (6, lines 185-240: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 234-260: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 251-252) |
 | `DrawStopToggle` | Toggles (1, line 115) |
 | `DrawDocumentationLink` | Buttons (1, line 156) |
 
@@ -1306,8 +1306,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `DetachTitle` / `ReattachTitle` | Text shown through a variable (2, lines 22-23: menu entries, buttons, dialog titles) |
-| `Detach` | Text shown through a variable (2, lines 167-181: each scene's result line) |
-| `CheckSaved` | Text shown through a variable (6, lines 255-269: why an ID can't be re-attached) |
+| `Detach` | Text shown through a variable (2, lines 167-191: each scene's result line) |
+| `CheckSaved` | Text shown through a variable (6, lines 276-290: why an ID can't be re-attached) |
 
 ## Debug Tools: Menu Mockup
 
