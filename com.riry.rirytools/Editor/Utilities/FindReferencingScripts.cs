@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -16,7 +17,9 @@ namespace Riry.RiryTools.Editor
         internal sealed class Result
         {
             internal Component Source;
-            // The field's path, such as "Sources[0].SourceTransform".
+            // The component's type; with its number when the object has several of that type, and VRCFury's feature.
+            internal string SourceName;
+            // The field as the Inspector names it, such as "Sources [0] > Source Transform".
             internal string Field;
             internal Object Target;
         }
@@ -47,11 +50,32 @@ namespace Riry.RiryTools.Editor
                     {
                         Object value = property.objectReferenceValue;
                         if (value == null || !targets.Contains(value)) continue;
-                        results.Add(new Result { Source = component, Field = property.propertyPath.Replace(".Array.data[", "["), Target = value });
+                        results.Add(new Result { Source = component, SourceName = NameOf(component, serialized), Field = FieldName(property.propertyPath), Target = value });
                     }
                 }
             }
             return results;
+        }
+
+        private static string NameOf(Component component, SerializedObject serialized)
+        {
+            string name = component.GetType().Name;
+            if (component.GetType().FullName == VrcfuryFeatures.ComponentType)
+            {
+                string features = string.Join(", ", VrcfuryFeatures.Of(serialized).Select(VrcfuryFeatures.Name).Where(each => !string.IsNullOrEmpty(each)));
+                if (features.Length > 0) name += " " + features;
+            }
+            Component[] same = component.GetComponents(component.GetType()).Where(each => each != null && each.GetType() == component.GetType()).ToArray();
+            return same.Length > 1 ? name + " #" + (System.Array.IndexOf(same, component) + 1) : name;
+        }
+
+        private static string FieldName(string path)
+        {
+            return string.Join(" > ", path.Replace(".Array.data[", "[").Split('.').Select(part =>
+            {
+                int index = part.IndexOf('[');
+                return index < 0 ? ObjectNames.NicifyVariableName(part) : ObjectNames.NicifyVariableName(part.Substring(0, index)) + " " + part.Substring(index);
+            }));
         }
     }
 }
@@ -59,8 +83,10 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: FindReferencingScripts
 //   Title                    "Find scripts that reference this": the menu entry, popup title and log name.
-//   Result                   Source (the component holding the field), Field (its path, ".Array.data[" shortened to "["), Target
+//   Result                   Source (the component holding the field), SourceName (NameOf), Field (FieldName), Target
 //                            (the object or component it points at).
+//   NameOf(component, serialized)  The type, VRCFury's feature names, and "#2" when the object has several of the type.
+//   FieldName(path)          "Sources.Array.data[0].SourceTransform" as "Sources [0] > Source Transform".
 //   Find(target)             Walks every serialized object reference of every component under the avatar root (or the top of
 //                            the hierarchy), skipping Transforms and any field named m_GameObject. Never returns when
 //                            [SerializeReference] data loops (bug 303).

@@ -50,8 +50,8 @@ namespace Riry.RiryTools.Editor
                     {
                         if (result.Source == null) continue;
                         string target = result.Target is GameObject ? "" : " (" + result.Target.GetType().Name + ")";
-                        var link = new GUIContent(result.Source.GetType().Name + " on " + result.Source.gameObject.name + ": " + result.Field + target,
-                            "Select " + result.Source.gameObject.name + " in the Hierarchy.");
+                        var link = new GUIContent(result.SourceName + " on " + result.Source.gameObject.name + ": " + result.Field + target,
+                            "Select " + HierarchyPath.Of(result.Source.transform) + " in the Hierarchy.");
                         if (RiryToolGUI.LinkRow(link))
                         {
                             Selection.activeObject = result.Source.gameObject;

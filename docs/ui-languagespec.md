@@ -218,7 +218,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Title` | Text shown through a variable (1, line 14: the menu entry and the popup's title) |
+| `Title` | Text shown through a variable (1, line 15: the menu entry and the popup's title) |
 
 ## Find Unused Assets
 

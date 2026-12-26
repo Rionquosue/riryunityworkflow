@@ -540,5 +540,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **319.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: the popup is blank without a word after a script reload, a scene change, Play Mode, leaving Prefab Mode or deleting the object; it lists references removed since; popups pile up. Recommended fix: one window that keeps its objects, a line when they are gone, and a Search again button.
 
 **320.** (R) `Utilities/FindReferencingScripts.cs`: a component's own field named m_GameObject is skipped. Recommended fix: skip only the top-level m_GameObject.
-
-**322.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`, `Utilities/FindReferencingScripts.cs`: different hits look the same (several components of one type, objects of one name), field names are Unity's raw ones, and VRCFury rows don't name the feature. Recommended fix: the object's path in the tooltip, a number for several components, and the Inspector's names.
