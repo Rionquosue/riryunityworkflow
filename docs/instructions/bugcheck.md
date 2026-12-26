@@ -135,8 +135,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **45.** (U) Import Presets, small: applying to 50 files freezes Unity for about 11 seconds without a progress bar; Apply acts on the previous folder while another is being typed; the Save sub-tab with nothing selected says "The selected asset is gone"; "Saved" stays after declining Replace; a write-protected ImportPreset.md throws a plain exception; the Stop all notice runs off the edge at 420 px. Recommended fix: a progress bar, and correct each message.
 
-**59.** (Z) `ConstraintTools/InsertableProp/InsertablePropAnimator.cs`: each Update or Remove leaves 5 unused blend trees in the controller file, and undoing Generate leaves 4 parameter drivers. Recommended fix: destroy them and register them with Undo.
-
 **62.** (U, D) Constraint Tools, small: Insertable prop writes to a write-protected controller, and its Write Defaults choice ignores sub-state machines; its text says "Generate again" where the button is Update pair; the axis detectors don't warn about objects outside the avatar or a very large Offset; cancelling the clip's file panel leaves an empty Assets/RiryTools folder; `ConstraintToolWindow.OpenFromTools` is never called. Recommended fix: check the file attribute, count sub-state machines, use the button's name, add the warnings, make the folder after the choice, and delete the unused method.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

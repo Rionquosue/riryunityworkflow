@@ -195,12 +195,26 @@ namespace Riry.RiryTools.Editor
             return controller.layers.Any(layer => names.Contains(layer.name));
         }
 
+        private static void CollectOwnedTrees(BlendTree tree, AnimatorController controller, string id, HashSet<BlendTree> trees)
+        {
+            if (tree == null || AssetDatabase.GetAssetPath(tree) != AssetDatabase.GetAssetPath(controller) ||
+                (trees.Count == 0 && tree.name != LayerName(id, "Blend")) || !trees.Add(tree)) return;
+            foreach (var child in tree.children) CollectOwnedTrees(child.motion as BlendTree, controller, id, trees);
+        }
+
         private static void RemoveLayers(AnimatorController controller, string id)
         {
             var names = new HashSet<string>(Layers.Select(layer => LayerName(id, layer)));
             for (int i = controller.layers.Length - 1; i >= 0; i--)
             {
-                if (names.Contains(controller.layers[i].name)) controller.RemoveLayer(i);
+                var layer = controller.layers[i];
+                if (!names.Contains(layer.name)) continue;
+                var trees = new HashSet<BlendTree>();
+                foreach (var state in layer.stateMachine.states)
+                    CollectOwnedTrees(state.state.motion as BlendTree, controller, id, trees);
+                controller.RemoveLayer(i);
+                foreach (var tree in trees)
+                    if (tree != null) Undo.DestroyObjectImmediate(tree);
             }
         }
 
@@ -308,6 +322,7 @@ namespace Riry.RiryTools.Editor
         {
             AnimatorState state = State(machine, name, motion, writeDefaults, column, row);
             var driver = state.AddStateMachineBehaviour<VRCAvatarParameterDriver>();
+            Undo.RegisterCreatedObjectUndo(driver, CreatedUndo);
             driver.localOnly = true;
             driver.parameters = new List<VRC_AvatarParameterDriver.Parameter>
             {
