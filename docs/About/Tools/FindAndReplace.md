@@ -25,7 +25,7 @@ Finds strings in animator state behaviours and replaces them, whole or in part.
 - Controllers in packages are named in the question before Apply; write-protected ones are left out, with a warning.
 - Play Audio paths can be repathed to a scene object, and Parameter Driver names mapped to a controller parameter.
 - Changes can be applied to the main prefab or to a child prefab, which duplicates the affected controllers for the child and swaps the scene to the variant.
-- Each result opens its layer in the Animator window and selects its state; inside a sub-state machine the state is only selected (shown in the Inspector).
+- Each result opens its layer and sub-state machine in the Animator window and selects its state.
 - Needs the VRChat SDK.
 
 ## 5. Flow chart

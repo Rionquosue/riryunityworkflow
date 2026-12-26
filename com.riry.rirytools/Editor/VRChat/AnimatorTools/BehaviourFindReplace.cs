@@ -286,12 +286,15 @@ namespace Riry.RiryTools.Editor
                 const BindingFlags members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
                 PropertyInfo controller = toolType.GetProperty("animatorController", members);
                 PropertyInfo layer = toolType.GetProperty("selectedLayerIndex", members);
-                MethodInfo crumb = toolType.GetMethod("AddBreadCrumb", members, null, new[] { typeof(Object) }, null);
+                // AddBreadCrumb(target, updateViewPosition) in Unity 2022.3; target alone in older ones.
+                MethodInfo crumb = toolType.GetMethod("AddBreadCrumb", members, null, new[] { typeof(Object), typeof(bool) }, null);
+                bool two = crumb != null;
+                if (!two) crumb = toolType.GetMethod("AddBreadCrumb", members, null, new[] { typeof(Object) }, null);
                 try
                 {
                     if (controller != null && controller.CanWrite) controller.SetValue(tool, hit.Controller);
                     if (layer != null && layer.CanWrite) layer.SetValue(tool, hit.Layer);
-                    if (crumb != null) foreach (AnimatorStateMachine machine in hit.Machines.Skip(1)) crumb.Invoke(tool, new object[] { machine });
+                    if (crumb != null) foreach (AnimatorStateMachine machine in hit.Machines.Skip(1)) crumb.Invoke(tool, two ? new object[] { machine, true } : new object[] { machine });
                 }
                 catch (Exception exception)
                 {
@@ -334,4 +337,4 @@ namespace Riry.RiryTools.Editor
 //   Controllers(from)        The source's controllers, each once with its first Usage. For an Animator
 //                            Override Controller it is the controller below it (Overridden).
 //   RootOf(usageSource, controller)  The avatar, or for VRCFury the Full Controller's root object.
-//   Reveal(hit)              Shows the hit's controller and layer in the Animator window, selects its state and frames it.
+//   Reveal(hit)              Shows the hit's controller, layer and sub-state machine in the Animator window, selects its state and frames it.
