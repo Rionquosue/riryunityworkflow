@@ -49,10 +49,15 @@ namespace Riry.RiryTools.Editor
             }
             if (FieldMissing(PipelineManagerAttach.ReattachTitle)) return;
             List<PipelineManagerAttach.Check> checks;
-            EditorUtility.DisplayProgressBar(PipelineManagerAttach.ReattachTitle, "Checking the saved avatar IDs with VRChat", 0.5f);
             try
             {
-                checks = await PipelineManagerAttach.CheckSaved();
+                checks = await PipelineManagerAttach.CheckSaved((done, total) => !EditorUtility.DisplayCancelableProgressBar(
+                    PipelineManagerAttach.ReattachTitle, "Checking saved avatar ID " + (done + 1) + " of " + total + " with VRChat", (float)done / total));
+            }
+            catch (System.OperationCanceledException)
+            {
+                RiryLog.Info(RiryLog.PipelineManager, "Re-attach cancelled; nothing was changed.");
+                return;
             }
             finally
             {
@@ -73,10 +78,10 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, none, "OK");
                 return;
             }
-            int done = PipelineManagerAttach.Reattach(checks);
+            int attached = PipelineManagerAttach.Reattach(checks);
             List<PipelineManagerAttach.Check> invalid = checks.Where(check => check.Problem != null).ToList();
             int already = checks.Count(check => check.AlreadyAttached);
-            string message = "Re-attached " + done + " Pipeline Manager(s)." + (already > 0 ? " " + already + " already had their ID." : "") +
+            string message = "Re-attached " + attached + " Pipeline Manager(s)." + (already > 0 ? " " + already + " already had their ID." : "") +
                 string.Concat(PipelineManagerAttach.LeftOut().Select(line => "\n\n" + line));
             string logged = message;
             if (invalid.Count > 0)
@@ -86,7 +91,7 @@ namespace Riry.RiryTools.Editor
                     PrefabReparentPrompt.Names(invalid.Select(check => check.Entry.Path + ": " + check.Entry.BlueprintId + " (" + check.Problem +
                         (string.IsNullOrEmpty(check.Detail) ? "" : ": " + check.Detail) + ")")) +
                     "\n\nEvery ID stays saved, so Re-attach can try again." + (invalid.Count > PrefabReparentPrompt.DialogNames ? " The log lists all of them." : "") +
-                    (done > 0 ? " Ctrl+Z undoes it." : "");
+                    (attached > 0 ? " Ctrl+Z undoes it." : "");
             }
             RiryLog.Info(RiryLog.PipelineManager, logged);
             if (invalid.Count > 0)
@@ -111,7 +116,7 @@ namespace Riry.RiryTools.Editor
 //   Detach()                 PipelineManagerAttach.Detach, then a dialog and a log line with what was detached. Without the
 //                            SDK, a dialog and a warning.
 //   FieldMissing(title)      Says so when the SDK's Pipeline Manager has no blueprintId field.
-//   Reattach()               A progress bar while PipelineManagerAttach.CheckSaved asks VRChat, the log-in message when
+//   Reattach()               A progress bar with the count and Cancel while PipelineManagerAttach.CheckSaved asks VRChat, the log-in message when
 //                            nobody is logged in, Reattach, then the IDs to change by hand (path, ID, reason).
 //                            The log has the paths and reasons, not the IDs. With nothing left to fix, it offers to forget the saved
 //                            IDs (asked twice, PipelineManagerAttach.Forget).

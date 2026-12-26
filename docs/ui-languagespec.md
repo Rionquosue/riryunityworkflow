@@ -1298,7 +1298,7 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `SdkMissing` | Text shown through a variable (1, line 13) |
 | `Detach` | Dialogs (2, lines 20-28: the SDK-missing and result dialogs), Console lines (2, lines 19-27) |
-| `Reattach` | Dialogs (6, lines 47-100), Progress bars (1, line 52), Console lines (5, lines 46-103), Text shown through a variable (1, line 79) |
+| `Reattach` | Dialogs (6, lines 47-105), Progress bars (1, line 54), Console lines (6, lines 46-108), Text shown through a variable (1, line 84) |
 | `FieldMissing` | Dialogs (1, line 38) |
 
 ### `Debug/PipelineManagerAttach.cs`
@@ -1307,7 +1307,7 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `DetachTitle` / `ReattachTitle` | Text shown through a variable (2, lines 22-23: menu entries, buttons, dialog titles) |
 | `Detach` | Text shown through a variable (2, lines 167-181: each scene's result line) |
-| `CheckSaved` | Text shown through a variable (6, lines 214-250: why an ID can't be re-attached) |
+| `CheckSaved` | Text shown through a variable (6, lines 248-262: why an ID can't be re-attached) |
 
 ## Debug Tools: Menu Mockup
 

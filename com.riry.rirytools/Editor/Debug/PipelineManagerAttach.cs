@@ -189,9 +189,11 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// The saved entries of every open scene, each checked: its object still has a detached Pipeline Manager, and VRChat
-        /// says the avatar exists and belongs to the logged-in account. Null when nobody is logged in to the SDK.
+        /// says the avatar exists and belongs to the logged-in account. Null when nobody is logged in to the SDK. progress gets
+        /// the number checked and the total, also while VRChat is waited for; when it returns false, the check ends with an
+        /// OperationCanceledException.
         /// </summary>
-        internal static async Task<List<Check>> CheckSaved()
+        internal static async Task<List<Check>> CheckSaved(Func<int, int, bool> progress)
         {
             object user = CurrentUser();
             string userId = user != null ? Member(user, "id") as string : null;
@@ -203,54 +205,61 @@ namespace Riry.RiryTools.Editor
                 Scene scene = SceneManager.GetSceneAt(i);
                 string file = FileFor(scene);
                 if (file == null || !File.Exists(file)) continue;
-                foreach (SavedEntry entry in Read(file).Entries)
+                foreach (SavedEntry entry in Read(file).Entries) checks.Add(new Check { ScenePath = scene.path, Entry = entry });
+            }
+            for (int i = 0; i < checks.Count; i++)
+            {
+                Check check = checks[i];
+                SavedEntry entry = check.Entry;
+                if (!progress(i, checks.Count)) throw new OperationCanceledException();
+                GameObject owner = SceneObjectId.Find<GameObject>(entry.Object);
+                Type type = RiryToolsTypes.Named(PipelineManagerType);
+                check.Manager = owner != null && type != null ? owner.GetComponent(type) : null;
+                if (check.Manager == null)
                 {
-                    var check = new Check { ScenePath = scene.path, Entry = entry };
-                    checks.Add(check);
-                    GameObject owner = SceneObjectId.Find<GameObject>(entry.Object);
-                    Type type = RiryToolsTypes.Named(PipelineManagerType);
-                    check.Manager = owner != null && type != null ? owner.GetComponent(type) : null;
-                    if (check.Manager == null)
+                    check.Problem = "its object is no longer in the scene";
+                    continue;
+                }
+                if (IdOf(check.Manager) == entry.BlueprintId)
+                {
+                    check.AlreadyAttached = true;
+                    continue;
+                }
+                if (IdOf(check.Manager).Length > 0)
+                {
+                    check.Problem = "it already has another ID";
+                    check.Detail = IdOf(check.Manager);
+                    continue;
+                }
+                if (getAvatar == null)
+                {
+                    check.Problem = "the VRChat SDK's avatar lookup was not found";
+                    continue;
+                }
+                try
+                {
+                    // GetAvatar(id, forceRefresh, cancellationToken): the ID, a fresh lookup, the rest left at their defaults.
+                    ParameterInfo[] parameters = getAvatar.GetParameters();
+                    var arguments = new object[parameters.Length];
+                    for (int p = 0; p < parameters.Length; p++)
+                        arguments[p] = p == 0 ? entry.BlueprintId : parameters[p].ParameterType == typeof(bool) ? (object)true : Type.Missing;
+                    var task = (Task)getAvatar.Invoke(null, BindingFlags.OptionalParamBinding, null, arguments, null);
+                    while (!task.IsCompleted)
                     {
-                        check.Problem = "its object is no longer in the scene";
-                        continue;
+                        await Task.Delay(100);
+                        if (!progress(i, checks.Count)) throw new OperationCanceledException();
                     }
-                    if (IdOf(check.Manager) == entry.BlueprintId)
-                    {
-                        check.AlreadyAttached = true;
-                        continue;
-                    }
-                    if (IdOf(check.Manager).Length > 0)
-                    {
-                        check.Problem = "it already has another ID";
-                        check.Detail = IdOf(check.Manager);
-                        continue;
-                    }
-                    if (getAvatar == null)
-                    {
-                        check.Problem = "the VRChat SDK's avatar lookup was not found";
-                        continue;
-                    }
-                    try
-                    {
-                        // GetAvatar(id, forceRefresh, cancellationToken): the ID, a fresh lookup, the rest left at their defaults.
-                        ParameterInfo[] parameters = getAvatar.GetParameters();
-                        var arguments = new object[parameters.Length];
-                        for (int p = 0; p < parameters.Length; p++)
-                            arguments[p] = p == 0 ? entry.BlueprintId : parameters[p].ParameterType == typeof(bool) ? (object)true : Type.Missing;
-                        var task = (Task)getAvatar.Invoke(null, BindingFlags.OptionalParamBinding, null, arguments, null);
-                        await task;
-                        object avatar = task.GetType().GetProperty("Result")?.GetValue(task);
-                        string author = avatar != null ? Member(avatar, "AuthorId") as string : null;
-                        if (avatar == null) check.Problem = "VRChat did not find this avatar";
-                        else if (author != userId) check.Problem = "the avatar belongs to another account";
-                    }
-                    catch (Exception exception)
-                    {
-                        Exception inner = exception is TargetInvocationException && exception.InnerException != null ? exception.InnerException : exception;
-                        check.Problem = "VRChat did not find this avatar";
-                        check.Detail = inner.Message;
-                    }
+                    await task;
+                    object avatar = task.GetType().GetProperty("Result")?.GetValue(task);
+                    string author = avatar != null ? Member(avatar, "AuthorId") as string : null;
+                    if (avatar == null) check.Problem = "VRChat did not find this avatar";
+                    else if (author != userId) check.Problem = "the avatar belongs to another account";
+                }
+                catch (Exception exception) when (!(exception is OperationCanceledException && !progress(i, checks.Count)))
+                {
+                    Exception inner = exception is TargetInvocationException && exception.InnerException != null ? exception.InnerException : exception;
+                    check.Problem = "VRChat did not find this avatar";
+                    check.Detail = inner.Message;
                 }
             }
             return checks;
@@ -331,7 +340,7 @@ namespace Riry.RiryTools.Editor
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
 //   LeftOut()                A line for each scene that isn't loaded and for the prefab open in Prefab Mode.
 //   Changed                  Whether the last Detach cleared any ID.
-//   CheckSaved()             Each saved entry checked (object present and detached; VRCApi.GetAvatar finds the avatar and
+//   CheckSaved(progress)     Each saved entry checked (object present and detached; VRCApi.GetAvatar finds the avatar and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
 //   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of
 //                            objects that have an ID then).

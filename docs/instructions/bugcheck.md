@@ -590,5 +590,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **346.** (D, R) `Debug/PipelineManagerAttach.cs`: after unpacking a prefab instance or making the object into a prefab, its saved ID isn't found, and the message says the object is gone. Recommended fix: fall back to the saved path.
 
 **347.** (R) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: after Save As or duplicating the scene the saved IDs aren't found, and the message doesn't say why. Recommended fix: name the scenes that have saved IDs.
-
-**348.** (U) `UI/Debug/PipelineManagerAttachPrompts.cs`, `Debug/PipelineManagerAttach.cs`: Re-attach's wait has no Cancel, the bar stands at half, and IDs are asked one after another, up to 30 s each (from code). Recommended fix: a cancellable bar with the count.
