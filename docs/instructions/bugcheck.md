@@ -558,5 +558,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **329.** (D) `Utilities/FindUnusedAssetsApply.cs`: each removed state leaves an empty entry in every synced layer. Recommended fix: remove those entries.
 
 **330.** (D) `UI/Utilities/FindUnusedAssetsWindow.cs`: states are removed even when their clip then can't be moved or trashed. Recommended fix: the files first, then the states of those that went.
-
-**331.** (D, Z) `UI/Utilities/FindUnusedAssetsWindow.cs`: Delete all's question doesn't say that states are removed too; after Ctrl+Z they point to clips in the trash. Recommended fix: name the number of files and states in the question, and that Ctrl+Z restores only the states.

@@ -143,9 +143,11 @@ namespace Riry.RiryTools.Editor
 
         private void DeleteAll()
         {
+            int count = FindUnusedAssetsApply.StatesToRemoveCount(result);
             if (!EditorUtility.DisplayDialog(FindUnusedAssets.Title,
                     "Move " + result.Unused.Count + " asset(s) to the system trash? Unity can't undo this; they can be restored " +
-                    "from the trash.", "Delete all", "Cancel"))
+                    "from the trash." + (count > 0 ? "\n\nThis also removes " + count + " unreached state(s) holding the listed clips from " +
+                        "their controllers. Ctrl+Z restores the states only, not their clips." : ""), "Delete all", "Cancel"))
             {
                 Cancelled("Delete all");
                 return;
