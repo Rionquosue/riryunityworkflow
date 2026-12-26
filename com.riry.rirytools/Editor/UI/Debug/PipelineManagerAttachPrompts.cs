@@ -22,7 +22,8 @@ namespace Riry.RiryTools.Editor
             }
             if (FieldMissing(PipelineManagerAttach.DetachTitle)) return;
             List<string> lines = PipelineManagerAttach.Detach();
-            string message = lines.Count == 0 ? "No attached Pipeline Manager in the open scenes." : string.Join("\n\n", lines);
+            if (lines.Count == 0) lines.Add("No attached Pipeline Manager in the open scenes.");
+            string message = string.Join("\n\n", lines.Concat(PipelineManagerAttach.LeftOut()));
             RiryLog.Info(RiryLog.PipelineManager, message);
             EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (!PipelineManagerAttach.Changed ? "" : "\n\nCtrl+Z undoes it.\n\nThe saved IDs stay in this project's UserSettings folder. " +
                 "Leave it out when you share the project folder; Re-attach offers to forget them."), "OK");
@@ -75,7 +76,8 @@ namespace Riry.RiryTools.Editor
             int done = PipelineManagerAttach.Reattach(checks);
             List<PipelineManagerAttach.Check> invalid = checks.Where(check => check.Problem != null).ToList();
             int already = checks.Count(check => check.AlreadyAttached);
-            string message = "Re-attached " + done + " Pipeline Manager(s)." + (already > 0 ? " " + already + " already had their ID." : "");
+            string message = "Re-attached " + done + " Pipeline Manager(s)." + (already > 0 ? " " + already + " already had their ID." : "") +
+                string.Concat(PipelineManagerAttach.LeftOut().Select(line => "\n\n" + line));
             string logged = message;
             if (invalid.Count > 0)
             {

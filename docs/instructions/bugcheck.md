@@ -592,5 +592,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **347.** (R) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: after Save As or duplicating the scene the saved IDs aren't found, and the message doesn't say why. Recommended fix: name the scenes that have saved IDs.
 
 **348.** (U) `UI/Debug/PipelineManagerAttachPrompts.cs`, `Debug/PipelineManagerAttach.cs`: Re-attach's wait has no Cancel, the bar stands at half, and IDs are asked one after another, up to 30 s each (from code). Recommended fix: a cancellable bar with the count.
-
-**349.** (R, D) `Debug/PipelineManagerAttach.cs`: nothing says that an open prefab or a scene that isn't loaded was left out. Recommended fix: a line for each in the dialog.

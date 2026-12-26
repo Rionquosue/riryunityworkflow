@@ -128,6 +128,20 @@ namespace Riry.RiryTools.Editor
             File.WriteAllText(file, JsonUtility.ToJson(saved, true));
         }
 
+        /// <summary>A line for each scene in the Hierarchy that isn't loaded, and for a prefab open in Prefab Mode: neither is looked at.</summary>
+        internal static List<string> LeftOut()
+        {
+            var lines = new List<string>();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (!scene.isLoaded) lines.Add(System.IO.Path.GetFileNameWithoutExtension(scene.path) + " isn't loaded, so it was left out.");
+            }
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            if (stage != null) lines.Add("The prefab open in Prefab Mode, " + stage.prefabContentsRoot.name + ", was left out.");
+            return lines;
+        }
+
         // Whether the last Detach cleared any ID, so there is something for Ctrl+Z to undo.
         internal static bool Changed { get; private set; }
 
@@ -315,6 +329,7 @@ namespace Riry.RiryTools.Editor
 //   SdkPresent               VRC.Core.PipelineManager is in the project.
 //   HasIdField()             False when an open scene's Pipeline Manager has no blueprintId field (another SDK version).
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
+//   LeftOut()                A line for each scene that isn't loaded and for the prefab open in Prefab Mode.
 //   Changed                  Whether the last Detach cleared any ID.
 //   CheckSaved()             Each saved entry checked (object present and detached; VRCApi.GetAvatar finds the avatar and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
