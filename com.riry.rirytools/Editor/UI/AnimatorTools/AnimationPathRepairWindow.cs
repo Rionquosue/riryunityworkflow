@@ -22,6 +22,8 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private AnimationPathRepair.Result result;
         // Something that isn't in a scene was dropped into Avatar.
         [NonSerialized] private bool refused;
+        // Opened from the Project window with a selection that has no clips.
+        [NonSerialized] private bool noClips;
 
         // What the user chose for a path (Target null: Leave as is), used again after every new scan.
         [Serializable]
@@ -41,13 +43,14 @@ namespace Riry.RiryTools.Editor
         internal static void OpenForSelection()
         {
             Transform root = AnimationPathRepairScan.AvatarOf(Selection.activeGameObject);
-            Show(root != null ? root.gameObject : null, null);
+            Show(root != null ? root.gameObject : null, new List<AnimationClip>());
         }
 
         // The Project entry: the selected clips and the clips in selected folders, against an avatar chosen in the window.
         internal static void OpenForSelectedClips()
         {
-            Show(null, AnimationPathRepairScan.SelectedClips());
+            List<AnimationClip> selected = AnimationPathRepairScan.SelectedClips();
+            Show(null, selected).noClips = selected.Count == 0;
         }
 
         /// <summary>The Project entry's validator: a clip or a folder is selected.</summary>
@@ -56,7 +59,7 @@ namespace Riry.RiryTools.Editor
             return Selection.objects.Any(o => o is AnimationClip || AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(o)));
         }
 
-        private static void Show(GameObject avatar, List<AnimationClip> chosen)
+        private static AnimationPathRepairWindow Show(GameObject avatar, List<AnimationClip> chosen)
         {
             var window = GetWindow<AnimationPathRepairWindow>();
             window.titleContent = new GUIContent(AnimationPathRepair.Title);
@@ -64,8 +67,10 @@ namespace Riry.RiryTools.Editor
             if (avatar != null) window.avatar = avatar;
             if (chosen != null) window.clips = chosen;
             window.result = null;
+            window.noClips = false;
             window.Show();
             if (window.avatar != null) window.Scan(true);
+            return window;
         }
 
         protected override void OnUndoRedo()
@@ -131,6 +136,7 @@ namespace Riry.RiryTools.Editor
                 }
             }
             else EditorGUILayout.LabelField("Clips: the avatar's controllers (descriptor, VRCFury Full Controllers, Modular Avatar Merge Animators)", EditorStyles.wordWrappedMiniLabel);
+            if (noClips) EditorGUILayout.HelpBox("The selected items have no animation clips; the avatar's controllers are checked instead.", MessageType.Info);
             if (avatar == null)
             {
                 if (refused) EditorGUILayout.HelpBox("That is a prefab in the project; choose an avatar in the scene.", MessageType.Warning);
@@ -253,6 +259,7 @@ namespace Riry.RiryTools.Editor
 //                            (the selected clips and the clips in selected folders).
 //   ClipsOrFoldersSelected   The Project entry's validator.
 //   refused                  A prefab was dropped into Avatar: the window says so.
+//   noClips                  The Project selection had no clips: the window says so.
 //   Scan(logged)             Scans, puts the rows Repair would move first, and logs the summary when the user asked for it.
 //   OnUndoRedo               Saves the repaired clips and scans again after Undo or Redo when there was a result.
 //   OnHierarchyChange / OnProjectChange / Outdated  Redraw; a deleted object or clip in the list starts a new scan first.

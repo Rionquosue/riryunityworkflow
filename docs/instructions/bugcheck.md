@@ -494,5 +494,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **285.** (R, U) `AnimatorTools/AnimationPathRepairScan.cs`: missing blendshapes, material slots and material properties aren't reported. Recommended fix: check them, or say in the window that only objects and components are checked.
 
 **287.** (U) `AnimatorTools/AnimationPathRepairScan.cs`, `UI/AnimatorTools/AnimationPathRepairWindow.cs`: with 1000 objects and 600 broken paths a scan takes 4.5 to 5.5 s without a progress bar, and every undo in Unity takes 3.9 s while the list is open. Recommended fix: build the object list once per scan, and scan after an undo only when a listed clip or the avatar changed.
-
-**288.** (D, U) `UI/AnimatorTools/AnimationPathRepairWindow.cs`: the hierarchy entry keeps clips chosen earlier in the Project window and checks those; a folder without clips leaves the window on the avatar's controllers. Recommended fix: empty the clip list in OpenForSelection, and say when the selection has no clips.
