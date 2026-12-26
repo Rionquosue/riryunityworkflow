@@ -117,6 +117,7 @@ namespace Riry.RiryTools.Editor
 
         protected override void OnUndoRedo()
         {
+            hasUnsavedChanges = true;
             EndDrag();
             pressed = null;
             pressedBlock = null;
@@ -128,6 +129,8 @@ namespace Riry.RiryTools.Editor
         /// <summary>Records the mockup for Undo before a change.</summary>
         internal void Record(string action)
         {
+            saveChangesMessage = "Save changes to this menu mockup?";
+            hasUnsavedChanges = true;
             Undo.RecordObject(this, "Menu Mockup: " + action);
         }
 
@@ -696,6 +699,13 @@ namespace Riry.RiryTools.Editor
 
         // ---- Save and Load ----------------------------------------------------
 
+        public override void SaveChanges()
+        {
+            if (string.IsNullOrEmpty(savePath)) MenuMockupNameWindow.Open(this);
+            else Save(savePath);
+            if (!hasUnsavedChanges) base.SaveChanges();
+        }
+
         internal void Save(string path)
         {
             try
@@ -703,6 +713,7 @@ namespace Riry.RiryTools.Editor
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 MenuMockupFile.Save(path, blocks, canvas.layout.width, canvas.layout.height);
                 savePath = path;
+                hasUnsavedChanges = false;
                 RiryLog.Info(RiryLog.MenuMockup, "Saved " + path + ". Ctrl+Z doesn't undo writing the file.");
             }
             catch (Exception exception)
@@ -717,6 +728,7 @@ namespace Riry.RiryTools.Editor
             Record("Load");
             blocks = loaded;
             savePath = path;
+            hasUnsavedChanges = false;
             Rebuild();
             if (width > 0 && height > 0) position = new Rect(position.x, position.y, width, height + BarHeight);
         }
