@@ -1222,16 +1222,16 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Check` | Text shown through a variable (2, lines 93-103) |
+| `Check` | Text shown through a variable (2, lines 95-105) |
 | `CheckIcon` | Text shown through a variable (1, line 153) |
 | `CheckRename` | Text shown through a variable (1, line 241) |
 | `Decide` | Text shown through a variable (1, line 322: the default "choose one" warning) |
 | `CheckAdd` | Text shown through a variable (3, lines 287-292: messages passed to Decide) |
 | `CheckAddControl` | Text shown through a variable (1, line 316: passed to Decide) |
-| `CheckNewItem` | Text shown through a variable (2, lines 347-348) |
-| `Ownership` | Text shown through a variable (1, line 399) |
-| `IsInstallRoot` | Text shown through a variable (2, lines 427-436) |
-| `Destructive` | Text shown through a variable (7, lines 477-518: Destructive Change order's two, then Destructive Move's) |
+| `CheckNewItem` | Text shown through a variable (2, lines 371-372) |
+| `Ownership` | Text shown through a variable (1, line 423) |
+| `IsInstallRoot` | Text shown through a variable (2, lines 451-460) |
+| `Destructive` | Text shown through a variable (7, lines 501-542: Destructive Change order's two, then Destructive Move's) |
 
 ### `VRChat/MenuTool/MenuToolScanner.ModularAvatar.cs`
 
@@ -1261,7 +1261,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Scan` | Text shown through a variable (1, line 84) |
-| `CollectParameterUse` | Text shown through a variable (1, line 251) |
+| `CollectParameterUse` | Text shown through a variable (1, line 263) |
 
 ### `VRChat/MenuTool/MenuToolVrcfuryMenu.cs`
 

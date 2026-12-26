@@ -36,10 +36,10 @@ namespace Riry.RiryTools.Editor
             get { return signature.ToString(); }
         }
 
-        internal static MenuToolPreviewMenus Build(MenuToolEntry root, MenuToolScan scan)
+        internal static MenuToolPreviewMenus Build(MenuToolEntry root, MenuToolScan scan, bool paginate)
         {
             var menus = new MenuToolPreviewMenus { nextText = scan.NextText, nextIcon = scan.NextIcon };
-            menus.Root = menus.Menu(root, scan.VrcfuryInstalled);
+            menus.Root = menus.Menu(root, paginate);
             menus.Parameters = menus.Make<VRCExpressionParameters>("Menu Tools preview parameters");
             menus.Parameters.parameters = scan.Params.Values.Select(p => new VRCExpressionParameters.Parameter
             {
@@ -162,10 +162,10 @@ namespace Riry.RiryTools.Editor
 //
 // MenuToolPreviewMenus (this file)
 //   CreateRadial             Set by the Gesture Manager bridge when Gesture Manager is installed; null otherwise.
-//   Build(root, scan)        In-memory VRCExpressionsMenu per submenu of the planned layout (EntryOf / MenuOf map both ways;
+//   Build(root, scan, paginate)  In-memory VRCExpressionsMenu per submenu of the planned layout (EntryOf / MenuOf map both ways;
 //                            EntryOfControl maps each control to its entry, none for a "Next" page control) and
-//                            a VRCExpressionParameters of every parameter, all HideAndDontSave; paged into "Next" submenus with
-//                            VRCFury installed, as VRCFury does. Dispose destroys them.
+//                            a VRCExpressionParameters of every parameter, all HideAndDontSave; paged into "Next" submenus when
+//                            paginate, as VRCFury does. Dispose destroys them.
 //   Signature                Each menu (type, name), control (name, icon, type, parameter, value, sub-parameters, labels) and
 //                            parameter (name, type, default, saved, synced) in build order.
 //   Adopt(fresh)             Same Signature: takes fresh's EntryOf / MenuOf / EntryOfControl onto its own menus (same build

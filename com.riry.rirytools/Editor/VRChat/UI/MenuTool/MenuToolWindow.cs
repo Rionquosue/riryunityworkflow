@@ -265,7 +265,7 @@ namespace Riry.RiryTools.Editor
             planned = MenuToolPlanner.Planned(scan, plan, out checks);
             managerTree.Set(planned);
             string path = shownPath;
-            MenuToolPreviewMenus fresh = MenuToolPreviewMenus.Build(planned, scan);
+            MenuToolPreviewMenus fresh = MenuToolPreviewMenus.Build(planned, scan, MenuToolPlanner.Pages(scan, checks));
             // A preview that shows the same is kept (with the new layout's entries), so the radial is not rebuilt.
             bool same = preview != null && preview.Adopt(fresh);
             if (same) fresh.Dispose();
@@ -427,7 +427,7 @@ namespace Riry.RiryTools.Editor
             string into = entry != null && entry.IsSubMenu ? entry.Path : shownPath;
             // Change order: the submenu the right-clicked control is in, or the page shown.
             MenuToolEntry ordered = entry != null && entry.Parent != null ? entry.Parent : planned != null ? planned.Find(shownPath) : null;
-            bool vrcfury = scan != null && scan.VrcfuryInstalled;
+            bool vrcfury = scan != null && MenuToolPlanner.Pages(scan, checks);
             menu.AddSeparator("");
             if (ordered != null && ordered.Children.Count > 1)
                 menu.AddItem(new GUIContent(MenuToolChangeOrderWindow.Title + "…"), false, () => OpenChangeOrder(ordered, vrcfury, false));

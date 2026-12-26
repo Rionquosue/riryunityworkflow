@@ -240,6 +240,8 @@ namespace Riry.RiryTools.Editor
         // Icons bigger than the 256 px the SDK allows (MenuToolIconPreset.MaxSize), each once.
         internal readonly List<Texture2D> LargeIcons = new List<Texture2D>();
         internal bool VrcfuryInstalled;
+        // The avatar has a VRCFury component, so VRCFury runs on it and pages menus over 8 controls.
+        internal bool VrcfuryPages;
 #if RIRYTOOLS_MENUTOOL_MA
         internal bool ModularAvatarInstalled;
 #endif
@@ -291,5 +293,5 @@ namespace Riry.RiryTools.Editor
 //                            parameters its Parameter Drivers change with Add; Rename, its names to the avatar's (null: kept).
 // MenuToolVrcfuryMenuRule            A VRCFury SetIcon / MoveMenuItem / ReorderMenuItem rule (Kind, Component, Path, To, Position,
 //                            Icon), applied by MenuToolVrcfuryMenu in VRCFury's order.
-// MenuToolScan                   The scan: Target, Avatar, Standalone, Root, Params, Blocks, Controllers, Notes, VrcfuryInstalled,
+// MenuToolScan                   The scan: Target, Avatar, Standalone, Root, Params, Blocks, Controllers, Notes, VrcfuryInstalled, VrcfuryPages,
 //                            ModularAvatarInstalled; InFilter(source).

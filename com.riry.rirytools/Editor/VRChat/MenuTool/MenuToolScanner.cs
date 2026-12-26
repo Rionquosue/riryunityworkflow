@@ -85,6 +85,7 @@ namespace Riry.RiryTools.Editor
 
             AddNative(context);
             Component[] components = AllComponents(context.Root);
+            scan.VrcfuryPages = scan.VrcfuryInstalled && components.Any(RunsVrcfury);
 #if RIRYTOOLS_MENUTOOL_MA
             AddModularAvatar(context, components);
 #endif
@@ -122,6 +123,17 @@ namespace Riry.RiryTools.Editor
             {
                 if (at.CompareTag("EditorOnly")) return true;
                 if (at == root) break;
+            }
+            return false;
+        }
+
+        // A component VRCFury runs for (VRCFuryBuilder.ShouldRun): any of its own but its debug info.
+        private static bool RunsVrcfury(Component component)
+        {
+            for (Type type = component.GetType(); type != null; type = type.BaseType)
+            {
+                if (type.FullName == "VF.Component.VRCFuryDebugInfo") return false;
+                if (type.FullName == "VF.Component.VRCFuryComponent") return true;
             }
             return false;
         }
@@ -404,7 +416,7 @@ namespace Riry.RiryTools.Editor
             if (menu.Children.Count > MaxControls)
             {
                 string where = menu.Parent == null ? "The root menu" : menu.Path;
-                scan.Note(scan.VrcfuryInstalled
+                scan.Note(scan.VrcfuryPages
                     ? where + " has " + menu.Children.Count + " controls; VRCFury pages the rest into a Next submenu."
                     : where + " has " + menu.Children.Count + " controls; VRChat shows " + MaxControls + " at most.");
             }
@@ -491,5 +503,5 @@ namespace Riry.RiryTools.Editor
 //   CollectParameterUse      UsedBy per parameter; undeclared ones noted (local only).
 //   AddControllers / Usage / Collect  Descriptor layers and MA Merge Animators: per layer, the parameters conditions, blend
 //                            trees, state parameters and VRC Avatar Parameter Drivers use; AddDriven, those a driver Adds to.
-//   CheckCapacity            More than MaxControls (8) controls: VRCFury pages them, otherwise VRChat shows 8.
+//   CheckCapacity            More than MaxControls (8) controls: VRCFury pages them when it runs on the avatar (VrcfuryPages, RunsVrcfury), otherwise VRChat shows 8.
 //   IsUnder(entry, ancestor) An entry is inside that submenu (also used by MenuToolPlan).
