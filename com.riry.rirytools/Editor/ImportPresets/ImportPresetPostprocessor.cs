@@ -174,7 +174,7 @@ namespace Riry.RiryTools.Editor
                     return;
                 }
                 ImportPresetAnimations.Extraction result = ImportPresetAnimations.ExtractPreservingSettings(importer,
-                    ImportPresetAnimationExtraction.Load(fbx), ImportPresetOwnedFiles.IsUnchanged, false);
+                    ImportPresetAnimationExtraction.Load(fbx));
                 result.Log(fbx, message.TrimEnd('.') + "; refreshed " + result.Written + " clip(s) in " + result.Folder +
                     (result.Skipped.Count > 0 ? ", kept " + result.Skipped.Count + " clip(s) that were edited or extracted from another model" : ""));
             }

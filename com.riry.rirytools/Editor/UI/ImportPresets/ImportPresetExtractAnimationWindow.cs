@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -200,11 +201,22 @@ namespace Riry.RiryTools.Editor
             }
         }
 
+        // Whether to replace files that were edited or not made by this tool; null cancels (also Escape).
+        private static bool? AskReplace(List<string> files)
+        {
+            const int Shown = 10;
+            string names = string.Join("\n", files.Take(Shown).Select(file => file +
+                (AssetDatabase.LoadAssetAtPath<AnimationClip>(file) == null ? " (not an animation)" : "")));
+            int answer = EditorUtility.DisplayDialogComplex("Extract Animation", files.Count + " file(s) were edited or not created by this tool:\n\n" +
+                names + (files.Count > Shown ? "\nand " + (files.Count - Shown) + " more" : "") + "\n\nReplace them too?", "Replace", "Cancel", "Keep");
+            return answer == 1 ? (bool?)null : answer == 0;
+        }
+
         private void Extract(string path)
         {
             var importer = AssetImporter.GetAtPath(path) as ModelImporter;
             if (importer == null) return;
-            ImportPresetAnimations.Extract(importer, settings);
+            ImportPresetAnimations.Extract(importer, settings, AskReplace);
             if (configure != null)
             {
                 configure.Add(ImportPresetAnimations.ExtractedClips(path, ImportPresetAnimations.Destination(path, settings)));
@@ -235,6 +247,7 @@ namespace Riry.RiryTools.Editor
 //   SettingsUndo             "Extract Animation settings": Destination and the three toggles are recorded (RiryToolGUI.Set), like
 //                            the Configure window's options on this window; OnUndoRedo saves the file again. keptTarget: the
 //                            model as last chosen; a step recorded for an earlier target does not switch it back.
+//   AskReplace(files)        Names up to 10 edited or foreign files: Replace, Keep, or Cancel (Escape).
 //   Extract(path)            ImportPresetAnimations.Extract with these settings.
 //
 // ImportPresetAnimationExtraction (Editor/ImportPresets/ImportPresetAnimationExtraction.cs)

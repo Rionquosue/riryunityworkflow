@@ -472,5 +472,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **267.** (D, L) `ImportPresets/ImportPresetFolderRules.cs`: Apply extracts again without logging it, and one failing model stops the rest. Recommended fix: catch per model, log each result, and name the ones that failed.
 
 **268.** (D, L) `ImportPresets/ImportPresetAnimations.cs`: a Destination that is a file, starts with a dot or ends with "~", and very long clip names, are found too late: stray folders, clips Unity ignores, or Unity's own error; clips written before a failure then count as edited. Recommended fix: refuse them in DestinationProblem, use the error of AssetFolders.Ensure, shorten file names, and record each clip when it is written.
-
-**269.** (D) `ImportPresets/ImportPresetAnimations.cs`: the question about replacing gives a number but no names and has no Cancel (Escape means Keep); with Import Animation off it isn't asked, so edited clips can't be replaced; Replace also overwrites files that aren't animations. Recommended fix: ask after the Generic import, list the first names, add Cancel, and name files that aren't animations.

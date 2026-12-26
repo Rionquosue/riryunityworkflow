@@ -78,7 +78,7 @@ namespace Riry.RiryTools.Editor
 
             EnsureGeneric(importer);
             ImportPresetAnimationExtraction settings = ImportPresetAnimationExtraction.Load(assetPath);
-            Extraction result = ExtractClips(assetPath, settings, ImportPresetOwnedFiles.IsUnchanged, false);
+            Extraction result = ExtractClips(assetPath, settings);
             ReportSkipped(assetPath, result.Skipped);
 
             ImportPresetMarker.Rules rules = ImportPresetMarker.RulesFor(assetPath);
@@ -102,6 +102,8 @@ namespace Riry.RiryTools.Editor
             public int Replaced;
             /// <summary>Run by the Extract button, so Ctrl+Z brings replaced clips back.</summary>
             public bool Undoable;
+            /// <summary>Cancelled in the question about replacing: nothing was written.</summary>
+            public bool Cancelled;
             public readonly List<string> Skipped = new List<string>();
             /// <summary>The folder the clips went to (Destination, or Animations/ when it was not valid).</summary>
             public string Folder;
@@ -127,18 +129,19 @@ namespace Riry.RiryTools.Editor
         /// <summary>
         /// Extracts clips from a model whose settings may already be configured:
         /// a snapshot of its settings is restored after a temporary Generic import.
-        /// <paramref name="undoable"/>: only the Extract button's run is recorded for Undo; automatic runs
-        /// (first import, re-export, Folder Rules Apply) are not, so they never take the user's next Ctrl+Z.
+        /// <paramref name="ask"/> is given by the Extract button's run only: it gets the files that were edited or not
+        /// made by this tool and says whether to replace them (null: cancel). Only that run is recorded for Undo;
+        /// automatic runs (first import, re-export, Folder Rules Apply) keep those files and never take the user's next Ctrl+Z.
         /// </summary>
         internal static Extraction ExtractPreservingSettings(ModelImporter importer, ImportPresetAnimationExtraction settings,
-            Func<string, bool> mayReplace, bool undoable)
+            Func<List<string>, bool?> ask = null)
         {
             Preset snapshot = new Preset(importer);
             bool changed = false;
             try
             {
                 changed = EnsureGeneric(importer);
-                return ExtractClips(importer.assetPath, settings, mayReplace, undoable);
+                return ExtractClips(importer.assetPath, settings, ask);
             }
             finally
             {
@@ -243,9 +246,9 @@ namespace Riry.RiryTools.Editor
 
         internal const string UndoName = "Extract Animation";
 
-        private static Extraction ExtractClips(string modelPath, ImportPresetAnimationExtraction settings, Func<string, bool> mayReplace,
-            bool undoable)
+        private static Extraction ExtractClips(string modelPath, ImportPresetAnimationExtraction settings, Func<List<string>, bool?> ask = null)
         {
+            bool undoable = ask != null;
             var result = new Extraction { Undoable = undoable };
             List<string> skipped = result.Skipped;
             string folder = Destination(modelPath, settings);
@@ -256,10 +259,21 @@ namespace Riry.RiryTools.Editor
             if (settings != null && settings.Destination.Length > 0 && DestinationProblem(Normalized(settings.Destination)) != null)
                 RiryLog.Warn(RiryLog.ImportPresets, settings.Destination + " is not a folder in Assets; extracting " +
                     modelPath + " to " + folder + ".");
-            AssetFolders.Ensure(folder);
-
             string modelName = Path.GetFileNameWithoutExtension(modelPath);
             string modelGuid = AssetDatabase.AssetPathToGUID(modelPath);
+            bool replaceAll = false;
+            if (ask != null)
+            {
+                // Another model's clips are kept whatever is chosen, so they are not asked about.
+                List<string> blocked = PlannedPaths(modelPath, folder).FindAll(path => File.Exists(path) &&
+                    !ImportPresetOwnedFiles.IsUnchanged(path) && !ImportPresetOwnedFiles.OwnedByOther(path, modelGuid));
+                bool? answer = blocked.Count > 0 ? ask(blocked) : false;
+                result.Cancelled = answer == null;
+                if (result.Cancelled) return result;
+                replaceAll = answer.Value;
+            }
+            AssetFolders.Ensure(folder);
+
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var written = new List<string>();
             // One Undo step: replacing a clip (and cleaning it) undoes back to the clip as it was.
@@ -279,7 +293,7 @@ namespace Riry.RiryTools.Editor
                         continue;
                     }
                     var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-                    if ((existing != null || File.Exists(path)) && !mayReplace(path))
+                    if ((existing != null || File.Exists(path)) && !replaceAll && !ImportPresetOwnedFiles.IsUnchanged(path))
                     {
                         skipped.Add(path);
                         continue;
@@ -382,25 +396,13 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>
-        /// Extract in the Extract Animation window: asks once about clips the user
-        /// edited or made, then extracts the model with the window's settings.
+        /// Extract in the Extract Animation window: extracts the model with the window's
+        /// settings; ask is called once about files the user edited or made (null: cancel).
         /// </summary>
-        internal static void Extract(ModelImporter importer, ImportPresetAnimationExtraction settings)
+        internal static void Extract(ModelImporter importer, ImportPresetAnimationExtraction settings, Func<List<string>, bool?> ask)
         {
-            string folder = Destination(importer.assetPath, settings);
-            int blocked = 0;
-            string modelGuid = AssetDatabase.AssetPathToGUID(importer.assetPath);
-            foreach (string path in PlannedPaths(importer.assetPath, folder))
-            {
-                // Another model's clips are kept whatever is chosen, so they are not asked about.
-                if (File.Exists(path) && !ImportPresetOwnedFiles.IsUnchanged(path) && !ImportPresetOwnedFiles.OwnedByOther(path, modelGuid))
-                    blocked++;
-            }
-            bool replaceAll = blocked > 0 && EditorUtility.DisplayDialog("Extract Animation",
-                blocked + " clip(s) in " + folder + " were edited or not created by this tool. Replace them too?",
-                "Replace", "Keep");
-            Extraction result = ExtractPreservingSettings(importer, settings,
-                path => replaceAll || ImportPresetOwnedFiles.IsUnchanged(path), true);
+            Extraction result = ExtractPreservingSettings(importer, settings, ask);
+            if (result.Cancelled) return;
             ReportSkipped(importer.assetPath, result.Skipped);
             result.Log(importer.assetPath, "Extracted " + result.Written + " clip(s) from " + importer.assetPath + " to " + result.Folder);
         }
@@ -438,21 +440,22 @@ namespace Riry.RiryTools.Editor
 //                            since a first import can run in an import worker and must survive a domain reload.
 //   ProcessFirstImport(assetPath)  Clears the marker, imports as Generic (EnsureGeneric), extracts (replacing only unchanged
 //                            clips), then applies the folder's preset for the model and logs one line.
-//   ExtractPreservingSettings(importer, settings, mayReplace, undoable)  Snapshots the import settings, extracts as Generic,
-//                            then puts them back (logs an error when that fails). Only the Extract button's run is undoable.
-//   Extraction               Written, Replaced, Undoable, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
+//   ExtractPreservingSettings(importer, settings, ask)  Snapshots the import settings, extracts as Generic,
+//                            then puts them back (logs an error when that fails). Only the Extract button's run has ask and is undoable.
+//   Extraction               Written, Replaced, Undoable, Cancelled, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
 //                            a warning when cleaning failed or no clip was written; its end says what Ctrl+Z does.
 //   ShouldExtract / Normalized / Destination / DestinationProblem  Automatically extract animations; the Destination (Normalized: "/" only, none
 //                            at the end) when valid, else
 //                            Animations/; why a Destination can't be used.
 //   Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
 //   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),
-//                            skipping files mayReplace refuses and read-only ones; cleans them (Clean) when the settings
+//                            asking about edited and foreign files (ask), skipping those it may not replace and read-only ones; cleans them (Clean) when the settings
 //                            say so (automatic runs only with Save animation extract settings); records
 //                            them as owned (ImportPresetOwnedFiles).
 //   ClipFileName / Sanitize  "Model_Clip.anim", unsafe characters replaced, numbered when used twice.
 //   ReportSkipped(modelPath, skipped)  A warning listing the clips that were kept.
-//   Extract(importer, settings)  The Extract Animation window's Extract: asks once whether to replace edited or foreign clips
+//   Extract(importer, settings, ask)  The Extract Animation window's Extract: ask is called once, after the Generic import,
+//                            with the edited or foreign files
 //                            (another model's are always kept), extracts, logs.
 //   SelectedModel([count])   The model selected in the Project window (the active one, else the first), or null; count: how
 //                            many are selected.
