@@ -638,5 +638,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **389.** (D) `UI/Utilities/InvertGlobalPositionPrompts.cs`: a selected bone is moved like a prop without a warning (Hand.R is offered LowerArm.L), which breaks the skeleton. Recommended fix: leave out objects that are a humanoid bone or have one below them, and say so.
 
 **391.** (Z) `Utilities/InvertGlobalPosition.cs`: after No, Ctrl+Z doesn't bring a UI object back to its x and y. Recommended fix: as in 116.
-
-**392.** (U, S) `UI/Utilities/InvertGlobalPositionPrompts.cs`: with about 53 objects or more the dialog is taller than a 1080 screen, and Yes and No can't be reached. Recommended fix: Attach To's list of at most 10 names.

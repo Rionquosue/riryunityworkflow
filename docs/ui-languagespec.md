@@ -181,7 +181,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Ask` | Dialogs (2, lines 22-30: "Move in hierarchy?" and "Unpack prefabs?") |
+| `Ask` | Dialogs (2, lines 31-37: "Move in hierarchy?" and "Unpack prefabs?") |
 
 ## Attach To
 
@@ -195,7 +195,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Attach` | Dialogs (1, lines 23-25), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 36), Console lines (3, lines 24-45: nothing attached, snapped but not moved, snapped and moved) |
+| `Attach` | Dialogs (1, line 22), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 33), Console lines (3, lines 21-42: nothing attached, snapped but not moved, snapped and moved) |
 
 ### `Utilities/AttachTo.cs`
 

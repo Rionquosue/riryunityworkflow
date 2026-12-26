@@ -11,9 +11,6 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal static class AttachToPrompts
     {
-        // The most names a dialog lists before "and n more".
-        internal const int DialogNames = 10;
-
         /// <summary>Snaps, asks, and on Yes reparents; an object that is the bone or one of its parents is left out.</summary>
         internal static void Attach(IList<Transform> objects, Transform bone, string boneLabel)
         {
@@ -33,8 +30,8 @@ namespace Riry.RiryTools.Editor
             // Commit the recorded snaps before the dialogs: a modal dialog otherwise drops them from the undo group.
             Undo.FlushUndoRecordObjects();
 
-            bool move = PrefabReparentPrompt.Ask("Move " + Names(targets.Select(each => each.name)) + " under " + bone.name + "?",
-                targets, "snapped", Names);
+            bool move = PrefabReparentPrompt.Ask("Move " + PrefabReparentPrompt.Names(targets.Select(each => each.name)) + " under " + bone.name + "?",
+                targets, "snapped");
             if (move)
             {
                 foreach (Transform target in AttachTo.Reparent(targets, bone))
@@ -42,23 +39,14 @@ namespace Riry.RiryTools.Editor
                         "instance could not be unpacked (for example a variant's base in Prefab Mode).", target);
             }
             Undo.CollapseUndoOperations(group);
-            RiryLog.Info(RiryLog.AttachTo, "Snapped " + Names(targets.Select(each => each.name)).Replace("\n", ", ") + " to " + bone.name +
+            RiryLog.Info(RiryLog.AttachTo, "Snapped " + PrefabReparentPrompt.Names(targets.Select(each => each.name)).Replace("\n", ", ") + " to " + bone.name +
                 (move ? " and moved " + (targets.Count == 1 ? "it" : "them") + " under it." : "."), bone);
-        }
-
-        private static string Names(IEnumerable<string> names)
-        {
-            List<string> all = names.ToList();
-            string shown = string.Join("\n", all.Take(DialogNames));
-            return all.Count > DialogNames ? shown + "\nand " + (all.Count - DialogNames) + " more" : shown;
         }
     }
 }
 
 // ============================================================================
 // GLOSSARY: AttachToPrompts
-//   DialogNames              10: names a dialog lists before "and n more".
 //   Attach(objects, bone, boneLabel)  AttachTo.Targets, Snap, PrefabReparentPrompt.Ask, then AttachTo.Reparent on Yes;
 //                            one Undo group "Attach To <bone>"; logs what moved.
-//   Names(names)             One per line, at most DialogNames.
 // ============================================================================

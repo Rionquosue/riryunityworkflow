@@ -32,7 +32,7 @@ namespace Riry.RiryTools.Editor
             {
                 const string refused = "Select objects inside an avatar (under a VRC Avatar Descriptor or an Animator), not the avatar root itself.";
                 RiryLog.Warn(RiryLog.InvertGlobalPosition, "Nothing mirrored: " + refused + LeftOut(leftOut));
-                EditorUtility.DisplayDialog(InvertGlobalPosition.UndoName, refused + (leftOut.Count > 0 ? "\n\nLeft out:\n" + string.Join("\n", leftOut) : ""), "OK");
+                EditorUtility.DisplayDialog(InvertGlobalPosition.UndoName, refused + (leftOut.Count > 0 ? "\n\nLeft out:\n" + PrefabReparentPrompt.Names(leftOut) : ""), "OK");
                 return;
             }
             // Commit the recorded moves before the dialogs: a modal dialog otherwise drops them from the undo group, and
@@ -51,10 +51,10 @@ namespace Riry.RiryTools.Editor
             List<Transform> offered = targets.ToList();
             var under = new List<string>();
             if (reparent.Count > 0 && PrefabReparentPrompt.Ask("Move these under the bone on the other side?\n\n" +
-                    string.Join("\n", reparent.Select(p => p.Key.name + " → " + p.Value.name)) +
+                    PrefabReparentPrompt.Names(reparent.Select(p => p.Key.name + " → " + p.Value.name)) +
                     "\n\nThey were mirrored across the avatar root, not from bone to bone: in a pose that isn't symmetric, or with the model " +
                     "turned under its root, they aren't in the same place relative to the other bone." +
-                    (held.Count > 0 ? "\n\nHeld by a locked constraint, which moves them back:\n" + string.Join("\n", held) : ""), targets, "mirrored", names => string.Join("\n", names)))
+                    (held.Count > 0 ? "\n\nHeld by a locked constraint, which moves them back:\n" + PrefabReparentPrompt.Names(held) : ""), targets, "mirrored"))
             {
                 reparent.RemoveAll(p => !targets.Contains(p.Key));
                 foreach (KeyValuePair<Transform, Transform> pair in reparent)

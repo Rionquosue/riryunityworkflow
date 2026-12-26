@@ -162,6 +162,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `IRiryHostedTool` (interface, `IRiryHostedTool.cs`): A tool window that draws parts of itself outside IMGUI (Menu Tools' radial preview): hosted in a tab, it is told the window it is actually drawn in.
 
 - `PrefabReparentPrompt` (class, `PrefabReparentPrompt.cs`): The "Move in hierarchy?" question and, on Yes, the "Unpack prefabs?" warning for objects inside a prefab instance.
+    - `DialogNames` (field)
+    - `Names` (method): One name per line, at most DialogNames, so a dialog never grows taller than the screen.
     - `Ask` (method): Asks question (the dialog adds that global values stay); false on No.
 
 - `RiryToolGUI` (class, `RiryToolGUI.cs`): Shared IMGUI helpers.
