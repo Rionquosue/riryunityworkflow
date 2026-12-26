@@ -19,7 +19,7 @@ Finds strings in animator state behaviours and replaces them, whole or in part.
 
 ## 4. How the tool behaves
 
-- Searches (case-insensitive) an avatar's controllers (playable layers, VRCFury Full Controllers, Modular Avatar Merge Animators) or one animator controller. A synced layer's own behaviours and Animator Override Controllers are not searched.
+- Searches (case-insensitive) an avatar's controllers (playable layers, VRCFury Full Controllers, Modular Avatar Merge Animators) or one animator controller. For an Animator Override Controller, the controller below it is searched; Apply to child prefab leaves that one as it is, with a warning. A synced layer's own behaviours are not searched.
 - **Match** picks how: **Whole string** finds strings containing the search and replaces the whole string; **Partial** replaces only the searched text; **Regex** finds and replaces with a regular expression (`$1` and so on in Replace with). All ignore case. An invalid pattern is shown instead of searching.
 - Apply is one undo step. Updating the scene with the child prefab is a further one, and Ctrl+Z does not remove the files made. The changed controllers are saved at once, and again after Ctrl+Z while the window is open.
 - Controllers in packages are named in the question before Apply; write-protected ones are left out, with a warning.

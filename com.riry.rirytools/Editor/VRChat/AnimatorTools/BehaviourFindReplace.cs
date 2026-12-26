@@ -55,6 +55,8 @@ namespace Riry.RiryTools.Editor
             internal Transform Root;
             // The component that uses the controller (descriptor, VRCFury, Modular Avatar); null for a controller asset.
             internal Component Source;
+            // Source uses an override controller of it, so a copy of the controller would not reach Source.
+            internal bool Overridden;
             internal string Label = "";
             // The search and match mode that found it, which Apply's Partial and Regex replace use.
             internal string Search = "";
@@ -83,6 +85,7 @@ namespace Riry.RiryTools.Editor
             internal string Label = "";
             internal Transform Root;
             internal Component Source;
+            internal bool Overridden;
         }
 
         // ---- Search -------------------------------------------------------------------------------
@@ -112,7 +115,7 @@ namespace Riry.RiryTools.Editor
                             found.Add(new Hit
                             {
                                 Controller = controller, Layer = i, Machines = machines, Owner = owner, Behaviour = behaviour,
-                                Property = property.propertyPath, Value = value, Kind = kind, Root = usage.Value.Root, Source = usage.Value.Source,
+                                Property = property.propertyPath, Value = value, Kind = kind, Root = usage.Value.Root, Source = usage.Value.Source, Overridden = usage.Value.Overridden,
                                 Label = usage.Value.Label + " > " + layers[i].name + " > " +
                                     string.Concat(machines.Skip(1).Where(m => m != owner).Select(m => m.name + " > ")) + owner.name + " > " +
                                     ObjectNames.NicifyVariableName(behaviour.GetType().Name) + " > " + property.displayName,
@@ -201,7 +204,8 @@ namespace Riry.RiryTools.Editor
         private static Dictionary<AnimatorController, Usage> Controllers(Object from)
         {
             var controllers = new Dictionary<AnimatorController, Usage>();
-            if (from is AnimatorController asset)
+            AnimatorController asset = ControllerCleanerSources.Base(from);
+            if (asset != null)
             {
                 controllers[asset] = new Usage { Label = asset.name };
                 return controllers;
@@ -212,16 +216,20 @@ namespace Riry.RiryTools.Editor
             if (scan == null) return controllers;
             foreach (MenuToolControllerUsage usage in scan.Controllers)
             {
-                var controller = usage.Controller as AnimatorController;
+                // An override controller's strings are in the controller below it.
+                AnimatorController controller = ControllerCleanerSources.Base(usage.Controller);
                 if (controller == null || controllers.ContainsKey(controller)) continue;
-                controllers[controller] = new Usage { Label = usage.Name, Root = RootOf(usage.Source, controller), Source = usage.Source as Component };
+                controllers[controller] = new Usage
+                {
+                    Label = usage.Name, Root = RootOf(usage.Source, usage.Controller), Source = usage.Source as Component, Overridden = usage.Controller != controller
+                };
             }
             return controllers;
         }
 
         // The avatar for its own layers and Modular Avatar; for VRCFury, the Full Controller's root object (its deprecated
         // root object override when set, else the VRCFury component's object), as VRCFury rewrites paths.
-        private static Transform RootOf(Object usageSource, AnimatorController controller)
+        private static Transform RootOf(Object usageSource, Object controller)
         {
             var component = usageSource as Component;
             if (component == null) return null;
@@ -299,7 +307,7 @@ namespace Riry.RiryTools.Editor
 //   RegexTimeout             200 ms: the longest a regular expression may run on one string.
 //   Hit                      A found string: Controller, Layer, Machines (down to the one holding Owner), Owner, Behaviour,
 //                            Property, Value, Kind, Root (what Play Audio paths are relative to), Source (the component
-//                            using the controller), Label, and the Search and Match that found it.
+//                            using the controller), Overridden (through an override controller), Label, and the Search and Match that found it.
 //   Change                   Hit, Before, After: what Apply changed.
 //   Place                    Where a behaviour sits in its controller: Layer, Owner, Machines, Behaviour.
 //   Usage                    A controller's Label, Root and Source.
@@ -309,7 +317,8 @@ namespace Riry.RiryTools.Editor
 //   Replaced(hit, value, replace)  The string after Apply: whole, each occurrence, or each regex match.
 //   Walk(root, visit)        Each behaviour under a state machine, in AnimatorGraph order.
 //   Places(controller)       Every behaviour of a controller in that order (the child prefab's Remap matches by it).
-//   Controllers(from)        The source's controllers, each once with its first Usage. Synced layers' own behaviours and
-//                            Animator Override Controllers are left out.
+//   Controllers(from)        The source's controllers, each once with its first Usage. For an Animator
+//                            Override Controller it is the controller below it (Overridden). Synced layers' own behaviours are
+//                            left out.
 //   RootOf(usageSource, controller)  The avatar, or for VRCFury the Full Controller's root object.
 //   Reveal(hit)              Shows the hit's controller and layer in the Animator window, selects its state and frames it.

@@ -56,7 +56,7 @@ namespace Riry.RiryTools.Editor
 
         private static bool Usable(Object value)
         {
-            return value is GameObject || value is AnimatorController;
+            return value is GameObject || ControllerCleanerSources.Base(value) != null;
         }
 
         // The controllers Apply changed, saved again after Undo and Redo.
@@ -77,7 +77,7 @@ namespace Riry.RiryTools.Editor
         {
             if (RiryToolGUI.Stopped()) return;
             EditorGUILayout.Space(4f);
-            Object chosen = EditorGUILayout.ObjectField(new GUIContent("Source", "An avatar or an object in one (its playable layers, VRCFury Full Controllers and Modular Avatar Merge Animators), or an animator controller."),
+            Object chosen = EditorGUILayout.ObjectField(new GUIContent("Source", "An avatar or an object in one (its playable layers, VRCFury Full Controllers and Modular Avatar Merge Animators), or an animator controller (of an override controller, the one below it)."),
                 source, typeof(Object), true);
             if (chosen != source && (chosen == null || Usable(chosen)))
             {
@@ -112,7 +112,7 @@ namespace Riry.RiryTools.Editor
                 }
             }
 
-            if (searched && !(source is AnimatorController) && hits.Any(h => h.Kind == Kind.PlayAudio))
+            if (searched && source is GameObject && hits.Any(h => h.Kind == Kind.PlayAudio))
                 repath = (GameObject)EditorGUILayout.ObjectField("Repath to scene object:", repath, typeof(GameObject), true);
             if (searched && hits.Any(h => h.Kind == Kind.Driver)) DrawMap();
 
@@ -206,7 +206,7 @@ namespace Riry.RiryTools.Editor
         // BehaviourFindReplaceUsers, the child prefab made by BehaviourFindReplaceChildPrefab.
         private void Apply()
         {
-            bool asset = source is AnimatorController;
+            bool asset = !(source is GameObject);
             List<AnimatorController> controllers = hits.Select(h => h.Controller).Distinct().ToList();
             var users = new List<string>();
             foreach (AnimatorController controller in controllers)
@@ -285,7 +285,12 @@ namespace Riry.RiryTools.Editor
                     results.Add(result);
                     made.AddRange(BehaviourFindReplaceApply.Apply(BehaviourFindReplaceChildPrefab.Remap(inPrefab, result.Copies), replace, repath, ChosenMap, asset, false));
                 }
-                List<Hit> rest = hits.Where(h => BehaviourFindReplaceChildPrefab.MainPrefabOf(h) == null).ToList();
+                List<Hit> rest = hits.Where(h => BehaviourFindReplaceChildPrefab.MainPrefabOf(h) == null && !h.Overridden).ToList();
+                // Copying the controller below an override controller would not reach the child prefab.
+                List<string> overridden = hits.Where(h => h.Overridden).Select(h => h.Controller.name).Distinct().ToList();
+                if (overridden.Count > 0)
+                    RiryLog.Warn(RiryLog.FindReplace, "Left as they are, since an override controller uses them: " + string.Join(", ", overridden) +
+                        ". Apply to main prefab changes them.");
                 if (rest.Count > 0) made.AddRange(BehaviourFindReplaceApply.Apply(Writable(rest), replace, repath, ChosenMap, asset, false));
             }
             catch (Exception exception)
@@ -339,7 +344,7 @@ namespace Riry.RiryTools.Editor
 // BehaviourFindReplaceWindow (this file)
 //   CreateHosted() / OpenPopup(with)  The Main Menu's Animator Tools > Find and Replace tab / the Tools, Assets and
 //                       Hierarchy menu entries (a utility window, reused while open, min 460 x 420, source set when usable).
-//   Usable(value)       A GameObject or an AnimatorController can be the source.
+//   Usable(value)       A GameObject, an AnimatorController or an override controller can be the source.
 //   [SerializeField]    source, search, replace, match, repath, map, mapChosen, foundScroll, changedScroll.
 //   map / mapChosen     Map to parameter. Search fills map with the best-ranked driver parameter for the search (often
 //                       the searched name) and clears mapChosen; typing or picking a suggestion sets it. ChosenMap is

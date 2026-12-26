@@ -386,5 +386,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **213.** (U) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: with Partial or Regex and an empty Replace with, Apply does nothing and doesn't say why, so text can't be removed. Recommended fix: allow an empty replacement for these two, or switch Apply off with a hint.
 
 **214.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: behaviours a synced layer puts in place of the original aren't found. Recommended fix: read them with GetOverrideBehaviours, as Controller Cleaner does.
-
-**215.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`, `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: Animator Override Controllers are left out without a note, and refused as Source without a message. Recommended fix: search the controller below them, or say they were left out.

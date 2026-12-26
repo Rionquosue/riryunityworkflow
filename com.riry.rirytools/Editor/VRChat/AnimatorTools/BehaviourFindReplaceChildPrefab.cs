@@ -31,12 +31,12 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// The prefab asset whose instance holds the component using the hit's controller, or null: a controller asset, an
-        /// object outside any prefab instance, or a component added as a scene override.
+        /// object outside any prefab instance, a component added as a scene override, or one using an override controller.
         /// </summary>
         internal static string MainPrefabOf(Hit hit)
         {
             Component source = hit.Source;
-            if (source == null || !PrefabUtility.IsPartOfPrefabInstance(source) || PrefabUtility.IsAddedComponentOverride(source)) return null;
+            if (source == null || hit.Overridden || !PrefabUtility.IsPartOfPrefabInstance(source) || PrefabUtility.IsAddedComponentOverride(source)) return null;
             string path = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(source);
             return string.IsNullOrEmpty(path) ? null : path;
         }
@@ -180,7 +180,7 @@ namespace Riry.RiryTools.Editor
 //   Result                   MainPath, VariantPath, Copies (each controller to its copy), Created (files made; Ctrl+Z does not
 //                            remove them).
 //   MainPrefabOf(hit)        The prefab asset of the nearest instance root holding the hit's component, or null (a controller
-//                            asset, an object outside any prefab instance, a component added as a scene override).
+//                            asset, an object outside any prefab instance, a component added as a scene override or using an override controller).
 //   Make(mainPath, controllers)  Copies each controller to "<name> Variant.controller" next to the main prefab, saves an
 //                            instance as "<prefab> Variant.prefab" (a Prefab Variant), and points every reference to a
 //                            copied controller in it at the copy, as overrides. Names are made unique; throws on failure.
