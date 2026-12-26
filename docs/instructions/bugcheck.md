@@ -161,8 +161,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **67.** (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: the right-click entry or Use selection outside any avatar keeps the previous avatar's numbers without a message. Recommended fix: say so and clear them.
 
-**68.** (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: in the light theme Very Poor counts and flagged PhysBones aren't red. Recommended fix: a style with red text instead of a tint.
-
 **70.** (U, L) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`, `PhysBoneOverviewApply.cs`: changes made elsewhere aren't noticed, so the remove button works from an old list and can log "Removed 0". Recommended fix: scan just before removing, and don't log a removal of 0.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

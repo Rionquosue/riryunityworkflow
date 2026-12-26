@@ -12,7 +12,13 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed class PhysBoneOverviewWindow : RiryToolUndoWindow
     {
-        private static readonly Color Flag = new Color(1f, 0.55f, 0.55f);
+        private static GUIStyle Label(bool flagged)
+        {
+            if (!flagged) return EditorStyles.label;
+            var style = new GUIStyle(EditorStyles.label);
+            style.normal.textColor = EditorGUIUtility.isProSkin ? new Color(1f, 0.55f, 0.55f) : new Color(0.7f, 0f, 0f);
+            return style;
+        }
         private const float LabelPadding = 8f;
 
         [SerializeField] private GameObject avatar;
@@ -108,10 +114,8 @@ namespace Riry.RiryTools.Editor
             {
                 string limits = "Excellent " + count.Limits[0] + ", Good " + count.Limits[1] + ", Medium " + count.Limits[2] + ", Poor " + count.Limits[3] +
                     "; more is Very Poor.";
-                Color before = GUI.color;
-                if (count.Rating == PerformanceRating.VeryPoor) GUI.color = Flag;
-                EditorGUILayout.LabelField(new GUIContent(count.Label, limits), new GUIContent(count.Value + "  —  " + Rank(count.Rating), limits));
-                GUI.color = before;
+                EditorGUILayout.LabelField(new GUIContent(count.Label, limits),
+                    new GUIContent(count.Value + "  —  " + Rank(count.Rating), limits), Label(count.Rating == PerformanceRating.VeryPoor));
             }
             EditorGUIUtility.labelWidth = labelWidth;
             EditorGUILayout.Space(4f);
@@ -161,10 +165,7 @@ namespace Riry.RiryTools.Editor
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                Color before = GUI.color;
-                if (flagged) GUI.color = Flag;
-                EditorGUILayout.LabelField(new GUIContent(text, text + "\n" + HierarchyPath.Of(component.transform)), GUILayout.MinWidth(0f));
-                GUI.color = before;
+                EditorGUILayout.LabelField(new GUIContent(text, text + "\n" + HierarchyPath.Of(component.transform)), Label(flagged), GUILayout.MinWidth(0f));
                 if (GUILayout.Button("Select", GUILayout.Width(60f)))
                 {
                     Selection.activeObject = component.gameObject;
