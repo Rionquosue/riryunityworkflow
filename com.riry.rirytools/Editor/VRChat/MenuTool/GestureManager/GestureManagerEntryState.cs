@@ -122,10 +122,12 @@ namespace Riry.RiryTools.Editor
             if (root == null) return null;
             var chain = new List<VRCExpressionsMenu> { root };
             VRCExpressionsMenu at = root;
-            foreach (string name in MenuToolVrcfuryMenu.Split(path))
+            foreach (string part in MenuToolVrcfuryMenu.Split(path))
             {
-                VRCExpressionsMenu.Control control = at.controls.FirstOrDefault(c =>
-                    c.type == VRCExpressionsMenu.Control.ControlType.SubMenu && c.name == name && c.subMenu != null);
+                string name = MenuToolEntry.NameOf(part, out int occurrence);
+                VRCExpressionsMenu.Control control = at.controls.Where(c => c.name == name).ElementAtOrDefault(occurrence);
+                if (control == null || control.type != VRCExpressionsMenu.Control.ControlType.SubMenu || control.subMenu == null)
+                    control = at.controls.FirstOrDefault(c => c.type == VRCExpressionsMenu.Control.ControlType.SubMenu && c.name == part && c.subMenu != null);
                 if (control == null) break;
                 at = control.subMenu;
                 chain.Add(at);

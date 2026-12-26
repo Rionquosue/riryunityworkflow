@@ -341,6 +341,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **186.** (D) `VRChat/MenuTool/MenuToolUnusedParamsScan.cs`: with Expression Parameters shared by two avatars, one only the other avatar uses is listed as unused, without a word. Recommended fix: name the other avatars in the open scenes that use the asset.
 
-**187.** (D) `VRChat/MenuTool/MenuToolPlanner.cs`: of two controls with the same path only the first can be changed; Delete, Rename and the icon on the second change the first. Recommended fix: find the entry by its menu asset and index, or refuse a path that isn't unique.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

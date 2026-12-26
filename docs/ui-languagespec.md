@@ -1208,9 +1208,9 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Repath` | Text shown through a variable (1, line 339) |
-| `NewRule` | Text shown through a variable (1, line 483) |
-| `NewMaObject` | Text shown through a variable (1, line 514) |
+| `Repath` | Text shown through a variable (1, line 342) |
+| `NewRule` | Text shown through a variable (1, line 486) |
+| `NewMaObject` | Text shown through a variable (1, line 517) |
 
 ### `VRChat/MenuTool/MenuToolBudget.cs`
 
@@ -1222,16 +1222,16 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Check` | Text shown through a variable (2, lines 100-110) |
-| `CheckIcon` | Text shown through a variable (1, line 158) |
-| `CheckRename` | Text shown through a variable (1, line 246) |
-| `Decide` | Text shown through a variable (1, line 327: the default "choose one" warning) |
-| `CheckAdd` | Text shown through a variable (3, lines 292-297: messages passed to Decide) |
-| `CheckAddControl` | Text shown through a variable (1, line 321: passed to Decide) |
-| `CheckNewItem` | Text shown through a variable (2, lines 387-388) |
-| `Ownership` | Text shown through a variable (1, line 439) |
-| `IsInstallRoot` | Text shown through a variable (2, lines 467-476) |
-| `Destructive` | Text shown through a variable (7, lines 517-558: Destructive Change order's two, then Destructive Move's) |
+| `Check` | Text shown through a variable (2, lines 100-105) |
+| `CheckIcon` | Text shown through a variable (1, line 153) |
+| `CheckRename` | Text shown through a variable (1, line 241) |
+| `Decide` | Text shown through a variable (1, line 322: the default "choose one" warning) |
+| `CheckAdd` | Text shown through a variable (3, lines 287-292: messages passed to Decide) |
+| `CheckAddControl` | Text shown through a variable (1, line 316: passed to Decide) |
+| `CheckNewItem` | Text shown through a variable (2, lines 400-401) |
+| `Ownership` | Text shown through a variable (1, line 452) |
+| `IsInstallRoot` | Text shown through a variable (2, lines 480-489) |
+| `Destructive` | Text shown through a variable (7, lines 530-571: Destructive Change order's two, then Destructive Move's) |
 
 ### `VRChat/MenuTool/MenuToolScanner.ModularAvatar.cs`
 

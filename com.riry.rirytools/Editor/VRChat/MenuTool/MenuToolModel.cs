@@ -82,9 +82,32 @@ namespace Riry.RiryTools.Editor
             {
                 if (Parent == null) return "";
                 string parent = Parent.Path;
-                // A slash inside a name is written "\/", as in VRCFury's paths.
-                return parent.Length == 0 ? MenuToolVrcfuryMenu.Escape(Name) : parent + "/" + MenuToolVrcfuryMenu.Escape(Name);
+                return parent.Length == 0 ? Part(Name, Occurrence) : parent + "/" + Part(Name, Occurrence);
             }
+        }
+
+        /// <summary>How many entries before it in its submenu have the same name.</summary>
+        internal int Occurrence
+        {
+            get { return Parent == null ? 0 : Parent.Children.TakeWhile(child => child != this).Count(child => child.Name == Name); }
+        }
+
+        // The end of a path part for the second and later entries of one name, as VRCFury writes them for submenus.
+        private const string Duplicate = ".dup.";
+
+        /// <summary>A path part: the name, a slash inside it written "\/" as in VRCFury's paths, then ".dup.N" for the Nth
+        /// further entry of that name.</summary>
+        internal static string Part(string name, int occurrence)
+        {
+            return MenuToolVrcfuryMenu.Escape(name) + (occurrence > 0 ? Duplicate + occurrence : "");
+        }
+
+        /// <summary>The name and occurrence a path part (slashes as they are) stands for.</summary>
+        internal static string NameOf(string part, out int occurrence)
+        {
+            occurrence = 0;
+            int at = part.LastIndexOf(Duplicate, System.StringComparison.Ordinal);
+            return at >= 0 && int.TryParse(part.Substring(at + Duplicate.Length), out occurrence) ? part.Substring(0, at) : part;
         }
 
         internal IEnumerable<MenuToolEntry> Descendants()
@@ -138,7 +161,13 @@ namespace Riry.RiryTools.Editor
             MenuToolEntry at = this;
             foreach (string part in MenuToolVrcfuryMenu.Split(path))
             {
-                at = at.Child(part);
+                MenuToolEntry exact = at.Child(part);
+                if (exact == null)
+                {
+                    string name = NameOf(part, out int occurrence);
+                    exact = at.Children.Where(child => child.Name == name).ElementAtOrDefault(occurrence);
+                }
+                at = exact;
                 if (at == null) return null;
             }
             return at;
@@ -282,7 +311,8 @@ namespace Riry.RiryTools.Editor
 //                            from VRCFury settings), Generated (a VRCFury "Next" page), Added (a submenu the plan adds, with
 //                            the edit that makes it on Apply; planned layout only). Ownership for edits: OwnerMenu/OwnerIndex
 //                            (native control), SubMenuAsset, MaItem/MaInstaller/MaChildrenSource, VrcfComponent/VrcfPath.
-//   Path / Find / Child      "A/B/C" path in the assembled menu; lookups by path or name.
+//   Path / Find / Child      "A/B/C" path in the assembled menu; lookups by path or name. The second entry of one name in a
+//                            submenu is "B.dup.1" (Occurrence, Part, NameOf).
 //   Parameters()             Parameter and sub-parameters, non-empty.
 //   Clone()                  Deep copy for the planned layout.
 // MenuToolParamEntry                 One parameter, counted once: Type, Synced, Saved, Default, Estimated, Declared, Width and Flipped

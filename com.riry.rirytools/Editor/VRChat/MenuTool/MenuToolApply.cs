@@ -187,10 +187,12 @@ namespace Riry.RiryTools.Editor
                 if (!MenuToolScanner.IsUnder(item, planned)) continue;
                 // VRCFury names these parameters after the menu path, so they change with it.
                 bool named = pair.Value != MenuToolMoveEdit.NewControlVrcfury && !item.Estimated;
-                MenuToolEntry found = after.Root.Find(item.Path);
-                if (found == null) report.Problems.Add(item.Path + " is not where it was moved to.");
+                // VRCFury merges submenus of the same name into the first.
+                string path = MenuToolPlanner.ByVrcfury(pair.Value) ? MenuToolVrcfuryMenu.PathOf(item) : item.Path;
+                MenuToolEntry found = after.Root.Find(path);
+                if (found == null) report.Problems.Add(path + " is not where it was moved to.");
                 else if (found.Type != item.Type || found.Icon != item.Icon || named && !found.Parameters().SequenceEqual(item.Parameters()))
-                    report.Problems.Add(item.Path + " changed type, icon or parameters while moving.");
+                    report.Problems.Add(path + " changed type, icon or parameters while moving.");
             }
             RiryLog.Info(RiryLog.MenuTool, "Applied " + report.Applied + " of " + total + " menu moves to " + target.name + " (one undo step)" +
                 (report.CreatedAssets.Count > 0 ? "; new menus at " + string.Join(", ", report.CreatedAssets) : "") + ".", target);
@@ -271,7 +273,8 @@ namespace Riry.RiryTools.Editor
         private static void RepathVrcfury(MenuToolScan scan, MenuToolEntry entry, string from, string to, Report report)
         {
             Type vrcfury = RiryToolsTypes.Named(VrcfuryType);
-            if (!entry.IsSubMenu || scan.Avatar == null || vrcfury == null) return;
+            // VRCFury paths with this name lead to an earlier submenu.
+            if (!entry.IsSubMenu || scan.Avatar == null || vrcfury == null || MenuToolPlanner.Later(entry)) return;
             if (MenuToolVrcfuryMenu.SamePath(from, to)) return;
             var changed = new HashSet<Component>();
             foreach (Component component in scan.Avatar.GetComponentsInChildren(vrcfury, true))
