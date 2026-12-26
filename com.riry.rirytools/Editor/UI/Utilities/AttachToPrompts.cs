@@ -35,17 +35,18 @@ namespace Riry.RiryTools.Editor
             // Commit the recorded snaps before the dialogs: a modal dialog otherwise drops them from the undo group.
             Undo.FlushUndoRecordObjects();
 
-            bool move = PrefabReparentPrompt.Ask("Move " + PrefabReparentPrompt.Names(targets.Select(each => each.name)) + " under " + bone.name + "?",
-                targets, "snapped");
+            var moving = targets.Where(each => each.parent != bone).ToList();
+            bool move = moving.Count > 0 && PrefabReparentPrompt.Ask("Move " + PrefabReparentPrompt.Names(moving.Select(each => each.name)) + " under " + bone.name + "?",
+                moving, "snapped");
             if (move)
             {
-                foreach (Transform target in AttachTo.Reparent(targets, bone))
+                foreach (Transform target in AttachTo.Reparent(moving, bone))
                     RiryLog.Warn(RiryLog.AttachTo, target.name + " was snapped to " + bone.name + " but not moved under it: its prefab " +
                         "instance could not be unpacked (for example a variant's base in Prefab Mode).", target);
             }
             Undo.CollapseUndoOperations(group);
             RiryLog.Info(RiryLog.AttachTo, "Snapped " + PrefabReparentPrompt.Names(targets.Select(each => each.name)).Replace("\n", ", ") + " to " + bone.name +
-                (move ? " and moved " + (targets.Count == 1 ? "it" : "them") + " under it." : "."), bone);
+                (move ? " and moved " + string.Join(", ", moving.Select(item => item.name)) + " under it." : "."), bone);
         }
     }
 }
