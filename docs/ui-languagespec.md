@@ -430,9 +430,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `NeedsMeshes` (constant) | Text shown through a variable (1, line 84) |
-| `OnUndoRedo` | Text shown through a variable (1, line 143) |
+| `OnUndoRedo` | Text shown through a variable (1, line 144) |
 | `DisplayName` | Text shown through a variable (1, line 274: the default job name) |
-| `Auto` | Console lines (1, line 297: automatic sync on or off) |
+| `Auto` | Console lines (1, line 325: automatic sync on or off) |
 | `Result` | Text shown through a variable (1, line 419: Ready, before the first pass) |
 
 ### `BlendshapeSync/BlendshapeSyncJobs.cs`
@@ -645,7 +645,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `SetBone` | Text shown through a variable (1, line 138: the Undo name) |
+| `SetBone` | Text shown through a variable (1, line 134: the Undo name) |
 | `Bind` | Text shown through a variable (4, lines 164-182: three problems, then the Undo name) |
 
 ### `com.riry.ftemulator/Editor/FTEmulator/FBTEmulation/FBTEmulationFinalIK.cs`

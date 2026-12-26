@@ -131,6 +131,7 @@ namespace Riry.RiryTools.Editor
 
         private void OnUndoRedo(in UndoRedoInfo undo)
         {
+            if (StopAllToolScripts.Active) return;
             if (keptOriginals != null) originals = keptOriginals;
             InvalidatePlan();
             // A job edit put back by Undo or Redo is saved like the edit was.

@@ -57,7 +57,7 @@ namespace Riry.RiryTools.Editor
             // Undo and Redo change the hidden object; the stored copy follows.
             Undo.undoRedoPerformed += () =>
             {
-                if (current != null) current.Save();
+                if (current != null && !StopAllToolScripts.Active) current.Save();
             };
         }
 
