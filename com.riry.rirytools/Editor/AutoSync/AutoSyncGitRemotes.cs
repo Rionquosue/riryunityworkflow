@@ -30,7 +30,15 @@ namespace Riry.RiryTools.Editor
 
         internal static string Redact(string text)
         {
-            return Regex.Replace(text ?? "", @"(?i)([a-z][a-z0-9+.-]*://)[^/\s@]+(?::[^/\s]*)?@", "$1");
+            // Match through the final @ in the authority, including unescaped @ in passwords.
+            // SSH needs its login name to select the correct remote account.
+            return Regex.Replace(text ?? "", @"(?i)([a-z][a-z0-9+.-]*://)([^/\s?#]*)@", match =>
+            {
+                string scheme = match.Groups[1].Value;
+                if (!scheme.Equals("ssh://", StringComparison.OrdinalIgnoreCase)) return scheme;
+                string user = match.Groups[2].Value.Split(':')[0];
+                return user.Length == 0 || user.Contains("@") ? scheme : scheme + user + "@";
+            });
         }
 
         internal static string Url(string projectRoot, string name)
