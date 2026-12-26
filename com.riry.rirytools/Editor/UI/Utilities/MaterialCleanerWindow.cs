@@ -98,6 +98,11 @@ namespace Riry.RiryTools.Editor
         // One undo step; the log lists the slots cleared.
         private bool StillCurrent(MaterialCleaner.Result result)
         {
+            if (result.Material == null) return false;
+            string path = AssetDatabase.GetAssetPath(result.Material);
+            if (!string.IsNullOrEmpty(path) && !EditorUtility.IsDirty(result.Material) &&
+                !AssetDatabase.LoadAllAssetsAtPath(path).Any(item => item != null && EditorUtility.IsDirty(item)))
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var current = MaterialCleaner.Scan(result.Material);
             if (current.Shader == result.Shader && current.Stale.SequenceEqual(result.Stale) &&
                 current.Broken.SequenceEqual(result.Broken)) return true;
