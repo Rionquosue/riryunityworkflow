@@ -201,10 +201,12 @@ namespace Riry.RiryTools.Editor
         // and the user went ahead.
         internal static bool ScrubUnusedOverrides(List<string> scanned)
         {
-            List<string> found = GuidToolUnusedOverrides.Find(scanned);
+            List<string> found = GuidToolUnusedOverrides.Find(scanned, out List<string> closed);
+            string skipped = closed.Count == 0 ? "" : "\n\nSkipped closed scenes. Open them to check them:\n" + string.Join("\n", closed);
+            if (closed.Count > 0) RiryLog.Warn(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + skipped);
             if (found.Count == 0)
             {
-                EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "No unused overrides were found.", "OK");
+                EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "No unused overrides were found in the files checked." + skipped, "OK");
                 RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": no unused overrides were found.");
                 return false;
             }
@@ -212,7 +214,7 @@ namespace Riry.RiryTools.Editor
             bool prefabFiles = found.Any(path => path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) && (stage == null || stage.assetPath != path));
             if (!EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "Remove unused overrides in:\n\n" + string.Join("\n", found.Take(15)) +
                     (found.Count > 15 ? "\nand " + (found.Count - 15) + " more" : "") +
-                    (prefabFiles ? "\n\nPrefab files are saved straight away; Ctrl+Z can't undo those." : ""), "Clean", "Cancel"))
+                    (prefabFiles ? "\n\nPrefab files are saved straight away; Ctrl+Z can't undo those." : "") + skipped, "Clean", "Cancel"))
             {
                 RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": cancelled; nothing removed.");
                 return false;
@@ -226,6 +228,7 @@ namespace Riry.RiryTools.Editor
             catch (Exception exception)
             {
                 RiryLog.Exception(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": cleaning failed", exception);
+                EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "Cleaning stopped. Earlier changes may have been applied.\n\n" + exception.Message, "OK");
             }
             return true;
         }

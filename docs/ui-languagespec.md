@@ -881,7 +881,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Labels (4, lines 29-91), Buttons (6, lines 33-122, with tooltips), Help boxes (1, line 56), Foldouts (1, line 99) |
+| `OnGUI` | Labels (5, lines 26-91), Buttons (6, lines 33-122, with tooltips), Help boxes (1, line 56), Foldouts (1, line 99) |
 | `Header` | Buttons (1, line 133) |
 | `DrawLocations` | Foldouts (1, lines 146-147: "n places (n redundant)", from 5 places), Tooltips (1, line 158), Buttons (1, lines 168-170, with tooltips: Material Cleaner on a redundant texture slot) |
 | `DrawCandidate` | Labels (1, line 204) |
@@ -892,9 +892,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OpenForOpenScenes` | Dialogs (1, line 53) |
 | `Rescan` | Dialogs (1, line 96) |
-| `ScrubUnusedOverrides` | Dialogs (2, lines 207-213), Console lines (4, lines 208-228: no unused overrides, cancelled, removed) |
+| `ScrubUnusedOverrides` | Dialogs (3, lines 209-231), Console lines (5, lines 206-230: no unused overrides, cancelled, removed) |
 | `OfferControllerCleaner` | Dialogs (1, line 240), Console lines (1, line 243: not run) |
-| `ApplyRedirects` | Dialogs (5, lines 253-314), Console lines (6, lines 255-313: not Force Text, cancelled, aborted, cancelled, repaired) |
+| `ApplyRedirects` | Dialogs (5, lines 258-320), Console lines (6, lines 260-319: not Force Text, cancelled, aborted, cancelled, repaired) |
 
 ### `UI/GuidTools/GuidToolBrokenSaveWindow.cs`
 

@@ -20,13 +20,23 @@ namespace Riry.RiryTools.Editor
         internal const string Title = "Prefab Cleaner";
 
         /// <summary>The scenes (loaded) and prefabs among the files that hold an instance with unused overrides.</summary>
-        internal static List<string> Find(IEnumerable<string> files)
+        internal static List<string> Find(IEnumerable<string> files, out List<string> closed)
         {
+            closed = new List<string>();
             var found = new List<string>();
-            foreach (string path in files)
+            foreach (string path in files.Distinct(StringComparer.OrdinalIgnoreCase))
             {
+                if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
+                {
+                    Scene scene = SceneManager.GetSceneByPath(path);
+                    if (!scene.IsValid() || !scene.isLoaded)
+                    {
+                        closed.Add(path);
+                        continue;
+                    }
+                }
                 bool any = false;
-                Use(path, root => any = Instances(root).Any(), false);
+                Use(path, root => any |= Instances(root).Any(), false);
                 if (any) found.Add(path);
             }
             return found;
@@ -39,17 +49,21 @@ namespace Riry.RiryTools.Editor
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(Title);
             int scrubbed = 0;
-            foreach (string path in files)
+            try
             {
-                Use(path, root =>
+                foreach (string path in files.Distinct(StringComparer.OrdinalIgnoreCase))
                 {
-                    GameObject[] instances = Instances(root).ToArray();
-                    if (instances.Length == 0) return;
-                    foreach (GameObject instance in instances) RemoveUnused(instance);
-                    scrubbed += instances.Length;
-                }, true);
+                    Use(path, root =>
+                    {
+                        foreach (GameObject instance in Instances(root).ToArray())
+                            if (RemoveUnused(instance)) scrubbed++;
+                    }, true);
+                }
             }
-            Undo.CollapseUndoOperations(group);
+            finally
+            {
+                Undo.CollapseUndoOperations(group);
+            }
             return scrubbed;
         }
 
@@ -65,14 +79,15 @@ namespace Riry.RiryTools.Editor
         }
 
         // Keeps only the used modifications; recorded on the PrefabInstance object so Ctrl+Z restores them.
-        private static void RemoveUnused(GameObject instance)
+        private static bool RemoveUnused(GameObject instance)
         {
             PropertyModification[] all = Modifications(instance);
             PropertyModification[] kept = all.Where(m => !Unused(m)).ToArray();
-            if (kept.Length == all.Length) return;
+            if (kept.Length == all.Length) return false;
             Object handle = PrefabUtility.GetPrefabInstanceHandle(instance);
             if (handle != null) Undo.RegisterCompleteObjectUndo(handle, Title);
             PrefabUtility.SetPropertyModifications(instance, kept);
+            return true;
         }
 
         // Unused: the target is gone, or the property path is not on it. An array element past the source's size is used
@@ -116,7 +131,11 @@ namespace Riry.RiryTools.Editor
             try
             {
                 action(contents);
-                if (save) PrefabUtility.SaveAsPrefabAsset(contents, path);
+                if (save)
+                {
+                    PrefabUtility.SaveAsPrefabAsset(contents, path, out bool saved);
+                    if (!saved) throw new InvalidOperationException("Unity could not save " + path);
+                }
             }
             finally
             {
