@@ -366,5 +366,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **202.** (L) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Cancel in its questions, Discard plan, and Set and Reset entry state aren't logged. Recommended fix: one RiryLog.Info each.
 
 **203.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: an empty Search finds every string, also empty ones, and Apply overwrites them all without asking. Recommended fix: refuse an empty search in Search() and say why.
-
-**204.** (D) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: a Map to parameter chosen for an earlier search beats Replace with in the next one, without its hint. Recommended fix: clear mapChosen on every search the user starts.

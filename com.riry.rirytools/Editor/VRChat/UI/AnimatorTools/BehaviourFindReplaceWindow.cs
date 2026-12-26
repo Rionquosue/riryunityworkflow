@@ -227,7 +227,9 @@ namespace Riry.RiryTools.Editor
                 RiryLog.Warn(RiryLog.FindReplace, "The regular expression took too long on " + slow.Count + " string(s), which are left out:\n" + string.Join("\n", slow));
             driverParameters = hits.Where(h => h.Kind == Kind.Driver).Select(h => h.Controller).Distinct()
                 .SelectMany(c => c.parameters.Select(p => p.name)).Distinct().ToList();
-            if (driverParameters.Count > 0 && !driverParameters.Contains(map))
+            // A new search starts with its own suggestion; the searches after Apply and undo keep the choice.
+            if (logged) mapChosen = false;
+            if (driverParameters.Count > 0 && (logged || !driverParameters.Contains(map)))
             {
                 map = Ranked(search).FirstOrDefault() ?? "";
                 mapChosen = false;
