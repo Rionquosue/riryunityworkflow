@@ -438,5 +438,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **248.** (D) `Components/ControllerCleanerClean.cs`: write-protected controllers and ones in packages are changed without a word. Recommended fix: skip write-protected files with a reason, and name or refuse packages.
 
 **249.** (L, D) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/Components/RiryToolGUI.cs`: a cancelled scan is shown and logged as complete. Recommended fix: let ProgressEach return whether it was cancelled, and say "stopped after n of m".
-
-**250.** (D, U) `UI/AnimatorTools/ControllerCleanerWindow.cs`: the right-click entry takes over the Main Menu's copy, and closing it empties the tab. Recommended fix: skip windows with hideFlags HideAndDontSave (as in bug 63).

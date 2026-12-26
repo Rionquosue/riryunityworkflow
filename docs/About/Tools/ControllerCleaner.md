@@ -21,7 +21,7 @@ Finds and removes animator controller sub-assets that nothing in the controller'
 ## 4. How the tool behaves
 
 - Scans one controller, the controllers the open scenes use (any component that references one, with an override controller's base), or every controller file in the project's Assets (also several in one file). A prefab open in Prefab Mode counts as an open scene.
-- Unused means no layer of a controller in the file reaches it, so a behaviour used only by another file counts as unused and is removed: state machines, states, transitions, behaviours and blend trees. A synced layer's own motions and behaviours count as used. Clips, masks, materials and behaviours with a missing script inside a controller aren't looked at.
+- Unused means no layer of a controller in the file reaches it: state machines, states, transitions, behaviours and blend trees. A behaviour used only by another file also counts as unused and is removed. A synced layer's own motions and behaviours count as used. Clips, masks, materials and behaviours with a missing script inside a controller aren't looked at.
 - An unused blend tree that another controller plays is first copied into that controller, which then plays its own copy. Any other file with a blend tree that holds the unused one gets the copy in the same way. The question names those files.
 - The list isn't refreshed: scan again after changing a controller or after Ctrl+Z.
 - Rows with unused parts come first; a row's tooltip names the first 10. Each row shows the unused count with a **Clean** button; **Clean all** cleans every listed controller.

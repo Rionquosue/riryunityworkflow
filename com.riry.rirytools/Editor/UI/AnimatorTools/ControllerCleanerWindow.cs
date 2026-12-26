@@ -36,10 +36,8 @@ namespace Riry.RiryTools.Editor
 
         private static void Open(List<AnimatorController> selected, string where)
         {
-            var window = GetWindow<ControllerCleanerWindow>();
-            window.titleContent = new GUIContent(Title);
+            var window = ToolWindow.Open<ControllerCleanerWindow>(Title);
             if (selected.Count == 1) window.controller = selected[0];
-            window.Show();
             if (selected.Count > 1) window.Scan(selected, where);
         }
 
