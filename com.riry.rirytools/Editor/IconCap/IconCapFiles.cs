@@ -245,7 +245,7 @@ namespace Riry.RiryTools.Editor
                 foreach (var image in images)
                 {
                     string asset = AssetPath(Path.Combine(folder, image.Key));
-                    if (asset != null) ImportPng(asset, image.Value.width);
+                    if (asset != null) ImportPng(asset, Mathf.Max(image.Value.width, image.Value.height));
                 }
                 return originals.Count;
             }
