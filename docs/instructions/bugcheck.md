@@ -217,8 +217,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **115.** (D) `UI/Utilities/AttachToWindow.cs`, `Utilities/AttachToAvatarTracker.cs`: in Prefab Mode an object can be moved out of the prefab under a scene avatar's bone, and Auto Save writes the prefab without it. Recommended fix: only use an avatar from the same stage as the objects, and refuse others.
 
-**116.** (Z) `Utilities/AttachTo.cs`: Ctrl+Z doesn't bring a UI object back to its x and y after a snap, since RecordObject misses the anchored position. Recommended fix: `Undo.RegisterCompleteObjectUndo` for a RectTransform.
-
 **117.** (D, L) `UI/Components/PrefabReparentPrompt.cs`: an object already under the bone still unpacks its prefab, and the log says it was moved. Recommended fix: leave such objects out of the question and the unpack.
 
 **120.** (U) `Utilities/AttachToAvatarTracker.cs`: a selected outfit with its own humanoid Animator replaces the target avatar with itself. Recommended fix: when the last avatar is one of the selected objects, use the one before it.

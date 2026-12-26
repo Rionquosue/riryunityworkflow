@@ -98,7 +98,8 @@ namespace Riry.RiryTools.Editor
         {
             foreach (Transform target in targets)
             {
-                Undo.RecordObject(target, UndoName);
+                if (target is RectTransform) Undo.RegisterCompleteObjectUndo(target, UndoName);
+                else Undo.RecordObject(target, UndoName);
                 target.position = bone.position;
             }
         }
