@@ -309,8 +309,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **169.** (U) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`: with Prefab Mode's Auto Save on, the three-click warning comes back at every edit. Recommended fix: ask once per opened prefab.
 
-**170.** (U) `GuidTools/GuidToolRegenerate.Scan.cs`: a scene with baked lighting can't get a new GUID, and the advice to reserialize as text can't work for LightingData. Recommended fix: for that file say "clear the baked lighting, regenerate, bake again".
-
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
 
 **173.** (L) `GuidTools/GuidToolReferenceRepair.cs`: 220 restored assets are logged as "repaired references in 440 file(s)"; the progress bar says "Regenerating GUIDs" during a repair; a finished scan, Ignore, Unignore and a stop because of Force Text aren't logged. Recommended fix: count restored assets and rewritten files apart, name the repair in the progress bar, and log the rest.

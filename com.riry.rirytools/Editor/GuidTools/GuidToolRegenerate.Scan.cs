@@ -346,7 +346,9 @@ internal static partial class GuidToolRegenerate
                 throw new InvalidOperationException(
                     message + file.RelativePath +
                     "\n\nReferenced asset:\n" + target.AssetPath +
-                    "\n\nReserialize the referencing asset as text before regenerating GUIDs.");
+                    (AssetDatabase.GetMainAssetTypeAtPath(file.RelativePath) == typeof(LightingDataAsset)
+                        ? "\n\nClear the scene’s baked lighting, regenerate GUIDs, then bake the lighting again."
+                        : "\n\nReserialize the referencing asset as text before regenerating GUIDs."));
             }
         }
 
