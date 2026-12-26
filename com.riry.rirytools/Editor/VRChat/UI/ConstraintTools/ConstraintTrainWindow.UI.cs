@@ -43,7 +43,16 @@ namespace Riry.RiryTools.Editor
         private void DrawRealChain(List<Transform> realBones)
         {
             EditorGUILayout.LabelField("Real bone chain", EditorStyles.boldLabel);
-            realStart = RiryToolGUI.Set(this, SettingsUndo, realStart, (Transform)EditorGUILayout.ObjectField("Start (RB1)", realStart, typeof(Transform), true));
+            Transform pickedStart = (Transform)EditorGUILayout.ObjectField("Start (RB1)", realStart, typeof(Transform), true);
+            if (pickedStart != realStart)
+            {
+                Undo.RecordObject(this, SettingsUndo);
+                realStart = pickedStart;
+                realEnd = avatarRoot = startPosition = null;
+                boneStarts = new Transform[0];
+                chainStarts = new Transform[ConstraintTrainPlanner.MaxChains];
+                status = null;
+            }
             realEnd = RiryToolGUI.Set(this, SettingsUndo, realEnd, (Transform)EditorGUILayout.ObjectField("End", realEnd, typeof(Transform), true));
             if (avatarRoot == null && realStart != null)
                 avatarRoot = ConstraintTrainChains.FindAvatarRoot(realStart);
