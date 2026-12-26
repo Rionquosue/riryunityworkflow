@@ -127,7 +127,7 @@ namespace Riry.RiryTools.Editor
                 Cancelled("Move all");
                 return;
             }
-            List<string> removed = FindUnusedAssetsApply.RemoveUnreachedStates(result);
+            var toRemove = FindUnusedAssetsApply.StatesToRemove(result);
             List<string> errors;
             EditorUtility.DisplayProgressBar(FindUnusedAssets.Title, "Moving " + result.Unused.Count + " asset(s)", 0.5f);
             try
@@ -138,6 +138,8 @@ namespace Riry.RiryTools.Editor
             {
                 EditorUtility.ClearProgressBar();
             }
+            FindUnusedAssetsApply.KeepStatesOf(result, toRemove, errors);
+            List<string> removed = FindUnusedAssetsApply.RemoveUnreachedStates(toRemove);
             Report("Moved", FindUnusedAssetsApply.Target(moveTo), removed, errors);
         }
 
@@ -152,8 +154,10 @@ namespace Riry.RiryTools.Editor
                 Cancelled("Delete all");
                 return;
             }
-            List<string> states = FindUnusedAssetsApply.RemoveUnreachedStates(result);
+            var toRemove = FindUnusedAssetsApply.StatesToRemove(result);
             List<string> errors = FindUnusedAssetsApply.Trash(result);
+            FindUnusedAssetsApply.KeepStatesOf(result, toRemove, errors);
+            List<string> states = FindUnusedAssetsApply.RemoveUnreachedStates(toRemove);
             Report("Moved to the trash", null, states, errors);
         }
 
@@ -188,7 +192,7 @@ namespace Riry.RiryTools.Editor
 //   Open(folder) / Scan(folder)  Scans with a cancellable progress bar, then shows the popup (ShowUtility).
 //   OnGUI()                  The list (links that select and ping each asset; clips only in unreached states name their
 //                            controllers), Move to with its warning, then Cancel, Move all and Delete all.
-//   MoveAll() / DeleteAll()  Remove the unreached states holding listed clips, then move / trash the assets; both ask first.
+//   MoveAll() / DeleteAll()  Move / trash the assets, then remove the unreached states whose clips went; both ask first.
 //   Cancelled(action)        The log line when that question is answered with Cancel.
 //   Report(...)              One log entry with a line per file and state, a warning with what failed, a dialog when something failed, then closes.
 // ============================================================================

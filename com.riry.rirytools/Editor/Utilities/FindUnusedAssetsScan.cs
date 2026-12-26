@@ -93,6 +93,8 @@ namespace Riry.RiryTools.Editor
                     foreach (AnimatorState state in unreachedClips[controller][entry.Key])
                     {
                         if (!states.Contains(state)) states.Add(state);
+                        if (!result.ClipsOf.TryGetValue(state, out HashSet<string> held)) result.ClipsOf[state] = held = new HashSet<string>();
+                        held.Add(entry.Key);
                     }
                 }
             }

@@ -24,6 +24,8 @@ namespace Riry.RiryTools.Editor
             internal readonly List<string> Unused = new List<string>();
             // Clip path to the controllers where it only sits in unreached states.
             internal readonly Dictionary<string, List<AnimatorController>> UnreachedIn = new Dictionary<string, List<AnimatorController>>();
+            // The listed clips each of those states holds.
+            internal readonly Dictionary<AnimatorState, HashSet<string>> ClipsOf = new Dictionary<AnimatorState, HashSet<string>>();
             // The unreached states taken out before the clips go.
             internal readonly Dictionary<AnimatorController, List<AnimatorState>> StatesToRemove = new Dictionary<AnimatorController, List<AnimatorState>>();
         }
@@ -35,5 +37,6 @@ namespace Riry.RiryTools.Editor
 //   Title / UndoName         "Find Unused Assets": the menu entry, popup title and Undo group of the controller edits.
 //   AssetsRoot / DefaultTarget  "Assets/" (hidden in the Move to field) / "unused/".
 //   Result                   Folder, Unused (asset paths), UnreachedIn (clip path to controllers where it only sits in
-//                            unreached states), StatesToRemove (per controller).
+//                            unreached states), StatesToRemove (per controller), ClipsOf
+//                            (the listed clips each of those states holds).
 // ============================================================================

@@ -556,5 +556,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **328.** (D) `Utilities/FindUnusedAssetsScan.cs`: uses in unsaved scenes, prefabs and assets aren't seen or mentioned, so a new avatar's FX controller, menu and parameters are listed. Recommended fix: ask to save first.
 
 **329.** (D) `Utilities/FindUnusedAssetsApply.cs`: each removed state leaves an empty entry in every synced layer. Recommended fix: remove those entries.
-
-**330.** (D) `UI/Utilities/FindUnusedAssetsWindow.cs`: states are removed even when their clip then can't be moved or trashed. Recommended fix: the files first, then the states of those that went.

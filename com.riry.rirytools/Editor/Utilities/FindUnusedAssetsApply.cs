@@ -17,21 +17,21 @@ namespace Riry.RiryTools.Editor
     internal static class FindUnusedAssetsApply
     {
         /// <summary>
-        /// Removes the unreached states holding the clips about to go, then purges only what that removal left unused
-        /// (Controller Cleaner, limited to those sub-assets). Controllers that are themselves going are skipped.
+        /// Removes the unreached states whose clips went (StatesToRemove, KeepStatesOf), then purges only what that removal left unused
+        /// (Controller Cleaner, limited to those sub-assets).
         /// One Undo group, or none when there is nothing to remove. Returns the removed states as "controller: state".
         /// </summary>
-        internal static List<string> RemoveUnreachedStates(FindUnusedAssets.Result result)
+        internal static List<string> RemoveUnreachedStates(Dictionary<AnimatorController, List<AnimatorState>> statesToRemove)
         {
             var removed = new List<string>();
-            if (StatesToRemoveCount(result) == 0) return removed;
+            if (statesToRemove.Count == 0) return removed;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(FindUnusedAssets.UndoName);
-            foreach (KeyValuePair<AnimatorController, List<AnimatorState>> entry in result.StatesToRemove)
+            foreach (KeyValuePair<AnimatorController, List<AnimatorState>> entry in statesToRemove)
             {
                 AnimatorController controller = entry.Key;
-                if (controller == null || result.Unused.Contains(AssetDatabase.GetAssetPath(controller))) continue;
+                if (controller == null) continue;
                 var before = new HashSet<Object>(ControllerCleanerScan.Scan(controller).Unused);
 
                 // Synced layers keep their own motion per state: clear it so the clip is not still referenced.
@@ -70,11 +70,31 @@ namespace Riry.RiryTools.Editor
             return removed;
         }
 
+        /// <summary>
+        /// The states to remove, per controller. Worked out before the files go: a controller that goes too is left alone, and
+        /// is only known by its path until then.
+        /// </summary>
+        internal static Dictionary<AnimatorController, List<AnimatorState>> StatesToRemove(FindUnusedAssets.Result result)
+        {
+            return result.StatesToRemove.Where(entry => entry.Key != null && !result.Unused.Contains(AssetDatabase.GetAssetPath(entry.Key)))
+                .ToDictionary(entry => entry.Key, entry => entry.Value.Where(state => state != null).ToList());
+        }
+
+        /// <summary>Takes out the states none of whose clips went (failed holds a line per file that didn't, starting with its path).</summary>
+        internal static void KeepStatesOf(FindUnusedAssets.Result result, Dictionary<AnimatorController, List<AnimatorState>> states, List<string> failed)
+        {
+            var stayed = new HashSet<string>(result.Unused.Where(path => failed.Exists(line => line == path || line.StartsWith(path + ": ", StringComparison.Ordinal))));
+            foreach (AnimatorController controller in states.Keys.ToList())
+            {
+                states[controller].RemoveAll(state => result.ClipsOf[state].IsSubsetOf(stayed));
+                if (states[controller].Count == 0) states.Remove(controller);
+            }
+        }
+
         /// <summary>How many states RemoveUnreachedStates would remove (controllers that are themselves going are skipped).</summary>
         internal static int StatesToRemoveCount(FindUnusedAssets.Result result)
         {
-            return result.StatesToRemove.Where(entry => entry.Key != null && !result.Unused.Contains(AssetDatabase.GetAssetPath(entry.Key)))
-                .Sum(entry => entry.Value.Count(state => state != null));
+            return StatesToRemove(result).Sum(entry => entry.Value.Count);
         }
 
         /// <summary>Why a Move to path (relative to Assets/) can't be used, or null.</summary>
@@ -171,7 +191,9 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: FindUnusedAssetsApply
-//   RemoveUnreachedStates(result)  Clears synced override motions (an empty entry per state stays in each synced layer), removes the
+//   StatesToRemove(result)   The states to remove per controller, without controllers that go themselves; read before the files go.
+//   KeepStatesOf(result, states, failed)  Leaves out states none of whose clips could be moved or trashed.
+//   RemoveUnreachedStates(states)  Clears synced override motions (an empty entry per state stays in each synced layer), removes the
 //                            states, then runs Controller Cleaner's clean
 //                            on only the sub-assets that removal left unused. One Undo group.
 //   StatesToRemoveCount(result)  The states RemoveUnreachedStates would remove, for Move all's confirmation.
