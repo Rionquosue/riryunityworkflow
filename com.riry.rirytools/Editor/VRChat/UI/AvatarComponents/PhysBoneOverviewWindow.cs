@@ -38,9 +38,11 @@ namespace Riry.RiryTools.Editor
 
         protected override void OnUndoRedo()
         {
-            if (result != null && avatar != null) Scan(false);
+            scanPending = result != null && avatar != null;
             Repaint();
         }
+
+        private bool scanPending;
 
         private void OnGUI()
         {
@@ -71,6 +73,7 @@ namespace Riry.RiryTools.Editor
                 EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
                 return;
             }
+            if (scanPending && result != null) Scan(false);
             if (GUILayout.Button(result == null ? "Scan" : "Rescan", GUILayout.Height(24f))) Scan(true);
             if (result == null) return;
             scroll = EditorGUILayout.BeginScrollView(scroll);
@@ -172,6 +175,7 @@ namespace Riry.RiryTools.Editor
         // logged: a scan the user asked for writes its summary; the rescans after a removal or an Undo do not.
         private void Scan(bool logged)
         {
+            scanPending = false;
             result = PhysBoneOverviewScan.Scan(avatar.transform);
             if (result == null) return;
             if (Event.current != null) GUI.FocusControl(null);
