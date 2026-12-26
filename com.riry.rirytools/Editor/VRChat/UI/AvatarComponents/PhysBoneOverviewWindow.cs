@@ -34,7 +34,9 @@ namespace Riry.RiryTools.Editor
             var window = ToolWindow.Open<PhysBoneOverviewWindow>(PhysBoneOverview.Title);
             window.minSize = new Vector2(440f, 400f);
             window.titleContent = new GUIContent(PhysBoneOverview.Title);
-            Transform root = PhysBoneOverviewScan.AvatarOf(selected);
+            window.avatar = null;
+            window.result = null;
+            Transform root = selected == null || EditorUtility.IsPersistent(selected) ? null : PhysBoneOverviewScan.AvatarOf(selected);
             if (root != null)
             {
                 window.avatar = root.gameObject;
@@ -67,7 +69,7 @@ namespace Riry.RiryTools.Editor
                 if (GUILayout.Button("Use selection", GUILayout.Width(100f)))
                 {
                     Transform root = PhysBoneOverviewScan.AvatarOf(Selection.activeGameObject);
-                    if (root != null) picked = root.gameObject;
+                    picked = root != null && !EditorUtility.IsPersistent(root) ? root.gameObject : null;
                 }
                 if (picked != avatar)
                 {

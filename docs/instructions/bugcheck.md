@@ -157,8 +157,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **65.** (R, D) `PhysBoneOverviewScan.cs`, `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: colliders and contacts are marked wrongly: an EditorOnly collider used by a counted PhysBone reads "not counted"; Local Only contacts and unused colliders aren't marked; colliders outside the avatar are counted but not listed. Recommended fix: count a collider when a counted PhysBone uses it, or when it is global and not EditorOnly, and a contact when it is neither EditorOnly nor Local Only; give the reason on the others.
 
-**67.** (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: the right-click entry or Use selection outside any avatar keeps the previous avatar's numbers without a message. Recommended fix: say so and clear them.
-
 **70.** (U, L) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`, `PhysBoneOverviewApply.cs`: changes made elsewhere aren't noticed, so the remove button works from an old list and can log "Removed 0". Recommended fix: scan just before removing, and don't log a removal of 0.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
