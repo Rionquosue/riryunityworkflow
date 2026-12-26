@@ -14,6 +14,9 @@ namespace Riry.RiryTools.Editor
     {
         internal const string DisplayName = "Stop all tool scripts";
         private const string Key = "RiryTools.StopAllToolScripts.Enabled";
+        private const string StartLoggedKey = "RiryTools.StopAllToolScripts.StartLogged";
+        private const string StoppedMessage = "Every RiryTools script is stopped until " + DisplayName +
+            " is turned off (Tools > RiryTools > Debug Tools).";
 
         private static bool read;
         private static bool active;
@@ -32,6 +35,15 @@ namespace Riry.RiryTools.Editor
             }
         }
 
+        // Said once per Unity start, so a stop left on isn't forgotten.
+        [InitializeOnLoadMethod]
+        private static void LogAtStart()
+        {
+            if (SessionState.GetBool(StartLoggedKey, false)) return;
+            SessionState.SetBool(StartLoggedKey, true);
+            if (Active) RiryLog.Warn(RiryLog.StopAllToolScripts, StoppedMessage);
+        }
+
         /// <summary>Turns the stop on or off, logs it and asks for a script reload.</summary>
         internal static void Set(bool on)
         {
@@ -39,7 +51,7 @@ namespace Riry.RiryTools.Editor
             EditorUserSettings.SetConfigValue(Key, on ? "1" : "0");
             active = on;
             RiryLog.Warn(RiryLog.StopAllToolScripts, on
-                ? "Every RiryTools script is stopped until " + DisplayName + " is turned off (Tools > RiryTools > Debug Tools)."
+                ? StoppedMessage
                 : "RiryTools scripts run again.");
             EditorUtility.RequestScriptReload();
         }
@@ -53,4 +65,5 @@ namespace Riry.RiryTools.Editor
 // StopAllToolScripts (this file)
 //   DisplayName              "Stop all tool scripts": menu entry and Main Menu toggle.
 //   Active                   Read once per domain from UserSettings ("RiryTools.StopAllToolScripts.Enabled" = "1"); Set changes it at once, before the reload.
+//   LogAtStart               The first load after Unity starts (SessionState StartLoggedKey): warns once that the stop is on.
 //   Set(on)                  Sets it (Unity writes the file later), logs it, and asks for the script reload with which every tool stops or starts.

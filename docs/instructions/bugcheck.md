@@ -628,5 +628,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **381.** (U, L) `Components/StopAllToolScripts.cs`: when a tool freezes Unity at its start, the switch can only be turned on by editing UserSettings/EditorUserSettings.asset. Recommended fix: also accept a marker file, as in 378.
 
 **382.** (S, L) `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsRightClickMenu.cs`: without the VRChat SDK, 15 entries that only say "VRCSDK not found" aren't greyed out while stopped. Recommended fix: validators that return `!StopAllToolScripts.Active`.
-
-**385.** (U) `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs`: while stopped, Stop Auto Game and Script Load Guard lose their check mark, the Main Menu has no Documentation link, and nothing is logged when Unity starts with the switch on. Recommended fix: set the check mark before returning false, draw the link in the stopped view, and log one line at the start.

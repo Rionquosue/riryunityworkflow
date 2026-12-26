@@ -245,9 +245,8 @@ namespace Riry.RiryTools.Editor
         [MenuItem(StopAutoGameMenu, true)]
         private static bool StopAutoGameValid()
         {
-            if (StopAllToolScripts.Active) return false;
             Menu.SetChecked(StopAutoGameMenu, StopAutoGame.Enabled);
-            return true;
+            return !StopAllToolScripts.Active;
         }
 
         [MenuItem(ScriptLoadGuardMenu, false, 2087)]
@@ -256,9 +255,8 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ScriptLoadGuardMenu, true)]
         private static bool ScriptLoadGuardValid()
         {
-            if (StopAllToolScripts.Active) return false;
             Menu.SetChecked(ScriptLoadGuardMenu, ScriptLoadGuard.Enabled);
-            return true;
+            return !StopAllToolScripts.Active;
         }
 
         // Works while stopped: it is how the stop is turned off.

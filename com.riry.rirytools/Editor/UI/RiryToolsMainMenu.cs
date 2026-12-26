@@ -113,6 +113,8 @@ namespace Riry.RiryTools.Editor
             {
                 RiryToolGUI.Stopped();
                 DrawStopToggle();
+                GUILayout.FlexibleSpace();
+                DrawDocumentationLink();
                 return;
             }
             // After TabStrip has made the tab styles; set here, so a window reopened after a reload gets it too.
@@ -142,6 +144,12 @@ namespace Riry.RiryTools.Editor
             {
                 if (entry.Window != null && entry.Window != drawn && entry.Window is IRiryHostedTool tool) tool.NotDrawn();
             }
+            DrawDocumentationLink();
+        }
+
+        // At the bottom right, also while stopped.
+        private static void DrawDocumentationLink()
+        {
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.FlexibleSpace();
