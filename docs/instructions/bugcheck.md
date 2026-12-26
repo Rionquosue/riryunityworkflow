@@ -594,5 +594,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **348.** (U) `UI/Debug/PipelineManagerAttachPrompts.cs`, `Debug/PipelineManagerAttach.cs`: Re-attach's wait has no Cancel, the bar stands at half, and IDs are asked one after another, up to 30 s each (from code). Recommended fix: a cancellable bar with the count.
 
 **349.** (R, D) `Debug/PipelineManagerAttach.cs`: nothing says that an open prefab or a scene that isn't loaded was left out. Recommended fix: a line for each in the dialog.
-
-**350.** (Z) `Debug/PipelineManagerAttach.cs`: Detach and Re-attach leave an empty undo step when nothing was changed. Recommended fix: start the group only when there is something to change.

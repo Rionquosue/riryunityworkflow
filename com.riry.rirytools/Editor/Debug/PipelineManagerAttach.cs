@@ -141,9 +141,7 @@ namespace Riry.RiryTools.Editor
         {
             var lines = new List<string>();
             Changed = false;
-            Undo.IncrementCurrentGroup();
-            int group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(DetachTitle);
+            int group = 0;
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 Scene scene = SceneManager.GetSceneAt(i);
@@ -164,12 +162,14 @@ namespace Riry.RiryTools.Editor
                     saved.Entries.Add(new SavedEntry { Object = id, Path = HierarchyPath.Of(manager.transform), BlueprintId = IdOf(manager) });
                 }
                 Write(file, saved);
+                // The undo step starts with the first change, so none is left when there is nothing to detach.
+                if (!Changed) group = StartUndo(DetachTitle);
                 foreach (Component manager in attached) SetId(manager, "", DetachTitle);
                 Changed = true;
                 lines.Add(scene.name + ": detached " + attached.Count + " Pipeline Manager(s); their IDs are saved in " +
                     file.Substring(RiryToolsPaths.ProjectRoot.Length).Replace('\\', '/').TrimStart('/') + ".");
             }
-            Undo.CollapseUndoOperations(group);
+            if (Changed) Undo.CollapseUndoOperations(group);
             return lines;
         }
 
@@ -248,18 +248,29 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         internal static int Reattach(List<Check> checks)
         {
-            Undo.IncrementCurrentGroup();
-            int group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(ReattachTitle);
+            if (!checks.Exists(CanAttach)) return 0;
+            int group = StartUndo(ReattachTitle);
             int done = 0;
             foreach (Check check in checks)
             {
-                if (check.Problem != null || check.AlreadyAttached || check.Manager == null) continue;
+                if (!CanAttach(check)) continue;
                 SetId(check.Manager, check.Entry.BlueprintId, ReattachTitle);
                 done++;
             }
             Undo.CollapseUndoOperations(group);
             return done;
+        }
+
+        private static bool CanAttach(Check check)
+        {
+            return check.Problem == null && !check.AlreadyAttached && check.Manager != null;
+        }
+
+        private static int StartUndo(string name)
+        {
+            Undo.IncrementCurrentGroup();
+            Undo.SetCurrentGroupName(name);
+            return Undo.GetCurrentGroup();
         }
 
         /// <summary>Deletes the open scenes' saved IDs from disk; returns how many there were. Can't be undone.</summary>
@@ -309,6 +320,7 @@ namespace Riry.RiryTools.Editor
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
 //   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of
 //                            objects that have an ID then).
+//   CanAttach / StartUndo    A check whose ID can be put back / a new, named undo group.
 //   Forget()                 Deletes the open scenes' saved files (not undoable); returns the number of IDs.
 //   FileFor / Read / Write   A scene's saved file (null for a scene never saved), read and written as JSON.
 //   Managers / IdOf / SetId  A scene's Pipeline Managers (inactive too); one's blueprintId, read and set with Undo (no override

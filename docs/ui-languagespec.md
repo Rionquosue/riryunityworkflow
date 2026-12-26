@@ -1306,7 +1306,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `DetachTitle` / `ReattachTitle` | Text shown through a variable (2, lines 22-23: menu entries, buttons, dialog titles) |
-| `Detach` | Text shown through a variable (2, lines 155-167: each scene's result line) |
+| `Detach` | Text shown through a variable (2, lines 153-167: each scene's result line) |
 | `CheckSaved` | Text shown through a variable (6, lines 200-236: why an ID can't be re-attached) |
 
 ## Debug Tools: Menu Mockup
