@@ -55,7 +55,7 @@ namespace Riry.RiryTools.Editor
                     clean(dirty);
             }
             scroll = EditorGUILayout.BeginScrollView(scroll);
-            foreach (R result in results)
+            foreach (R result in results.ToArray())
             {
                 Object item = asset(result);
                 if (item == null) continue;

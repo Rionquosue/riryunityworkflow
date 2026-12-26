@@ -96,13 +96,28 @@ namespace Riry.RiryTools.Editor
         }
 
         // One undo step; the log lists the slots cleared.
+        private bool StillCurrent(MaterialCleaner.Result result)
+        {
+            var current = MaterialCleaner.Scan(result.Material);
+            if (current.Shader == result.Shader && current.Stale.SequenceEqual(result.Stale) &&
+                current.Broken.SequenceEqual(result.Broken)) return true;
+            int index = results.IndexOf(result);
+            if (index >= 0) results[index] = current;
+            RiryLog.Warn(RiryLog.MaterialCleaner, "Material changed. Review the updated list before cleaning " +
+                AssetDatabase.GetAssetPath(result.Material));
+            Repaint();
+            return false;
+        }
+
         private void CleanBroken(MaterialCleaner.Result result)
         {
+            if (!StillCurrent(result)) return;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(MaterialCleaner.Title);
             List<string> cleared = MaterialCleaner.CleanBroken(result);
             Undo.CollapseUndoOperations(group);
+            if (cleared.Count == 0) return;
             RiryLog.Info(RiryLog.MaterialCleaner, "Set " + cleared.Count + " broken texture reference(s) to None in " +
                 AssetDatabase.GetAssetPath(result.Material) + ": " + string.Join(", ", cleared));
         }
@@ -129,12 +144,14 @@ namespace Riry.RiryTools.Editor
             int count = 0;
             try
             {
-                foreach (MaterialCleaner.Result result in chosen)
+                foreach (MaterialCleaner.Result result in chosen.ToArray())
                 {
                     string path = AssetDatabase.GetAssetPath(result.Material);
                     try
                     {
+                        if (!StillCurrent(result)) continue;
                         List<string> removed = MaterialCleaner.Clean(result);
+                        if (removed.Count == 0) continue;
                         count += removed.Count;
                         lines.Add(path + ": " + string.Join(", ", removed));
                     }
@@ -148,6 +165,7 @@ namespace Riry.RiryTools.Editor
             {
                 Undo.CollapseUndoOperations(group);
             }
+            if (count == 0) return;
             RiryLog.Info(RiryLog.MaterialCleaner, "Removed " + count + " texture, float, integer and color entr(ies) their shader doesn't have from " + lines.Count + " material(s):\n" +
                 string.Join("\n", lines));
         }

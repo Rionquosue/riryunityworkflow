@@ -17,6 +17,7 @@ namespace Riry.RiryTools.Editor
         internal sealed class Result
         {
             internal Material Material;
+            internal Shader Shader;
             // The texture, float and color entries the shader does not have, as "name (kind)".
             internal readonly List<string> Stale = new List<string>();
             // Texture slots whose texture's GUID no longer exists in the project, by slot name.
@@ -40,7 +41,7 @@ namespace Riry.RiryTools.Editor
                         result.Broken.Add(textures.GetArrayElementAtIndex(i).FindPropertyRelative("first")?.stringValue);
                 }
             }
-            Shader shader = MaterialShaderProperties.ShaderOf(material);
+            Shader shader = result.Shader = MaterialShaderProperties.ShaderOf(material);
             if (shader == null) return result;
             using (var serialized = new SerializedObject(material))
             {
@@ -62,6 +63,7 @@ namespace Riry.RiryTools.Editor
         {
             Result current = Scan(result.Material);
             result.Stale.Clear();
+            result.Shader = current.Shader;
             result.Stale.AddRange(current.Stale);
             result.Broken.Clear();
             result.Broken.AddRange(current.Broken);
