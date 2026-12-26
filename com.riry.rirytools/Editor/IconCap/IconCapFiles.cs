@@ -23,7 +23,8 @@ namespace Riry.RiryTools.Editor
         internal static string FullPath(string folder)
         {
             if (string.IsNullOrEmpty(folder)) folder = "Assets";
-            return Path.GetFullPath(Path.IsPathRooted(folder) ? folder : Path.Combine(RiryToolsPaths.ProjectRoot, folder));
+            string path = Path.GetFullPath(Path.IsPathRooted(folder) ? folder : Path.Combine(RiryToolsPaths.ProjectRoot, folder));
+            return path == Path.GetPathRoot(path) ? path : path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         }
 
         /// <summary>A full path as "Assets/..." when it is inside Assets, else null.</summary>

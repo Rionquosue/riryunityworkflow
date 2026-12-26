@@ -481,7 +481,6 @@ namespace Riry.RiryTools.Editor
             IconCapEntry entry = Latest();
             if (entry == null) return;
             string folder = IconCapFiles.FullPath(exportFolder);
-            Directory.CreateDirectory(folder);
             string path = EditorUtility.SaveFilePanel("Save as PNG", folder, entry.FileName, "png");
             if (string.IsNullOrEmpty(path))
             {
@@ -504,7 +503,10 @@ namespace Riry.RiryTools.Editor
             string path = Path.Combine(IconCapFiles.FullPath(exportFolder), entry.FileName);
             if (File.Exists(path) && !SamePath(entry.SavedPath, path) &&
                 !EditorUtility.DisplayDialog("IconCap", path + " exists. Replace it?", "Replace", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.IconCap, "Replacement cancelled for " + path);
                 return;
+            }
             Save(entry, index, path);
         }
 
@@ -513,7 +515,13 @@ namespace Riry.RiryTools.Editor
         {
             Texture2D image = ImageOf(entry, index);
             if (image == null) return;
-            IconCapFiles.WritePng(image, path);
+            try { IconCapFiles.WritePng(image, path); }
+            catch (Exception error)
+            {
+                RiryLog.Exception(RiryLog.IconCap, "Could not write " + path, error);
+                EditorUtility.DisplayDialog("IconCap", "Could not write " + path + "\n" + error.Message, "OK");
+                return;
+            }
             foreach (IconCapEntry other in session)
             {
                 if (other != entry && SamePath(other.SavedPath, path)) other.SavedPath = "";
