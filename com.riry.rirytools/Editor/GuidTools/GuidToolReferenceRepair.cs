@@ -194,61 +194,71 @@ namespace Riry.RiryTools.Editor
                     pending.Enqueue(dependency);
                 }
             }
+            // Keep importer sidecars out of the asset list used for dependency queries and rescans.
+            var scanFiles = new List<string>(plan.Files);
+            foreach (string asset in plan.Files)
+            {
+                if (asset.StartsWith("Assets/", StringComparison.Ordinal) && AssetImporter.GetAtPath(asset) is ModelImporter &&
+                    listed.Add(asset + ".meta")) scanFiles.Add(asset + ".meta");
+            }
             var objectIds = new Dictionary<string, HashSet<long>>(StringComparer.Ordinal);
             var sample = new byte[4096];
             try
             {
-                for (int i = 0; i < plan.Files.Count; i++)
+                for (int i = 0; i < scanFiles.Count; i++)
                 {
-                    string fullPath = Path.Combine(RiryToolsPaths.ProjectRoot, plan.Files[i]);
-                    if (EditorUtility.DisplayCancelableProgressBar(Title, "Scanning " + plan.Files[i], (float)i / plan.Files.Count))
+                    string fullPath = Path.Combine(RiryToolsPaths.ProjectRoot, scanFiles[i]);
+                    if (EditorUtility.DisplayCancelableProgressBar(Title, "Scanning " + scanFiles[i], (float)i / scanFiles.Count))
                         throw new OperationCanceledException();
                     // Outside the Project window's repair a controller or shader is never opened: only whether it is present is checked.
-                    if (!intoControllers && Boundary(plan.Files[i]))
+                    if (!intoControllers && Boundary(scanFiles[i]))
                     {
-                        log.Write("Skipped animator controller or shader: " + plan.Files[i]);
+                        log.Write("Skipped animator controller or shader: " + scanFiles[i]);
                         continue;
                     }
                     if (!File.Exists(fullPath) || !GuidToolRegenerate.LooksLikeText(fullPath, sample))
                     {
-                        log.Write("Skipped missing or binary file: " + plan.Files[i]);
+                        log.Write("Skipped missing or binary file: " + scanFiles[i]);
                         continue;
                     }
                     byte[] bytes = File.ReadAllBytes(fullPath);
                     List<KeyValuePair<long, string>> references = FindGuidReferences(bytes);
+                    // A sidecar's top-level guid declares the asset identity. Only read object pointers.
+                    if (scanFiles[i].EndsWith(".meta", StringComparison.OrdinalIgnoreCase))
+                        references.RemoveAll(reference => !FileIdBefore(bytes, (int)reference.Key, out _));
                     // Not listed: empty slots, prefab bookkeeping, and anything in a controller's unused sub-assets (Controller
                     // Cleaner removes those).
-                    HashSet<long> unused = IsController(plan.Files[i]) ? UnusedIds(plan.Files[i]) : null;
+                    HashSet<long> unused = IsController(scanFiles[i]) ? UnusedIds(scanFiles[i]) : null;
                     references = references.FindAll(reference => !Nonsense(bytes, reference, unused));
                     // Nor what nothing reads: a prefab's references outside the objects that hold a missing reference when
                     // loaded, overrides Unity never applies. A material's texture slots are listed, marked Redundant when its
                     // active shader lacks them (Material Cleaner removes those).
-                    var inactive = new GuidToolInactiveReferences(plan.Files[i], bytes);
+                    var inactive = new GuidToolInactiveReferences(scanFiles[i], bytes);
                     List<KeyValuePair<long, string>> broken = references.FindAll(reference => IsMissing(reference.Value) && !inactive.Inactive((int)reference.Key));
                     // A file's references to its own missing parts are not listed: nothing outside the file is involved.
-                    string self = AssetDatabase.AssetPathToGUID(plan.Files[i]);
+                    string self = AssetDatabase.AssetPathToGUID(scanFiles[i]);
                     foreach (KeyValuePair<long, string> reference in references)
                     {
                         if (IsMissing(reference.Value) || reference.Value == self) continue;
                         string gone = MissingObject(bytes, reference, objectIds);
                         if (gone == null || inactive.Inactive((int)reference.Key)) continue;
-                        plan.Locate(gone, plan.Files[i], bytes, (int)reference.Key).Redundant = inactive.Redundant((int)reference.Key);
+                        plan.Locate(gone, scanFiles[i], bytes, (int)reference.Key).Redundant = inactive.Redundant((int)reference.Key);
                         SortedSet<string> users;
                         if (!plan.MissingObjects.TryGetValue(gone, out users))
                             plan.MissingObjects[gone] = users = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-                        users.Add(plan.Files[i]);
+                        users.Add(scanFiles[i]);
                     }
                     if (broken.Count == 0) continue;
-                    plan.References[plan.Files[i]] = broken;
+                    plan.References[scanFiles[i]] = broken;
                     foreach (KeyValuePair<long, string> reference in broken)
                     {
-                        plan.Locate(reference.Value, plan.Files[i], bytes, (int)reference.Key).Redundant = inactive.Redundant((int)reference.Key);
+                        plan.Locate(reference.Value, scanFiles[i], bytes, (int)reference.Key).Redundant = inactive.Redundant((int)reference.Key);
                         SortedSet<string> users;
                         if (!plan.Missing.TryGetValue(reference.Value, out users))
                             plan.Missing[reference.Value] = users = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-                        users.Add(plan.Files[i]);
+                        users.Add(scanFiles[i]);
                     }
-                    log.Write("Missing references: " + plan.Files[i] + " | " + broken.Count);
+                    log.Write("Missing references: " + scanFiles[i] + " | " + broken.Count);
                 }
             }
             finally
