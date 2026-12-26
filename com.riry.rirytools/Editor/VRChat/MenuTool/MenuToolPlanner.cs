@@ -143,9 +143,9 @@ namespace Riry.RiryTools.Editor
         private static MenuToolMoveCheck CheckIcon(MenuToolScan scan, MenuToolEntry root, MenuToolPlannedMove move)
         {
             Texture2D texture = move.IconTexture;
-            var check = new MenuToolMoveCheck { Move = move, Before = move.From, After = move.From + " (icon " + (texture != null ? texture.name : "?") + ")" };
+            var check = new MenuToolMoveCheck { Move = move, Before = move.From, After = move.From + " (" + (string.IsNullOrEmpty(move.Icon) ? "no icon" : "icon " + (texture != null ? texture.name : "?")) + ")" };
             if (!FindEntry(root, move, check)) return check;
-            if (texture == null)
+            if (texture == null && !string.IsNullOrEmpty(move.Icon))
             {
                 check.Errors.Add("The icon texture is no longer in the project.");
                 return check;

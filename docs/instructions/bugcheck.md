@@ -357,6 +357,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **197.** (U) `VRChat/MenuTool/MenuToolRichText.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`: closing rich text tags show in the plan, Last clicked and the submenu column, since their slash is escaped before tags are taken out. Recommended fix: strip tags first.
 
-**198.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Escape in the icon picker still plans the icon clicked last, and None can't be chosen, so an icon can't be removed. Recommended fix: plan the icon only when the picker closes with a choice, and accept None.
-
 **199.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: "Rename with Move Menu Item (VRCFury)" is cut at the minimum width; the list covers the lower edge of the buttons; Quick Actions is covered with 7 or 8 controls; a reorder reads "B → B" and a move to <NULL> nothing after the arrow; the Apply question can name the wrong menu; Rename then Move and Destructive Move of a Toggle give false warnings. Recommended fix: size the column by its text, leave the buttons their height, say "reordered" and "removed", list the menus really changed, and compare with the plan's final paths.

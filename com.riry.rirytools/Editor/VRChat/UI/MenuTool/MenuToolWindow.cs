@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -91,9 +92,12 @@ namespace Riry.RiryTools.Editor
         // Assign Menu Icon: the icon picker's control ID (0 when none is open) and the entry path it was opened for.
         [NonSerialized] private int iconPickerId;
         [NonSerialized] private string iconFor = "";
-        // Whether the picker has been seen focused, and its last choice: its close is also caught from Update, for when its
+        // The picker once seen focused, and its last choice: its close is also caught from Update, for when its
         // ObjectSelectorClosed event goes to another view.
-        [NonSerialized] private bool iconPickerSeen;
+        [NonSerialized] private EditorWindow iconPickerSeen;
+        // Unity's ObjectSelector: whether it was closed with Escape. Still readable on the closed window.
+        private static readonly FieldInfo PickerCancelled = typeof(EditorWindow).Assembly.GetType("UnityEditor.ObjectSelector")
+            ?.GetField("m_SelectionCancelled", BindingFlags.Instance | BindingFlags.NonPublic);
         [NonSerialized] private Texture2D iconPicked;
 
         public EditorWindow Surface
@@ -441,7 +445,7 @@ namespace Riry.RiryTools.Editor
                 {
                     iconFor = path;
                     iconPickerId = IconPicker;
-                    iconPickerSeen = false;
+                    iconPickerSeen = null;
                     iconPicked = entry.Icon;
                     EditorGUIUtility.ShowObjectPicker<Texture2D>(entry.Icon, false, "", iconPickerId);
                 });
@@ -476,9 +480,10 @@ namespace Riry.RiryTools.Editor
         private void PickedIcon()
         {
             Event current = Event.current;
-            if (iconPickerId == 0 || current.type != EventType.ExecuteCommand || current.commandName != "ObjectSelectorClosed" ||
-                EditorGUIUtility.GetObjectPickerControlID() != iconPickerId) return;
-            PlanIcon(EditorGUIUtility.GetObjectPickerObject() as Texture2D);
+            if (iconPickerId == 0 || current.type != EventType.ExecuteCommand || EditorGUIUtility.GetObjectPickerControlID() != iconPickerId) return;
+            // Escape sends "canceled" before "closed".
+            if (current.commandName == "ObjectSelectorCanceled") ForgetIconPicker();
+            else if (current.commandName == "ObjectSelectorClosed") PlanIcon(EditorGUIUtility.GetObjectPickerObject() as Texture2D);
         }
 
         // The picker's close seen from Update: it was focused and no longer is.
@@ -489,20 +494,28 @@ namespace Riry.RiryTools.Editor
             bool open = focusedWindow != null && focusedWindow.GetType().Name == "ObjectSelector";
             if (open)
             {
-                iconPickerSeen = true;
+                iconPickerSeen = focusedWindow;
                 if (EditorGUIUtility.GetObjectPickerControlID() == iconPickerId) iconPicked = EditorGUIUtility.GetObjectPickerObject() as Texture2D;
                 return;
             }
-            if (iconPickerSeen) PlanIcon(iconPicked);
+            if (ReferenceEquals(iconPickerSeen, null)) return;
+            if (PickerCancelled != null && (bool)PickerCancelled.GetValue(iconPickerSeen)) ForgetIconPicker();
+            else PlanIcon(iconPicked);
+        }
+
+        private void ForgetIconPicker()
+        {
+            iconPickerId = 0;
+            iconPickerSeen = null;
         }
 
         private void PlanIcon(Texture2D texture)
         {
-            iconPickerId = 0;
-            iconPickerSeen = false;
+            ForgetIconPicker();
             MenuToolEntry entry = planned != null ? planned.Find(iconFor) : null;
-            if (texture == null || entry != null && entry.Icon == texture) return;
-            string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(texture));
+            if (entry == null || entry.Icon == texture) return;
+            // None: no icon.
+            string guid = texture != null ? AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(texture)) : "";
             string path = iconFor;
             ChangePlan("Plan a menu icon", moves => moves.Add(new MenuToolPlannedMove { From = path, AssignIcon = true, Icon = guid }));
         }
@@ -1300,7 +1313,8 @@ namespace Riry.RiryTools.Editor
 //                            for the slice's control's entry (preview.EntryOfControl), else one greyed "Move to… (not a menu
 //                            control)" entry; then Add New Control… (AddControl), Add Submenu… (AddMenu) into the right-clicked
 //                            submenu or the shown page, and Assign Menu Icon (greyed without an entry or on a pagination page).
-//   PickedIcon               Assign Menu Icon: the Texture2D object picker (iconPickerId, iconFor) closing plans an AssignIcon move.
+//   PickedIcon               Assign Menu Icon: the Texture2D object picker (iconPickerId, iconFor) closing plans an AssignIcon move
+//                            (None: no icon); closed with Escape (PickerCancelled) it plans nothing.
 //   AddControl               MenuToolAddMenuDialog.OpenControl with the avatar's parameter names; plans a NewControl move.
 //   DrawRadial (Used)        Not placed on an event the list used up (a row drag): GetRect gives placeholder rects then.
 //   AddMenu                  The Add menu button (between Discard plan and Apply): MenuToolAddMenuDialog with every submenu, the
