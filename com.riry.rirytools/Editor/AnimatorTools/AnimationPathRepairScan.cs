@@ -275,7 +275,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // The objects Repair can move it to (inside the avatar; for Modular Avatar's relative paths, inside the root),
-        // ranked by name against the path's last part; the best is chosen.
+        // ranked by name against the path's last part.
         private static void Suggest(AnimationPathRepair.Broken broken)
         {
             AnimationPathRepair.Root root = broken.Root;
@@ -286,7 +286,6 @@ namespace Riry.RiryTools.Editor
             foreach (Transform each in within.GetComponentsInChildren<Transform>(true)) candidates[HierarchyPath.Of(each)] = each;
             foreach (string key in FuzzyMatch.Ranked(candidates.Keys, key => Score(candidates[key], name, broken.Types), Suggestions, Minimum))
                 broken.Suggestions.Add(candidates[key]);
-            broken.Chosen = broken.Suggestions.FirstOrDefault();
         }
 
         private static int Score(Transform candidate, string name, HashSet<Type> types)
@@ -320,5 +319,5 @@ namespace Riry.RiryTools.Editor
 //                            in the avatar and have the animated component.
 //   Suggest / Score          Objects in the avatar (MA relative: in the root), FuzzyMatch.Ranked on the last path part:
 //                            exact 100, starts with 30, contains 20, +5 with the animated components; ties by path in
-//                            alphabetical order; siblings with one name count once; top 5, the first chosen.
+//                            alphabetical order; siblings with one name count once; top 5.
 // ============================================================================

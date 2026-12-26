@@ -489,6 +489,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 ### `UI/AnimatorTools/`
 
 - `AnimationPathRepairWindow` (class, `AnimationPathRepairWindow.cs`): Animator Tools > Animation Path Repair: the avatar (and, from the Project window, the chosen clips), Scan, a row per path that reaches nothing with where to move it, and Repair.
+    - `Choice` (class, `AnimationPathRepairWindow.cs`)
 
 - `CleanAnimationKeysButton` (class, `CleanAnimationKeysButton.cs`): Unity 2022.3's AnimationWindow does not opt in to the public Overlay API.
 

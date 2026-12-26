@@ -40,7 +40,7 @@ namespace Riry.RiryTools.Editor
             internal readonly HashSet<Type> Types = new HashSet<Type>();
             // Closest existing objects, best first.
             internal readonly List<Transform> Suggestions = new List<Transform>();
-            // Where Repair moves it; null leaves it as it is.
+            // Where Repair moves it (set by the window); null leaves it as it is.
             internal Transform Chosen;
         }
 
