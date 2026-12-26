@@ -129,6 +129,7 @@ namespace Riry.RiryTools.Editor
 
         private void SetTarget(GameObject model)
         {
+            TakeTyped();
             target = model;
             keptTarget = model;
             ReadSettings(TargetPath);
@@ -162,13 +163,15 @@ namespace Riry.RiryTools.Editor
                 bool browse;
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    settings.Destination = RiryToolGUI.Set(this, SettingsUndo, settings.Destination, ImportPresetAnimations.Normalized(
-                        EditorGUILayout.DelayedTextField(new GUIContent("Destination",
-                        "Folder the clips are written to. Default: Animations in the target's folder.\n\n" + settings.Destination), settings.Destination)));
+                    // Taken over on Enter, when the field loses the focus, and by Extract, not per letter (each change is saved).
+                    if (typed != null && (!EditorGUIUtility.editingTextField || GUI.GetNameOfFocusedControl() != DestinationField)) TakeTyped();
+                    GUI.SetNextControlName(DestinationField);
+                    string shown = typed ?? settings.Destination;
+                    string edited = EditorGUILayout.TextField(new GUIContent("Destination",
+                        "Folder the clips are written to. Default: Animations in the target's folder.\n\n" + shown), shown);
+                    if (edited != shown) typed = edited;
                     browse = GUILayout.Button("Browse", GUILayout.Width(70.0f));
                 }
-                if (path != null && settings.Destination.Length == 0)
-                    settings.Destination = ImportPresetAnimations.AnimationsFolder(path);
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     settings.AutoClean = RiryToolGUI.Set(this, SettingsUndo, settings.AutoClean, EditorGUILayout.ToggleLeft(new GUIContent("Automatically clean keys",
@@ -191,6 +194,7 @@ namespace Riry.RiryTools.Editor
                 if (EditorGUI.EndChangeCheck()) SettingsChanged();
                 if (browse)
                 {
+                    TakeTyped();
                     string folder = AssetFolderPanel.Choose("Folder for the extracted clips", "Extract Animation", settings.Destination);
                     if (folder != null)
                     {
@@ -200,16 +204,38 @@ namespace Riry.RiryTools.Editor
                     RiryToolGUI.ExitAfterModal();
                 }
 
-                string problem = path != null ? ImportPresetAnimations.DestinationProblem(settings.Destination) : null;
+                string problem = path != null ? ImportPresetAnimations.DestinationProblem(ImportPresetAnimations.Normalized(typed ?? settings.Destination)) : null;
                 if (problem != null) EditorGUILayout.HelpBox(problem, MessageType.Error);
 
                 GUILayout.FlexibleSpace();
                 using (new EditorGUI.DisabledScope(problem != null))
                 {
-                    if (GUILayout.Button("Extract", GUILayout.Height(28.0f))) { Extract(path); RiryToolGUI.ExitAfterModal(); }
+                    if (GUILayout.Button("Extract", GUILayout.Height(28.0f))) { TakeTyped(); GUI.FocusControl(null); Extract(path); RiryToolGUI.ExitAfterModal(); }
                 }
                 EditorGUILayout.Space(6.0f);
             }
+        }
+
+        private const string DestinationField = "RiryTools.ExtractAnimation.Destination";
+        // The text in Destination while it is being typed, else null.
+        [NonSerialized] private string typed;
+
+        // Makes the typed text the Destination (empty: the default folder) and saves it.
+        private void TakeTyped()
+        {
+            string path = TargetPath;
+            string folder = typed != null ? ImportPresetAnimations.Normalized(typed) : null;
+            typed = null;
+            if (path == null || folder == null) return;
+            if (folder.Length == 0) folder = ImportPresetAnimations.AnimationsFolder(path);
+            if (folder == settings.Destination) return;
+            settings.Destination = RiryToolGUI.Set(this, SettingsUndo, settings.Destination, folder);
+            SettingsChanged();
+        }
+
+        private void OnLostFocus()
+        {
+            if (!StopAllToolScripts.Active) TakeTyped();
         }
 
         // The Configure window lists the clips already extracted to Destination, or before the first Extract the model's
@@ -298,6 +324,7 @@ namespace Riry.RiryTools.Editor
 //                            model as last chosen; a step recorded for an earlier target does not switch it back.
 //   AskReplace(files)        Names up to 10 edited or foreign files: Replace, Keep, or Cancel (Escape).
 //   extracted                The clips this window wrote; OnUndoRedo saves them again.
+//   typed / TakeTyped        The text being typed in Destination; taken over on Enter, focus loss, Browse and Extract.
 //   Remember / ReadAgain / ReadSettings  The settings and file text as last read or written; reads the file again when it
 //                            changed on disk (OnFocus, OnUndoRedo).
 //   Extract(path)            ImportPresetAnimations.Extract with these settings.

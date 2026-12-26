@@ -456,5 +456,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **255.** (D) `Components/ControllerCleanerClean.cs`: Clean adds an empty entry to the file for each sub-state machine without transitions, so it differs beyond the removed parts. Recommended fix: write a list only when it holds an empty slot.
 
 **256.** (S) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: the loop that cleans a list, makes the undo step and logs exists twice. Recommended fix: one shared method.
-
-**257.** (D) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`: a Destination typed without Enter is ignored when Extract is pressed: the clips go to the old folder and replace those there. Recommended fix: end text editing before Extract, as Save Import Preset does.
