@@ -217,6 +217,13 @@ namespace Riry.RiryTools.Editor
                 check.Manager = owner != null && type != null ? owner.GetComponent(type) : null;
                 if (check.Manager == null)
                 {
+                    // Unpacking an object or making it into a prefab gives it another id: the one at the saved path, if there is only one.
+                    List<Component> there = Managers(SceneManager.GetSceneByPath(check.ScenePath))
+                        .FindAll(manager => HierarchyPath.Of(manager.transform) == entry.Path);
+                    if (there.Count == 1) check.Manager = there[0];
+                }
+                if (check.Manager == null)
+                {
                     check.Problem = "its object is no longer in the scene";
                     continue;
                 }
@@ -355,7 +362,7 @@ namespace Riry.RiryTools.Editor
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
 //   LeftOut()                A line for each scene that isn't loaded and for the prefab open in Prefab Mode.
 //   Changed                  Whether the last Detach cleared any ID.
-//   CheckSaved(progress)     Each saved entry checked (object present and detached; VRCApi.GetAvatar finds the avatar and
+//   CheckSaved(progress)     Each saved entry checked (object present, by id or else by its path, and detached; VRCApi.GetAvatar finds the avatar and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
 //   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of
 //                            objects that have an ID then).

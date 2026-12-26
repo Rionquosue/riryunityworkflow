@@ -586,5 +586,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **344.** (D) `Debug/PipelineManagerAttach.cs`: a second Detach replaces an object's saved ID without a word when it has another one by then, as after the SDK's Build & Test (from code). Recommended fix: keep both, or ask.
 
 **345.** (D, L) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: an error leaves the work half done without a dialog: a damaged saved file of one scene stops the rest, and in Play Mode both entries stop with an exception after one manager. Recommended fix: grey out in Play Mode, and catch errors per scene.
-
-**346.** (D, R) `Debug/PipelineManagerAttach.cs`: after unpacking a prefab instance or making the object into a prefab, its saved ID isn't found, and the message says the object is gone. Recommended fix: fall back to the saved path.
