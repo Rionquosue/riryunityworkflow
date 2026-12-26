@@ -459,6 +459,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **257.** (D) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`: a Destination typed without Enter is ignored when Extract is pressed: the clips go to the old folder and replace those there. Recommended fix: end text editing before Extract, as Save Import Preset does.
 
-**258.** (D) `ImportPresets/ImportPresetOwnedFiles.cs`, `ImportPresets/ImportPresetAnimations.cs`: a clip with unsaved changes counts as unchanged, so an automatic run replaces it and clears its undo steps; the button does so without asking. Recommended fix: count a clip that is dirty as edited.
-
 **259.** (D) `ImportPresets/ImportPresetOwnedFiles.cs`, `ImportPresets/ImportPresetAnimations.cs`: a clip brought back with Ctrl+Z is replaced by the next Extract without a question, and its file stays the new one until the project is saved. Recommended fix: as in 258, and save the clips again after undo and redo.

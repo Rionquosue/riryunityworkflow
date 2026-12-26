@@ -29,9 +29,13 @@ namespace Riry.RiryTools.Editor
             Save(entries);
         }
 
+        /// <summary>Whether the file is still as this tool wrote it, also without unsaved changes in the editor.</summary>
         internal static bool IsUnchanged(string path)
         {
             if (!File.Exists(path)) return false;
+            // An asset that isn't loaded has no unsaved changes.
+            if (UnityEditor.AssetDatabase.IsMainAssetAtPathLoaded(path) &&
+                UnityEditor.EditorUtility.IsDirty(UnityEditor.AssetDatabase.LoadMainAssetAtPath(path))) return false;
             string entry;
             return Load().TryGetValue(path, out entry) && StampOf(entry) == Stamp(path);
         }
