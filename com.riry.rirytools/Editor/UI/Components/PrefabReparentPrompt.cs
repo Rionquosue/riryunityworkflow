@@ -20,7 +20,8 @@ namespace Riry.RiryTools.Editor
         internal static bool Ask(string question, List<Transform> targets, string skipEffect, Func<IEnumerable<string>, string> list)
         {
             if (!EditorUtility.DisplayDialog("Move in hierarchy?",
-                    question + "\n\nTheir global position, rotation and scale stay the same; their local values change.", "Yes", "No"))
+                    question + "\n\nTheir global position, rotation and scale stay the same; their local values change. " +
+                    "A rotated object can be distorted under an unevenly scaled bone.", "Yes", "No"))
                 return false;
             List<Transform> locked = targets.Where(AttachTo.NeedsUnpack).ToList();
             if (locked.Count == 0) return true;

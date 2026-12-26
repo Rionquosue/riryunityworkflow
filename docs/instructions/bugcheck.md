@@ -648,5 +648,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **395.** (L, U) `UI/Utilities/InvertGlobalPositionPrompts.cs`: the log doesn't say what was moved, skipped or left out, and reports skinned meshes as mirrored though nothing visible changes; an object selected together with the avatar root is refused. Recommended fix: one line with all four, leave out skinned meshes and say why, and take the avatar root out before the top level is chosen.
 
 **396.** (R) `Utilities/InvertGlobalPosition.cs`: the mirror uses the avatar root, not the hands, so with a posed arm or a model turned under its root the object isn't at the other hand, and nothing says so. Recommended fix: say it in the dialog.
-
-**397.** (R) `UI/Components/PrefabReparentPrompt.cs`: "position, rotation and scale stay the same" isn't true for a rotated object under an unevenly scaled bone. Recommended fix: add that it can be distorted there.
