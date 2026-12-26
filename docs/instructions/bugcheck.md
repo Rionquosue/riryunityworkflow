@@ -237,8 +237,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **131.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapRenderer.cs`: deleting the isolated item captures the whole avatar instead, without a message, and Clear is grey. Recommended fix: treat a missing item as a problem.
 
-**132.** (L) `UI/IconCap/IconCapWindow.UI.cs`: Add to job throws every time (GUILayout error and NullReferenceException), though the job is written. Recommended fix: `delayCall`, as the other buttons do.
-
 **133.** (D, Z) `UI/IconCap/IconCapEffectStackGUI.cs`, `IconCapWindow.UI.cs`, `IconCap/IconCapData.cs`: a missing material or HDRI is forgotten just by showing it, with an undo step of its own; a material inside another file loads that file's main one. Recommended fix: write the GUID only on change, and keep the local file id.
 
 **134.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapFiles.cs`: work is lost without asking: closing the window drops captures and settings, Save job over a damaged `.iconcap.json` deletes the old jobs, and a Run that fails halfway leaves some icons replaced and unlogged. Recommended fix: `hasUnsavedChanges`; refuse when the file can't be read; write temporary files first, roll back and log.

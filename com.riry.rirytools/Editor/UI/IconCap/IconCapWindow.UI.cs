@@ -477,7 +477,13 @@ namespace Riry.RiryTools.Editor
                         using (new EditorGUI.DisabledScope(!any))
                         {
                             if (GUILayout.Button(new GUIContent("Add to job", tip), GUILayout.Width(80f)))
-                                AddToJob(folder, jobs, jobs.Jobs[jobChoice]);
+                            {
+                                var chosenJob = jobs.Jobs[jobChoice];
+                                EditorApplication.delayCall += () =>
+                                {
+                                    if (this != null) AddToJob(folder, jobs, chosenJob);
+                                };
+                            }
                         }
                     }
                 }
