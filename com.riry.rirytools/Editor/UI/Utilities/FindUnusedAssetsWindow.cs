@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Riry.RiryTools.Editor
@@ -30,9 +31,30 @@ namespace Riry.RiryTools.Editor
             window.ShowUtility();
         }
 
+        // Asks to save when something is unsaved; false to stop. An open prefab can only be saved by the user.
+        private static bool SaveFirst()
+        {
+            string unsaved = FindUnusedAssetsScan.Unsaved(out bool prefabMode);
+            if (unsaved == null) return true;
+            string message = "Not saved yet: " + unsaved + ".\n\nWhat they use isn't seen until they are saved, so files in use could be listed as unused.";
+            if (prefabMode)
+            {
+                EditorUtility.DisplayDialog(FindUnusedAssets.Title, message + "\n\nSave the prefab open in Prefab Mode, then scan again.", "OK");
+                return false;
+            }
+            if (!EditorUtility.DisplayDialog(FindUnusedAssets.Title, message, "Save and scan", "Cancel")) return false;
+            AssetDatabase.SaveAssets();
+            return EditorSceneManager.SaveOpenScenes();
+        }
+
         // Scans behind a progress bar and logs the outcome; null when cancelled.
         private static FindUnusedAssets.Result Scan(string folder)
         {
+            if (!SaveFirst())
+            {
+                RiryLog.Info(RiryLog.FindUnusedAssets, "Scan of " + folder + " cancelled; nothing was changed.");
+                return null;
+            }
             FindUnusedAssets.Result scanned;
             try
             {
@@ -190,6 +212,7 @@ namespace Riry.RiryTools.Editor
 //                            reload loses the result; folder and moveTo stay, and the popup offers Scan again.
 //   scroll                   The list's scroll position.
 //   Open(folder) / Scan(folder)  Scans with a cancellable progress bar, then shows the popup (ShowUtility).
+//   SaveFirst()              Before a scan, asks to save unsaved scenes and assets (FindUnusedAssetsScan.Unsaved); false stops.
 //   OnGUI()                  The list (links that select and ping each asset; clips only in unreached states name their
 //                            controllers), Move to with its warning, then Cancel, Move all and Delete all.
 //   MoveAll() / DeleteAll()  Move / trash the assets, then remove the unreached states whose clips went; both ask first.

@@ -4,7 +4,9 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Riry.RiryTools.Editor
@@ -24,6 +26,27 @@ namespace Riry.RiryTools.Editor
             // A folder in Packages belongs to its package.
             bool own = path == "Assets" || path.StartsWith(FindUnusedAssets.AssetsRoot, StringComparison.Ordinal);
             return own && AssetDatabase.IsValidFolder(path) ? path : null;
+        }
+
+        /// <summary>
+        /// The unsaved scenes, open prefab and number of unsaved assets, or null when everything is saved. prefabMode: the
+        /// prefab open in Prefab Mode is one of them.
+        /// </summary>
+        internal static string Unsaved(out bool prefabMode)
+        {
+            var names = new List<string>();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene.isDirty) names.Add("the scene " + (scene.name.Length > 0 ? scene.name : "Untitled"));
+            }
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            prefabMode = stage != null && stage.scene.isDirty;
+            if (prefabMode) names.Add("the prefab " + stage.prefabContentsRoot.name);
+            int assets = Resources.FindObjectsOfTypeAll<Object>().Where(each => EditorUtility.IsPersistent(each) && EditorUtility.IsDirty(each))
+                .Select(AssetDatabase.GetAssetPath).Where(path => path.StartsWith(FindUnusedAssets.AssetsRoot, StringComparison.Ordinal)).Distinct().Count();
+            if (assets > 0) names.Add(assets + " asset(s)");
+            return names.Count > 0 ? string.Join(", ", names) : null;
         }
 
         /// <summary>
@@ -214,6 +237,7 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: FindUnusedAssetsScan
 //   SkippedExtensions        .cs, .shader, .cginc, .hlsl, .asmdef, .asmref, .dll: never listed (nor anything under an Editor folder).
 //   SelectedFolder()         The one selected folder in Assets, else null.
+//   Unsaved(out prefabMode)  Names the unsaved scenes, the open prefab and the number of unsaved assets, or null.
 //   Scan(folder, progress)   Reads every project asset's direct dependencies (AssetDatabase.GetDependencies) and lists the
 //                            folder's files nothing else references, or only the folder's controllers through unreached states; repeated
 //                            with the unused files left out until no more are found.

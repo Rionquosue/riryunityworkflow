@@ -552,5 +552,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **326.** (D) `UI/Utilities/FindUnusedAssetsWindow.cs`, `Utilities/FindUnusedAssets.cs`: Move all and Delete all trust the list made when the popup opened: a file put to use since, another file at a listed path and a state connected since are trashed or removed. Recommended fix: scan again on the button and compare by GUID.
 
 **327.** (D) `Utilities/FindUnusedAssetsScan.cs`: a clip is listed although its own controller file uses it elsewhere: in a behaviour on a reached state, in a second controller in the file, or in a leftover blend tree. Recommended fix: check every reference in the file.
-
-**328.** (D) `Utilities/FindUnusedAssetsScan.cs`: uses in unsaved scenes, prefabs and assets aren't seen or mentioned, so a new avatar's FX controller, menu and parameters are listed. Recommended fix: ask to save first.
