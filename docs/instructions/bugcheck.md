@@ -532,5 +532,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **314.** (U) `UI/Debug/FindNullReferencesWindow.cs`: the window is blank after a script reload or theme switch; each run opens one more window on top of the last; the list goes out of date and can't be run again from the window. Recommended fix: one window, results that are kept, and a Run again button.
 
 **315.** (L, U) `Debug/FindNullReferences.cs`, `UI/RiryToolsMainMenu.cs`: the log says "1 report(s)" when there was no error; "Nothing found from the log" stands under a location that was found; the source line is wrong when the file changed since; the Main Menu button has no tooltip. Recommended fix: count errors and hits, reword the title, say when the file is newer than the error, and add a tooltip.
-
-**316.** (U, L) `UI/RiryToolsRightClickMenu.cs`: the Hierarchy's right-click with several objects opens one identical popup, with one log line, per selected top-level object, and each searches everything again. Recommended fix: run once through `EditorApplication.delayCall`.

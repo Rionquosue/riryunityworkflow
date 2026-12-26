@@ -195,7 +195,12 @@ namespace Riry.RiryTools.Editor
         private static bool InvertGlobalPositionValid() { return !StopAllToolScripts.Active && (AttachTo.Selected().Count > 0); }
 
         [MenuItem(FindReferencingScriptsHierarchy, false, 32)]
-        private static void FindReferencingScriptsItem() { FindReferencingScriptsWindow.Open(); }
+        private static void FindReferencingScriptsItem()
+        {
+            // As above: once for all selected objects.
+            EditorApplication.delayCall -= FindReferencingScriptsWindow.Open;
+            EditorApplication.delayCall += FindReferencingScriptsWindow.Open;
+        }
 
         [MenuItem(FindReferencingScriptsHierarchy, true)]
         private static bool FindReferencingScriptsValid() { return !StopAllToolScripts.Active && (AttachTo.Selected().Count > 0); }
