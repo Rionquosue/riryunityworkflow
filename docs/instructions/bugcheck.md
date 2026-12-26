@@ -337,8 +337,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **184.** (D) `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolScanner.VRCFury.cs`: Find Unused Params lists parameters in use by a synced layer's own motions and behaviours, Animator Override Controllers, Animator Play Audio, and VRCFury Toggles without a menu path or with a global parameter; Remove all deletes them without asking. Recommended fix: read those places, and ask before Remove all.
 
-**185.** (U) `VRChat/MenuTool/MenuToolUnusedParamsScan.cs`: Remove all has to be clicked twice, since an animator parameter counts as declared until its Expression Parameter is gone. Recommended fix: work both lists out together.
-
 **186.** (D) `VRChat/MenuTool/MenuToolUnusedParamsScan.cs`: with Expression Parameters shared by two avatars, one only the other avatar uses is listed as unused, without a word. Recommended fix: name the other avatars in the open scenes that use the asset.
 
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

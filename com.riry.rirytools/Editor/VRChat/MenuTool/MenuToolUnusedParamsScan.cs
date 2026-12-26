@@ -50,12 +50,15 @@ namespace Riry.RiryTools.Editor
                     result.Expressions.Add(new MenuToolUnusedParams.Expression { Asset = asset, Parameter = parameter });
                 }
             }
-            AnimatorParameters(scan, used, result);
+            // Only declared by entries listed above: unused with them, so one Remove all takes both.
+            var dropped = new HashSet<string>(result.Expressions.Select(e => e.Parameter.name)
+                .Where(name => scan.Param(name) != null && scan.Param(name).Sources.All(source => source == asset)), StringComparer.Ordinal);
+            AnimatorParameters(scan, used, dropped, result);
             return result;
         }
 
         // Per controller (once, however many times the avatar uses it): parameters no use of it needs, and type mismatches.
-        private static void AnimatorParameters(MenuToolScan scan, HashSet<string> used, MenuToolUnusedParams.Result result)
+        private static void AnimatorParameters(MenuToolScan scan, HashSet<string> used, HashSet<string> dropped, MenuToolUnusedParams.Result result)
         {
             foreach (IGrouping<AnimatorController, MenuToolControllerUsage> group in scan.Controllers.Where(u => u.Controller is AnimatorController)
                          .GroupBy(u => (AnimatorController)u.Controller))
@@ -70,7 +73,7 @@ namespace Riry.RiryTools.Editor
                     {
                         string final = usage.Rename != null ? usage.Rename(parameter.name) : parameter.name;
                         MenuToolParamEntry declared = scan.Param(final);
-                        if (used.Contains(final) || (declared != null && declared.Declared)) needed = true;
+                        if (used.Contains(final) || (declared != null && declared.Declared && !dropped.Contains(final))) needed = true;
                         VRCExpressionParameters.ValueType? type = ExpressionType(parameter.type);
                         if (declared != null && declared.Declared && (type == null || !declared.DeclaredTypes.Contains(type.Value)) &&
                             !result.Mismatches.Any(m => m.Controller == controller && m.Name == final))
@@ -116,6 +119,7 @@ namespace Riry.RiryTools.Editor
 //                            used, with a note that its renames are not followed. Expressions: entries of the descriptor's
 //                            Expression Parameters (Customize Expressions on) whose name is not used.
 //   AnimatorParameters       Per controller: a parameter (VRChat's own skipped) is unused when, for every use of the controller,
-//                            its name on the avatar is neither used nor declared; Mismatches: declared with no matching type.
+//                            its name on the avatar is neither used nor declared (an Expression Parameter listed as unused itself
+//                            doesn't count: dropped); Mismatches: declared with no matching type.
 //   ExpressionType           Bool, Int, Float to their Expression Parameter type; Trigger to none.
 // ============================================================================
