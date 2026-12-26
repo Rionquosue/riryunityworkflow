@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Riry.RiryTools.Editor
 {
@@ -13,6 +15,34 @@ namespace Riry.RiryTools.Editor
     internal static class BehaviourFindReplaceUsers
     {
         private static readonly HashSet<string> Searched = new HashSet<string> { ".prefab", ".unity", ".asset", ".controller", ".overridecontroller" };
+
+        /// <summary>
+        /// Objects in the open scenes, outside source and its avatar, whose components use one of the controllers (also
+        /// through an override controller), as "controller: scene: path". Unsaved scenes count too.
+        /// </summary>
+        internal static List<string> InOpenScenes(ICollection<AnimatorController> controllers, GameObject source)
+        {
+            var users = new List<string>();
+            Transform own = source != null ? AvatarRoot.Of(source.transform) ?? source.transform : null;
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (!scene.isLoaded) continue;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    foreach (Component component in root.GetComponentsInChildren<Component>(true))
+                    {
+                        if (component == null || own != null && component.transform.IsChildOf(own)) continue;
+                        foreach (AnimatorController used in ReferencedAssets.Of(component, ControllerCleanerSources.Base).Distinct())
+                        {
+                            if (controllers.Contains(used))
+                                users.Add(used.name + ": " + (scene.name.Length > 0 ? scene.name : "unsaved scene") + ": " + HierarchyPath.Of(component.transform));
+                        }
+                    }
+                }
+            }
+            return users.Distinct().ToList();
+        }
 
         /// <summary>The asset paths that reference the controller, the controller itself left out.</summary>
         internal static List<string> Of(AnimatorController controller)
@@ -49,4 +79,5 @@ namespace Riry.RiryTools.Editor
 // BehaviourFindReplaceUsers (this file)
 //   Searched                 The file types read: .prefab, .unity, .asset, .controller, .overrideController.
 //   Of(controller)           The files in Assets that name the controller's GUID, without the controller itself. Files, not
-//                            objects: two avatars in one scene count once, and an unsaved scene not at all.
+//                            objects: InOpenScenes finds other objects in one scene.
+//   InOpenScenes(controllers, source)  Objects in the open scenes outside the source's avatar that use one of them.

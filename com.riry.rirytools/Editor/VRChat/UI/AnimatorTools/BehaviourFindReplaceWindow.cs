@@ -250,9 +250,11 @@ namespace Riry.RiryTools.Editor
             var users = new List<string>();
             foreach (AnimatorController controller in controllers)
                 users.AddRange(BehaviourFindReplaceUsers.Of(controller).Select(user => controller.name + ": " + user));
+            List<string> others = BehaviourFindReplaceUsers.InOpenScenes(controllers, source as GameObject);
             List<string> packaged = controllers.Select(AssetDatabase.GetAssetPath).Where(path => path.StartsWith("Packages/", StringComparison.Ordinal)).ToList();
             string usedBy = (packaged.Count > 0 ? "\n\nIn packages, whose updates overwrite the change:\n" + Listed(packaged) : "") +
-                (users.Count > 0 ? "\n\nUsed by:\n" + Listed(users) : "");
+                (users.Count > 0 ? "\n\nUsed by:\n" + Listed(users) : "") +
+                (others.Count > 0 ? "\n\nAlso used in the open scenes by:\n" + Listed(others) : "");
             List<string> prefabs = hits.Select(BehaviourFindReplaceChildPrefab.MainPrefabOf).Where(p => p != null).Distinct().ToList();
 
             if (prefabs.Count > 0)
@@ -272,7 +274,7 @@ namespace Riry.RiryTools.Editor
                     return;
                 }
             }
-            else if ((users.Count > 1 || packaged.Count > 0) && !EditorUtility.DisplayDialog("Find and Replace",
+            else if ((users.Count > 1 || packaged.Count > 0 || others.Count > 0 && source is GameObject) && !EditorUtility.DisplayDialog("Find and Replace",
                          "These controllers are shared; the change applies to everything that uses them." + usedBy, "Apply", "Cancel"))
             {
                 RiryLog.Info(RiryLog.FindReplace, "Apply cancelled; nothing was changed.");
