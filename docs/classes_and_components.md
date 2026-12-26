@@ -42,7 +42,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Make` (method): Copies each unused blend tree another file plays into that file and points it at the copy.
     - `Note` (method): The question's lines naming the files that would get copies, or "" when there are none.
 
-- `ControllerCleanerScan` (class, `ControllerCleanerScan.cs`): Controller Cleaner's scan: the sub-assets of a controller (state machines, states, transitions, behaviours, blend trees) that nothing in its layers reaches any more.
+- `ControllerCleanerScan` (class, `ControllerCleanerScan.cs`): Controller Cleaner's scan: the sub-assets of a controller (state machines, states, transitions, behaviours, blend trees) that nothing in its layers, or those of another controller in the same file, reaches any more.
     - `Result` (class, `ControllerCleanerScan.cs`)
     - `Scan` (method)
     - `Names` (method): The unused sub-assets as "name (Type)", a transition as "from -> to (Type)".

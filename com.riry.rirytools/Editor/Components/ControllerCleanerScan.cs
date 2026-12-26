@@ -8,7 +8,7 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// Controller Cleaner's scan: the sub-assets of a controller (state machines, states, transitions, behaviours, blend
-    /// trees) that nothing in its layers reaches any more. They build up as the controller is edited and only bloat it.
+    /// trees) that nothing in its layers, or those of another controller in the same file, reaches any more. They build up as the controller is edited and only bloat it.
     /// A synced layer's own motions and behaviours count as used.
     /// </summary>
     internal static class ControllerCleanerScan
@@ -23,10 +23,29 @@ namespace Riry.RiryTools.Editor
         {
             var result = new Result { Controller = controller };
             var used = new HashSet<Object>();
+            var transitions = new List<AnimatorTransitionBase>();
+            Object[] file = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller));
+            // Several controllers in one file share its parts.
+            foreach (AnimatorController each in file.OfType<AnimatorController>().Append(controller).Distinct()) Mark(each, used, transitions);
+            // A transition counts while it leads to Exit or to something that is reached.
+            foreach (AnimatorTransitionBase transition in transitions)
+            {
+                if (transition.isExit || used.Contains(transition.destinationState) || used.Contains(transition.destinationStateMachine)) used.Add(transition);
+            }
+            foreach (Object item in file)
+            {
+                if (item != null && Scanned(item) && !used.Contains(item)) result.Unused.Add(item);
+            }
+            return result;
+        }
+
+        // What the controller's layers reach goes into used, their transitions into transitions.
+        private static void Mark(AnimatorController controller, HashSet<Object> used, List<AnimatorTransitionBase> transitions)
+        {
             AnimatorControllerLayer[] layers = controller.layers;
             foreach (AnimatorControllerLayer layer in layers)
             {
-                if (layer.stateMachine != null) Layer(layer.stateMachine, used);
+                if (layer.stateMachine != null) Layer(layer.stateMachine, used, transitions);
                 // A synced layer reuses another layer's states with its own motions and behaviours.
                 AnimatorStateMachine synced = AnimatorGraph.SyncedMachine(layers, layer);
                 if (synced == null) continue;
@@ -36,11 +55,6 @@ namespace Riry.RiryTools.Editor
                     foreach (StateMachineBehaviour behaviour in layer.GetOverrideBehaviours(state)) used.Add(behaviour);
                 }
             }
-            foreach (Object item in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller)))
-            {
-                if (item != null && Scanned(item) && !used.Contains(item)) result.Unused.Add(item);
-            }
-            return result;
         }
 
         /// <summary>The unused sub-assets as "name (Type)", a transition as "from -> to (Type)".</summary>
@@ -89,7 +103,7 @@ namespace Riry.RiryTools.Editor
             return item is AnimatorStateMachine || item is AnimatorState || item is AnimatorTransitionBase || item is StateMachineBehaviour || item is BlendTree;
         }
 
-        private static void Layer(AnimatorStateMachine root, HashSet<Object> used)
+        private static void Layer(AnimatorStateMachine root, HashSet<Object> used, List<AnimatorTransitionBase> transitions)
         {
             foreach (AnimatorStateMachine machine in AnimatorGraph.Machines(root))
             {
@@ -101,27 +115,19 @@ namespace Riry.RiryTools.Editor
                     if (state == null) continue;
                     used.Add(state);
                     Tree(state.motion as BlendTree, used);
-                    Transitions(state.transitions, used);
+                    Add(state.transitions);
                     foreach (StateMachineBehaviour behaviour in state.behaviours) used.Add(behaviour);
                 }
-                Transitions(machine.entryTransitions, used);
+                Add(machine.entryTransitions);
                 // Unity only uses Any State transitions on a layer's own state machine.
-                if (machine == root) Transitions(machine.anyStateTransitions, used);
+                if (machine == root) Add(machine.anyStateTransitions);
                 foreach (ChildAnimatorStateMachine child in machine.stateMachines)
                 {
-                    if (child.stateMachine != null) Transitions(machine.GetStateMachineTransitions(child.stateMachine), used);
+                    if (child.stateMachine != null) Add(machine.GetStateMachineTransitions(child.stateMachine));
                 }
             }
-        }
 
-        // A transition counts while it still leads somewhere.
-        private static void Transitions(IEnumerable<AnimatorTransitionBase> transitions, HashSet<Object> used)
-        {
-            foreach (AnimatorTransitionBase transition in transitions)
-            {
-                if (transition != null && (transition.destinationState != null || transition.destinationStateMachine != null || transition.isExit))
-                    used.Add(transition);
-            }
+            void Add(IEnumerable<AnimatorTransitionBase> found) => transitions.AddRange(found.Where(t => t != null));
         }
 
         private static void Tree(BlendTree tree, HashSet<Object> used)
@@ -138,11 +144,12 @@ namespace Riry.RiryTools.Editor
 //
 // ControllerCleanerScan (this file)
 //   Result                   Controller and its Unused sub-assets.
-//   Scan(controller)         Marks what the controller's layers reach (synced layers' own motions and behaviours too); the
-//                            other parts of the file that Scanned accepts are unused.
+//   Scan(controller)         Marks what the layers of every controller in the file reach (Mark; synced layers' own motions and
+//                            behaviours too), then the transitions that lead to Exit or to something reached; the other parts
+//                            of the file that Scanned accepts are unused.
 //   Names(result)            "name (Type)" per unused sub-asset; a transition as "from -> to (Type)".
 //   Short(names, limit, separator)  The first names, then "and n more".
 //   Scanned(item)            State machines, states, transitions, behaviours and blend trees.
-//   Layer(root, used)        Marks everything under a layer's state machine.
-//   Transitions(transitions, used)  Marks those that still have a destination or lead to Exit.
+//   Mark(controller, used, transitions) / Layer(root, used, transitions)  Marks everything a controller's layers / one
+//                            layer's state machine reach, and collects the transitions.
 //   Tree(tree, used)         Marks a blend tree and the blend trees in it.
