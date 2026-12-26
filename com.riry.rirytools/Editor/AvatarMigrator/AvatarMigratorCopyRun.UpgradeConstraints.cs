@@ -115,7 +115,8 @@ namespace Riry.RiryTools.Editor
             try
             {
                 object done = convert.Invoke(null, new object[] { constraints.ToArray(), null, false });
-                if (done is bool && !(bool)done) throw new InvalidOperationException("the converter reported that it could not convert them.");
+                if (done is bool issues && issues)
+                    report.PossibleIssues.Add("The VRChat constraint converter reported issues. Review the converted constraints and SDK messages.");
             }
             catch (Exception exception)
             {
