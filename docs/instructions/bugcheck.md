@@ -263,8 +263,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **145.** (D) `Utilities/MaterialCleaner.cs`: Clean broken overrides removes references to textures that exist but failed to import. Recommended fix: call a slot broken only when its GUID has no file; show the others as "failed to import".
 
-**150.** (R) `Components/ReferencedAssets.cs`: Scan scene materials misses the skybox, materials in animation clips and a prefab open in Prefab Mode. Recommended fix: add each scene's skybox, the prefab stage's objects and the clips' dependencies.
-
 **155.** (U) `UI/Utilities/MaterialCleanerWindow.cs`, `UI/Components/AssetCleanupResults.cs`: below 300 px the scan buttons are cut off; at 320 px materials with the same name can't be told apart; with 355 rows a repaint takes 75 ms. Recommended fix: a minimum width of 320, the full path on the tooltip's first line, and draw only the rows in view.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

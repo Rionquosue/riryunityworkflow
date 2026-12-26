@@ -32,6 +32,23 @@ namespace Riry.RiryTools.Editor
                 if (!scene.isLoaded) continue;
                 foreach (GameObject root in scene.GetRootGameObjects()) Under(root, pick, found);
             }
+            if (typeof(T) == typeof(Material))
+            {
+                Scene previous = SceneManager.GetActiveScene();
+                try
+                {
+                    for (int i = 0; i < SceneManager.sceneCount; i++)
+                    {
+                        Scene scene = SceneManager.GetSceneAt(i);
+                        if (scene.isLoaded && SceneManager.SetActiveScene(scene) && RenderSettings.skybox != null)
+                            found.Add(pick(RenderSettings.skybox));
+                    }
+                }
+                finally
+                {
+                    if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+                }
+            }
             return Editable(found, extension);
         }
 
@@ -40,6 +57,11 @@ namespace Riry.RiryTools.Editor
             foreach (Component component in root.GetComponentsInChildren<Component>(true))
             {
                 if (component != null) found.UnionWith(Of(component, pick));
+            if (typeof(T) != typeof(Material)) return;
+            foreach (var clip in EditorUtility.CollectDependencies(new Object[] { root }).OfType<AnimationClip>())
+                foreach (var binding in AnimationUtility.GetObjectReferenceCurveBindings(clip))
+                    foreach (var key in AnimationUtility.GetObjectReferenceCurve(clip, binding))
+                        if (key.value is Material) found.Add(pick(key.value));
             }
         }
 
