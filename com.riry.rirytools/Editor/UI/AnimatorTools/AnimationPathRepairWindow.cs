@@ -158,7 +158,7 @@ namespace Riry.RiryTools.Editor
             scroll = EditorGUILayout.BeginScrollView(scroll);
             foreach (AnimationPathRepair.Broken row in result.Broken) DrawRow(row);
             EditorGUILayout.EndScrollView();
-            int ready = result.Broken.Count(r => AnimationPathRepairApply.PathTo(r.Root, r.Chosen) != null);
+            int ready = result.Broken.Count(AnimationPathRepairApply.Ready);
             using (new EditorGUI.DisabledScope(ready == 0))
             {
                 if (GUILayout.Button("Repair " + ready + " path(s)", GUILayout.Height(28f))) Repair();
@@ -180,6 +180,7 @@ namespace Riry.RiryTools.Editor
                 RiryToolGUI.CutLabel(path + "  —  " + row.Clips.Count + " clip(s)",
                     path + "\n\n" + string.Join("\n", row.Clips.Select(c => c.name)), EditorStyles.boldLabel);
                 RiryToolGUI.CutLabel(row.Root.Label, row.Root.Label, EditorStyles.miniLabel);
+                if (row.Missing != null) EditorGUILayout.LabelField("The object is there, but has no " + row.Missing + ".", EditorStyles.wordWrappedMiniLabel);
                 var options = new List<string> { "Leave as is" };
                 options.AddRange(row.Suggestions.Select(t => Relative(t, row.Root.Avatar)));
                 int current = row.Chosen == null ? 0 : row.Suggestions.IndexOf(row.Chosen) + 1;
@@ -190,8 +191,13 @@ namespace Riry.RiryTools.Editor
                 if (chosen != shown) Choose(row, chosen == 0 ? null : chosen <= row.Suggestions.Count ? row.Suggestions[chosen - 1] : row.Chosen);
                 var other = (Transform)EditorGUILayout.ObjectField(new GUIContent("Or pick", "An object in the avatar; it needs the component the clip animates."), null, typeof(Transform), true);
                 if (other != null) Choose(row, other);
-                if (row.Chosen != null && AnimationPathRepairApply.PathTo(row.Root, row.Chosen) == null)
+                if (row.Chosen == null) return;
+                string lacks = AnimationPathRepairScan.MissingOn(row.Chosen, row.Types);
+                if (AnimationPathRepairApply.PathTo(row.Root, row.Chosen) == null)
                     EditorGUILayout.HelpBox(row.Chosen.name + " is outside what " + row.Root.Label + " can reach; it is left as it is.", MessageType.Warning);
+                else if (lacks != null)
+                    EditorGUILayout.HelpBox(row.Chosen.name + " has no " + lacks + (AnimationPathRepairApply.Ready(row) ? "; those curves will still reach nothing."
+                        : "; it is left as it is."), MessageType.Warning);
             }
         }
 
@@ -234,7 +240,7 @@ namespace Riry.RiryTools.Editor
             scanned = AnimationPathRepairScan.State(root, clips);
             ApplyChoices();
             // Rows Repair would move come first; the order stays while choices are edited.
-            List<AnimationPathRepair.Broken> ordered = result.Broken.OrderBy(r => AnimationPathRepairApply.PathTo(r.Root, r.Chosen) == null).ToList();
+            List<AnimationPathRepair.Broken> ordered = result.Broken.OrderBy(r => !AnimationPathRepairApply.Ready(r)).ToList();
             result.Broken.Clear();
             result.Broken.AddRange(ordered);
             GUI.FocusControl(null);
@@ -272,7 +278,8 @@ namespace Riry.RiryTools.Editor
 //   OnHierarchyChange / OnProjectChange / Outdated  Redraw; a deleted object or clip in the list starts a new scan first.
 //   ReadOnlyReasons()        How many clips weren't checked, per reason.
 //   DrawRow                  Path and clip count (clip names in the tooltip), the root's label, Move to (Leave as is, the
-//                            suggestions, or the object picked in Or pick), a warning when the object is out of reach.
+//                            suggestions, or the object picked in Or pick), what the object at the path lacks, a warning when
+//                            the chosen object is out of reach or lacks an animated component.
 //   repaired                 The clips Repair changed, saved again by OnUndoRedo.
 //   Choice / choices         What was chosen per path and Owner (null Target: Leave as is); emptied with a new avatar.
 //   ChoiceOf / Choose / ApplyChoices  Finds a row's choice; stores one; puts them (or the best suggestion) in the rows.

@@ -42,6 +42,8 @@ namespace Riry.RiryTools.Editor
             internal readonly Dictionary<AnimationClip, List<Root>> Roots = new Dictionary<AnimationClip, List<Root>>();
             // The component types its bindings animate (GameObject for m_IsActive).
             internal readonly HashSet<Type> Types = new HashSet<Type>();
+            // Set when the path reaches an object, but without these animated components ("Skinned Mesh Renderer").
+            internal string Missing;
             // Closest existing objects, best first.
             internal readonly List<Transform> Suggestions = new List<Transform>();
             // Where Repair moves it (set by the window); null leaves it as it is.
@@ -67,6 +69,6 @@ namespace Riry.RiryTools.Editor
 //   Title / UndoName         "Animation Path Repair" (menus, window, log) / "Repair animation paths" (the Undo entry).
 //   Root                     Where a controller's paths start: Avatar, Owner, Vrcfury (search up from Owner to Avatar; "/"
 //                            starts at Avatar), Source (the VRCFury component), RootBindingsApplyToAvatar, Rewrite (VRCFury's Path Rewrite Rules; null deletes).
-//   Broken                   Path, Root, Clips, Roots (all roots per clip), Types (animated component types), Suggestions (best first), Chosen.
+//   Broken                   Path, Root, Clips, Roots (all roots per clip), Types (animated component types), Missing (what the object there lacks), Suggestions (best first), Chosen.
 //   Result                   Broken, Clips (checked), ReadOnly (clips that can't be changed and why, not checked).
 // ============================================================================

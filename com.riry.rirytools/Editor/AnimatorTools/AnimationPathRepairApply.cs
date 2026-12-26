@@ -33,8 +33,15 @@ namespace Riry.RiryTools.Editor
             string Reaches(string path) => AnimationPathRepairScan.Reach(root, path, null, out _) == target ? path : null;
         }
 
+        /// <summary>Whether Repair moves the row: its object can be reached, on another path, and has an animated component.</summary>
+        internal static bool Ready(AnimationPathRepair.Broken row)
+        {
+            string path = PathTo(row.Root, row.Chosen);
+            return path != null && path != row.Path && AnimationPathRepairScan.Useful(row.Chosen, row.Types);
+        }
+
         /// <summary>
-        /// Moves the bindings of every row with a chosen object that its tool can reach; one Undo group. Returns each change
+        /// Moves the bindings of every Ready row; one Undo group. Returns each change
         /// as "clip: old -> new" for the log; paths is how many rows were moved, clips the clips changed, which are saved.
         /// </summary>
         internal static List<string> Repair(IEnumerable<AnimationPathRepair.Broken> rows, out int paths, out List<AnimationClip> clips)
@@ -44,7 +51,7 @@ namespace Riry.RiryTools.Editor
             var movedClips = new HashSet<AnimationClip>();
             paths = 0;
             clips = new List<AnimationClip>();
-            List<AnimationPathRepair.Broken> chosen = rows.Where(r => PathTo(r.Root, r.Chosen) != null).ToList();
+            List<AnimationPathRepair.Broken> chosen = rows.Where(Ready).ToList();
             if (chosen.Count == 0) return changes;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
@@ -82,7 +89,8 @@ namespace Riry.RiryTools.Editor
 //                            Path Rewrite Rules, else "/" + the path from the avatar. Others: relative to the root's Owner;
 //                            null outside it, outside the avatar, or when
 //                            AnimationPathRepairScan.Reach doesn't get from that path to the target.
-//   Repair(rows, out paths, out clips)  Rows whose Chosen has a PathTo; one Undo group (Undo.RecordObjects on their clips); each clip's
+//   Ready(row)               Its Chosen has a PathTo other than the row's path, and at least one animated component.
+//   Repair(rows, out paths, out clips)  Ready rows; one Undo group (Undo.RecordObjects on their clips); each clip's
 //                            (skipped when its path is right by now, IsBroken)
 //                            bindings on the row's path moved (AnimationBindingPaths.Rewrite), also ones that resolve; a binding already
 //                            at the new path is replaced. Returns the changes for the log and how many paths and which clips (saved) they are.

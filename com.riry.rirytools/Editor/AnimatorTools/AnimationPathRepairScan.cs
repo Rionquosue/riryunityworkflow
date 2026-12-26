@@ -336,6 +336,20 @@ namespace Riry.RiryTools.Editor
             return !Checked(type) || target.GetComponent(type) != null;
         }
 
+        /// <summary>The animated components the object lacks, "Mesh Renderer, Light", or null when it has them all.</summary>
+        internal static string MissingOn(Transform target, HashSet<Type> types)
+        {
+            List<string> missing = types.Where(type => Checked(type) && target.GetComponent(type) == null)
+                .Select(type => ObjectNames.NicifyVariableName(type.Name)).OrderBy(name => name).ToList();
+            return missing.Count > 0 ? string.Join(", ", missing) : null;
+        }
+
+        /// <summary>Whether moving bindings of these types to the object makes at least one of them work.</summary>
+        internal static bool Useful(Transform target, HashSet<Type> types)
+        {
+            return types.Count == 0 || types.Any(type => !Checked(type) || target.GetComponent(type) != null);
+        }
+
         // Whether the object needs this component: not for GameObject, Transform or a type that is not a component.
         private static bool Checked(Type type)
         {
@@ -349,6 +363,8 @@ namespace Riry.RiryTools.Editor
             AnimationPathRepair.Root root = broken.Root;
             Transform within = root.Vrcfury ? root.Avatar : root.Owner;
             if (within == null) return;
+            Transform there = Reach(root, broken.Path, null, out _);
+            if (there != null) broken.Missing = MissingOn(there, broken.Types);
             string name = broken.Path.Substring(broken.Path.LastIndexOf('/') + 1);
             if (!listed.TryGetValue(within, out Dictionary<string, Transform> candidates))
             {
@@ -364,8 +380,9 @@ namespace Riry.RiryTools.Editor
         {
             int score = string.Equals(candidate.name, name, StringComparison.OrdinalIgnoreCase) ? Exact : FuzzyMatch.Score(candidate.name, name) * 10;
             if (score < Minimum) return score;
+            if (!Useful(candidate, types)) return 0;
             if (AnimationPathRepairApply.PathTo(root, candidate) == null) return 0;
-            bool hasTypes = types.All(type => !Checked(type) || candidate.GetComponent(type) != null);
+            bool hasTypes = MissingOn(candidate, types) == null;
             return hasTypes ? score + 5 : score;
         }
     }
@@ -396,5 +413,6 @@ namespace Riry.RiryTools.Editor
 //                            in the avatar and have the animated component.
 //   Suggest / Score          (The objects are listed once per scan.) Objects in the avatar (MA relative: in the root), FuzzyMatch.Ranked on the last path part:
 //                            exact 100, starts with 30, contains 20, +5 with the animated components; ties by path in
-//                            alphabetical order; siblings with one name count once; top 5; only objects with a PathTo.
+//                            alphabetical order; siblings with one name count once; top 5; only Useful objects with a PathTo.
+//   MissingOn / Useful       The animated components an object lacks / whether it has at least one of them.
 // ============================================================================
