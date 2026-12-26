@@ -490,5 +490,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **280.** (D) `UI/AnimatorTools/AnimationPathRepairWindow.cs`: Repair with an out-of-date list moves a path that is right by now. Recommended fix: look each path up again just before moving it.
 
 **284.** (D) `AnimatorTools/AnimationPathRepairApply.cs`: with VRCFury's Root bindings always apply to avatar, choosing the Full Controller's own object writes an empty path, which animates the whole avatar; with a rule that deletes everything or starts with "/" the written path isn't read. Recommended fix: write "/" and the full path, and check each new path with Resolves before offering it.
-
-**285.** (R, U) `AnimatorTools/AnimationPathRepairScan.cs`: missing blendshapes, material slots and material properties aren't reported. Recommended fix: check them, or say in the window that only objects and components are checked.

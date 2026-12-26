@@ -153,6 +153,8 @@ namespace Riry.RiryTools.Editor
             if (result.ReadOnly.Count > 0)
                 EditorGUILayout.HelpBox(result.ReadOnly.Count + " clip(s) were not checked because they can't be changed: " +
                     ReadOnlyReasons() + ".", MessageType.None);
+            EditorGUILayout.LabelField("Only objects and components are checked, not blendshapes, material slots or material properties.",
+                EditorStyles.wordWrappedMiniLabel);
             scroll = EditorGUILayout.BeginScrollView(scroll);
             foreach (AnimationPathRepair.Broken row in result.Broken) DrawRow(row);
             EditorGUILayout.EndScrollView();
