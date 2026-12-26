@@ -327,6 +327,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **179.** (D) `VRChat/MenuTool/MenuToolApply.cs`: deleting, renaming, moving or giving an icon to a native control that a VRCFury Move rule shows in another submenu changes a different control: the menu is taken from where it is shown, the index from where it is stored. Recommended fix: use `entry.OwnerMenu` with `entry.OwnerIndex` everywhere.
 
-**180.** (D) `VRChat/MenuTool/MenuToolApply.cs`: Ctrl+Z after an Apply that adds a VRCFury rule between two removals from one menu brings a control back damaged (a submenu without its type or menu). Recommended fix: `Undo.RegisterCompleteObjectUndo` in place of `Undo.RecordObject` on menu assets.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

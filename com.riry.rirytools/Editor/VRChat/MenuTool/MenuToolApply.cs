@@ -127,7 +127,7 @@ namespace Riry.RiryTools.Editor
                         if (check.Edit == MenuToolMoveEdit.RenameAsset)
                         {
                             VRCExpressionsMenu holder = Owned(scan, entry.Parent);
-                            Undo.RecordObject(holder, UndoName);
+                            Undo.RegisterCompleteObjectUndo(holder, UndoName);
                             holder.controls[entry.OwnerIndex].name = move.Rename.Trim();
                             EditorUtility.SetDirty(holder);
                             RepathVrcfury(scan, entry, old, renamed, report);
@@ -261,8 +261,8 @@ namespace Riry.RiryTools.Editor
         private static void MoveControl(VRCExpressionsMenu from, VRCExpressionsMenu to, int index, int at)
         {
             VRCExpressionsMenu.Control control = from.controls[index];
-            Undo.RecordObject(from, UndoName);
-            if (to != from) Undo.RecordObject(to, UndoName);
+            Undo.RegisterCompleteObjectUndo(from, UndoName);
+            if (to != from) Undo.RegisterCompleteObjectUndo(to, UndoName);
             from.controls.RemoveAt(index);
             if (at > to.controls.Count) at = -1;
             if (to == from && at > index) at--;
@@ -369,7 +369,7 @@ namespace Riry.RiryTools.Editor
             menu.controls = new List<VRCExpressionsMenu.Control>();
             AssetDatabase.CreateAsset(menu, path);
             report.CreatedAssets.Add(path);
-            Undo.RecordObject(holder, UndoName);
+            Undo.RegisterCompleteObjectUndo(holder, UndoName);
             holder.controls.Add(new VRCExpressionsMenu.Control
             {
                 name = name,
@@ -386,7 +386,7 @@ namespace Riry.RiryTools.Editor
         private static void NewControlAsset(MenuToolScan scan, MenuToolEntry parent, MenuToolEntry control, Report report)
         {
             VRCExpressionsMenu holder = Owned(scan, parent);
-            Undo.RecordObject(holder, UndoName);
+            Undo.RegisterCompleteObjectUndo(holder, UndoName);
             holder.controls.Add(new VRCExpressionsMenu.Control
             {
                 name = control.Name,
@@ -404,7 +404,7 @@ namespace Riry.RiryTools.Editor
         private static void RemoveNative(MenuToolScan scan, MenuToolEntry entry, Report report)
         {
             VRCExpressionsMenu holder = Owned(scan, entry.Parent);
-            Undo.RecordObject(holder, UndoName);
+            Undo.RegisterCompleteObjectUndo(holder, UndoName);
             holder.controls.RemoveAt(entry.OwnerIndex);
             EditorUtility.SetDirty(holder);
         }
@@ -416,7 +416,7 @@ namespace Riry.RiryTools.Editor
             {
                 case MenuToolMoveEdit.IconAsset:
                     VRCExpressionsMenu holder = Owned(scan, entry.Parent);
-                    Undo.RecordObject(holder, UndoName);
+                    Undo.RegisterCompleteObjectUndo(holder, UndoName);
                     holder.controls[entry.OwnerIndex].icon = icon;
                     EditorUtility.SetDirty(holder);
                     break;
@@ -599,7 +599,7 @@ namespace Riry.RiryTools.Editor
 //                            those VRCFury names after the path) (Report.Problems). Logged
 //                            under Menu Tools, with new menu assets (CreatedAssets).
 //                            An exception reverts the group, deletes the new menu assets and is logged (Report.Failed).
-//   MoveNative               Removes the control from its menu asset and inserts it in the destination's (RecordObject both).
+//   MoveNative               Removes the control from its menu asset and inserts it in the destination's (RegisterCompleteObjectUndo both).
 //   NewMenuAsset             Add menu: a new empty VRCExpressionsMenu at Assets/RiryTools/MenuTool/<avatar>/<name>.asset (unique
 //                            path; a file Ctrl+Z leaves), and a SubMenu control for it at the end of the parent's menu (Owned).
 //   Owned(scan, slot)        The menu one slot shows (the moved entry's submenu or the destination; the root's is the
