@@ -343,6 +343,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **187.** (D) `VRChat/MenuTool/MenuToolPlanner.cs`: of two controls with the same path only the first can be changed; Delete, Rename and the icon on the second change the first. Recommended fix: find the entry by its menu asset and index, or refuse a path that isn't unique.
 
-**188.** (D) `VRChat/UI/MenuTool/MenuToolWindow.cs`: the Writes list stays when another avatar is chosen, and Set as entry state saves it for that avatar. Recommended fix: clear the writes when the avatar changes.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

@@ -1181,28 +1181,28 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `MenuToolWindow` | Text shown through a variable (1, line 22), Tabs and toolbars (1, line 23: Find Unused Params from `MenuToolUnusedParams.Title`) |
-| `AddMoveItems` | Context menu items (6, lines 358-384) |
-| `OnRadialContext` | Context menu items (11, lines 425-467: with Change order… and Destructive Change order… from `MenuToolChangeOrderWindow.Title` / `DestructiveTitle`, lines 429-433) |
-| `DrawWindow` | Help boxes (2, lines 564-585) |
-| `DrawHeader` | Buttons (2, lines 643-644) |
-| `DrawUnused` | Help boxes (4, lines 659-686: the avatar notice, what unused means, `Notes`, the type mismatch note), Labels (4, lines 668-689: the three headings, each mismatch), Buttons (1, line 696: Remove all unused) |
-| `UnusedRow` | Labels (1, line 705: each row's text, also its tooltip), Buttons (2, lines 706-707: Select, Remove) |
-| `RemoveUnused` | Console lines (1, line 715) |
-| `DrawBudget` | Help boxes (1, line 726), Labels (1, line 731) |
-| `DrawSummary` | Labels (2, lines 741-751), Help boxes (1, line 742), Foldouts (1, line 754) |
-| `DrawShared` | Foldouts (1, line 781), Tooltips (1, line 786), Buttons (1, line 793) |
-| `DrawBlocks` | Foldouts (1, line 800), Labels (1, line 811), Buttons (1, line 815) |
-| `DrawMenuChecks` | Foldouts (2, lines 832-860: the two warning boxes' titles), Labels (2, lines 837-863), Links (1, line 845: each asset's name, with a tooltip), Buttons (1, line 865) |
-| `ApplyIconPreset` | Dialogs (1, line 875) |
-| `DrawNotes` | Foldouts (1, line 899) |
-| `DrawManager` | Help boxes (1, line 925), Buttons (3, lines 932-937), Labels (1, line 942) |
-| `DrawPlan` | Labels (1, line 958) |
-| `ChangePlan` | Buttons (1, line 992) |
-| `DrawRadial` | Help boxes (1, line 1076), Labels (1, line 1098) |
-| `DrawBits` | Labels (2, lines 1125-1136), Foldouts (1, line 1138) |
-| `DrawEntryState` | Buttons (3, lines 1154-1169) |
-| `Discard` | Dialogs (1, line 1246) |
-| `ApplyPlan` | Text shown through a variable (1, line 1262), Dialogs (2, lines 1267-1283) |
+| `AddMoveItems` | Context menu items (6, lines 365-391) |
+| `OnRadialContext` | Context menu items (11, lines 432-474: with Change order… and Destructive Change order… from `MenuToolChangeOrderWindow.Title` / `DestructiveTitle`, lines 429-433) |
+| `DrawWindow` | Help boxes (2, lines 571-592) |
+| `DrawHeader` | Buttons (2, lines 650-651) |
+| `DrawUnused` | Help boxes (4, lines 666-693: the avatar notice, what unused means, `Notes`, the type mismatch note), Labels (4, lines 675-696: the three headings, each mismatch), Buttons (1, line 703: Remove all unused) |
+| `UnusedRow` | Labels (1, line 712: each row's text, also its tooltip), Buttons (2, lines 713-714: Select, Remove) |
+| `RemoveUnused` | Console lines (1, line 722) |
+| `DrawBudget` | Help boxes (1, line 733), Labels (1, line 738) |
+| `DrawSummary` | Labels (2, lines 748-758), Help boxes (1, line 749), Foldouts (1, line 761) |
+| `DrawShared` | Foldouts (1, line 788), Tooltips (1, line 793), Buttons (1, line 800) |
+| `DrawBlocks` | Foldouts (1, line 807), Labels (1, line 818), Buttons (1, line 822) |
+| `DrawMenuChecks` | Foldouts (2, lines 839-867: the two warning boxes' titles), Labels (2, lines 844-870), Links (1, line 852: each asset's name, with a tooltip), Buttons (1, line 872) |
+| `ApplyIconPreset` | Dialogs (1, line 882) |
+| `DrawNotes` | Foldouts (1, line 906) |
+| `DrawManager` | Help boxes (1, line 932), Buttons (3, lines 939-944), Labels (1, line 949) |
+| `DrawPlan` | Labels (1, line 965) |
+| `ChangePlan` | Buttons (1, line 999) |
+| `DrawRadial` | Help boxes (1, line 1083), Labels (1, line 1105) |
+| `DrawBits` | Labels (2, lines 1132-1143), Foldouts (1, line 1145) |
+| `DrawEntryState` | Buttons (3, lines 1161-1176) |
+| `Discard` | Dialogs (1, line 1253) |
+| `ApplyPlan` | Text shown through a variable (1, line 1269), Dialogs (2, lines 1274-1290) |
 
 ### `VRChat/MenuTool/MenuToolApply.cs`
 

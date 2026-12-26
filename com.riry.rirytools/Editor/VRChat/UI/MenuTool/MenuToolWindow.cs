@@ -79,6 +79,8 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private MenuToolEntry lastClicked;
         // Every parameter write since the window opened or Reset menu state, in order.
         [NonSerialized] private readonly List<MenuToolEntryState.Write> writes = new List<MenuToolEntryState.Write>();
+        // The avatar they were made on.
+        [NonSerialized] private GameObject writesFor;
         [SerializeField] private bool showWrites;
         [SerializeField] private Vector2 writesScroll;
         // The window it is drawn in: the Main Menu when hosted there, else itself.
@@ -258,6 +260,11 @@ namespace Riry.RiryTools.Editor
             budgetTree.Set(scan, fresh);
             budgetTreeFor = target;
             Replan();
+            // The writes and preview values belong to the avatar they were made on.
+            GameObject avatar = PlanRoot;
+            if (avatar == writesFor) return;
+            writesFor = avatar;
+            ResetMenuState();
         }
 
         private void Replan()
@@ -1192,7 +1199,7 @@ namespace Riry.RiryTools.Editor
 
         private void ResetMenuState()
         {
-            radial.ResetValues();
+            if (radial != null) radial.ResetValues();
             pendingWrites.Clear();
             writes.Clear();
             lastClicked = null;
