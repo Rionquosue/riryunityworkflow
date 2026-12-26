@@ -195,8 +195,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **110.** (D, U) `AvatarMigrator/AvatarMigratorCopyRun.TypeRules.cs`, `AvatarMigratorCopyRun.RepointReferences.cs`: descriptor fields that aren't copied (face tracking, "use all tracking keys", viseme dampening, network IDs) aren't mentioned; references to ignored objects are reported as "has no match on the target". Recommended fix: copy the fields or name them, and say that the component wasn't copied.
 
-**111.** (D) `AvatarMigrator/AvatarMigratorRetargetAnim.cs`: running Retarget again nests Migrated folders, and VRChat's `proxy_` clips are copied too. Recommended fix: leave proxy clips alone, and drop the migrated folder from the path.
-
 **112.** (L, U) Avatar Migration, small: Dry run marks the scene as unsaved and its tooltip promises a list of what was copied; the report window leaves out "Unpacked prefabs placed"; the last result stays after other avatars are chosen. Recommended fix: mark the scene only after a real run, use the About page's wording, add the line, and clear the result.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
