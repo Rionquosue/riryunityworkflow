@@ -401,6 +401,7 @@ namespace Riry.RiryTools.Editor
             if (canvas.HasPointerCapture(evt.pointerId)) canvas.ReleasePointer(evt.pointerId);
             if (resizing != null)
             {
+                Resize(evt.position);
                 Undo.FlushUndoRecordObjects();
                 Undo.CollapseUndoOperations(resizeGroup);
                 resizing = null;
