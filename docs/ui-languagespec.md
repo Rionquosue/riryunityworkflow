@@ -1279,7 +1279,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Find` | Text shown through a variable (1, line 39: the Modular Avatar note) |
+| `Find` | Text shown through a variable (1, line 41: the Modular Avatar note) |
 
 ## Debug Tools: Find Null References
 

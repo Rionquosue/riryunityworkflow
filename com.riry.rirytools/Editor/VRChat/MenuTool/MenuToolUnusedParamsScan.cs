@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.Animations;
 using UnityEngine;
+using VRC.SDK3.Avatars.Components;
 using VRC.SDK3.Avatars.ScriptableObjects;
+using Object = UnityEngine.Object;
 
 namespace Riry.RiryTools.Editor
 {
@@ -44,6 +46,10 @@ namespace Riry.RiryTools.Editor
             VRCExpressionParameters asset = scan.Avatar.customExpressions ? scan.Avatar.expressionParameters : null;
             if (asset != null)
             {
+                List<string> sharing = Object.FindObjectsOfType<VRCAvatarDescriptor>(true)
+                    .Where(other => other != scan.Avatar && other.customExpressions && other.expressionParameters == asset).Select(other => other.name).ToList();
+                if (sharing.Count > 0)
+                    result.Notes.Add(asset.name + " is also used by " + string.Join(", ", sharing) + ": a parameter listed here may be used there.");
                 foreach (VRCExpressionParameters.Parameter parameter in asset.parameters ?? new VRCExpressionParameters.Parameter[0])
                 {
                     if (parameter == null || string.IsNullOrEmpty(parameter.name) || used.Contains(parameter.name)) continue;
@@ -117,7 +123,8 @@ namespace Riry.RiryTools.Editor
 //   Find(scan)               Used: parameters a menu control uses, and every layer parameter of scan.Controllers (names on the
 //                            avatar). Without RIRYTOOLS_MENUTOOL_MA, Modular Avatar Merge Animators' parameters also count as
 //                            used, with a note that its renames are not followed. Expressions: entries of the descriptor's
-//                            Expression Parameters (Customize Expressions on) whose name is not used.
+//                            Expression Parameters (Customize Expressions on) whose name is not used; a note names the other
+//                            avatars in the open scenes that use the same asset.
 //   AnimatorParameters       Per controller: a parameter (VRChat's own skipped) is unused when, for every use of the controller,
 //                            its name on the avatar is neither used nor declared (an Expression Parameter listed as unused itself
 //                            doesn't count: dropped); Mismatches: declared with no matching type.
