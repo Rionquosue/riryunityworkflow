@@ -90,12 +90,12 @@ namespace Riry.RiryTools.Editor
         private void Scan(List<Material> materials, string where)
         {
             results = new List<MaterialCleaner.Result>();
-            RiryToolGUI.ProgressEach(MaterialCleaner.Title, materials, material => "Scanning " + material.name,
+            bool complete = RiryToolGUI.ProgressEach(MaterialCleaner.Title, materials, material => "Scanning " + material.name,
                 material => results.Add(MaterialCleaner.Scan(material)));
-            scanned = where;
+            scanned = complete ? where : where + " (cancelled: " + results.Count + " of " + materials.Count + ")";
             single = false;
             GUI.FocusControl(null);
-            RiryLog.Info(RiryLog.MaterialCleaner, "Scanned " + results.Count + " material(s) in " + where + ": " +
+            RiryLog.Info(RiryLog.MaterialCleaner, "Scanned " + results.Count + " material(s) in " + scanned + ": " +
                 results.Count(r => r.Stale.Count > 0) + " with entries their shader doesn't have.");
         }
 

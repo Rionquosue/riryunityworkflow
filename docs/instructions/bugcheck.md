@@ -263,8 +263,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **145.** (D) `Utilities/MaterialCleaner.cs`: Clean broken overrides removes references to textures that exist but failed to import. Recommended fix: call a slot broken only when its GUID has no file; show the others as "failed to import".
 
-**147.** (L) `UI/Utilities/MaterialCleanerWindow.cs`, `UI/Components/RiryToolGUI.cs`: a cancelled scan looks complete ("40 material(s) in the project" of 355). Recommended fix: ProgressEach returns false when cancelled; show and log "cancelled: 40 of 355".
-
 **148.** (U) `UI/Utilities/MaterialCleanerWindow.cs`, `Utilities/MaterialCleaner.cs`: the list is out of date after Ctrl+Z, and the broken texture warning after Clean. Recommended fix: scan the listed materials again on undo and redo, and each cleaned one after Clean.
 
 **149.** (U) `UI/Components/AssetCleanupResults.cs`: a skipped material reads "Clean", next to a button of that name. Recommended fix: show "shader missing" and "nothing unused".
