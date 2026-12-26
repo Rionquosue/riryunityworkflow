@@ -380,10 +380,13 @@ namespace Riry.RiryTools.Editor
                 RiryLog.Info(RiryLog.CleanKeys, "Nothing to remove from " + animations.Count + " animation(s).");
                 return;
             }
+            List<string> packaged = animations.Where(clip => clip != null && CleanAnimationKeys.TryValidateEditableClip(clip, out _))
+                .Select(AssetDatabase.GetAssetPath).Where(path => path.StartsWith("Packages/", StringComparison.Ordinal)).ToList();
             // The clips are edited in place, and other controllers may share them.
             if (!EditorUtility.DisplayDialog(CleanAnimationKeys.DisplayName, "Remove " + curves + " curve(s) from " + clips +
                     " animation(s)?\n\nThe animations are changed in place, so every controller that uses them changes too. " +
-                    "Ctrl+Z undoes it.", "Clean", "Cancel"))
+                    "Ctrl+Z undoes it." + (packaged.Count > 0 ? "\n\nThese are in packages:\n" + string.Join("\n", packaged.Take(10)) +
+                    (packaged.Count > 10 ? "\nand " + (packaged.Count - 10) + " more" : "") : ""), "Clean", "Cancel"))
             {
                 RiryLog.Info(RiryLog.CleanKeys, "Clean was cancelled; nothing removed.");
                 return;
@@ -436,7 +439,7 @@ namespace Riry.RiryTools.Editor
 //   DrawWhitelist()          Search field with Add, fuzzy suggestions, entries with x.
 //   Suggestions(typed)       Ranks names with FuzzyMatch.Score (Editor/Components/FuzzyMatch.cs): starts with, contains, letters in order.
 //   AddToWhitelist(names)    Adds names (from Add, a suggestion, or APPLY).
-//   Clean()                  Says so when there is nothing to remove; else asks first (curve and animation counts; clips are edited in place, shared ones included),
+//   Clean()                  Says so when there is nothing to remove; else asks first (curve and animation counts, animations in packages; clips are edited in place, shared ones included),
 //                            then CleanAnimationKeys.Clean, then shows the summary.
 //   outerScroll              Everything above the summary and Clean scrolls, so Clean always stays in view.
 //   SettingsUndo / SettingsOwner  "Clean Animation Keys settings": Undo of the animation list (this window) and the

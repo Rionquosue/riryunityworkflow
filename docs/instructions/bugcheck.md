@@ -410,5 +410,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **230.** (D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: animations past 64 are left out without a word. Recommended fix: say how many, or lift the limit.
 
 **231.** (U, D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: Preview keeps old lines after an animation is edited or deleted; a deleted animation can't be taken off the list; the empty row's picker adds every animation clicked. Recommended fix: drop missing animations on each draw, rebuild Preview on project changes, and take only the picker's last choice.
-
-**232.** (D) `AnimatorTools/CleanAnimationKeys.cs`: write-protected animations and ones in packages are changed without a word. Recommended fix: skip write-protected files with a reason, and name packages in the question.

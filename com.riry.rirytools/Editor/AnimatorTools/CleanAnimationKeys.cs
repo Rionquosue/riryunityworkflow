@@ -142,7 +142,7 @@ namespace Riry.RiryTools.Editor
             RepaintAnimationWindows();
             EditorApplication.RepaintProjectWindow();
             string summary = "Removed " + removedCurves + (removedCurves == 1 ? " curve" : " curves") + " from " + cleaned + (cleaned == 1 ? " animation." : " animations.") +
-                (skipped > 0 ? " Skipped " + skipped + " imported or read-only " + (skipped == 1 ? "animation." : "animations.") : "");
+                (skipped > 0 ? " Skipped " + skipped + " read-only " + (skipped == 1 ? "animation." : "animations.") : "");
             if (log) RiryLog.Info(RiryLog.CleanKeys, summary);
             if (failures.Count > 0)
                 throw new InvalidOperationException(summary + "\n\nCould not clean " + failures.Count + " animation(s); they were left as they were:\n" +
@@ -318,22 +318,10 @@ namespace Riry.RiryTools.Editor
                 return false;
             }
 
-            if (!AssetDatabase.IsNativeAsset(clip) ||
-                (clip.hideFlags & HideFlags.NotEditable) != 0)
+            string reason = ReadOnlyAsset.Reason(clip);
+            if (reason != null)
             {
-                error =
-                    "The selected clip is imported or read-only and cannot be " +
-                    "edited directly. Extract or duplicate it as a native .anim " +
-                    "asset first.\n\n" + assetPath;
-                return false;
-            }
-
-            string editMessage;
-            if (!AssetDatabase.IsOpenForEdit(clip, out editMessage))
-            {
-                error = string.IsNullOrEmpty(editMessage)
-                    ? "The selected clip is not open for editing.\n\n" + assetPath
-                    : editMessage + "\n\n" + assetPath;
+                error = "It is " + reason + "; extract or duplicate it as an .anim asset first.";
                 return false;
             }
 

@@ -25,6 +25,7 @@ Removes blank blendshape curves and static bone transform curves from animation 
 - A name **Whitelist** and four **Keep** rules decide what stays; the per-animation **Whitelist** lists only keys that would be removed.
 - **Preview** (a foldout) lists, per animation, the shapekeys and bones Clean would remove with their curve counts, and the animations it would skip. It changes nothing.
 - **Clean** removes the rest and shows how many curves were removed. One undo step restores every animation; the open window saves them at once (without it, save the project).
+- Animations that are imported, write-protected or in an installed package are skipped, with the reason in Preview and the log.
 - Extract Animations uses the same cleaning, with its own options.
 
 ## 5. Flow chart

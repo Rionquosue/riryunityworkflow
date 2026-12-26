@@ -88,7 +88,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawPreview` | Labels (1, line 217) |
 | `DrawAnimations` | Buttons (1, line 274) |
 | `DrawWhitelist` | Buttons (1, line 308) |
-| `Clean` | Dialogs (2, lines 384-401), Text shown through a variable (1, line 379) |
+| `Clean` | Dialogs (2, lines 386-404), Text shown through a variable (1, line 379) |
 
 ### `AnimatorTools/CleanAnimationKeys.cs`
 
@@ -96,8 +96,8 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `CleanAnimationKeys` | Text shown through a variable (1, line 17) |
 | `Clean` | Text shown through a variable (1, line 144) |
-| `TryValidateEditableClip` | Text shown through a variable (2, lines 309-317) |
-| `TryRemoveBindings` | Text shown through a variable (1, line 415) |
+| `TryValidateEditableClip` | Text shown through a variable (3, lines 309-324) |
+| `TryRemoveBindings` | Text shown through a variable (1, line 403) |
 
 ## Animator Tools: Controller Cleaner
 
