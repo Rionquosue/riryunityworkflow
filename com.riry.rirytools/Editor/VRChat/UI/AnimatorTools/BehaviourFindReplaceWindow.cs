@@ -75,9 +75,20 @@ namespace Riry.RiryTools.Editor
             Repaint();
         }
 
+        private void OnHierarchyChange()
+        {
+            Repaint();
+        }
+
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            // The source was deleted, or its scene closed: Apply must not work from its list.
+            if (Event.current.type == EventType.Layout && source == null && hits.Count > 0)
+            {
+                searched = false;
+                hits.Clear();
+            }
             EditorGUILayout.Space(4f);
             Object chosen = EditorGUILayout.ObjectField(new GUIContent("Source", "An avatar or an object in one (its playable layers, VRCFury Full Controllers and Modular Avatar Merge Animators), or an animator controller (of an override controller, the one below it)."),
                 source, typeof(Object), true);
@@ -378,6 +389,7 @@ namespace Riry.RiryTools.Editor
 //                       the searched name) and clears mapChosen; typing or picking a suggestion sets it. ChosenMap is
 //                       map only while mapChosen, else null, so until then a Parameter Driver takes Replace with.
 //   written / Remember(made) / OnUndoRedo()  The controllers Apply changed; saved again after Undo and Redo.
+//   OnHierarchyChange()  Redraws; OnGUI empties the list when the source is gone.
 //   OnGUI()             Source, Search / Replace with / Match, Search and Apply, the Play Audio repath field, Map
 //                       to parameter (DrawMap), then the Found and Changed lists (links reveal the behaviour).
 //   DrawMap() / Ranked(typed)  The Map field, a hint while it is still filled in from the search, and up to 6
