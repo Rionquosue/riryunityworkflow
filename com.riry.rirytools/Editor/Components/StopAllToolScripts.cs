@@ -56,6 +56,19 @@ namespace Riry.RiryTools.Editor
             }
         }
 
+        private static void WriteFile(bool on)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
+                File.WriteAllText(FilePath, on ? "1" : "0");
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                RiryLog.Exception(RiryLog.StopAllToolScripts, "Couldn't write " + FilePath, exception);
+            }
+        }
+
         // Said once per Unity start, so a stop left on isn't forgotten.
         [InitializeOnLoadMethod]
         private static void LogAtStart()
@@ -70,8 +83,8 @@ namespace Riry.RiryTools.Editor
         {
             if (on == Active) return;
             EditorUserSettings.SetConfigValue(Key, on ? "1" : "0");
-            // The file made by hand would keep the stop on.
-            if (File.Exists(FilePath)) File.Delete(FilePath);
+            // Unity writes EditorUserSettings later; the file is there at once, also when Unity crashes.
+            WriteFile(on);
             active = on;
             RiryLog.Warn(RiryLog.StopAllToolScripts, on
                 ? StoppedMessage
@@ -88,7 +101,8 @@ namespace Riry.RiryTools.Editor
 // StopAllToolScripts (this file)
 //   DisplayName              "Stop all tool scripts": menu entry and Main Menu toggle.
 //   Active                   Read once per domain from UserSettings ("RiryTools.StopAllToolScripts.Enabled" = "1") or the file; Set changes it at once, before the reload.
-//   FilePath / ReadFile()    UserSettings/RiryTools/StopAllToolScripts.txt: made by hand when Unity freezes before its menus. It
-//                            decides when it is there: 0 is off, anything else, or nothing, on.
+//   FilePath / ReadFile()    UserSettings/RiryTools/StopAllToolScripts.txt: written by Set at once, or made by hand when Unity
+//                            freezes before its menus. It decides when it is there: 0 is off, anything else, or nothing, on.
+//   WriteFile(on)            Writes it; a failure is logged.
 //   LogAtStart               The first load after Unity starts (SessionState StartLoggedKey): warns once that the stop is on.
-//   Set(on)                  Sets it (Unity writes the file later), logs it, and asks for the script reload with which every tool stops or starts.
+//   Set(on)                  Sets it in the file and in UserSettings (which Unity writes later), logs it, and asks for the script reload with which every tool stops or starts.

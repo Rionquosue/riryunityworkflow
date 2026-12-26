@@ -618,5 +618,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **374.** (D, U, L) `Debug/ScriptLoadGuard.cs`, `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Allow Saving also ignores later failed loads of that file until a script reload; with two blocked scenes the window names the second, reloads the first and closes the second without a word; the guard lists its own message as an error of the load. Recommended fix: allow only this load, reload all blocked scenes and name them, and leave out the tool's own messages.
 
 **376.** (U) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: with Auto Save on, Close Prefab Mode first shows Unity's "Saving Failed" dialog. Recommended fix: as in 365.
-
-**378.** (D, L) `Components/StopAllToolScripts.cs`: turned on in Play Mode with that preference, the switch is lost if Unity crashes, since Unity writes EditorUserSettings later. Recommended fix: write it at once to a small file of its own in UserSettings/RiryTools that `Active` also reads.

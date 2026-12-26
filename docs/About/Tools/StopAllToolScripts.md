@@ -19,11 +19,11 @@ An emergency switch that keeps every RiryTools script from running.
 
 - While on, nothing starts on load: each tool's load hooks return at once, importers and save processors pass files through untouched, and every RiryTools window shows only a notice.
 - Every menu entry is greyed out except this toggle, the Main Menu and Documentation.
-- Saved for this user in this project, so it stays on through script reloads and restarts until turned off. Turned on during Play Mode, it may not be saved until scripts reload.
+- Saved for this user in this project, so it stays on through script reloads and restarts until turned off.
 - Turning it on or off reloads scripts, and tools stop or start with that reload. With a compile error in the project, that is only once the error is fixed. In Play Mode with **Recompile After Finished Playing** (Preferences > General), it is when Play Mode ends.
 - Files imported while it is on don't get folder import presets later, and scenes or prefabs saved meanwhile aren't committed by AutoSync until saved again.
 - RiryTools only runs in the editor, so builds and uploaded avatars aren't affected.
-- If Unity doesn't get as far as its menus: close Unity, make an empty text file `UserSettings/RiryTools/StopAllToolScripts.txt` in the project folder, and open the project again. Turn the stop off with the toggle as usual, or by deleting the file.
+- If Unity doesn't get as far as its menus: close Unity, make an empty text file `UserSettings/RiryTools/StopAllToolScripts.txt` in the project folder, and open the project again. Turn the stop off with the toggle as usual.
 
 ## 5. Flow chart
 
