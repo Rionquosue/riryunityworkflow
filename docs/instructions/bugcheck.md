@@ -73,8 +73,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **5.** (D) `UI/Debug/MenuMockupEditWindow.cs`: closing Edit with unsaved work asks nothing, and the work is gone. Recommended fix: set `hasUnsavedChanges` on each change and implement `SaveChanges`.
 
-**7.** (U) `UI/Debug/MenuMockupPreview.cs`: double-clicking a Tabs block's tabs doesn't open Edit Text; only a few pixels above and below them do. Recommended fix: let double-clicks through in the tab's pointer handler, or add Edit Text to the right-click menu.
-
 **9.** (U1) `UI/Debug/MenuMockupEditWindow.cs`: blocks inside a Scroll View or Foldout are drawn below the control, not in it. Recommended fix: add them to the control's own content container, as Tabs does with its content area.
 
 **11.** (U3) Menu Mockup, small: previews turn `\n` into a line break and read rich text tags; Edit Text joins pasted lines into one and cuts off "(comma separated)"; Return doesn't confirm Save Mockup's name; an unknown block type in a file becomes a Block without a message. Recommended fix: turn off rich text and escape parsing on preview labels, use text areas and wider labels in Edit Text, confirm on Return, and log unknown types.
