@@ -437,6 +437,16 @@ namespace Riry.RiryTools.Editor
             RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, session.Count);
             entry.Image = IconCapEffects.Read(image);
             RenderTexture.ReleaseTemporary(image);
+            entry.CaptureKey = System.Guid.NewGuid().ToString("N");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(entry.CachePath));
+                File.WriteAllBytes(entry.CachePath, entry.Image.EncodeToPNG());
+            }
+            catch (Exception error)
+            {
+                RiryLog.Exception(RiryLog.IconCap, "Could not cache this capture for script reloads", error);
+            }
             session.Add(entry);
             latest = session.Count - 1;
             lastCapture = IconCapAssets.Copy(entry);
@@ -445,21 +455,19 @@ namespace Riry.RiryTools.Editor
             Repaint();
         }
 
-        // The entry's image; made again from its settings when this session no longer has it.
+        // Never substitute a new rendering of the current scene for a captured image.
         private Texture2D ImageOf(IconCapEntry entry, int index)
         {
             if (entry.Image != null) return entry.Image;
-            string problem;
-            List<Renderer> targets = IconCapRenderer.Targets(entry.Objects, out problem);
-            if (targets == null)
+            if (System.Guid.TryParseExact(entry.CaptureKey, "N", out _) && File.Exists(entry.CachePath))
             {
-                EditorUtility.DisplayDialog("IconCap", entry.FileName + ": " + problem, "OK");
-                return null;
+                var image = new Texture2D(2, 2, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+                if (image.LoadImage(File.ReadAllBytes(entry.CachePath))) return entry.Image = image;
+                DestroyImmediate(image);
             }
-            RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, entry.HasTextureIndex ? entry.TextureIndex : index);
-            entry.Image = IconCapEffects.Read(image);
-            RenderTexture.ReleaseTemporary(image);
-            return entry.Image;
+            EditorUtility.DisplayDialog("IconCap", "Captured pixels unavailable for " + entry.FileName +
+                ". Capture it again before exporting.", "OK");
+            return null;
         }
 
         private void SaveAsPng()

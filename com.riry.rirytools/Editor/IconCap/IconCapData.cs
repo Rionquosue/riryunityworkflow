@@ -236,6 +236,8 @@ namespace Riry.RiryTools.Editor
 
         // The captured image, this session only.
         [NonSerialized] public Texture2D Image;
+        public string CaptureKey = "";
+        internal string CachePath => System.IO.Path.Combine("Temp", "RiryIconCap", CaptureKey + ".png");
 
         internal bool Exported
         {

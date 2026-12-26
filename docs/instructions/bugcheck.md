@@ -233,8 +233,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **124.** (L, U) `UI/Utilities/AttachToPrompts.cs`: after "Skip these" the log leaves out the skipped objects ("Snapped  to Head and moved them under it."); the question spreads the names over lines inside its sentence and calls one object "their". Recommended fix: keep the full list for "Snapped", name what was moved and skipped, and list the names below the question.
 
-**125.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapData.cs`: after a script reload an exported icon isn't the one captured: the image is gone, so the scene as it is now is rendered, without a message. Recommended fix: keep the image in a Temp file or serialized bytes.
-
 **134.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapFiles.cs`: work is lost without asking: closing the window drops captures and settings, Save job over a damaged `.iconcap.json` deletes the old jobs, and a Run that fails halfway leaves some icons replaced and unlogged. Recommended fix: `hasUnsavedChanges`; refuse when the file can't be read; write temporary files first, roll back and log.
 
 **135.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapRenderer.cs`: memory is never given back: 128 MB per 4096 capture until Unity restarts, a hidden camera per reload, three RenderTextures per failed render. Recommended fix: destroy images and camera, and release textures in `finally`.
