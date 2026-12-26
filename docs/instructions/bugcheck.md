@@ -107,8 +107,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **25.** (L3) `BlendshapeSyncJob.cs`: typing a manual link with Auto on logs a warning every half second; Auto turned off by Ctrl+Z isn't logged. Recommended fix: use delayed text fields, and log every change of Auto.
 
-**31.** (D) `UI/ImportPresets/ImportPresetDragOverlay.cs`, `ImportPresets/ImportPresetDropChoices.cs`: a drag can use an old preset: after the folder's presets changed, or from a cancelled drag of a file with the same name within a minute. Recommended fix: clear the files and choices when a drag ends without a drop.
-
 **32.** (U1, L) `UI/ImportPresets/ImportPresetDragOverlay.cs`: the drag box is drawn under the rows below it and can't be seen under the last visible row. Dragging over a folder without presets logs "Could not read". Recommended fix: draw it after all rows, above the folder when there is no room, and check that the file exists.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

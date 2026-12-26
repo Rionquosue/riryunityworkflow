@@ -93,6 +93,8 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Keeps each file's current choice for when it is imported into the folder.</summary>
+        internal static void Clear() => Picks.Clear();
+
         internal static void Remember(string folder, IEnumerable<File> files)
         {
             double now = EditorApplication.timeSinceStartup;

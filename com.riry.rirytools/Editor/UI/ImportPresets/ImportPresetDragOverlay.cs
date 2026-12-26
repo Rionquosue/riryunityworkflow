@@ -25,6 +25,16 @@ namespace Riry.RiryTools.Editor
         {
             if (StopAllToolScripts.Active) return;
             EditorApplication.projectWindowItemOnGUI += OnItem;
+            EditorApplication.projectChanged += () => { if (dragging) EndDrag(false); };
+        }
+
+        private static void EndDrag(bool dropped)
+        {
+            dragging = false;
+            folder = null;
+            dragged = null;
+            files = null;
+            if (!dropped) ImportPresetDropChoices.Clear();
         }
 
         private static void OnItem(string guid, Rect rect)
@@ -33,20 +43,26 @@ namespace Riry.RiryTools.Editor
             EventType type = current.type;
             if (type == EventType.DragExited)
             {
-                dragging = false;
+                if (dragging) EndDrag(false);
                 return;
             }
             if (type != EventType.DragUpdated && type != EventType.DragPerform && type != EventType.ScrollWheel && type != EventType.Repaint) return;
             if (type != EventType.DragUpdated && !dragging) return;
             // Only a drag from outside Unity: it has paths and no objects.
             string[] paths = DragAndDrop.paths;
-            dragging = paths != null && paths.Length > 0 && DragAndDrop.objectReferences.Length == 0 && type != EventType.DragPerform;
-            if (paths == null || paths.Length == 0 || DragAndDrop.objectReferences.Length > 0) return;
+            if (paths == null || paths.Length == 0 || DragAndDrop.objectReferences.Length > 0)
+            {
+                if (dragging) EndDrag(false);
+                return;
+            }
+            if (!dragging) ImportPresetDropChoices.Clear();
+            dragging = true;
             if (!rect.Contains(current.mousePosition)) return;
             string path = AssetDatabase.GUIDToAssetPath(guid);
             if (!AssetDatabase.IsValidFolder(path)) return;
             if (path != folder || !ReferenceEquals(paths, dragged) && !Same(paths, dragged))
             {
+                ImportPresetDropChoices.Clear();
                 folder = path;
                 dragged = paths;
                 files = ImportPresetDropChoices.For(path, paths);
@@ -61,14 +77,17 @@ namespace Riry.RiryTools.Editor
                     int count = file.Presets.Count;
                     if (count > 1) file.Index = (file.Index + step + count) % count;
                 }
-                ImportPresetDropChoices.Remember(folder, files);
                 current.Use();
                 if (EditorWindow.mouseOverWindow != null) EditorWindow.mouseOverWindow.Repaint();
                 return;
             }
             if (type != EventType.Repaint)
             {
-                ImportPresetDropChoices.Remember(folder, files);
+                if (type == EventType.DragPerform)
+                {
+                    ImportPresetDropChoices.Remember(folder, files);
+                    EndDrag(true);
+                }
                 return;
             }
             Draw(rect);
