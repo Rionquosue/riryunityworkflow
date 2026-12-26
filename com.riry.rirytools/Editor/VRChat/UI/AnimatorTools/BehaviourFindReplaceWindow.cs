@@ -276,8 +276,12 @@ namespace Riry.RiryTools.Editor
             {
                 int swapped = 0;
                 var skipped = new List<string>();
+                // One group for all prefabs; each swap's own group is collapsed into it.
+                Undo.IncrementCurrentGroup();
+                int swaps = Undo.GetCurrentGroup();
                 foreach (BehaviourFindReplaceChildPrefab.Result result in results)
                     swapped += BehaviourFindReplaceChildPrefab.SwapInActiveScene(result.MainPath, result.VariantPath, skipped);
+                Undo.CollapseUndoOperations(swaps);
                 RiryLog.Info(RiryLog.FindReplace, "Swapped " + swapped + " instance(s) in the active scene for the child prefab, keeping their overrides" +
                     (skipped.Count > 0 ? "; left " + skipped.Count + " nested in another prefab instance: " + string.Join(", ", skipped) : "") + ".");
             }
