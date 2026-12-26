@@ -449,10 +449,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **252.** (U) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ReferencedAssets.cs`: the right-click entry is greyed out for override controllers and for avatars whose controllers are only in the avatar's layers; a prefab in Prefab Mode isn't scanned; a second controller in a file and controllers inside other assets aren't listed. Recommended fix: use the override's base, offer the avatar's controllers, read the open prefab, and load every controller in a file.
 
-**253.** (L) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: when one controller fails the rest aren't cleaned, and the log doesn't name them. Recommended fix: catch per controller, go on, and name the ones that failed.
-
 **254.** (U, L) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/Components/AssetCleanupResults.cs`: nothing shows what will be removed before Clean; rows with unused parts aren't first; unnamed transitions are logged as " (AnimatorStateTransition)"; Cancel isn't logged. Recommended fix: the first names in the tooltip and the question, those rows first, transitions named by their two ends, long lists shortened, and Cancel logged.
 
 **255.** (D) `Components/ControllerCleanerClean.cs`: Clean adds an empty entry to the file for each sub-state machine without transitions, so it differs beyond the removed parts. Recommended fix: write a list only when it holds an empty slot.
-
-**256.** (S) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: the loop that cleans a list, makes the undo step and logs exists twice. Recommended fix: one shared method.

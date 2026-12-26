@@ -243,22 +243,7 @@ namespace Riry.RiryTools.Editor
                 RiryLog.Info(RiryLog.ControllerCleaner, "Not run after the GUID repair; " + found.Count + " controller(s) still have unused sub-assets.");
                 return;
             }
-            var lines = new List<string>();
-            Undo.IncrementCurrentGroup();
-            int group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName("Controller Cleaner");
-            try
-            {
-                foreach (ControllerCleanerScan.Result result in found)
-                    lines.Add(AssetDatabase.GetAssetPath(result.Controller) + ": " + string.Join(", ", ControllerCleanerClean.Clean(result)));
-            }
-            catch (Exception exception)
-            {
-                RiryLog.Exception(RiryLog.ControllerCleaner, "Cleaning failed after " + lines.Count + " controller(s)", exception);
-            }
-            Undo.CollapseUndoOperations(group);
-            RiryLog.Info(RiryLog.ControllerCleaner, "Removed unused sub-assets from " + lines.Count + " controller(s) after the GUID repair:\n" +
-                string.Join("\n", lines));
+            ControllerCleanerClean.All(found, " after the GUID repair");
         }
 
         private void ApplyRedirects()

@@ -114,7 +114,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `ControllerCleanerWindow` | Text shown through a variable (1, line 16) |
 | `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 48-54) |
 | `Scan` | Console lines (1, line 64: Scanned, with the count of controllers with unused sub-assets) |
-| `Clean` | Dialogs (1, line 71), Console lines (2, lines 91-94: Cleaning failed, Removed) |
+| `Clean` | Dialogs (1, line 71), Console lines (2, lines 74-74: Cleaning failed, Removed) |
 
 ## Animator Tools: Find and Replace
 
@@ -890,9 +890,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OpenForOpenScenes` | Dialogs (1, line 53) |
 | `Rescan` | Dialogs (1, line 96) |
-| `ScrubUnusedOverrides` | Dialogs (2, lines 207-213), Console lines (3, lines 208-223: no unused overrides, cancelled, removed) |
-| `OfferControllerCleaner` | Dialogs (1, line 240), Console lines (2, lines 243-260: not run, removed unused sub-assets) |
-| `ApplyRedirects` | Dialogs (5, lines 268-329), Console lines (5, lines 270-319: not Force Text, cancelled, aborted, cancelled, repaired) |
+| `ScrubUnusedOverrides` | Dialogs (2, lines 207-213), Console lines (4, lines 208-228: no unused overrides, cancelled, removed) |
+| `OfferControllerCleaner` | Dialogs (1, line 240), Console lines (1, line 243: not run, removed unused sub-assets) |
+| `ApplyRedirects` | Dialogs (5, lines 253-314), Console lines (6, lines 255-313: not Force Text, cancelled, aborted, cancelled, repaired) |
 
 ### `UI/GuidTools/GuidToolBrokenSaveWindow.cs`
 

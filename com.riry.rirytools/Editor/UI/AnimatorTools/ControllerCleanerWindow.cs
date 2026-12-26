@@ -71,28 +71,7 @@ namespace Riry.RiryTools.Editor
             if (!EditorUtility.DisplayDialog(Title, "Remove " + chosen.Sum(r => r.Unused.Count) + " unused sub-asset(s) from " + chosen.Count + " controller(s)?" + ControllerCleanerCopies.Note(chosen),
                     "Clean", "Cancel"))
                 return;
-            var lines = new List<string>();
-            // What was removed, not what was asked: after a failure the log must not count what is still there.
-            int count = 0;
-            Undo.IncrementCurrentGroup();
-            int group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(Title);
-            try
-            {
-                foreach (ControllerCleanerScan.Result result in chosen)
-                {
-                    List<string> removed = ControllerCleanerClean.Clean(result);
-                    count += removed.Count;
-                    lines.Add(AssetDatabase.GetAssetPath(result.Controller) + ": " + string.Join(", ", removed));
-                }
-            }
-            catch (Exception exception)
-            {
-                RiryLog.Exception(RiryLog.ControllerCleaner, "Cleaning failed after " + lines.Count + " controller(s)", exception);
-            }
-            Undo.CollapseUndoOperations(group);
-            RiryLog.Info(RiryLog.ControllerCleaner, "Removed " + count + " unused sub-asset(s) from " + lines.Count + " controller(s):\n" +
-                string.Join("\n", lines));
+            ControllerCleanerClean.All(chosen);
         }
     }
 }
@@ -111,6 +90,5 @@ namespace Riry.RiryTools.Editor
 //                            summary, Clean all and a row per controller (AssetCleanupResults).
 //   Scan(controllers, where) ControllerCleanerScan on each, with a progress bar; logs "Scanned n controller(s) in <where>:
 //                            n with unused sub-assets."
-//   Clean(chosen)            Asks first; one undo group per click; logs what was actually removed (a failure is logged and
-//                            not counted).
+//   Clean(chosen)            Asks first, then ControllerCleanerClean.All (one undo group per click).
 

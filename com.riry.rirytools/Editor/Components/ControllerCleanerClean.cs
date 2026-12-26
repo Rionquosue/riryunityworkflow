@@ -14,6 +14,41 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal static class ControllerCleanerClean
     {
+        /// <summary>
+        /// Cleans each result as one Undo step and logs what was removed; one that fails is logged by its path and the
+        /// others go on. after is added to the log line (" after the GUID repair").
+        /// </summary>
+        internal static void All(IEnumerable<ControllerCleanerScan.Result> results, string after = "")
+        {
+            var lines = new List<string>();
+            var failed = new List<string>();
+            int count = 0;
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("Controller Cleaner");
+            foreach (ControllerCleanerScan.Result result in results)
+            {
+                string path = AssetDatabase.GetAssetPath(result.Controller);
+                try
+                {
+                    List<string> removed = Clean(result);
+                    count += removed.Count;
+                    lines.Add(path + ": " + string.Join(", ", removed));
+                }
+                catch (System.Exception exception)
+                {
+                    failed.Add(path);
+                    RiryLog.Exception(RiryLog.ControllerCleaner, "Could not clean " + path, exception, result.Controller);
+                }
+            }
+            Undo.CollapseUndoOperations(group);
+            if (lines.Count > 0)
+                RiryLog.Info(RiryLog.ControllerCleaner, "Removed " + count + " unused sub-asset(s) from " + lines.Count + " controller(s)" + after + ":\n" +
+                    string.Join("\n", lines));
+            if (failed.Count > 0)
+                RiryLog.Warn(RiryLog.ControllerCleaner, failed.Count + " controller(s) could not be cleaned:\n" + string.Join("\n", failed));
+        }
+
         /// <summary>Returns "name (Type)" for each sub-asset removed.</summary>
         internal static List<string> Clean(ControllerCleanerScan.Result result)
         {
@@ -90,6 +125,8 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // ControllerCleanerClean (this file)
+//   All(results, after)      Clean on each in one Undo group, with the log line; a failed one is logged and the rest go on.
+//                            Used by the window and GUID Tools' offer.
 //   Clean(result)            Adds copies made in the unused trees since the scan, copies blend trees other files play into
 //                            them (ControllerCleanerCopies), records the used objects for Undo, removes the unused ones, drops the empty transition slots and
 //                            saves the controller. Returns "name (Type)" per sub-asset removed.
