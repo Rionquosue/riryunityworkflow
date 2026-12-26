@@ -250,7 +250,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Run` | Dialogs (1, line 27), Dialog text passed to `PrefabReparentPrompt.Ask` (1, lines 40-41), Console lines (3, lines 28-55: nothing mirrored, mirrored but not moved, mirrored) |
+| `Run` | Dialogs (1, line 28), Dialog text passed to `PrefabReparentPrompt.Ask` (1, lines 40-41), Console lines (3, lines 29-56: nothing mirrored, mirrored but not moved, mirrored) |
 
 ### `Utilities/InvertGlobalPosition.cs`
 

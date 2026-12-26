@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,6 +15,34 @@ namespace Riry.RiryTools.Editor
     internal static class InvertGlobalPosition
     {
         internal const string UndoName = "Invert Global Position";
+        /// <summary>
+        /// The scene objects of a selection to mirror, top level only. The rest are named in leftOut with the reason: an avatar
+        /// root (taken out first, so objects selected with it stay), an object outside an avatar, and a skinned mesh, which
+        /// follows its bones.
+        /// </summary>
+        internal static List<Transform> Targets(IEnumerable<Transform> selection, List<string> leftOut)
+        {
+            var kept = new List<Transform>();
+            foreach (Transform each in selection)
+            {
+                if (each == null || EditorUtility.IsPersistent(each)) continue;
+                Transform root = AvatarRoot.Of(each);
+                string reason = root == null ? "not inside an avatar"
+                    : root == each ? "the avatar root"
+                    : IsOnlySkinnedMesh(each) ? "a skinned mesh, which follows its bones"
+                    : null;
+                if (reason == null) kept.Add(each);
+                else leftOut.Add(each.name + " (" + reason + ")");
+            }
+            return kept.Where(each => !kept.Any(other => other != each && each.IsChildOf(other))).ToList();
+        }
+
+        private static bool IsOnlySkinnedMesh(Transform target)
+        {
+            var renderer = target.GetComponent<SkinnedMeshRenderer>();
+            return renderer != null && target.childCount == 0 && renderer.bones.Any(bone => bone != null);
+        }
+
         /// <summary>
         /// Mirrors each object that has an avatar root (and is not that root) across the root's left/right axis, as part of
         /// the current undo group. Returns the objects moved; the rest are left as they are.
@@ -82,6 +111,8 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: InvertGlobalPosition
 //   UndoName                 "Invert Global Position": the undo step and the dialogs' title.
+//   Targets(selection, leftOut)  What to mirror: the selection's scene objects, top level only, without avatar roots, objects
+//                            outside an avatar and skinned meshes without children (IsOnlySkinnedMesh); leftOut names those.
 //   Mirror(objects)          Position reflected in the plane through the avatar root with the normal root.right; rotation reflected the
 //                            same way (in the root's space, x kept, y and z negated). Objects without a root, or the root itself,
 //                            are skipped. Records undo; the caller groups it.

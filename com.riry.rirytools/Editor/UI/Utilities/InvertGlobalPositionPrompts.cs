@@ -15,7 +15,8 @@ namespace Riry.RiryTools.Editor
     {
         internal static void Run()
         {
-            List<Transform> selected = AttachTo.Selected();
+            var leftOut = new List<string>();
+            List<Transform> selected = InvertGlobalPosition.Targets(Selection.transforms, leftOut);
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(InvertGlobalPosition.UndoName);
@@ -23,8 +24,8 @@ namespace Riry.RiryTools.Editor
             if (moved.Count == 0)
             {
                 const string refused = "Select objects inside an avatar (under a VRC Avatar Descriptor or an Animator), not the avatar root itself.";
-                RiryLog.Warn(RiryLog.InvertGlobalPosition, "Nothing mirrored: " + refused);
-                EditorUtility.DisplayDialog(InvertGlobalPosition.UndoName, refused, "OK");
+                RiryLog.Warn(RiryLog.InvertGlobalPosition, "Nothing mirrored: " + refused + LeftOut(leftOut));
+                EditorUtility.DisplayDialog(InvertGlobalPosition.UndoName, refused + (leftOut.Count > 0 ? "\n\nLeft out:\n" + string.Join("\n", leftOut) : ""), "OK");
                 return;
             }
             // Commit the recorded moves before the dialogs: a modal dialog otherwise drops them from the undo group, and
@@ -38,6 +39,8 @@ namespace Riry.RiryTools.Editor
                 if (bone != null && target.parent != bone && !bone.IsChildOf(target)) reparent.Add(new KeyValuePair<Transform, Transform>(target, bone));
             }
             var targets = reparent.Select(p => p.Key).ToList();
+            List<Transform> offered = targets.ToList();
+            var under = new List<string>();
             if (reparent.Count > 0 && PrefabReparentPrompt.Ask("Move these under the bone on the other side?\n\n" +
                     string.Join("\n", reparent.Select(p => p.Key.name + " → " + p.Value.name)) +
                     "\n\nThey were mirrored across the avatar root, not from bone to bone: in a pose that isn't symmetric, or with the model " +
@@ -46,22 +49,31 @@ namespace Riry.RiryTools.Editor
                 reparent.RemoveAll(p => !targets.Contains(p.Key));
                 foreach (KeyValuePair<Transform, Transform> pair in reparent)
                 {
-                    if (!InvertGlobalPosition.MoveUnder(pair.Key, pair.Value))
+                    if (InvertGlobalPosition.MoveUnder(pair.Key, pair.Value)) under.Add(pair.Key.name + " under " + pair.Value.name);
+                    else
                         RiryLog.Warn(RiryLog.InvertGlobalPosition, pair.Key.name + " was mirrored but not moved under " + pair.Value.name +
                             ": its prefab instance could not be unpacked.", pair.Key);
                 }
             }
             Undo.CollapseUndoOperations(group);
-            RiryLog.Info(RiryLog.InvertGlobalPosition, "Mirrored " + string.Join(", ", moved.Select(t => t.name)) + " to the other side of the avatar.");
+            RiryLog.Info(RiryLog.InvertGlobalPosition, "Mirrored " + string.Join(", ", moved.Select(t => t.name)) + " to the other side of the avatar." +
+                (under.Count > 0 ? " Moved " + string.Join(", ", under) + "." : "") +
+                (offered.Count > under.Count ? " " + (offered.Count - under.Count) + " stayed under the old parent." : "") + LeftOut(leftOut));
+        }
+
+        private static string LeftOut(List<string> names)
+        {
+            return names.Count > 0 ? " Left out: " + string.Join(", ", names) + "." : "";
         }
     }
 }
 
 // ============================================================================
 // GLOSSARY: InvertGlobalPositionPrompts
-//   Run()                    The Hierarchy entry: InvertGlobalPosition.Mirror on the top-level selection (AttachTo.Selected),
+//   Run()                    The Hierarchy entry: InvertGlobalPosition.Mirror on InvertGlobalPosition.Targets of the selection,
 //                            then, for objects under a left or right humanoid bone, "Move in hierarchy?" (Yes / No), the
 //                            "Unpack prefabs?" warning for objects inside a prefab instance (Unpack / Skip these), and
 //                            InvertGlobalPosition.MoveUnder. One undo step. Nothing to mirror: a dialog says what to select,
-//                            and an empty undo step is left.
+//                            and an empty undo step is left. One log line: mirrored, moved under a bone, stayed, left out.
+//   LeftOut(names)           The log line's " Left out: ..." part, or nothing.
 // ============================================================================

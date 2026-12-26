@@ -19,8 +19,8 @@ Moves the selected objects to the other side of their avatar, with their rotatio
 
 - Run from the Hierarchy's right-click **RiryTools > Invert Global Position** with objects inside an avatar selected; it has no window.
 - The avatar is the nearest parent with a VRC Avatar Descriptor, or with an Animator if there is none. Each object's global position is mirrored across the avatar root's left/right axis, through the root's position, and its rotation is mirrored the same way. Scale is left alone. The object is turned, not mirrored: text stays readable, and a left-hand item doesn't become a right-hand one. An object that isn't symmetric along its own x axis can point the wrong way.
-- The avatar root itself, and objects with no avatar above them, are left out, without a message unless nothing is left. If the avatar root is selected, objects below it are left out too.
-- Skinned meshes follow their bones, so mirroring them changes nothing you can see. Objects held by a locked constraint jump back. Don't select bones.
+- The avatar root itself, and objects with no avatar above them, are left out, and so are skinned meshes without children, since they follow their bones. The log names what was left out, mirrored and moved.
+- Objects held by a locked constraint jump back. Don't select bones.
 - On an avatar whose root has the humanoid Animator, an object under a left or right bone (its nearest such parent) is then offered the bone on the other side: **Move in hierarchy?** asks each time, listing each object and its new bone, and says that the mirror uses the avatar root, not the bones. Yes moves them, keeping their global position, rotation and scale.
 - An object inside a prefab instance is only unpacked after the **Unpack prefabs?** warning, as in Attach To; Skip these leaves it mirrored where it is.
 - The whole action is one undo step. Right-clicking several objects runs the tool once per object; use the GameObject menu in the menu bar instead.

@@ -644,5 +644,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **393.** (D, L) `Utilities/InvertGlobalPosition.cs`: objects held by a locked, active constraint jump back, while the log says "Mirrored". Recommended fix: as in 121.
 
 **394.** (D) `Utilities/InvertGlobalPosition.cs`: while recording in the Animation window, Yes leaves keys on the old path, and the object is misplaced after recording. Recommended fix: refuse while `AnimationMode.InAnimationMode()`, with a message.
-
-**395.** (L, U) `UI/Utilities/InvertGlobalPositionPrompts.cs`: the log doesn't say what was moved, skipped or left out, and reports skinned meshes as mirrored though nothing visible changes; an object selected together with the avatar root is refused. Recommended fix: one line with all four, leave out skinned meshes and say why, and take the avatar root out before the top level is chosen.
