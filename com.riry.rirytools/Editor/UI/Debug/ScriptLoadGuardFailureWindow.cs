@@ -53,18 +53,18 @@ namespace Riry.RiryTools.Editor
             if (GUILayout.Button(prefab ? "Close Prefab Mode" : "Reload From Disk", GUILayout.Height(26f)))
                 Finish(() =>
                 {
+                    if (prefab) LeavePrefabMode();
                     foreach (string guardedPath in guarded) ScriptLoadGuard.SetGuarded(guardedPath, false);
-                    if (prefab) StageUtility.GoToMainStage();
                     // Reopening runs the check again; a second failure blocks again, unless the script throws (then no check runs).
-                    else if (scene != null) EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+                    if (!prefab && scene != null) EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
                     RiryLog.Info(RiryLog.ScriptLoadGuard, (prefab ? "Closed Prefab Mode for " + stagePath : "Reloaded " + (scene ?? path) +
                         " from disk") + "; nothing broken was saved.");
                 });
             if (GUILayout.Button("Open Empty Scene"))
                 Finish(() =>
                 {
+                    if (prefab) LeavePrefabMode();
                     foreach (string guardedPath in guarded) ScriptLoadGuard.SetGuarded(guardedPath, false);
-                    if (prefab) StageUtility.GoToMainStage();
                     EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                     RiryLog.Info(RiryLog.ScriptLoadGuard, "Opened an empty scene in place of " + path + "; nothing broken was saved.");
                 });
@@ -83,6 +83,14 @@ namespace Riry.RiryTools.Editor
                 else RiryLog.Info(RiryLog.ScriptLoadGuard, "Allow Saving cancelled; saving " + path + " stays blocked.");
                 RiryToolGUI.ExitAfterModal();
             }
+        }
+
+        // Without its changed mark, Unity neither saves the broken prefab (Auto Save) nor asks to. The block is lifted after.
+        private static void LeavePrefabMode()
+        {
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            if (stage != null) stage.ClearDirtiness();
+            StageUtility.GoToMainStage();
         }
 
         private void Finish(Action action)
@@ -112,6 +120,7 @@ namespace Riry.RiryTools.Editor
 // ScriptLoadGuardFailureWindow (this file)
 //   Open()            Shows the modal window while any file is blocked.
 //   OnGUI()           Title, counts, suspected script, errors, and the four buttons.
+//   LeavePrefabMode() Clears the stage's changed mark, then goes back to the scenes.
 //   Finish(action)    Closes the window, then runs the chosen action.
 //   OnDestroy()       Runs the action, then reopens the window if a block remains.
 //   pending           Action   The button's action, run after the window closes.

@@ -609,12 +609,8 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **364.** (D) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Reload From Disk and Open Empty Scene drop unsaved work in other open scenes without asking. Recommended fix: replace only the blocked scene, or ask first with `EditorSceneManager.SaveModifiedScenesIfUserWantsTo`.
 
-**365.** (D) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Close Prefab Mode lifts the block before Unity asks to save, so choosing Save there overwrites the good prefab, while the log says "nothing broken was saved". Recommended fix: clear the stage's changed mark, leave Prefab Mode, then lift the block.
-
 **371.** (R, L) `Debug/ScriptLoadGuard.cs`: after Play Mode without domain reload the log event no longer arrives, so the script is never named until the next script reload. Recommended fix: subscribe again on EnteredEditMode.
 
 **372.** (R) `Debug/ScriptLoadGuard.cs`: the suspect is often missing or wrong: lambdas, nested and generic types aren't read, and for prefabs an unrelated error from up to 5 seconds before is blamed. Recommended fix: a wider pattern, and older errors marked as such.
 
 **374.** (D, U, L) `Debug/ScriptLoadGuard.cs`, `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Allow Saving also ignores later failed loads of that file until a script reload; with two blocked scenes the window names the second, reloads the first and closes the second without a word; the guard lists its own message as an error of the load. Recommended fix: allow only this load, reload all blocked scenes and name them, and leave out the tool's own messages.
-
-**376.** (U) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: with Auto Save on, Close Prefab Mode first shows Unity's "Saving Failed" dialog. Recommended fix: as in 365.
