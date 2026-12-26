@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Riry.RiryTools.Editor
 {
@@ -70,8 +71,7 @@ namespace Riry.RiryTools.Editor
                     }
                     foreach (string guardedPath in guarded) ScriptLoadGuard.SetGuarded(guardedPath, false);
                     // Reopening runs the check again; a second failure blocks again, unless the script throws (then no check runs).
-                    for (int i = 0; i < scenes.Count; i++)
-                        EditorSceneManager.OpenScene(scenes[i], i == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
+                    ReplaceScenes(scenes, true);
                     RiryLog.Info(RiryLog.ScriptLoadGuard, "Reloaded " + path + " from disk; nothing broken was saved.");
                 });
             if (GUILayout.Button("Open Empty Scene"))
@@ -79,7 +79,13 @@ namespace Riry.RiryTools.Editor
                 {
                     if (prefab) LeavePrefabMode();
                     foreach (string guardedPath in guarded) ScriptLoadGuard.SetGuarded(guardedPath, false);
-                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    // Only a prefab was blocked: the open scenes are fine, so their unsaved work is asked about.
+                    if (scenes.Count == 0 && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                    {
+                        RiryLog.Info(RiryLog.ScriptLoadGuard, "Closed " + path + " without saving it; the open scenes were kept.");
+                        return;
+                    }
+                    ReplaceScenes(scenes, false);
                     RiryLog.Info(RiryLog.ScriptLoadGuard, "Opened an empty scene in place of " + path + "; nothing broken was saved.");
                 });
             if (GUILayout.Button("Quit Unity Without Saving"))
@@ -105,6 +111,36 @@ namespace Riry.RiryTools.Editor
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
             if (stage != null) stage.ClearDirtiness();
             StageUtility.GoToMainStage();
+        }
+
+        // Closes the blocked scenes without saving, then opens them again or one empty scene. Other loaded scenes stay open.
+        private static void ReplaceScenes(List<string> blocked, bool reopen)
+        {
+            var others = new List<Scene>();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene each = SceneManager.GetSceneAt(i);
+                if (each.isLoaded && !blocked.Contains(each.path, StringComparer.OrdinalIgnoreCase)) others.Add(each);
+            }
+            if (blocked.Count == 0 || others.Count == 0)
+            {
+                if (!reopen) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                for (int i = 0; reopen && i < blocked.Count; i++)
+                    EditorSceneManager.OpenScene(blocked[i], i == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
+                return;
+            }
+            string active = SceneManager.GetActiveScene().path;
+            foreach (string path in blocked)
+            {
+                Scene scene = SceneManager.GetSceneByPath(path);
+                if (scene.IsValid()) EditorSceneManager.CloseScene(scene, true);
+                if (!reopen) continue;
+                Scene opened = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                if (path == active) SceneManager.SetActiveScene(opened);
+            }
+            // Unity allows one scene without a file at a time.
+            if (!reopen && others.All(each => !string.IsNullOrEmpty(each.path)))
+                SceneManager.SetActiveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive));
         }
 
         private void Finish(Action action)
@@ -135,6 +171,7 @@ namespace Riry.RiryTools.Editor
 //   Open()            Shows the modal window while any file is blocked.
 //   OnGUI()           Title, each blocked file with its counts, suspected scripts, errors, and the four buttons.
 //   LeavePrefabMode() Clears the stage's changed mark, then goes back to the scenes.
+//   ReplaceScenes(blocked, reopen)  Reopens the blocked scenes, or opens an empty one instead; other loaded scenes stay open.
 //   Finish(action)    Closes the window, then runs the chosen action.
 //   OnDestroy()       Runs the action, then reopens the window if a block remains.
 //   pending           Action   The button's action, run after the window closes.

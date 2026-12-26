@@ -1357,9 +1357,9 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 20) |
-| `OnGUI` | Labels (3, lines 35-49), Help boxes (2, lines 40-51) |
-| `Finish` | Buttons (3, lines 77-91), Dialogs (1, line 93), Console lines (4, lines 74-97: Prefab Mode closed or reloaded from disk, empty scene opened, quitting, Allow Saving cancelled) |
+| `Open` | Window titles (1, line 21) |
+| `OnGUI` | Labels (3, lines 36-50), Help boxes (2, lines 41-52) |
+| `Finish` | Buttons (3, lines 77-97), Dialogs (1, line 99), Console lines (4, lines 74-103: Prefab Mode closed or reloaded from disk, empty scene opened, quitting, Allow Saving cancelled) |
 
 ## Refresh Scripts
 
