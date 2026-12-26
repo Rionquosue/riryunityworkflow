@@ -104,19 +104,19 @@ namespace Riry.RiryTools.Editor
 
             EditorGUILayout.Space(6f);
             EditorGUILayout.LabelField("Found components" + (searched ? " (" + hits.Count + ")" : ""), EditorStyles.boldLabel);
-            foundScroll = EditorGUILayout.BeginScrollView(foundScroll, EditorStyles.helpBox, GUILayout.MinHeight(160f));
+            foundScroll = EditorGUILayout.BeginScrollView(foundScroll, EditorStyles.helpBox, GUILayout.MinHeight(120f), GUILayout.ExpandHeight(true));
             if (searched && hits.Count == 0) EditorGUILayout.LabelField("Nothing found.", EditorStyles.miniLabel);
             foreach (Hit hit in hits)
             {
-                if (GUILayout.Button(hit.Label + "  =  " + hit.Value, EditorStyles.linkLabel)) BehaviourFindReplace.Reveal(hit);
+                if (RiryToolGUI.LinkRow(new GUIContent(hit.Label + "  =  " + hit.Value))) BehaviourFindReplace.Reveal(hit);
             }
             EditorGUILayout.EndScrollView();
 
             EditorGUILayout.LabelField("Changed components", EditorStyles.boldLabel);
-            changedScroll = EditorGUILayout.BeginScrollView(changedScroll, EditorStyles.helpBox, GUILayout.MinHeight(160f));
+            changedScroll = EditorGUILayout.BeginScrollView(changedScroll, EditorStyles.helpBox, GUILayout.MinHeight(120f), GUILayout.ExpandHeight(true));
             foreach (Change change in changes)
             {
-                if (GUILayout.Button(change.Hit.Label + "  :  " + change.Before + "  →  " + change.After, EditorStyles.linkLabel)) BehaviourFindReplace.Reveal(change.Hit);
+                if (RiryToolGUI.LinkRow(new GUIContent(change.Hit.Label + "  :  " + change.Before + "  →  " + change.After))) BehaviourFindReplace.Reveal(change.Hit);
             }
             EditorGUILayout.EndScrollView();
         }

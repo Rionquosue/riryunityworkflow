@@ -113,7 +113,8 @@ namespace Riry.RiryTools.Editor
                             {
                                 Controller = controller, Layer = i, Machines = machines, Owner = owner, Behaviour = behaviour,
                                 Property = property.propertyPath, Value = value, Kind = kind, Root = usage.Value.Root, Source = usage.Value.Source,
-                                Label = usage.Value.Label + " > " + layers[i].name + " > " + owner.name + " > " +
+                                Label = usage.Value.Label + " > " + layers[i].name + " > " +
+                                    string.Concat(machines.Skip(1).Where(m => m != owner).Select(m => m.name + " > ")) + owner.name + " > " +
                                     ObjectNames.NicifyVariableName(behaviour.GetType().Name) + " > " + property.displayName,
                                 Search = text, Match = match
                             });
