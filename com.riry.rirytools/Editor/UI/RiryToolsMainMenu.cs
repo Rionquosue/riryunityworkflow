@@ -127,7 +127,7 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(Current == "General Tools" || Current == "Animator Tools" ? SubTabGap : 4f);
             drawn = null;
             // Menu Tools scrolls its own parts: its radial preview is placed over the window and cannot follow a scroll view.
-            if (Current == "Menu Tools")
+            if (Current == "Menu Tools" && position.width >= MinWidth)
             {
                 using (new EditorGUILayout.VerticalScope(GUILayout.ExpandHeight(true))) DrawTab();
             }
@@ -137,7 +137,10 @@ namespace Riry.RiryTools.Editor
                 using (var scroll = new EditorGUILayout.ScrollViewScope(tabScroll, GUILayout.ExpandHeight(true)))
                 {
                     tabScroll = scroll.scrollPosition;
-                    DrawTab();
+                    // The hosted Menu Tools pages have no radial overlay. Keep their
+                    // picker and the other tools' fixed controls reachable in a dock.
+                    using (new EditorGUILayout.VerticalScope(GUILayout.MinWidth(420f)))
+                        DrawTab();
                 }
             }
             foreach (Hosted entry in hosted)
@@ -358,8 +361,11 @@ namespace Riry.RiryTools.Editor
             }
             // inset: room kept free on the right (the tab scroll view's scrollbar, for the sub-tabs).
             float available = owner.position.width - 8f - inset;
-            // The main tabs always stay on one row across the top; the other levels wrap.
-            int perRow = level == MainTabs ? names.Length : Mathf.Clamp(Mathf.FloorToInt(available / TabMinWidth), 1, names.Length);
+            // Docked windows can be narrower than the floating minimum.
+            float minCellWidth = level == MainTabs ? (MainTabsWidth() - 8f) / Tabs.Length : TabMinWidth;
+            int perRow = Mathf.Clamp(Mathf.FloorToInt(available / minCellWidth), 1, names.Length);
+            if (perRow == 1 || (level == MainTabs && perRow < 3))
+                return EditorGUILayout.Popup(selected, names, GUILayout.MaxWidth(Mathf.Max(1f, available)));
             int rows = (names.Length + perRow - 1) / perRow;
             float width = available / perRow;
             // Measured at the narrowest a cell gets (TabMinWidth), not the current width: measured at the current
@@ -375,7 +381,7 @@ namespace Riry.RiryTools.Editor
             // The rows and height are worked out from the window (the same in every event); the cells then fill the rect
             // the layout gave, so the strip has equal margins and the sub-tabs line up with the main tabs. In Layout the
             // rect is a placeholder, and nothing is drawn.
-            if (current.type != EventType.Layout) width = area.width / perRow;
+            if (current.type != EventType.Layout) width = Mathf.Min(area.width, Mathf.Max(1f, owner.position.width - inset)) / perRow;
             for (int i = 0; i < names.Length; i++)
             {
                 // Edges rounded to whole pixels: at fractional positions the outlines drew faintly or not at all.

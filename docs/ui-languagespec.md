@@ -42,14 +42,14 @@ settings keys, file contents and other strings the user never sees as UI.
 | `OnGUI` | Buttons (1, line 107) |
 | `DrawTab` | Toggles (3, lines 183-273), Help boxes (6, lines 185-240: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 234-261: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 251-252) |
 | `DrawStopToggle` | Toggles (1, line 115) |
-| `DrawDocumentationLink` | Buttons (1, line 156) |
+| `DrawDocumentationLink` | Buttons (1, line 159) |
 
 ### `UI/RiryToolsMenuBar.cs`
 
 | Method | Text |
 |---|---|
 | `attributes and constants` | Menu entries (45, lines 25-80: paths built from `GeneralTools`, `PopUpTools`, `ConstraintTool`, `PipelineManagerAttach`'s titles, `AnimationPathRepair.Title` and `RiryLog.PhysBoneOverview`) |
-| `VrcSdkMissing` | Dialogs (1, line 303) |
+| `VrcSdkMissing` | Dialogs (1, line 308) |
 | `FTEmulatorUnavailable` | Text shown through a variable (1, line 368), Dialogs (1, line 376) |
 | `FTEmulatorToolsItem` | Dialogs (1, line 376) |
 
@@ -307,8 +307,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `CommitNow` | Text shown through a variable (1, line 132) |
-| `LargeFileNotice` | Dialogs (1, line 227) |
+| `CommitNow` | Text shown through a variable (1, line 150) |
+| `LargeFileNotice` | Dialogs (1, line 259) |
 
 ### `AutoSync/AutoSyncGitActions.cs`
 
@@ -334,7 +334,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Download` | Progress bars (1, line 118), Text shown through a variable (1, line 131) |
+| `Download` | Progress bars (1, line 132), Text shown through a variable (1, line 145) |
 
 ### `AutoSync/AutoSyncJob.cs`
 
@@ -370,7 +370,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Open` | Console lines (1, line 16: the report's text; a Retarget animations run's summary counts only its files), Window titles (1, line 18) |
-| `OnGUI` | Buttons (1, line 46) |
+| `OnGUI` | Buttons (1, line 47) |
 
 ### `UI/AvatarMigrator/AvatarMigratorSdkNoticeWindow.cs`
 
@@ -383,11 +383,11 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `AvatarMigratorWindow` | Text shown through a variable (2, lines 25-28) |
-| `OnGUI` | Buttons (2, lines 150-151) |
-| `DrawMatching` | Foldouts (1, line 161), Field labels (1, line 164), Toggles (1, line 167) |
-| `DrawCopy` | Foldouts (1, line 175), Labels (1, line 178) |
-| `DrawType` | Toggles (19, lines 238-271), Field labels (1, line 241) |
-| `DrawIgnore` | Foldouts (1, line 280), Notifications (1, line 290), Toggles (1, line 301) |
+| `OnGUI` | Buttons (2, lines 159-160) |
+| `DrawMatching` | Foldouts (1, line 170), Field labels (1, line 173), Toggles (1, line 176) |
+| `DrawCopy` | Foldouts (1, line 184), Labels (1, line 187) |
+| `DrawType` | Toggles (19, lines 247-280), Field labels (1, line 250) |
+| `DrawIgnore` | Foldouts (1, line 289), Notifications (1, line 299), Toggles (1, line 310) |
 | `DrawAnimations` | Foldouts (1, line 308), Labels (2, lines 313-331), Buttons (2, lines 315-344), Toggles (1, line 335), Console lines (2, lines 322-324: Browse set or left the migrated folder) |
 | `Problem` | Text shown through a variable (2, lines 367-369) |
 | `ShowStep` | Progress bars (1, line 486: each run step's name) |
@@ -403,7 +403,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `CopyTemplateIfMissing` | Text shown through a variable (1, line 155) |
+| `CopyTemplateIfMissing` | Text shown through a variable (1, line 163) |
 
 ## Blendshape Sync
 
@@ -424,7 +424,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Draw` | Help boxes (2, lines 19-115), Field labels (1, line 26), Labels (1, line 47), Buttons (3, lines 68-109), Foldouts (1, line 70), Toggles (1, line 85), Tooltips (1, line 92) |
-| `DrawManualLinks` | Labels (2, lines 141-147) |
+| `DrawManualLinks` | Labels (2, lines 142-148) |
 
 ### `UI/BlendshapeSync/BlendshapeSyncWindow.cs`
 
@@ -437,7 +437,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `NeedsMeshes` (constant) | Text shown through a variable (1, line 84) |
-| `OnUndoRedo` | Text shown through a variable (1, line 144) |
+| `OnUndoRedo` | Text shown through a variable (1, line 148) |
 | `DisplayName` | Text shown through a variable (1, line 274: the default job name) |
 | `Auto` | Console lines (1, line 325: automatic sync on or off) |
 | `Result` | Text shown through a variable (1, line 419: Ready, before the first pass) |
@@ -453,8 +453,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `CanAssign` | Text shown through a variable (2, lines 22-26) |
-| `LoopError` | Text shown through a variable (1, line 58) |
-| `RendererError` | Text shown through a variable (5, lines 86-93) |
+| `LoopError` | Text shown through a variable (1, line 63) |
+| `RendererError` | Text shown through a variable (5, lines 91-98) |
 
 ### `BlendshapeSync/BlendshapeSyncJob.Plan.cs`
 
@@ -484,7 +484,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `GenerationError` | Text shown through a variable (2, lines 23-25) |
 | `GenerateChain` | Text shown through a variable (2, lines 35-41) |
 | `ConstraintsToReplace` | Text shown through a variable (2, lines 66-79) |
-| `SetUpConstraints` | Text shown through a variable (1, line 133) |
+| `SetUpConstraints` | Text shown through a variable (1, line 147) |
 | `ClipError` | Text shown through a variable (1, line 164) |
 
 ### `VRChat/ConstraintTools/ConstraintBezier/ConstraintBezierRig.cs`
@@ -529,11 +529,11 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OnGUI` | Help boxes (1, line 24) |
 | `DrawRealChain` | Labels (1, line 45), Field labels (2, lines 46-47), Tooltips (1, line 51) |
-| `DrawTargets` | Labels (1, line 61), Field labels (1, line 62), Tooltips (3, lines 71-84), Buttons (1, line 111) |
-| `DrawChainRow` | Buttons (1, line 125) |
-| `DrawTiming` | Labels (1, line 135), Tooltips (2, lines 139-147), Buttons (1, line 141) |
-| `DrawPrefabSave` | Help boxes (2, lines 188-193), Buttons (2, lines 190-196) |
-| `DrawOutput` | Labels (1, line 201), Tooltips (1, line 203), Buttons (2, lines 207-208) |
+| `DrawTargets` | Labels (1, line 70), Field labels (1, line 71), Tooltips (3, lines 80-93), Buttons (1, line 120) |
+| `DrawChainRow` | Buttons (1, line 134) |
+| `DrawTiming` | Labels (1, line 144), Tooltips (2, lines 148-156), Buttons (1, line 150) |
+| `DrawPrefabSave` | Help boxes (2, lines 197-202), Buttons (2, lines 199-205) |
+| `DrawOutput` | Labels (1, line 210), Tooltips (1, line 212), Buttons (2, lines 216-217) |
 
 ### `VRChat/UI/ConstraintTools/ConstraintTrainWindow.cs`
 
@@ -542,7 +542,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `SaveToPrefab` | Text shown through a variable (4, lines 115-143), Dialogs (2, lines 118-132) |
 | `GenerateMissing` | Text shown through a variable (1, line 176) |
 | `TryGather` | Text shown through a variable (4, lines 193-250) |
-| `SetUpConstraints` | Dialogs (1, line 304) |
+| `SetUpConstraints` | Dialogs (1, line 306) |
 | `BuildAnimation` | Dialogs (1, line 338), Text shown through a variable (1, line 343) |
 
 ### `VRChat/UI/ConstraintTools/InsertablePropWindow.UI.cs`
@@ -560,11 +560,11 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `GenerateError` | Text shown through a variable (9, lines 93-106) |
-| `Generate` | Text shown through a variable (4, lines 122-154), Dialogs (1, line 128) |
+| `GenerateError` | Text shown through a variable (9, lines 101-114) |
+| `Generate` | Text shown through a variable (4, lines 130-162), Dialogs (1, line 136) |
 | `RemovePair` | Text shown through a variable (2, lines 167-187), Dialogs (1, line 173) |
-| `NewController` | Text shown through a variable (1, line 208) |
-| `NewParameters` | Text shown through a variable (1, line 221) |
+| `NewController` | Text shown through a variable (1, line 221) |
+| `NewParameters` | Text shown through a variable (1, line 234) |
 
 ### `VRChat/Components/ConstraintToolChains.cs`
 
@@ -595,7 +595,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `AvatarError` | Text shown through a variable (2, lines 330-334) |
+| `AvatarError` | Text shown through a variable (2, lines 351-355) |
 
 ### `VRChat/UI/ConstraintTools/TiltDetectorWindow.cs`
 
@@ -622,7 +622,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawPlatform` | Labels (2, lines 92-103: each count and rank, every rank's limit in the tooltip) |
 | `Rank` | Text shown through a variable (1, line 112) |
 | `DrawBones` / `DrawColliders` / `DrawContacts` | Foldouts (3, lines 117-141), Labels (3, lines 121-146: each row's text) |
-| `Row` | Buttons (1, line 158) |
+| `Row` | Buttons (1, line 175) |
 | `Scan` | Console lines (1, line 172: Scanned, with the counts) |
 
 ### `VRChat/AvatarComponents/PhysBoneOverview.cs`
@@ -882,16 +882,16 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `OnGUI` | Labels (5, lines 26-91), Buttons (6, lines 33-122, with tooltips), Help boxes (1, line 56), Foldouts (1, line 99) |
-| `Header` | Buttons (1, line 133) |
+| `Header` | Buttons (1, line 185) |
 | `DrawLocations` | Foldouts (1, lines 146-147: "n places (n redundant)", from 5 places), Tooltips (1, line 158), Buttons (1, lines 168-170, with tooltips: Material Cleaner on a redundant texture slot) |
-| `DrawCandidate` | Labels (1, line 204) |
+| `DrawCandidate` | Labels (1, line 256) |
 
 ### `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`
 
 | Method | Text |
 |---|---|
 | `OpenForOpenScenes` | Dialogs (1, line 53) |
-| `Rescan` | Dialogs (1, line 96) |
+| `Rescan` | Dialogs (1, line 94) |
 | `ScrubUnusedOverrides` | Dialogs (3, lines 209-231), Console lines (5, lines 206-230: no unused overrides, cancelled, removed) |
 | `OfferControllerCleaner` | Dialogs (1, line 240), Console lines (1, line 243: not run) |
 | `ApplyRedirects` | Dialogs (5, lines 258-320), Console lines (6, lines 260-319: not Force Text, cancelled, aborted, cancelled, repaired) |
@@ -916,8 +916,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Progress` | Progress bars (1, line 25) |
 | `RegenerateGuids` | Dialogs (5, lines 55-116), Text shown through a variable (1, line 133) |
 | `ApplyPatches` | Progress bars (2, lines 155-161) |
-| `ReconcileAfterRefresh` | Dialogs (1, line 233) |
-| `ConfirmUnusualFiles` | Dialogs (1, line 274) |
+| `ReconcileAfterRefresh` | Dialogs (1, line 236) |
+| `ConfirmUnusualFiles` | Dialogs (1, line 277) |
 
 ### `UI/GuidTools/GuidToolPrefabCleanerWindow.cs`
 
@@ -958,10 +958,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `DepthOf` | Text shown through a variable (1, line 141) |
+| `DepthOf` | Text shown through a variable (1, line 143) |
 | `Scan` | Progress bars (1, line 211) |
-| `Restore` | Text shown through a variable (1, line 694) |
-| `FindInHistory` | Progress bars (1, line 984) |
+| `Restore` | Text shown through a variable (1, line 709) |
+| `FindInHistory` | Progress bars (1, line 999) |
 
 ### `GuidTools/GuidToolRegenerate.Patch.cs`
 
@@ -973,8 +973,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `BuildTargets` | Text shown through a variable (2, lines 233-251) |
-| `MakeProjectRelative` | Text shown through a variable (1, line 284) |
+| `BuildTargets` | Text shown through a variable (2, lines 247-265) |
+| `MakeProjectRelative` | Text shown through a variable (1, line 298) |
 
 ## IconCap
 
@@ -996,31 +996,31 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `DrawTop` | Field labels (2, lines 81-91), Buttons (2, lines 87-92) |
+| `DrawTop` | Field labels (2, lines 82-92), Buttons (2, lines 88-93) |
 | `DrawPreview` | Field labels (1, line 107) |
-| `DrawCaptureStack` | Foldouts (1, line 113) |
-| `DrawExport` | Field labels (1, line 121), Buttons (3, lines 122-138) |
-| `DrawObjects` | Foldouts (1, line 146), Toggles (1, line 149), Field labels (1, line 171), Buttons (1, line 175) |
-| `DrawCamera` | Foldouts (1, line 184), Field labels (3, lines 188-203), Buttons (1, line 204) |
-| `DrawBackground` | Foldouts (1, line 212), Field labels (2, lines 216-220), Toggles (1, line 218) |
-| `DrawCaptureOptions` | Toggles (7, lines 228-247), Field labels (2, lines 230-234), Labels (1, line 240) |
-| `DrawRestore` | Foldouts (1, line 254) |
-| `DrawRestoreRow` | Buttons (2, lines 277-278) |
-| `DrawGenerator` | Foldouts (2, lines 285-328), Field labels (6, lines 290-323), Buttons (2, lines 291-295), Toggles (1, line 308), Help boxes (1, line 332) |
+| `DrawCaptureStack` | Foldouts (1, line 116) |
+| `DrawExport` | Field labels (1, line 124), Buttons (3, lines 125-141) |
+| `DrawObjects` | Foldouts (1, line 149), Toggles (1, line 152), Field labels (1, line 174), Buttons (1, line 178) |
+| `DrawCamera` | Foldouts (1, line 190), Field labels (3, lines 194-209), Buttons (1, line 210) |
+| `DrawBackground` | Foldouts (1, line 218), Field labels (2, lines 222-226), Toggles (1, line 224) |
+| `DrawCaptureOptions` | Toggles (7, lines 234-253), Field labels (2, lines 236-240), Labels (1, line 246) |
+| `DrawRestore` | Foldouts (1, line 261) |
+| `DrawRestoreRow` | Buttons (2, lines 284-285) |
+| `DrawGenerator` | Foldouts (2, lines 292-335), Field labels (6, lines 297-330), Buttons (2, lines 298-302), Toggles (1, line 315), Help boxes (1, line 339) |
 | `DrawSources` | Labels (1, line 363) |
-| `DrawJobs` | Foldouts (1, line 385) |
-| `DrawCurrentJob` | Labels (2, lines 423-425), Buttons (4, lines 428-479), Field labels (1, line 469) |
-| `DrawSavedJobs` | Buttons (3, lines 519-531) |
+| `DrawJobs` | Foldouts (1, line 403) |
+| `DrawCurrentJob` | Labels (2, lines 441-443), Buttons (4, lines 446-497), Field labels (1, line 487) |
+| `DrawSavedJobs` | Buttons (3, lines 543-555) |
 
 ### `UI/IconCap/IconCapWindow.cs`
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 78) |
+| `Open` | Window titles (1, line 86) |
 | `ViewCamera` | Text shown through a variable (2, lines 340-348: no Scene View, Scene View not shown yet) |
 | `Capture` | Dialogs (1, line 428), Console lines (2, lines 427-438: nothing captured, captured) |
-| `ImageOf` | Dialogs (1, line 451) |
-| `Export` | Dialogs (1, line 488) |
+| `ImageOf` | Dialogs (1, line 534) |
+| `Export` | Dialogs (1, line 566) |
 | `SaveAsPng` | Console lines (1, line 470: cancelled) |
 | `Save` | Console lines (1, line 505: saved, not undoable) |
 | `RemoveAt` | Console lines (1, line 519: removed, not undoable) |
@@ -1049,13 +1049,13 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Targets` | Text shown through a variable (4, lines 56-87) |
-| `Draws` | Text shown through a variable (1, line 234) |
+| `Draws` | Text shown through a variable (1, line 252) |
 
 ### `IconCap/IconGenerator.cs`
 
 | Method | Text |
 |---|---|
-| `Regenerate` | Progress bars (1, line 93) |
+| `Regenerate` | Progress bars (1, line 94) |
 
 ## Import Presets
 
@@ -1070,7 +1070,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Draw` | Labels (3, lines 84-94) |
+| `Draw` | Labels (3, lines 140-150) |
 
 ### `UI/ImportPresets/ImportPresetFolderWindow.UI.cs`
 
@@ -1078,8 +1078,8 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OnGUI` | Field labels (1, line 35), Help boxes (3, lines 59-74), Buttons (3, lines 69-102), Toggles (1, line 85) |
 | `DrawTags` | Labels (2, lines 112-122), Toggles (2, lines 116-119), Foldouts (1, line 124), Buttons (1, line 145) |
-| `SaveTags` | Text shown through a variable (1, line 172) |
-| `DrawBlenderSettings` | Labels (2, lines 180-192), Field labels (1, line 183), Buttons (1, line 184), Tooltips (1, line 195) |
+| `SaveTags` | Text shown through a variable (1, line 208) |
+| `DrawBlenderSettings` | Labels (2, lines 216-228), Field labels (1, line 219), Buttons (1, line 220), Tooltips (1, line 231) |
 
 ### `UI/ImportPresets/ImportPresetFolderWindow.cs`
 
@@ -1092,9 +1092,9 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 42) |
+| `Open` | Window titles (1, line 43) |
 | `OnGUI` | Toggles (1, line 89), Buttons (2, lines 105-108) |
-| `DrawGroup` | Foldouts (1, line 128), Labels (1, line 132) |
+| `DrawGroup` | Foldouts (1, line 137), Labels (1, line 141) |
 | `Apply` | Dialogs (1, line 183), Console lines (3, lines 168-181: cancelled, set and not undoable, hand-edited left unchanged) |
 
 ### `UI/ImportPresets/ImportPresetSaveWindow.UI.cs`
@@ -1121,7 +1121,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `ConfirmApply` | Dialogs (1, line 357) |
+| `ConfirmApply` | Dialogs (1, line 360) |
 
 ### `ImportPresets/ImportPresetLibrary.cs`
 
@@ -1134,7 +1134,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `ValidateTag` | Text shown through a variable (1, line 116) |
+| `ValidateTag` | Text shown through a variable (1, line 138) |
 
 ## Material Cleaner
 

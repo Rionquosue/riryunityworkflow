@@ -52,11 +52,12 @@ namespace Riry.RiryTools.Editor
             GUILayout.Space(6f);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                EditorGUILayout.LabelField("Templates (" + AutoSyncGitTemplates.RootPath + ")", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Templates", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField(AutoSyncGitTemplates.RootPath, EditorStyles.wordWrappedMiniLabel);
                 ignoreChoice = EditorGUILayout.Popup(".gitignore", ignoreChoice, ignoreOptions);
                 attributeChoice = EditorGUILayout.Popup(".gitattributes", attributeChoice, attributeOptions);
                 GUILayout.Space(4f);
-                EditorGUILayout.LabelField("Save the project's current files as named templates", EditorStyles.miniBoldLabel);
+                EditorGUILayout.LabelField("Save the project's current files as named templates", EditorStyles.wordWrappedLabel);
                 templateName = EditorGUILayout.TextField("Template name", templateName).Trim();
                 using (new EditorGUI.DisabledScope(ImportPresetLibrary.ValidateName(templateName) != null))
                 {

@@ -69,4 +69,13 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 ---
 
-**1.** (U1, U2, U3) Overlapping rects, fixed-width boxes that don't reflow, and crowded long text can only be seen by resizing each window in Unity; reading the code finds none for certain. Recommended fix: open each Main Menu tab and popup at its minimum size and at the Main Menu's narrowest docked width, and list what overlaps.
+### Layout check in Unity 2022.3.22f1
+
+Checked the five main tabs, General Tools, import, constraint and animator pages, FTEmulator modes and snapshots, and the PopUp Tools windows. Tested floating sizes and simulated narrow docks at 320 and 220 px by disabling the floating minimum in an isolated project.
+
+- Main tabs split FTEmulator mid-word. Main tabs now wrap as cells, with compact selectors at the smallest widths.
+- Menu Tools lost Use selection and Rescan at 220 px. The hosted view now scrolls to both controls. Fixed-width fields in hosted tools remain reachable by horizontal scrolling.
+- AutoSync's template path ran off the right edge. It now wraps beneath its heading.
+- Checked the separate radial overlap with seven and eight controls and the repair list with 220 synthetic Git candidates.
+
+These checks cover the initial tool views and the fixtures above. Project-specific data, native dock limits and other display scales can change the layout.
