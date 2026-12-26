@@ -376,5 +376,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **208.** (D) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: the list stays usable after its avatar was deleted or another scene was opened, and Apply still changes the controller. Recommended fix: clear the list when the source is destroyed.
 
 **209.** (D, L) `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: when the child prefab can't be saved (for example a missing script), the controller copies stay behind and aren't named; each try adds another. Recommended fix: delete the files made in this run, or name them with the error.
-
-**210.** (D) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: repathing to an object outside the avatar writes the Replace with text into Source Path. Recommended fix: refuse, and say the object isn't under the avatar or the Full Controller's root object.

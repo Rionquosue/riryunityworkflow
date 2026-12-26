@@ -118,7 +118,12 @@ namespace Riry.RiryTools.Editor
                 EditorGUILayout.LabelField("Replace with is empty: Apply changes nothing. Partial or Regex removes the found text.", EditorStyles.wordWrappedMiniLabel);
 
             if (searched && source is GameObject && hits.Any(h => h.Kind == Kind.PlayAudio))
+            {
                 repath = (GameObject)EditorGUILayout.ObjectField("Repath to scene object:", repath, typeof(GameObject), true);
+                if (repath != null && hits.Any(h => h.Kind == Kind.PlayAudio && !BehaviourFindReplaceApply.Reaches(h, repath)))
+                    EditorGUILayout.HelpBox(repath.name + " isn't under the avatar (or, for VRCFury, the Full Controller's root object) of some of these; their paths stay as they are.",
+                        MessageType.Warning);
+            }
             if (searched && hits.Any(h => h.Kind == Kind.Driver)) DrawMap();
 
             EditorGUILayout.Space(6f);

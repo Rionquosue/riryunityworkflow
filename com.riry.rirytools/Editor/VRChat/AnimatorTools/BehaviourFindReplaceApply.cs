@@ -63,14 +63,18 @@ namespace Riry.RiryTools.Editor
             return planned;
         }
 
+        /// <summary>Whether a Play Audio path can name the object: it is the hit's root or under it.</summary>
+        internal static bool Reaches(Hit hit, GameObject repath)
+        {
+            return hit.Root != null && (repath.transform == hit.Root || repath.transform.IsChildOf(hit.Root));
+        }
+
         private static string NewValue(Hit hit, string value, string replace, GameObject repath, string map)
         {
+            // An object the path can't reach changes nothing (the window says so), rather than writing Replace with.
             if (hit.Kind == Kind.PlayAudio && repath != null)
-            {
-                if (hit.Root != null && (repath.transform == hit.Root || repath.transform.IsChildOf(hit.Root)))
-                    return AnimationUtility.CalculateTransformPath(repath.transform, hit.Root);
-            }
-            else if (hit.Kind == Kind.Driver && !string.IsNullOrEmpty(map)) return map;
+                return Reaches(hit, repath) ? AnimationUtility.CalculateTransformPath(repath.transform, hit.Root) : null;
+            if (hit.Kind == Kind.Driver && !string.IsNullOrEmpty(map)) return map;
             return string.IsNullOrEmpty(replace) && hit.Match == BehaviourFindReplace.Match.Whole ? null : Replaced(hit, value, replace ?? "");
         }
     }
@@ -89,5 +93,5 @@ namespace Riry.RiryTools.Editor
 //   WouldChange(hits, replace, repath, map, asset)  Whether the Plan has any change (Apply to child
 //                            prefab makes no files when it is false).
 //   NewValue(hit, value, replace, repath, map)  Play Audio with repath (not for a controller asset): repath's path from the
-//                            hit's root, when it is under it. Parameter Driver with map: map. Otherwise Replaced(...) with
+//                            hit's root, or no change when it isn't under it (Reaches). Parameter Driver with map: map. Otherwise Replaced(...) with
 //                            replace; null (no change) when replace is empty with Whole.
