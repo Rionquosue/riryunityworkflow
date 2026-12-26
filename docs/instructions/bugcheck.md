@@ -402,5 +402,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **221.** (Z) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`, `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: updating the scene for two prefabs takes three Ctrl+Z. Recommended fix: one undo group for all swaps.
 
 **227.** (D, U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: the menu entries take over the Main Menu's copy: it opens as a narrow popup titled with its class name, and closing it empties the tab. Recommended fix: skip windows with hideFlags HideAndDontSave (as in bug 63).
-
-**228.** (L, U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: opening Preview logs a NullReferenceException, since the list is built before the foldout is read. Recommended fix: build it after the Foldout call.

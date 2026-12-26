@@ -256,10 +256,10 @@ namespace Riry.RiryTools.Editor
         // Each animation's shapekeys and bones Clean would remove, with their curve counts. Nothing is changed.
         private void DrawPreview()
         {
-            if (showPreview && preview == null) BuildPreview();
             string title = preview == null ? "Preview" : "Preview (" + previewCurves + " curve(s))";
             showPreview = EditorGUILayout.Foldout(showPreview, title, true);
             if (!showPreview) return;
+            if (preview == null) BuildPreview();
             previewScroll = EditorGUILayout.BeginScrollView(previewScroll, EditorStyles.helpBox, GUILayout.Height(ListHeight));
             if (preview.Count == 0) EditorGUILayout.LabelField("Nothing would be removed.", EditorStyles.miniLabel);
             foreach (string line in preview)
