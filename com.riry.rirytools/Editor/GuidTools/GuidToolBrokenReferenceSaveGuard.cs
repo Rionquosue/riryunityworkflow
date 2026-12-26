@@ -163,7 +163,11 @@ namespace Riry.RiryTools.Editor
             if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
             {
                 GlobalObjectId id = GlobalObjectId.GetGlobalObjectIdSlow(component);
-                documents.Add(new KeyValuePair<string, long>(path, unchecked((long)(id.targetPrefabId != 0 ? id.targetPrefabId : id.targetObjectId))));
+                // Save As names the destination, which may not exist yet or may
+                // contain an unrelated scene. Resolve IDs against the source scene.
+                string source = component.gameObject.scene.path;
+                if (!string.IsNullOrEmpty(source))
+                    documents.Add(new KeyValuePair<string, long>(source, unchecked((long)(id.targetPrefabId != 0 ? id.targetPrefabId : id.targetObjectId))));
             }
             else
             {
