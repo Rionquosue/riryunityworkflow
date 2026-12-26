@@ -318,6 +318,11 @@ namespace Riry.RiryTools.Editor
                 return;
             }
 
+            if (!ConstraintTrainApply.MatchesSetup(plan))
+            {
+                status = "The assigned chains or start positions differ from the constraints. Run Set up constraints again before building.";
+                return;
+            }
             if (clip == null)
             {
                 string path = EditorUtility.SaveFilePanelInProject("Save Constraint Train Clip",

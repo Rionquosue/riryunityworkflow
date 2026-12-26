@@ -135,8 +135,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **45.** (U) Import Presets, small: applying to 50 files freezes Unity for about 11 seconds without a progress bar; Apply acts on the previous folder while another is being typed; the Save sub-tab with nothing selected says "The selected asset is gone"; "Saved" stays after declining Replace; a write-protected ImportPreset.md throws a plain exception; the Stop all notice runs off the edge at 420 px. Recommended fix: a progress bar, and correct each message.
 
-**48.** (D) `UI/ConstraintTools/ConstraintTrainWindow.cs`, `ConstraintTools/ConstraintTrain/ConstraintTrainApply.cs`: Build animation after changing Start position or the chains, without setting up again, writes a wrong clip. Recommended fix: compare each bone's sources with the plan and ask to set up again.
-
 **49.** (D) `ConstraintTools/ConstraintTrain/ConstraintTrainPrefabs.cs`: Save as Prefab Overrides also saves other added objects beside the start named `Rest_` or `Phys1_`. Recommended fix: save only the chains in the slots.
 
 **59.** (Z) `ConstraintTools/InsertableProp/InsertablePropAnimator.cs`: each Update or Remove leaves 5 unused blend trees in the controller file, and undoing Generate leaves 4 parameter drivers. Recommended fix: destroy them and register them with Undo.

@@ -85,6 +85,20 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Sets up the constraints (one Undo step); returns the status line.</summary>
+        internal static bool MatchesSetup(ConstraintTrainPlan plan)
+        {
+            int first = plan.Settings.UseStart ? 0 : 1;
+            for (int bone = 0; bone < plan.Moving.Count; bone++)
+            {
+                var constraint = plan.Real[bone].GetComponent<VRCParentConstraint>();
+                int count = ConstraintTrainPlanner.SourceCount(bone, plan.Settings.ChainCount) - first;
+                if (constraint == null || constraint.Sources.Count != count) return false;
+                for (int index = 0; index < count; index++)
+                    if (constraint.Sources[index].SourceTransform != Target(plan, bone, index + first)) return false;
+            }
+            return true;
+        }
+
         internal static string SetUpConstraints(ConstraintTrainPlan plan, List<string> others)
         {
             Undo.IncrementCurrentGroup();
