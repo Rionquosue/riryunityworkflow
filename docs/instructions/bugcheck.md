@@ -91,8 +91,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **16.** (Z1) `BlendshapeSyncJob.Sync.cs`: dragging a master slider with Auto on often needs two Ctrl+Z. Recommended fix: let the first pass after the slider is released join the drag's undo group.
 
-**23.** (D) `BlendshapeSyncJob.cs`: the Case-sensitive dialog's answer, and Auto turned off by Set All to Original in the list, are only saved with a later save. Recommended fix: call `SaveSoon` after each.
-
 **24.** (U1, U2) `UI/BlendshapeSync/`: the popup scrolls sideways at 440 px once a Manual link is open, and the Main Menu list cuts off Remove at 362 px. The popup also says the originals are kept while the window is open, which is wrong. Recommended fix: allow the two link fields to shrink, let the buttons wrap, and correct the text.
 
 **25.** (L3) `BlendshapeSyncJob.cs`: typing a manual link with Auto on logs a warning every half second; Auto turned off by Ctrl+Z isn't logged. Recommended fix: use delayed text fields, and log every change of Auto.

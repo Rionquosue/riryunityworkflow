@@ -162,7 +162,8 @@ namespace Riry.RiryTools.Editor
         internal void RestoreOriginals()
         {
             if (busy || GetPauseReason() != null) return;
-            runAutomatically = false;
+            Auto = false;
+            BlendshapeSyncJobs.SaveSoon();
             busy = true;
             try
             {

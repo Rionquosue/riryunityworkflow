@@ -229,6 +229,7 @@ namespace Riry.RiryTools.Editor
             if (AskCaseSensitive(planError))
             {
                 caseSensitive = true;
+                BlendshapeSyncJobs.SaveSoon();
                 InvalidatePlan();
             }
         }
