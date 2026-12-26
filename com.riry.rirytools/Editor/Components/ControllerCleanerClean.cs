@@ -60,61 +60,67 @@ namespace Riry.RiryTools.Editor
             if (trees.Count > 0)
                 result.Unused.AddRange(ControllerCleanerScan.Scan(result.Controller).Unused.Where(item => item is BlendTree && trees.Contains(item)).Except(result.Unused).ToList());
             ControllerCleanerCopies.Make(result);
-            // The used objects whose transition lists change below, recorded before anything is destroyed.
-            Undo.RegisterCompleteObjectUndo(UsedObjects(result).ToArray(), "Controller Cleaner");
+            // The controller and the objects whose transition lists change below, recorded before anything is destroyed.
+            List<Object> losing = Losing(result);
+            Undo.RegisterCompleteObjectUndo(losing.Append(result.Controller).ToArray(), "Controller Cleaner");
             foreach (Object item in result.Unused)
             {
                 if (item == null) continue;
                 removed.Add(item.name + " (" + item.GetType().Name + ")");
                 Undo.DestroyObjectImmediate(item);
             }
-            foreach (AnimatorControllerLayer layer in result.Controller.layers)
-            {
-                if (layer.stateMachine != null) DropEmptyTransitions(layer.stateMachine);
-            }
+            DropEmptyTransitions(losing);
             EditorUtility.SetDirty(result.Controller);
             AssetDatabase.SaveAssetIfDirty(result.Controller);
             result.Unused.Clear();
             return removed;
         }
 
-        // The controller and every state machine and state its layers still reach.
-        private static List<Object> UsedObjects(ControllerCleanerScan.Result result)
+        // The state machines and states the layers still reach whose transition lists hold an empty slot, or a transition
+        // that is about to be removed.
+        private static List<Object> Losing(ControllerCleanerScan.Result result)
         {
-            var used = new List<Object> { result.Controller };
-            foreach (AnimatorControllerLayer layer in result.Controller.layers) AddMachine(layer.stateMachine, used, result.Unused);
-            return used;
-        }
-
-        private static void AddMachine(AnimatorStateMachine machine, List<Object> used, ICollection<Object> unused)
-        {
-            if (machine == null || unused.Contains(machine) || used.Contains(machine)) return;
-            used.Add(machine);
-            foreach (ChildAnimatorState child in machine.states)
+            var unused = new HashSet<Object>(result.Unused);
+            bool Lost(AnimatorTransitionBase transition) => transition == null || unused.Contains(transition);
+            var losing = new HashSet<Object>();
+            foreach (AnimatorControllerLayer layer in result.Controller.layers)
             {
-                if (child.state != null && !unused.Contains(child.state)) used.Add(child.state);
+                if (layer.stateMachine == null) continue;
+                foreach (AnimatorStateMachine machine in AnimatorGraph.Machines(layer.stateMachine))
+                {
+                    if (machine.entryTransitions.Any(Lost) || machine.anyStateTransitions.Any(Lost) ||
+                        machine.stateMachines.Any(c => c.stateMachine != null && machine.GetStateMachineTransitions(c.stateMachine).Any(Lost)))
+                        losing.Add(machine);
+                    foreach (ChildAnimatorState child in machine.states)
+                    {
+                        if (child.state != null && child.state.transitions.Any(Lost)) losing.Add(child.state);
+                    }
+                }
             }
-            foreach (ChildAnimatorStateMachine child in machine.stateMachines) AddMachine(child.stateMachine, used, unused);
+            return losing.ToList();
         }
 
-        private static void DropEmptyTransitions(AnimatorStateMachine root)
+        // Rewrites the lists that hold an empty slot, and no others: writing a list adds an entry to the file even when it is empty.
+        private static void DropEmptyTransitions(IEnumerable<Object> losing)
         {
-            foreach (AnimatorStateMachine machine in AnimatorGraph.Machines(root))
+            foreach (Object item in losing)
             {
-                machine.entryTransitions = machine.entryTransitions.Where(t => t != null).ToArray();
-                machine.anyStateTransitions = machine.anyStateTransitions.Where(t => t != null).ToArray();
-                foreach (ChildAnimatorState child in machine.states)
+                if (item is AnimatorState state)
                 {
-                    if (child.state == null) continue;
-                    child.state.transitions = child.state.transitions.Where(t => t != null).ToArray();
-                    EditorUtility.SetDirty(child.state);
+                    if (state.transitions.Any(t => t == null)) state.transitions = state.transitions.Where(t => t != null).ToArray();
                 }
-                foreach (ChildAnimatorStateMachine child in machine.stateMachines)
+                else if (item is AnimatorStateMachine machine)
                 {
-                    if (child.stateMachine == null) continue;
-                    machine.SetStateMachineTransitions(child.stateMachine, machine.GetStateMachineTransitions(child.stateMachine).Where(t => t != null).ToArray());
+                    if (machine.entryTransitions.Any(t => t == null)) machine.entryTransitions = machine.entryTransitions.Where(t => t != null).ToArray();
+                    if (machine.anyStateTransitions.Any(t => t == null)) machine.anyStateTransitions = machine.anyStateTransitions.Where(t => t != null).ToArray();
+                    foreach (ChildAnimatorStateMachine child in machine.stateMachines)
+                    {
+                        if (child.stateMachine == null) continue;
+                        AnimatorTransition[] transitions = machine.GetStateMachineTransitions(child.stateMachine);
+                        if (transitions.Any(t => t == null)) machine.SetStateMachineTransitions(child.stateMachine, transitions.Where(t => t != null).ToArray());
+                    }
                 }
-                EditorUtility.SetDirty(machine);
+                EditorUtility.SetDirty(item);
             }
         }
     }
@@ -128,7 +134,7 @@ namespace Riry.RiryTools.Editor
 //   All(results, after)      Clean on each in one Undo group, with the log line; a failed one is logged and the rest go on.
 //                            Used by the window and GUID Tools' offer.
 //   Clean(result)            Adds copies made in the unused trees since the scan, copies blend trees other files play into
-//                            them (ControllerCleanerCopies), records the used objects for Undo, removes the unused ones, drops the empty transition slots and
+//                            them (ControllerCleanerCopies), records the objects whose transition lists change (Losing) for Undo, removes the unused ones, drops the empty transition slots and
 //                            saves the controller. Returns "name (Type)" per sub-asset removed.
-//   UsedObjects(result) / AddMachine(...)  The controller and every state machine and state its layers still reach.
-//   DropEmptyTransitions(root)  Rewrites the transition lists under a state machine without their empty slots.
+//   Losing(result)           The reached state machines and states whose transition lists have an empty slot or lose one.
+//   DropEmptyTransitions(losing)  Rewrites their lists that hold an empty slot, without it.

@@ -437,8 +437,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **246.** (D, U) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ControllerCleanerClean.cs`: after Ctrl+Z the row still says "Clean", and the file on disk stays cleaned until the project is saved. Recommended fix: scan and save the listed controllers again on undo and redo.
 
-**247.** (U) `Components/ControllerCleanerClean.cs`: on a controller with 5000 states Clean takes 12 s and Ctrl+Z 13 s, without a progress bar, since DropEmptyTransitions rewrites every transition list. Recommended fix: write a list only when it holds an empty slot, and record only those objects for undo.
-
 **248.** (D) `Components/ControllerCleanerClean.cs`: write-protected controllers and ones in packages are changed without a word. Recommended fix: skip write-protected files with a reason, and name or refuse packages.
 
 **249.** (L, D) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/Components/RiryToolGUI.cs`: a cancelled scan is shown and logged as complete. Recommended fix: let ProgressEach return whether it was cancelled, and say "stopped after n of m".
@@ -450,5 +448,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **252.** (U) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ReferencedAssets.cs`: the right-click entry is greyed out for override controllers and for avatars whose controllers are only in the avatar's layers; a prefab in Prefab Mode isn't scanned; a second controller in a file and controllers inside other assets aren't listed. Recommended fix: use the override's base, offer the avatar's controllers, read the open prefab, and load every controller in a file.
 
 **254.** (U, L) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `UI/Components/AssetCleanupResults.cs`: nothing shows what will be removed before Clean; rows with unused parts aren't first; unnamed transitions are logged as " (AnimatorStateTransition)"; Cancel isn't logged. Recommended fix: the first names in the tooltip and the question, those rows first, transitions named by their two ends, long lists shortened, and Cancel logged.
-
-**255.** (D) `Components/ControllerCleanerClean.cs`: Clean adds an empty entry to the file for each sub-state machine without transitions, so it differs beyond the removed parts. Recommended fix: write a list only when it holds an empty slot.
