@@ -143,8 +143,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **56.** (D) `ConstraintTools/InsertableProp/InsertablePropRig.cs`: Update pair after choosing another Socket leaves the old socket's objects and a second receiver on the same parameter. Recommended fix: look for the pair's objects in the whole avatar.
 
-**57.** (D) `ConstraintTools/InsertableProp/InsertablePropRig.cs`: on a scaled avatar Entry is in the wrong place, so the prop passes through the socket. Recommended fix: include the prop's world scale.
-
 **59.** (Z) `ConstraintTools/InsertableProp/InsertablePropAnimator.cs`: each Update or Remove leaves 5 unused blend trees in the controller file, and undoing Generate leaves 4 parameter drivers. Recommended fix: destroy them and register them with Undo.
 
 **60.** (D) `UI/ConstraintTools/ConstraintTrainWindow.UI.cs`: choosing another Start in the field keeps the earlier chains' slots, and Set up accepts them. Recommended fix: clear them, as the Hierarchy entry does.

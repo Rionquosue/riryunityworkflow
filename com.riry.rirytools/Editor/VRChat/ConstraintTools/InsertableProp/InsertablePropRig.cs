@@ -174,7 +174,7 @@ namespace Riry.RiryTools.Editor
 
             rig.SeatGrip = Child(rig.Seat, "Grip") ?? Create("Grip", rig.Seat, layer, undoName);
             SetLocalPose(rig.SeatGrip, gripPosition, gripRotation);
-            Vector3 seatedTip = rig.Seat.position + rig.Seat.rotation * tipInProp;
+            Vector3 seatedTip = rig.Seat.position + rig.Seat.rotation * Vector3.Scale(tipInProp, rig.Prop.lossyScale);
             Undo.RecordObject(rig.Entry, undoName);
             rig.Entry.SetPositionAndRotation(
                 InsertablePropMath.EntryPosition(rig.Seat.position, seatedTip, rig.Opening.position, rig.Opening.forward), rig.Seat.rotation);
