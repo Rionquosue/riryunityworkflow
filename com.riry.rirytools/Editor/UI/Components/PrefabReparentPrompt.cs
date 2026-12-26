@@ -34,9 +34,13 @@ namespace Riry.RiryTools.Editor
                 return false;
             List<Transform> locked = targets.Where(AttachTo.NeedsUnpack).ToList();
             if (locked.Count == 0) return true;
+            var stage = UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();
+            bool losesBase = stage != null && locked.Any(target =>
+                PrefabUtility.GetOutermostPrefabInstanceRoot(target.gameObject) == stage.prefabContentsRoot);
             bool unpack = EditorUtility.DisplayDialog("Unpack prefabs?",
                 "Moving these in the hierarchy unpacks the prefab they are part of:\n\n" +
                 Names(locked.Select(each => each.name + " (in " + PrefabUtility.GetOutermostPrefabInstanceRoot(each.gameObject).name + ")")) +
+                (losesBase ? "\n\nUnpacking this variant removes its base prefab from the prefab file. Auto Save may save this immediately." : "") +
                 "\n\nSkip these leaves them " + skipEffect + " where they are.", "Unpack", "Skip these");
             if (unpack)
             {

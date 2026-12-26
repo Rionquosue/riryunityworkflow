@@ -217,8 +217,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **121.** (D, L) `Utilities/AttachTo.cs`: objects held by an active constraint jump back, while the log says "Snapped"; with an active, unlocked Unity constraint the object stays at the bone after Ctrl+Z. Recommended fix: warn in the dialog and in the log, naming the objects.
 
-**123.** (D) `UI/Components/PrefabReparentPrompt.cs`: Unpack inside a variant opened in Prefab Mode turns the variant into a normal prefab, saved by Auto Save, without the dialog saying so. Recommended fix: say that the prefab file loses its base.
-
 **124.** (L, U) `UI/Utilities/AttachToPrompts.cs`: after "Skip these" the log leaves out the skipped objects ("Snapped  to Head and moved them under it."); the question spreads the names over lines inside its sentence and calls one object "their". Recommended fix: keep the full list for "Snapped", name what was moved and skipped, and list the names below the question.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
