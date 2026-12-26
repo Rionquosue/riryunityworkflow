@@ -217,8 +217,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **117.** (D, L) `UI/Components/PrefabReparentPrompt.cs`: an object already under the bone still unpacks its prefab, and the log says it was moved. Recommended fix: leave such objects out of the question and the unpack.
 
-**120.** (U) `Utilities/AttachToAvatarTracker.cs`: a selected outfit with its own humanoid Animator replaces the target avatar with itself. Recommended fix: when the last avatar is one of the selected objects, use the one before it.
-
 **121.** (D, L) `Utilities/AttachTo.cs`: objects held by an active constraint jump back, while the log says "Snapped"; with an active, unlocked Unity constraint the object stays at the bone after Ctrl+Z. Recommended fix: warn in the dialog and in the log, naming the objects.
 
 **122.** (U) `UI/Utilities/AttachToWindow.cs`: "No bones found under …" is wrong when the avatar or its hips are selected; a prefab asset dropped into Target avatar is ignored without a message. Recommended fix: say that the avatar itself is selected, and show a hint for the asset.

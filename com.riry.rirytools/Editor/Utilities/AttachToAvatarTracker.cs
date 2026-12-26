@@ -15,6 +15,7 @@ namespace Riry.RiryTools.Editor
     {
         internal const string LastAvatarKey = "RiryTools.AttachTo.LastAvatar";
         // Found by name, so the VRChat SDK is not needed.
+        private const string PreviousKey = LastAvatarKey + ".Previous";
         private const string DescriptorTypeName = "VRCAvatarDescriptor";
 
         static AttachToAvatarTracker()
@@ -32,6 +33,14 @@ namespace Riry.RiryTools.Editor
             }
         }
 
+        internal static GameObject TargetFor(List<Transform> objects)
+        {
+            GameObject target = LastAvatar;
+            if (target == null || !objects.Contains(target.transform)) return target;
+            var previous = EditorUtility.InstanceIDToObject(SessionState.GetInt(PreviousKey, 0)) as GameObject;
+            return previous != null && !objects.Contains(previous.transform) && SameStage(previous, objects) ? previous : target;
+        }
+
         internal static bool SameStage(GameObject avatar, IEnumerable<Transform> objects)
         {
             if (avatar == null || EditorUtility.IsPersistent(avatar)) return false;
@@ -45,7 +54,9 @@ namespace Riry.RiryTools.Editor
             GameObject selected = Selection.activeGameObject;
             if (selected == null || EditorUtility.IsPersistent(selected)) return;
             GameObject avatar = AvatarOf(selected.transform);
-            if (avatar != null) SessionState.SetInt(LastAvatarKey, avatar.GetInstanceID());
+            if (avatar == null || avatar == LastAvatar) return;
+            SessionState.SetInt(PreviousKey, SessionState.GetInt(LastAvatarKey, 0));
+            SessionState.SetInt(LastAvatarKey, avatar.GetInstanceID());
         }
 
         internal static GameObject AvatarOf(Transform selected)

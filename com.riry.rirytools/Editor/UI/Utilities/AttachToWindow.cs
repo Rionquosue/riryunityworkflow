@@ -24,7 +24,7 @@ namespace Riry.RiryTools.Editor
         {
             var window = GetWindow<AttachToWindow>(true, AttachTo.UndoName);
             window.objects = AttachTo.Selected();
-            window.avatar = AttachToAvatarTracker.LastAvatar;
+            window.avatar = AttachToAvatarTracker.TargetFor(window.objects);
             if (!AttachToAvatarTracker.SameStage(window.avatar, window.objects)) window.avatar = null;
             window.bones = null;
             window.minSize = new Vector2(260f, 160f);
