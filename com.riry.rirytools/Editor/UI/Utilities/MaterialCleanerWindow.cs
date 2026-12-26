@@ -28,6 +28,7 @@ namespace Riry.RiryTools.Editor
         internal static void Open(Material selected)
         {
             var window = GetWindow<MaterialCleanerWindow>();
+            window.minSize = new Vector2(320f, 240f);
             window.titleContent = new GUIContent(MaterialCleaner.Title);
             if (selected != null) window.material = selected;
             window.Show();

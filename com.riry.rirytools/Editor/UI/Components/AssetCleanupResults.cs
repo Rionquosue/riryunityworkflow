@@ -27,7 +27,12 @@ namespace Riry.RiryTools.Editor
                     if (GUILayout.Button("Scan", GUILayout.Width(70f))) scanOne(asset);
                 }
             }
-            using (new EditorGUILayout.HorizontalScope())
+            if (EditorGUIUtility.currentViewWidth < 440f)
+            {
+                if (GUILayout.Button(sceneButton)) scanScene();
+                if (GUILayout.Button(projectButton)) scanProject();
+            }
+            else using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button(sceneButton)) scanScene();
                 if (GUILayout.Button(projectButton)) scanProject();
@@ -54,29 +59,39 @@ namespace Riry.RiryTools.Editor
                     (warning == null || EditorUtility.DisplayDialog("Clean " + dirty.Count + " materials?", warning, "Clean all", "Cancel")))
                     clean(dirty);
             }
-            scroll = EditorGUILayout.BeginScrollView(scroll);
-            foreach (R result in results.ToArray())
+            Rect viewport = GUILayoutUtility.GetRect(0f, 40f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            float rowHeight = EditorGUIUtility.singleLineHeight + 4f;
+            float width = Mathf.Max(1f, viewport.width - GUI.skin.verticalScrollbar.fixedWidth - 4f);
+            scroll = GUI.BeginScrollView(viewport, scroll, new Rect(0, 0, width, results.Count * rowHeight));
+            int first = Mathf.Max(0, Mathf.FloorToInt(scroll.y / rowHeight));
+            int end = Mathf.Min(results.Count, Mathf.CeilToInt((scroll.y + viewport.height) / rowHeight));
+            R selected = default;
+            bool clicked = false;
+            for (int index = first; index < end; index++)
             {
+                R result = results[index];
                 Object item = asset(result);
                 if (item == null) continue;
                 int n = count(result);
-                using (new EditorGUILayout.HorizontalScope())
+                float y = index * rowHeight;
+                string path = AssetDatabase.GetAssetPath(item) + (AssetDatabase.IsMainAsset(item) ? "" : ": " + item.name);
+                Rect rect = new Rect(0, y, Mathf.Max(0, width - 174f), rowHeight - 2f);
+                string shown = RiryToolGUI.FitFromStart(path, rect.width, EditorStyles.linkLabel);
+                string details = tooltip?.Invoke(result);
+                if (GUI.Button(rect, new GUIContent(shown, string.IsNullOrEmpty(details) ? path : path + "\n" + details), EditorStyles.linkLabel))
+                    EditorGUIUtility.PingObject(item);
+                GUI.Label(new Rect(width - 170f, y, 108f, rowHeight), n == 0 ? empty?.Invoke(result) ?? "Nothing unused" : n + " unused");
+                using (new EditorGUI.DisabledScope(n == 0))
                 {
-                    string path = AssetDatabase.GetAssetPath(item) + (AssetDatabase.IsMainAsset(item) ? "" : ": " + item.name);
-                    // The path shrinks so the count and Clean stay in view without scrolling sideways; it is cut from the
-                    // start, so the file name stays readable (many paths share their first folders).
-                    Rect rect = GUILayoutUtility.GetRect(GUIContent.none, EditorStyles.linkLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true));
-                    string shown = Event.current.type == EventType.Layout ? path : RiryToolGUI.FitFromStart(path, rect.width, EditorStyles.linkLabel);
-                    if (GUI.Button(rect, new GUIContent(shown, tooltip != null ? tooltip(result) : path), EditorStyles.linkLabel))
-                        EditorGUIUtility.PingObject(item);
-                    EditorGUILayout.LabelField(n == 0 ? (empty == null ? "Nothing unused" : empty(result)) : n + " unused", GUILayout.Width(90f));
-                    using (new EditorGUI.DisabledScope(n == 0))
+                    if (GUI.Button(new Rect(width - 60f, y, 60f, rowHeight - 2f), new GUIContent("Clean", warning)))
                     {
-                        if (GUILayout.Button(new GUIContent("Clean", warning), GUILayout.Width(60f))) clean(new List<R> { result });
+                        selected = result;
+                        clicked = true;
                     }
                 }
             }
-            EditorGUILayout.EndScrollView();
+            GUI.EndScrollView();
+            if (clicked) clean(new List<R> { selected });
             return scroll;
         }
     }

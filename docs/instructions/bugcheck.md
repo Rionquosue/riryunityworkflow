@@ -261,8 +261,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **142.** (L, U) IconCap, missing messages: Regenerate logs no count or undo note; a damaged preset stays chosen though not applied; a capture in a never-saved scene can't be found after a reload; Through generator shows effects that Capture doesn't save. Recommended fix: log or show each.
 
-**155.** (U) `UI/Utilities/MaterialCleanerWindow.cs`, `UI/Components/AssetCleanupResults.cs`: below 300 px the scan buttons are cut off; at 320 px materials with the same name can't be told apart; with 355 rows a repaint takes 75 ms. Recommended fix: a minimum width of 320, the full path on the tooltip's first line, and draw only the rows in view.
-
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
 
 **174.** (D, U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `GuidTools/GuidToolRemapLedger.cs`, `UI/GuidTools/GuidToolPrefabCleanerWindow.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs`: an out-of-date list restores a file whose GUID is back already, as a second copy; Save in the close question only keeps the window open; an asset regenerated and later deleted is listed without its old name; the Prefab Cleaner popup takes one of several selected prefabs; a failed Regenerate doesn't say that everything was put back. Recommended fix: check each GUID again before restoring, call the button Keep Open, look names up through the ledger's chain, list all selected prefabs, and say so in the dialog.
