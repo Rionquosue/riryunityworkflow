@@ -9,9 +9,8 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// One model's Extract Animation settings, kept beside it in
     /// ".&lt;model&gt;_ani-extract.json~". Unity skips names that start with "." or end
-    /// with "~", so the file gets no .meta. It exists only while there is something
-    /// to keep (Automatically extract animations, or the saved cleaning settings),
-    /// and is staged in Git when the project is a repository. The window is in
+    /// with "~", so the file gets no .meta. It exists only while the settings differ
+    /// from the defaults (Worth), and is staged in Git when the project is a repository. The window is in
     /// Editor/UI/ImportPresets/ImportPresetExtractAnimationWindow.cs.
     /// </summary>
     [Serializable]
@@ -21,6 +20,7 @@ namespace Riry.RiryTools.Editor
 
         public string Destination = "";
         public bool AutoClean;
+        // Automatic extraction cleans too; without it only the Extract button does.
         public bool SaveCleanSettings;
         public bool AutoExtract;
         public CleanAnimationKeys.Options CleanOptions = new CleanAnimationKeys.Options();
@@ -28,10 +28,12 @@ namespace Riry.RiryTools.Editor
 
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
 
-        /// <summary>True when the settings must be kept in the file.</summary>
-        internal bool Worth
+        /// <summary>True when the settings differ from the defaults for the model, so they must be kept in the file.</summary>
+        internal bool Worth(string modelPath)
         {
-            get { return AutoExtract || (AutoClean && SaveCleanSettings); }
+            return AutoExtract || AutoClean || SaveCleanSettings || Whitelist.Count > 0 ||
+                Destination.Length > 0 && Destination != ImportPresetAnimations.AnimationsFolder(modelPath) ||
+                JsonUtility.ToJson(CleanOptions) != JsonUtility.ToJson(new CleanAnimationKeys.Options());
         }
 
         /// <summary>".&lt;model name&gt;_ani-extract.json~" in the model's folder.</summary>
@@ -63,14 +65,15 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// Writes the settings when there is something to keep, else removes the
-        /// file, then stages the change in Git. Cleaning is kept only with
-        /// Save animation extract settings.
+        /// file, then stages the change in Git. Throws an IOException when the
+        /// file is write-protected.
         /// </summary>
         internal static void Save(string modelPath, ImportPresetAnimationExtraction settings)
         {
             string path = PathFor(modelPath);
             bool existed = File.Exists(path);
-            if (!settings.Worth)
+            if (existed && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0) throw new IOException("The file is write-protected.");
+            if (!settings.Worth(modelPath))
             {
                 if (!existed) return;
                 File.SetAttributes(path, FileAttributes.Normal);
@@ -79,20 +82,7 @@ namespace Riry.RiryTools.Editor
                 return;
             }
 
-            bool keepClean = settings.AutoClean && settings.SaveCleanSettings;
-            var kept = new ImportPresetAnimationExtraction
-            {
-                Destination = settings.Destination,
-                AutoClean = keepClean,
-                SaveCleanSettings = keepClean,
-                AutoExtract = settings.AutoExtract
-            };
-            if (keepClean)
-            {
-                kept.CleanOptions = settings.CleanOptions;
-                kept.Whitelist = settings.Whitelist;
-            }
-            string text = JsonUtility.ToJson(kept, true);
+            string text = JsonUtility.ToJson(settings, true);
             if (existed && File.ReadAllText(path) == text) return;
             // A hidden file cannot be overwritten on Windows, so it is unhidden first.
             if (existed) File.SetAttributes(path, FileAttributes.Normal);

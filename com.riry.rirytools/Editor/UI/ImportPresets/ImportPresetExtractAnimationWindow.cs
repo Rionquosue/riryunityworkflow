@@ -9,8 +9,8 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// The Extract Animation window: Target, Destination, Automatically clean keys
     /// (with Configure and Save animation extract settings), Automatically extract
-    /// animations, and Extract. Changes are saved to the target's settings file while there is something to
-    /// keep: Automatically extract, or cleaning with Save (Editor/ImportPresets/ImportPresetAnimationExtraction.cs); extraction is in
+    /// animations, and Extract. Changes are saved to the target's settings file while they differ
+    /// from the defaults (Editor/ImportPresets/ImportPresetAnimationExtraction.cs); extraction is in
     /// Editor/ImportPresets/ImportPresetAnimations.cs.
     /// </summary>
     internal sealed class ImportPresetExtractAnimationWindow : RiryToolUndoWindow
@@ -139,7 +139,7 @@ namespace Riry.RiryTools.Editor
                 {
                     settings.SaveCleanSettings = RiryToolGUI.Set(this, SettingsUndo, settings.SaveCleanSettings, EditorGUILayout.ToggleLeft(
                         new GUIContent("Save animation extract settings",
-                        "Keep the cleaning settings in the target's settings file, so automatic extraction cleans too."),
+                        "Use the cleaning settings for automatic extraction too."),
                         settings.SaveCleanSettings));
                     if (!settings.SaveCleanSettings && settings.AutoExtract)
                         EditorGUILayout.LabelField("Automatic extraction doesn't clean while this is off.", EditorStyles.wordWrappedMiniLabel);
@@ -239,8 +239,9 @@ namespace Riry.RiryTools.Editor
 //
 // ImportPresetAnimationExtraction (Editor/ImportPresets/ImportPresetAnimationExtraction.cs)
 //   ".<model>_ani-extract.json~" beside the model: no .meta (Unity skips "." and "~" names), hidden on Windows.
-//   Worth                    AutoExtract, or AutoClean with SaveCleanSettings: only then the file exists.
-//   Load(model) / Save(model, settings)  Reads; writes or deletes, then git add (and queued for Sync when it is on).
+//   Worth(model)             Any setting differs from its default: only then the file exists.
+//   SaveCleanSettings        Automatic extraction cleans too.
+//   Load(model) / Save(model, settings)  Reads; writes or deletes (not when write-protected), then git add (and queued for Sync when it is on).
 //
 // ImportPresetOwnedFiles (Editor/ImportPresets/ImportPresetOwnedFiles.cs)
 //   Library/RiryTools/ImportPresets/owned.txt: "path<TAB>length<TAB>ticks[<TAB>model GUID]" per file this tool wrote.

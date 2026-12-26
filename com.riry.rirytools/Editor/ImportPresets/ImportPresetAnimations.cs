@@ -275,6 +275,12 @@ namespace Riry.RiryTools.Editor
                         skipped.Add(path);
                         continue;
                     }
+                    string readOnly = existing != null ? ReadOnlyAsset.Reason(existing) : null;
+                    if (readOnly != null)
+                    {
+                        skipped.Add(path + " (" + readOnly + ")");
+                        continue;
+                    }
                     AnimationClip copy = UnityEngine.Object.Instantiate(clip);
                     copy.name = Path.GetFileNameWithoutExtension(path);
                     if (existing != null)
@@ -293,7 +299,7 @@ namespace Riry.RiryTools.Editor
                     written.Add(path);
                 }
                 AssetDatabase.SaveAssets();
-                if (settings != null && settings.AutoClean && written.Count > 0) Clean(written, settings, result);
+                if (settings != null && settings.AutoClean && (undoable || settings.SaveCleanSettings) && written.Count > 0) Clean(written, settings, result);
             }
             finally
             {
@@ -362,7 +368,7 @@ namespace Riry.RiryTools.Editor
         {
             if (skipped.Count == 0) return;
             RiryLog.Warn(RiryLog.ImportPresets, "Kept " + skipped.Count + " clip(s) from " + modelPath +
-                " that were edited, not created by this tool, or extracted from another model:\n" + string.Join("\n", skipped));
+                " that were edited, not created by this tool, write-protected, or extracted from another model:\n" + string.Join("\n", skipped));
         }
 
         /// <summary>
@@ -431,7 +437,8 @@ namespace Riry.RiryTools.Editor
 //                            Animations/; why a Destination can't be used.
 //   Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
 //   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),
-//                            skipping files mayReplace refuses; cleans them (Clean) when the settings given say so; records
+//                            skipping files mayReplace refuses and read-only ones; cleans them (Clean) when the settings
+//                            say so (automatic runs only with Save animation extract settings); records
 //                            them as owned (ImportPresetOwnedFiles).
 //   ClipFileName / Sanitize  "Model_Clip.anim", unsafe characters replaced, numbered when used twice.
 //   ReportSkipped(modelPath, skipped)  A warning listing the clips that were kept.

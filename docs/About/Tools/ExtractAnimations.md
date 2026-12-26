@@ -22,7 +22,8 @@ Copies a model's animation clips into separate clips.
 - Copies the model's clips into an `Animations` folder (or a chosen destination) as plain bone-curve clips, importing the model as Generic for the copy and putting its import settings back afterwards. One Ctrl+Z after Extract brings back replaced clips; new files stay.
 - Can clean the copies with Clean Animation Keys, with its own options and whitelist (**Configure**; before the first Extract it lists the model's own, read-only clips). Automatic runs clean only while **Save animation extract settings** is on.
 - Can run automatically when the model is first imported into a folder with import presets, when a folder preset is applied to it, or after a Better FBX export. It doesn't run when an existing model file changes.
-- Its settings are kept beside the model in a hidden file, which is staged in Git. They don't follow the model when it is renamed or moved.
+- Write-protected clips are skipped with a warning.
+- Settings that differ from the defaults are kept beside the model in a hidden file, which is staged in Git. They don't follow the model when it is renamed or moved.
 
 ## 5. Flow chart
 
