@@ -59,22 +59,7 @@ namespace Riry.RiryTools.Editor
                     continue;
                 }
                 Undo.RegisterCreatedObjectUndo(instance, AvatarMigratorWindow.Title);
-                PropertyModification[] modifications = PrefabUtility.GetPropertyModifications(source.gameObject);
-                var childChanges = new List<PropertyModification>();
-                string assetPath = AssetDatabase.GetAssetPath(asset);
-                if (modifications != null)
-                {
-                    foreach (PropertyModification change in modifications)
-                    {
-                        if (change.target == null) continue;
-                        var target = PrefabUtility.GetCorrespondingObjectFromSourceAtPath(change.target, assetPath);
-                        if (AssetDatabase.GetAssetPath(change.target) == assetPath) target = change.target;
-                        Transform owner = target is GameObject go ? go.transform : (target as Component)?.transform;
-                        if (owner == null || !owner.IsChildOf(asset.transform)) continue;
-                        childChanges.Add(new PropertyModification { target = target, propertyPath = change.propertyPath,
-                            value = change.value, objectReference = change.objectReference });
-                    }
-                }
+                var childChanges = ChildOverrides(source.gameObject, asset);
                 if (childChanges.Count > 0) PrefabUtility.SetPropertyModifications(instance, childChanges.ToArray());
                 instance.name = source.name;
                 instance.SetActive(source.gameObject.activeSelf);
@@ -89,6 +74,34 @@ namespace Riry.RiryTools.Editor
                 string issues = AvatarMigratorPrefabScope.Overrides(source, label);
                 if (issues != null) report.PossibleIssues.Add(issues);
             }
+        }
+
+        // The scene instance only exposes changes relative to the avatar asset.
+        // Walk through that asset too, stopping at the child prefab. A closer
+        // override wins, and a sibling using the same asset stays independent.
+        private static List<PropertyModification> ChildOverrides(GameObject source, GameObject asset)
+        {
+            var changes = new List<PropertyModification>();
+            var seen = new HashSet<(UnityEngine.Object, string)>();
+            string path = AssetDatabase.GetAssetPath(asset);
+            for (GameObject current = source; current != null && current != asset;)
+            {
+                var next = PrefabUtility.GetCorrespondingObjectFromSource(current);
+                if (next == null || next == current) break;
+                foreach (var change in PrefabUtility.GetPropertyModifications(current) ?? Array.Empty<PropertyModification>())
+                {
+                    if (change.target == null) continue;
+                    Transform owner = change.target is GameObject go ? go.transform : (change.target as Component)?.transform;
+                    if (owner == null || !owner.IsChildOf(next.transform)) continue;
+                    var target = next == asset ? change.target :
+                        PrefabUtility.GetCorrespondingObjectFromSourceAtPath(change.target, path);
+                    if (target == null || !seen.Add((target, change.propertyPath))) continue;
+                    changes.Add(new PropertyModification { target = target, propertyPath = change.propertyPath,
+                        value = change.value, objectReference = change.objectReference });
+                }
+                current = next;
+            }
+            return changes;
         }
 
         // The prefab's objects join the map by path; for a new instance its components are also
