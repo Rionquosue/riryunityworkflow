@@ -159,8 +159,45 @@ namespace Riry.RiryTools.Editor
             Repaint();
         }
 
+        private const string Draft = "Library/RiryIconCap/draft.json";
+        [SerializeField] private string savedSettings;
+
+        [Serializable]
+        private class CaptureDraft
+        {
+            public List<IconCapEntry> Entries;
+            public IconCapSettings Settings;
+            public string Folder;
+        }
+
+        public override void SaveChanges()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Draft));
+            var data = new CaptureDraft { Entries = session, Settings = settings, Folder = exportFolder };
+            string temp = Draft + ".tmp";
+            File.WriteAllText(temp, JsonUtility.ToJson(data));
+            if (File.Exists(Draft)) File.Replace(temp, Draft, null);
+            else File.Move(temp, Draft);
+            savedSettings = JsonUtility.ToJson(settings);
+            RiryLog.Info(RiryLog.IconCap, "Saved capture draft to " + Draft);
+            base.SaveChanges();
+        }
+
         protected override void OnEnable()
         {
+            saveChangesMessage = "Save captures and settings as a local draft in Library for the next time IconCap opens?";
+            if (string.IsNullOrEmpty(savedSettings))
+            {
+                if (session.Count == 0 && File.Exists(Draft))
+                {
+                    var data = JsonUtility.FromJson<CaptureDraft>(File.ReadAllText(Draft));
+                    session = data.Entries ?? session;
+                    settings = data.Settings ?? settings;
+                    exportFolder = data.Folder ?? exportFolder;
+                    latest = session.Count - 1;
+                }
+                savedSettings = JsonUtility.ToJson(settings);
+            }
             base.OnEnable();
             Keep();
             EditorApplication.update += Watch;
@@ -476,6 +513,7 @@ namespace Riry.RiryTools.Editor
                 RiryLog.Exception(RiryLog.IconCap, "Could not cache this capture for script reloads", error);
             }
             session.Add(entry);
+            hasUnsavedChanges = true;
             latest = session.Count - 1;
             lastCapture = IconCapAssets.Copy(entry);
             RiryLog.Info(RiryLog.IconCap, "Captured " + entry.FileName + " (" + entry.Settings.Size + " px).");
@@ -550,6 +588,7 @@ namespace Riry.RiryTools.Editor
                 if (other != entry && SamePath(other.SavedPath, path)) other.SavedPath = "";
             }
             entry.SavedPath = path;
+            hasUnsavedChanges = true;
             entry.FileName = Path.GetFileName(path);
             RiryLog.Info(RiryLog.IconCap, "Saved " + path + ". Ctrl+Z doesn't undo writing the file.");
             lastSavedPath = path;
@@ -565,6 +604,7 @@ namespace Riry.RiryTools.Editor
             string removed = session[index].FileName;
             if (session[index].Image != null) DestroyImmediate(session[index].Image);
             session.RemoveAt(index);
+            hasUnsavedChanges = true;
             RiryLog.Info(RiryLog.IconCap, "Removed the capture " + removed + " from this session. Ctrl+Z doesn't bring it back.");
             if (latest == index) latest = session.Count - 1;
             else if (latest > index) latest--;
@@ -611,7 +651,14 @@ namespace Riry.RiryTools.Editor
                 job.Entries.RemoveAll(other => string.Equals(other.FileName, entry.FileName, StringComparison.OrdinalIgnoreCase));
                 job.Entries.Add(entry);
             }
-            IconCapFiles.WriteJobs(folder, file);
+            try { IconCapFiles.WriteJobs(folder, file); }
+            catch (Exception error)
+            {
+                ForgetFiles();
+                RiryLog.Exception(RiryLog.IconCap, "Could not save jobs in " + folder, error);
+                EditorUtility.DisplayDialog("IconCap", error.Message, "OK");
+                return;
+            }
             RiryLog.Info(RiryLog.IconCap, "Added this session's saved icons in " + folder + " to the job " + job.Name +
                 " (" + job.Entries.Count + " icon(s)). Ctrl+Z doesn't undo writing the job file.");
             jobFolders = null;
@@ -634,7 +681,14 @@ namespace Riry.RiryTools.Editor
             }
             var saved = new IconCapJob { Name = name, Entries = SavedHere(folder) };
             file.Jobs.Add(saved);
-            IconCapFiles.WriteJobs(folder, file);
+            try { IconCapFiles.WriteJobs(folder, file); }
+            catch (Exception error)
+            {
+                ForgetFiles();
+                RiryLog.Exception(RiryLog.IconCap, "Could not save jobs in " + folder, error);
+                EditorUtility.DisplayDialog("IconCap", error.Message, "OK");
+                return;
+            }
             RiryLog.Info(RiryLog.IconCap, "Saved the job " + name + " in " + folder + " (" + saved.Entries.Count +
                 " icon(s)). Ctrl+Z doesn't undo writing the job file.");
             jobChoice = file.Jobs.Count - 1;

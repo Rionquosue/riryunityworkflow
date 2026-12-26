@@ -108,9 +108,28 @@ namespace Riry.RiryTools.Editor
         {
             Directory.CreateDirectory(folderFullPath);
             string path = JobFilePath(folderFullPath);
+            if (File.Exists(path))
+            {
+                try
+                {
+                    string json = File.ReadAllText(path);
+                    var previous = JsonUtility.FromJson<IconCapJobFile>(json);
+                    if (previous?.Jobs == null || previous.Jobs.Exists(job => job?.Entries == null) ||
+                        !System.Text.RegularExpressions.Regex.IsMatch(json, "\"Jobs\"\\s*:\\s*\\["))
+                        throw new InvalidDataException("Invalid job list.");
+                }
+                catch (Exception error)
+                {
+                    RiryLog.Exception(RiryLog.IconCap, "Refusing to overwrite unreadable jobs at " + path, error);
+                    throw new InvalidDataException("Repair the damaged job file before saving: " + path, error);
+                }
+            }
             // A hidden file cannot be overwritten on Windows, so it is unhidden first.
             if (File.Exists(path)) File.SetAttributes(path, FileAttributes.Normal);
-            File.WriteAllText(path, JsonUtility.ToJson(jobs, true), Utf8);
+            string pending = path + "." + Guid.NewGuid().ToString("N");
+            File.WriteAllText(pending, JsonUtility.ToJson(jobs, true), Utf8);
+            if (File.Exists(path)) File.Replace(pending, path, null);
+            else File.Move(pending, path);
             if (Application.platform == RuntimePlatform.WindowsEditor)
                 File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.Hidden);
         }
@@ -180,29 +199,9 @@ namespace Riry.RiryTools.Editor
                     finally { RenderTexture.ReleaseTemporary(image); }
                 }
 
-                string oldFolder = null;
-                int moved = 0;
-                foreach (KeyValuePair<string, Texture2D> image in images)
-                {
-                    string target = Path.Combine(folderFullPath, image.Key);
-                    if (File.Exists(target))
-                    {
-                        if (oldFolder == null)
-                        {
-                            oldFolder = NextOldFolder(folderFullPath);
-                            Directory.CreateDirectory(oldFolder);
-                        }
-                        File.Move(target, Path.Combine(oldFolder, image.Key));
-                        moved++;
-                    }
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    File.WriteAllBytes(target, image.Value.EncodeToPNG());
-                }
-                foreach (var image in images)
-                {
-                    string asset = AssetPath(Path.Combine(folderFullPath, image.Key));
-                    if (asset != null) ImportPng(asset, image.Value.width);
-                }
+                if (problems.Length > 0) return "No icons replaced. " + problems;
+                string oldFolder = NextOldFolder(folderFullPath);
+                int moved = CommitImages(folderFullPath, images, oldFolder);
                 RiryLog.Info(RiryLog.IconCap, "Ran job " + job.Name + ": wrote " + images.Count + " icon(s) to " + folderFullPath +
                     (moved > 0 ? "; moved the " + moved + " it replaced to " + oldFolder + " (the new icons keep their GUIDs)" : "") +
                     ". Ctrl+Z doesn't undo writing the files.");
@@ -213,6 +212,63 @@ namespace Riry.RiryTools.Editor
                 foreach (KeyValuePair<string, Texture2D> image in images) UnityEngine.Object.DestroyImmediate(image.Value);
             }
             return problems.ToString().TrimEnd();
+        }
+
+        internal static int CommitImages(string folder, List<KeyValuePair<string, Texture2D>> images, string backup)
+        {
+            Directory.CreateDirectory(folder);
+            string staging = Path.Combine(folder, ".iconcap-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(staging);
+            var originals = new List<string>();
+            var installed = new List<string>();
+            try
+            {
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var image in images)
+                {
+                    if (PngName(image.Key) != image.Key || !names.Add(image.Key))
+                        throw new InvalidDataException("Invalid or duplicate output: " + image.Key);
+                    File.WriteAllBytes(Path.Combine(staging, image.Key), image.Value.EncodeToPNG());
+                }
+                foreach (var image in images)
+                {
+                    string target = Path.Combine(folder, image.Key);
+                    if (File.Exists(target))
+                    {
+                        Directory.CreateDirectory(backup);
+                        File.Move(target, Path.Combine(backup, image.Key));
+                        originals.Add(image.Key);
+                    }
+                    File.Move(Path.Combine(staging, image.Key), target);
+                    installed.Add(target);
+                }
+                foreach (var image in images)
+                {
+                    string asset = AssetPath(Path.Combine(folder, image.Key));
+                    if (asset != null) ImportPng(asset, image.Value.width);
+                }
+                return originals.Count;
+            }
+            catch (Exception failure)
+            {
+                RiryLog.Exception(RiryLog.IconCap, "Job failed in " + folder + ". Rolling back " + installed.Count + " outputs.", failure);
+                foreach (string target in installed)
+                {
+                    try { File.Delete(target); }
+                    catch (Exception error) { RiryLog.Exception(RiryLog.IconCap, "Rollback failed for " + target, error); }
+                }
+                foreach (string name in originals)
+                {
+                    try { File.Move(Path.Combine(backup, name), Path.Combine(folder, name)); }
+                    catch (Exception error) { RiryLog.Exception(RiryLog.IconCap, "Recover " + name + " from " + backup, error); }
+                }
+                if (AssetPath(folder) != null) AssetDatabase.Refresh();
+                throw;
+            }
+            finally
+            {
+                Directory.Delete(staging, true);
+            }
         }
 
         // ---- Presets ------------------------------------------------------------

@@ -26,6 +26,7 @@ namespace Riry.RiryTools.Editor
             finally
             {
                 string settingsAfter = JsonUtility.ToJson(settings);
+                if (settingsAfter != savedSettings) hasUnsavedChanges = true;
                 if (settingsAfter != settingsBefore)
                 {
                     JsonUtility.FromJsonOverwrite(settingsBefore, settings);

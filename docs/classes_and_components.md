@@ -595,6 +595,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `IconCapWindow` (class, `IconCapWindow.cs`): IconCap: square PNG icons captured from the Scene View, run through an effect stack and saved to an export folder; captures can be saved as jobs and remade with Run.
     - `Kept` (class, `IconCapWindow.cs`): The window's state that is not a capture setting.
+    - `CaptureDraft` (class, `IconCapWindow.cs`)
 
 ### `UI/ImportPresets/`
 
