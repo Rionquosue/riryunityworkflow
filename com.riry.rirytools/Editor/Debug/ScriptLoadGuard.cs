@@ -86,7 +86,9 @@ namespace Riry.RiryTools.Editor
             PrefabStage.prefabStageOpened -= PrefabOpened;
             EditorSceneManager.sceneClosed -= SceneClosed;
             PrefabStage.prefabStageClosing -= PrefabClosing;
+            EditorApplication.playModeStateChanged -= PlayModeChanged;
             if (!Enabled) return;
+            EditorApplication.playModeStateChanged += PlayModeChanged;
             Application.logMessageReceived += LogReceived;
             EditorSceneManager.sceneOpening += SceneOpening;
             EditorSceneManager.sceneOpened += SceneOpened;
@@ -96,6 +98,12 @@ namespace Riry.RiryTools.Editor
             PrefabStage.prefabStageClosing += PrefabClosing;
             // A script reload keeps the block: the scene is still the broken one in memory.
             if (Guarded().Count > 0) EditorApplication.delayCall += ScriptLoadGuardFailureWindow.Open;
+        }
+
+        // Without domain reload, Play Mode drops the log event.
+        private static void PlayModeChanged(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.EnteredEditMode) RefreshHook();
         }
 
         private static void LogReceived(string message, string stackTrace, LogType type)
@@ -274,7 +282,8 @@ namespace Riry.RiryTools.Editor
 // ScriptLoadGuard (this file)
 //   FailureOf(path) / failures  Failure of each blocked file: Path, Expected and Loaded object counts, Suspects, Errors.
 //   Guarded()         Paths whose saving is blocked (kept through script reloads, until the file is closed or Unity is).
-//   Enabled / RefreshHook()  The EditorPrefs switch; subscribes the load and log events, or takes them off.
+//   Enabled / RefreshHook()  The EditorPrefs switch; subscribes the load and log events, or takes them off;
+//                     again on EnteredEditMode (PlayModeChanged), since Play Mode without domain reload drops the log event.
 //   CheckScene / CheckPrefab / Evaluate  Count what loaded one editor update after opening, compare with the file, block and report.
 //   recent            The last RecentLimit logged errors, without the guard's own (OwnPrefix).
 //   IsGuarded(path) / SetGuarded(path, guarded) / Override(path)

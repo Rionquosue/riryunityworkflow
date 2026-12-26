@@ -608,5 +608,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **363.** (S, R) `Utilities/StopAutoGame.cs`, `UI/RiryToolsMainMenu.cs`: the previouslyFocused check can never matter, and the Main Menu tooltip doesn't mention closing Game views. Recommended fix: remove the check, and add "If none was open, Game views are closed when Play Mode ends."
 
 **364.** (D) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Reload From Disk and Open Empty Scene drop unsaved work in other open scenes without asking. Recommended fix: replace only the blocked scene, or ask first with `EditorSceneManager.SaveModifiedScenesIfUserWantsTo`.
-
-**371.** (R, L) `Debug/ScriptLoadGuard.cs`: after Play Mode without domain reload the log event no longer arrives, so the script is never named until the next script reload. Recommended fix: subscribe again on EnteredEditMode.
