@@ -29,7 +29,8 @@ namespace Riry.RiryTools.Editor
                 message += "\n\nThese prefabs hold an ID of their own, which goes along when the scene or the prefab is exported:\n" +
                     PrefabReparentPrompt.Names(prefabs);
             RiryLog.Info(RiryLog.PipelineManager, message);
-            EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (!PipelineManagerAttach.Changed ? "" : "\n\nCtrl+Z undoes it.\n\nThe saved IDs stay in this project's UserSettings folder. " +
+            EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (!PipelineManagerAttach.Changed ? "" : "\n\nCtrl+Z undoes it.\n\n" +
+                "The scene file still holds the IDs until you save the scene, so save before you share or export it.\n\nThe saved IDs stay in this project's UserSettings folder. " +
                 "Leave it out when you share the project folder; Re-attach offers to forget them."), "OK");
         }
 
