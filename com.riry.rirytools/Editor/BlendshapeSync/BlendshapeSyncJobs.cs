@@ -185,7 +185,9 @@ namespace Riry.RiryTools.Editor
             if (!File.Exists(file)) return null;
             try
             {
-                return JsonUtility.FromJson<SavedJobs>(File.ReadAllText(file));
+                string json = File.ReadAllText(file);
+                if (string.IsNullOrWhiteSpace(json)) return new SavedJobs();
+                return JsonUtility.FromJson<SavedJobs>(json) ?? throw new InvalidDataException("Invalid job list.");
             }
             catch (Exception exception)
             {
