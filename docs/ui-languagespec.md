@@ -952,7 +952,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnWillSaveAssets` | Console lines (2, lines 34-39: save aborted, saved anyway) |
+| `OnWillSaveAssets` | Console lines (2, lines 46-56: save aborted, saved anyway) |
 
 ### `GuidTools/GuidToolReferenceRepair.cs`
 

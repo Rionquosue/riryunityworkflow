@@ -19,6 +19,11 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed class GuidToolBrokenReferenceSaveGuard : AssetModificationProcessor
     {
+        // Only an explicit Continue applies to later auto-saves of this open prefab.
+        // Reopening the same asset creates a different stage and root.
+        private static PrefabStage confirmedStage;
+        private static GameObject confirmedRoot;
+
         private static string[] OnWillSaveAssets(string[] paths)
         {
             if (StopAllToolScripts.Active) return paths;
@@ -26,6 +31,13 @@ namespace Riry.RiryTools.Editor
             var allowed = new List<string>();
             foreach (string path in paths)
             {
+                PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+                bool savingStage = stage != null && stage.assetPath == path;
+                if (savingStage && stage == confirmedStage && confirmedRoot != null && stage.prefabContentsRoot == confirmedRoot)
+                {
+                    allowed.Add(path);
+                    continue;
+                }
                 // Ignored references (GuidToolIgnoredReferences) neither block the save nor warn.
                 HashSet<string> ignored = GuidToolIgnoredReferences.All();
                 List<BrokenReference> broken = FindBroken(path).FindAll(reference => reference.Guid == null || !ignored.Contains(reference.Guid));
@@ -34,6 +46,11 @@ namespace Riry.RiryTools.Editor
                     RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": saving " + path + " was aborted; it has " + broken.Count +
                         " broken asset reference(s). Repair them with Tools > RiryTools > General Tools > PopUp Tools > GUID Broken Reference Checker.", AssetDatabase.LoadMainAssetAtPath(path));
                     continue;
+                }
+                if (broken.Count > 0 && savingStage)
+                {
+                    confirmedStage = stage;
+                    confirmedRoot = stage.prefabContentsRoot;
                 }
                 if (broken.Count > 0)
                     RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": saving " + path + " anyway (CONTINUE ANYWAY) with " + broken.Count +
