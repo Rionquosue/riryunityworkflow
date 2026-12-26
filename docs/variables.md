@@ -560,7 +560,7 @@ Laid out like the Main Menu's tabs.
 | `Assets/RiryTools/General Tools/PopUp Tools/GUID Repair` | (2005) Repairs missing GUID references in the selection. | `UI/RiryToolsRightClickMenu.cs` |
 | `Assets/RiryTools/Animator Tools/Find and Replace` | (2010) The Find and Replace popup with the selected animator controller. | `UI/RiryToolsRightClickMenu.cs`, `VRChat/UI/RiryToolsVRChatMenus.cs` |
 | `Assets/RiryTools/Animator Tools/Clean Animation Keys` | (2011) Clean Animation Keys on the selected clips. | `UI/RiryToolsRightClickMenu.cs` |
-| `Assets/RiryTools/Animator Tools/Extract Animations` | (2012) The Extract Animation window with the selected model; only for a model with embedded animations. | `UI/RiryToolsRightClickMenu.cs` |
+| `Assets/RiryTools/Animator Tools/Extract Animations` | (2012) The Extract Animation window with the selected model; for any model file. | `UI/RiryToolsRightClickMenu.cs` |
 | `Assets/RiryTools/Animator Tools/Animation Path Repair` | (2013) The Animation Path Repair window with the selected clips and the clips in selected folders; enabled when a clip or folder is selected. | `UI/RiryToolsRightClickMenu.cs` |
 | `Assets/RiryTools/Find Unused Assets` | (2030) The Find Unused Assets popup for the one selected folder; only for a single folder. Project right-click and the menu bar's Assets menu. | `UI/RiryToolsRightClickMenu.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs` |
 

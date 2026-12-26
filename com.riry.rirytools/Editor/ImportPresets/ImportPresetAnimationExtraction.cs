@@ -78,6 +78,7 @@ namespace Riry.RiryTools.Editor
                 if (!existed) return;
                 File.SetAttributes(path, FileAttributes.Normal);
                 File.Delete(path);
+                RiryLog.Info(RiryLog.ImportPresets, "Extract Animation removed " + path + ": every setting is the default again.");
                 Stage(path, true);
                 return;
             }
@@ -89,6 +90,7 @@ namespace Riry.RiryTools.Editor
             File.WriteAllText(path, text, Utf8);
             if (Application.platform == RuntimePlatform.WindowsEditor)
                 File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.Hidden);
+            RiryLog.Info(RiryLog.ImportPresets, "Extract Animation saved " + path + ".");
             Stage(path, false);
         }
 

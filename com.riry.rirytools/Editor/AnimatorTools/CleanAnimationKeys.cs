@@ -96,7 +96,7 @@ namespace Riry.RiryTools.Editor
         /// are still cleaned; then it throws with the summary and each failed clip.
         /// Returns the summary line.
         /// </summary>
-        internal static string Clean(IList<AnimationClip> clips, Options options, ICollection<string> whitelist)
+        internal static string Clean(IList<AnimationClip> clips, Options options, ICollection<string> whitelist, bool log = true)
         {
             int removedCurves = 0, cleaned = 0, skipped = 0;
             var failures = new List<string>();
@@ -139,7 +139,7 @@ namespace Riry.RiryTools.Editor
             EditorApplication.RepaintProjectWindow();
             string summary = "Removed " + removedCurves + (removedCurves == 1 ? " curve" : " curves") + " from " + cleaned + (cleaned == 1 ? " animation." : " animations.") +
                 (skipped > 0 ? " Skipped " + skipped + " imported or read-only " + (skipped == 1 ? "animation." : "animations.") : "");
-            RiryLog.Info(RiryLog.CleanKeys, summary);
+            if (log) RiryLog.Info(RiryLog.CleanKeys, summary);
             if (failures.Count > 0)
                 throw new InvalidOperationException(summary + "\n\nCould not clean " + failures.Count + " animation(s); they were left as they were:\n" +
                     string.Join("\n", failures));
@@ -436,7 +436,7 @@ namespace Riry.RiryTools.Editor
 //   Options                  The keep rules; curves that cannot be read or hold NaN/Infinity are always kept.
 //   Group                    One shapekey, or one bone's translation, rotation or scale; Name is what the whitelist matches.
 //   Groups(clip) / Removable(clip, options, whitelist)  Every group; the ones Clean would remove.
-//   Clean(clips, options, whitelist)  Removes them from every editable clip as one Undo step; returns the summary. A clip
+//   Clean(clips, options, whitelist, log)  (log false: the caller logs the summary.) Removes them from every editable clip as one Undo step; returns the summary. A clip
 //                            that fails is put back and the rest still cleaned; then it throws listing each failed clip.
 //   TryValidateEditableClip(clip, error)  Whether a clip is a native asset open for edit; error says why not.
 //   TryRemoveBindings(...)   Removes curves, rolling back on failure.

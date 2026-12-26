@@ -98,6 +98,10 @@ namespace Riry.RiryTools.Editor
         internal sealed class Extraction
         {
             public int Written;
+            /// <summary>How many of them replaced a clip that was there.</summary>
+            public int Replaced;
+            /// <summary>Run by the Extract button, so Ctrl+Z brings replaced clips back.</summary>
+            public bool Undoable;
             public readonly List<string> Skipped = new List<string>();
             /// <summary>The folder the clips went to (Destination, or Animations/ when it was not valid).</summary>
             public string Folder;
@@ -105,12 +109,17 @@ namespace Riry.RiryTools.Editor
             public string Cleaned;
             public bool CleanFailed;
 
-            /// <summary>Logs the line with the cleaning appended, pinging the model: a warning when cleaning failed.</summary>
+            /// <summary>Logs the line with the cleaning appended, pinging the model: a warning when cleaning failed or nothing was written.</summary>
             internal void Log(string modelPath, string line)
             {
-                line += (Cleaned != null ? "; " + Cleaned.TrimEnd('.') + "." : ".") + " Ctrl+Z doesn't undo writing the clips.";
+                line += Cleaned != null ? "; " + Cleaned.TrimEnd('.') + "." : ".";
+                if (Written > 0)
+                    line += !Undoable ? " Ctrl+Z doesn't undo writing the clips."
+                        : Replaced == 0 ? " Ctrl+Z doesn't remove the new clips."
+                        : Replaced == Written ? " Ctrl+Z brings the replaced clips back."
+                        : " Ctrl+Z brings the " + Replaced + " replaced clip(s) back; the new ones stay.";
                 UnityEngine.Object model = AssetDatabase.LoadMainAssetAtPath(modelPath);
-                if (CleanFailed) RiryLog.Warn(RiryLog.ImportPresets, line, model);
+                if (CleanFailed || Written == 0) RiryLog.Warn(RiryLog.ImportPresets, line, model);
                 else RiryLog.Info(RiryLog.ImportPresets, line, model);
             }
         }
@@ -237,7 +246,7 @@ namespace Riry.RiryTools.Editor
         private static Extraction ExtractClips(string modelPath, ImportPresetAnimationExtraction settings, Func<string, bool> mayReplace,
             bool undoable)
         {
-            var result = new Extraction();
+            var result = new Extraction { Undoable = undoable };
             List<string> skipped = result.Skipped;
             string folder = Destination(modelPath, settings);
             result.Folder = folder;
@@ -285,6 +294,7 @@ namespace Riry.RiryTools.Editor
                     copy.name = Path.GetFileNameWithoutExtension(path);
                     if (existing != null)
                     {
+                        result.Replaced++;
                         // Copy into the existing asset so its GUID and references stay. Recorded first,
                         // so Ctrl+Z puts the replaced clip back instead of losing it.
                         Undo.RegisterCompleteObjectUndo(existing, UndoName);
@@ -332,7 +342,7 @@ namespace Riry.RiryTools.Editor
             }
             try
             {
-                result.Cleaned = CleanAnimationKeys.Clean(clips, settings.CleanOptions, settings.Whitelist);
+                result.Cleaned = CleanAnimationKeys.Clean(clips, settings.CleanOptions, settings.Whitelist, false);
                 AssetDatabase.SaveAssets();
             }
             catch (InvalidOperationException exception)
@@ -430,8 +440,8 @@ namespace Riry.RiryTools.Editor
 //                            clips), then applies the folder's preset for the model and logs one line.
 //   ExtractPreservingSettings(importer, settings, mayReplace, undoable)  Snapshots the import settings, extracts as Generic,
 //                            then puts them back (logs an error when that fails). Only the Extract button's run is undoable.
-//   Extraction               Written, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
-//                            a warning when cleaning failed.
+//   Extraction               Written, Replaced, Undoable, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
+//                            a warning when cleaning failed or no clip was written; its end says what Ctrl+Z does.
 //   ShouldExtract / Normalized / Destination / DestinationProblem  Automatically extract animations; the Destination (Normalized: "/" only, none
 //                            at the end) when valid, else
 //                            Animations/; why a Destination can't be used.
