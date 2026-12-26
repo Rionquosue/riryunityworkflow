@@ -26,6 +26,7 @@ namespace Riry.RiryTools.Editor
         internal static void Open(GameObject selected)
         {
             var window = ToolWindow.Open<PhysBoneOverviewWindow>(PhysBoneOverview.Title);
+            window.minSize = new Vector2(440f, 400f);
             window.titleContent = new GUIContent(PhysBoneOverview.Title);
             Transform root = PhysBoneOverviewScan.AvatarOf(selected);
             if (root != null)
@@ -162,7 +163,7 @@ namespace Riry.RiryTools.Editor
             {
                 Color before = GUI.color;
                 if (flagged) GUI.color = Flag;
-                EditorGUILayout.LabelField(new GUIContent(text, HierarchyPath.Of(component.transform)), GUILayout.MinWidth(0f));
+                EditorGUILayout.LabelField(new GUIContent(text, text + "\n" + HierarchyPath.Of(component.transform)), GUILayout.MinWidth(0f));
                 GUI.color = before;
                 if (GUILayout.Button("Select", GUILayout.Width(60f)))
                 {
