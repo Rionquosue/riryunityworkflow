@@ -610,5 +610,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **364.** (D) `UI/Debug/ScriptLoadGuardFailureWindow.cs`: Reload From Disk and Open Empty Scene drop unsaved work in other open scenes without asking. Recommended fix: replace only the blocked scene, or ask first with `EditorSceneManager.SaveModifiedScenesIfUserWantsTo`.
 
 **371.** (R, L) `Debug/ScriptLoadGuard.cs`: after Play Mode without domain reload the log event no longer arrives, so the script is never named until the next script reload. Recommended fix: subscribe again on EnteredEditMode.
-
-**372.** (R) `Debug/ScriptLoadGuard.cs`: the suspect is often missing or wrong: lambdas, nested and generic types aren't read, and for prefabs an unrelated error from up to 5 seconds before is blamed. Recommended fix: a wider pattern, and older errors marked as such.

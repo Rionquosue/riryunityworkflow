@@ -23,6 +23,8 @@ namespace Riry.RiryTools.Editor
         private const string EnabledPref = "RiryTools.ScriptLoadGuard.Enabled";
         private const string GuardedKey = "RiryTools.ScriptLoadGuard.Guarded";
         private const double CaptureSeconds = 5.0;
+        // A prefab's opening has no start event: an error logged longer than this before it opened may be unrelated.
+        private const double PrefabLoadSeconds = 1.0;
         private const int RecentLimit = 50;
         // The guard's own Console lines are no errors of a load.
         private static readonly string OwnPrefix = RiryLog.Format(RiryLog.ScriptLoadGuard, "");
@@ -43,9 +45,11 @@ namespace Riry.RiryTools.Editor
             public string StackTrace;
         }
 
-        // Unity stack frames: "Namespace.Type:Method (args) (at path:line)".
-        private static readonly Regex Frame = new Regex(@"^(?<type>[\w.`+<>]+)[:.](?<method>[\w`<>]+) ?\(.*?\)(?: \(at (?<path>.+?):\d+\))?\s*$",
-            RegexOptions.CultureInvariant);
+        // A stack frame's file: "(at path:line)", or "in path:line" in an exception's own trace.
+        private static readonly Regex FramePath = new Regex(@"(?:\(at | in )(?<path>[^()]+?):\d+\)?\s*$", RegexOptions.CultureInvariant);
+        // Generic arguments: "[System.Int32]", "`1", "<T>" after a name (not a lambda's "<Method>").
+        private static readonly Regex Generic = new Regex(@"\[[^\[\]]*\]|`\d+(?:<[^<>]*>)?", RegexOptions.CultureInvariant);
+        private static readonly Regex TypeName = new Regex(@"^[\w.+/]+$", RegexOptions.CultureInvariant);
         private static readonly string[] EngineNamespaces = { "UnityEngine.", "UnityEditor.", "Unity.", "System.", "Mono.", "Riry.RiryTools." };
         private static readonly List<LoggedError> recent = new List<LoggedError>();
         private static double openingStarted;
@@ -111,7 +115,8 @@ namespace Riry.RiryTools.Editor
 
         private static void PrefabOpened(PrefabStage stage)
         {
-            EditorApplication.delayCall += () => CheckPrefab(stage, EditorApplication.timeSinceStartup - CaptureSeconds);
+            double opened = EditorApplication.timeSinceStartup;
+            EditorApplication.delayCall += () => CheckPrefab(stage, opened);
         }
 
         private static void SceneClosed(Scene scene) { SetGuarded(scene.path, false); }
@@ -152,17 +157,19 @@ namespace Riry.RiryTools.Editor
             if (string.IsNullOrEmpty(path) || !scene.IsValid() || !scene.isLoaded) return;
             int loaded = 0;
             foreach (GameObject root in scene.GetRootGameObjects()) loaded += root.GetComponentsInChildren<Transform>(true).Length;
-            Evaluate(path, loaded, since);
+            Evaluate(path, loaded, since, since);
         }
 
-        private static void CheckPrefab(PrefabStage stage, double since)
+        private static void CheckPrefab(PrefabStage stage, double opened)
         {
             if (stage == null || string.IsNullOrEmpty(stage.assetPath)) return;
             Evaluate(stage.assetPath,
-                stage.prefabContentsRoot == null ? 0 : stage.prefabContentsRoot.GetComponentsInChildren<Transform>(true).Length, since);
+                stage.prefabContentsRoot == null ? 0 : stage.prefabContentsRoot.GetComponentsInChildren<Transform>(true).Length,
+                opened - CaptureSeconds, opened - PrefabLoadSeconds);
         }
 
-        private static void Evaluate(string path, int loaded, double since)
+        // Errors from since on are listed; those before loading are marked as older.
+        private static void Evaluate(string path, int loaded, double since, double loading)
         {
             int expected = CountSerializedObjects(Path.Combine(RiryToolsPaths.ProjectRoot, path));
             if (!LoadFailed(expected, loaded))
@@ -174,9 +181,11 @@ namespace Riry.RiryTools.Editor
             foreach (LoggedError error in recent)
             {
                 if (error.Time < since) continue;
-                failure.Errors.Add(error.Message.Split('\n')[0]);
-                foreach (string suspect in Suspects(error.StackTrace))
+                string older = error.Time < loading ? " (logged before it opened, may be unrelated)" : "";
+                failure.Errors.Add(error.Message.Split('\n')[0] + older);
+                foreach (string found in Suspects(error.StackTrace))
                 {
+                    string suspect = found + older;
                     if (!failure.Suspects.Contains(suspect)) failure.Suspects.Add(suspect);
                 }
             }
@@ -211,22 +220,48 @@ namespace Riry.RiryTools.Editor
             return count;
         }
 
-        /// <summary>The first frame of a stack trace outside Unity, .NET and this package that the
-        /// pattern can read (no nested or generic types): "Type (path)".</summary>
+        /// <summary>The first frame of a stack trace outside Unity, .NET and this package: "Type (path)".</summary>
         internal static List<string> Suspects(string stackTrace)
         {
             var suspects = new List<string>();
             foreach (string line in (stackTrace ?? "").Split('\n'))
             {
-                Match match = Frame.Match(line.Trim());
-                if (!match.Success || Array.Exists(EngineNamespaces, prefix =>
-                        match.Groups["type"].Value.StartsWith(prefix, StringComparison.Ordinal)))
-                    continue;
-                suspects.Add(match.Groups["type"].Value +
-                    (match.Groups["path"].Success ? " (" + match.Groups["path"].Value.TrimStart('.', '/') + ")" : ""));
+                string type = FrameType(line);
+                if (type == null || Array.Exists(EngineNamespaces, prefix => type.StartsWith(prefix, StringComparison.Ordinal))) continue;
+                Match path = FramePath.Match(line);
+                suspects.Add(type + (path.Success ? " (" + path.Groups["path"].Value.TrimStart('.', '/') + ")" : ""));
                 break;
             }
             return suspects;
+        }
+
+        // The type of a frame like "Name.Space.Type:Method (args)" or "at Name.Space.Type.Method (args)", without generic
+        // arguments; a lambda's or iterator's is the type it is written in. Null when the line is no frame.
+        private static string FrameType(string line)
+        {
+            string head = line.Trim();
+            if (head.StartsWith("at ", StringComparison.Ordinal)) head = head.Substring(3);
+            int arguments = head.IndexOf('(');
+            if (arguments <= 0) return null;
+            head = head.Substring(0, arguments).Trim();
+            for (string before = null; before != head;)
+            {
+                before = head;
+                head = Generic.Replace(head, "");
+            }
+            // Compiler-made parts start with "<": "Type+<>c:<Method>b__0", "Type.<Method>b__0", "Type/<Method>d__1:MoveNext".
+            int made = head.IndexOf('<');
+            if (made > 0 && "+/.:".IndexOf(head[made - 1]) >= 0) head = head.Substring(0, made - 1);
+            else
+            {
+                int split = head.IndexOf(':');
+                if (split < 0) split = head.LastIndexOf('.');
+                if (split <= 0) return null;
+                head = head.Substring(0, split);
+            }
+            // A constructor's name starts with a dot of its own: "Type..ctor".
+            head = head.TrimEnd('.', ':');
+            return TypeName.IsMatch(head) ? head : null;
         }
     }
 }
@@ -245,4 +280,6 @@ namespace Riry.RiryTools.Editor
 //   IsGuarded(path) / SetGuarded(path, guarded) / Override(path)
 //   LoadFailed(expected, loaded)  None, or fewer than half, of the objects loaded.
 //   CountSerializedObjects(path)  GameObjects and prefab instances in a scene or prefab file.
-//   Suspects(stackTrace)          First stack frame outside Unity, .NET and this package.
+//   Suspects(stackTrace)          First stack frame outside Unity, .NET and this package: its type (FrameType) and file (FramePath).
+//   FrameType(line)               A frame's type without generic arguments (Generic); for a lambda, the type it is written in.
+//   CaptureSeconds / PrefabLoadSeconds  For a prefab, errors from 5 s before it opened are listed; those older than 1 s are marked.
