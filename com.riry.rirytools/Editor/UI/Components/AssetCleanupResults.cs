@@ -37,7 +37,7 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// summary(dirty count) as a bold line, Clean all for every result with a count, then a row per result in a scroll
-        /// view: its asset path (pings it; it shrinks to fit; tooltip from tooltip, else the path), "Clean" or "n unused", and Clean. Returns the
+        /// view: its asset path (and name, when the file holds others; pings it; it shrinks to fit; tooltip from tooltip, else the path), "Clean" or "n unused", and Clean. Returns the
         /// scroll position.
         /// </summary>
         internal static Vector2 Results<R>(List<R> results, Func<R, Object> asset, Func<R, int> count, Func<R, string> tooltip,
@@ -60,7 +60,7 @@ namespace Riry.RiryTools.Editor
                 int n = count(result);
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    string path = AssetDatabase.GetAssetPath(item);
+                    string path = AssetDatabase.GetAssetPath(item) + (AssetDatabase.IsMainAsset(item) ? "" : ": " + item.name);
                     // The path shrinks so the count and Clean stay in view without scrolling sideways; it is cut from the
                     // start, so the file name stays readable (many paths share their first folders).
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, EditorStyles.linkLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true));

@@ -444,5 +444,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **250.** (D, U) `UI/AnimatorTools/ControllerCleanerWindow.cs`: the right-click entry takes over the Main Menu's copy, and closing it empties the tab. Recommended fix: skip windows with hideFlags HideAndDontSave (as in bug 63).
 
 **251.** (D) `Components/ControllerCleanerScan.cs`: a transition that leads to an unused state counts as used, so a second scan and Clean are needed. Recommended fix: count it only when its state or state machine is reached.
-
-**252.** (U) `UI/AnimatorTools/ControllerCleanerWindow.cs`, `Components/ReferencedAssets.cs`: the right-click entry is greyed out for override controllers and for avatars whose controllers are only in the avatar's layers; a prefab in Prefab Mode isn't scanned; a second controller in a file and controllers inside other assets aren't listed. Recommended fix: use the override's base, offer the avatar's controllers, read the open prefab, and load every controller in a file.

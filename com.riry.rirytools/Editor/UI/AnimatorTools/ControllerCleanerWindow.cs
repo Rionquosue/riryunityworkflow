@@ -24,23 +24,23 @@ namespace Riry.RiryTools.Editor
 
         internal static void Open()
         {
-            Open(null);
+            Open(new List<AnimatorController>(), "");
         }
 
-        // The Hierarchy entry: the window with the selected Animator's controller filled in.
-        internal static void Open(AnimatorController selected)
+        // The Hierarchy entry: the window with the selected Animator's controller filled in, or an avatar's controllers scanned.
+        internal static void OpenForSelection()
+        {
+            GameObject selected = Selection.activeGameObject;
+            Open(ControllerCleanerSources.Of(selected), selected != null ? selected.name : "");
+        }
+
+        private static void Open(List<AnimatorController> selected, string where)
         {
             var window = GetWindow<ControllerCleanerWindow>();
             window.titleContent = new GUIContent(Title);
-            if (selected != null) window.controller = selected;
+            if (selected.Count == 1) window.controller = selected[0];
             window.Show();
-        }
-
-        /// <summary>The controller of the Animator on the object or its nearest parent with one; null when there is none.</summary>
-        internal static AnimatorController ControllerOf(GameObject selected)
-        {
-            Animator animator = selected != null ? selected.GetComponentInParent<Animator>(true) : null;
-            return animator != null ? animator.runtimeAnimatorController as AnimatorController : null;
+            if (selected.Count > 1) window.Scan(selected, where);
         }
 
         private void OnGUI()
@@ -99,8 +99,8 @@ namespace Riry.RiryTools.Editor
 //
 // ControllerCleanerWindow (this file)
 //   Title                    "Controller Cleaner": the window title, dialog title, progress bar and Undo group.
-//   Open() / Open(selected)  The window; the Hierarchy entry fills in the selected Animator's controller.
-//   ControllerOf(selected)   The controller of the Animator on the object or its nearest parent with one, else null.
+//   Open() / OpenForSelection()  The window; the Hierarchy entry fills in the selection's controller, or scans the several an
+//                            avatar has in its layers (ControllerCleanerSources.Of).
 //   [SerializeField]         controller, scroll. results / scanned ([NonSerialized]): the last scan and where it ran.
 //   OnGUI()                  Controller field + Scan, Scan scene controllers, Scan all controllers in project, then the
 //                            summary, Clean all and a row per controller (AssetCleanupResults).

@@ -5,7 +5,7 @@
 | Access | Location | Item |
 | --- | --- | --- |
 | Menu bar | RiryTools > Animator Tools > Controller Cleaner | |
-| Right Click (hierarchy) | RiryTools > Animator Tools > Controller Cleaner | the controller of the selected Animator, or of the nearest one above; greyed out for an override controller or no controller |
+| Right Click (hierarchy) | RiryTools > Animator Tools > Controller Cleaner | the controller of the selected Animator, or of the nearest one above (an override controller's base); else the controllers in the avatar's layers; greyed out without a controller |
 | Main Menu | Animator Tools | Controller Cleaner |
 | GUID Tools | Offered after Apply in the broken-reference window | |
 
@@ -20,7 +20,7 @@ Finds and removes animator controller sub-assets that nothing in the controller'
 
 ## 4. How the tool behaves
 
-- Scans one controller, the controllers the open scenes use (any component that references one, with an override controller's base), or every controller file in the project's Assets (one controller per file; those inside other assets aren't listed). A prefab open in Prefab Mode isn't included.
+- Scans one controller, the controllers the open scenes use (any component that references one, with an override controller's base), or every controller file in the project's Assets (also several in one file). A prefab open in Prefab Mode counts as an open scene.
 - Unused means no layer of the scanned controller reaches it, so parts used only by another controller in the same file, or a behaviour used only by another file, count as unused and are removed: state machines, states, transitions, behaviours and blend trees. A synced layer's own motions and behaviours count as used. Clips, masks, materials and behaviours with a missing script inside a controller aren't looked at.
 - An unused blend tree that another controller plays is first copied into that controller, which then plays its own copy. Any other file with a blend tree that holds the unused one gets the copy in the same way. The question names those files.
 - The list isn't refreshed: scan again after changing a controller or after Ctrl+Z.

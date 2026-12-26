@@ -17,37 +17,47 @@ namespace Riry.RiryTools.Editor
     internal static class ReferencedAssets
     {
         /// <summary>
-        /// Every asset a component in the open scenes references (any component: VRCFury, Modular Avatar and the rest
+        /// Every asset a component in the open scenes, or in a prefab open in Prefab Mode, references (any component: VRCFury, Modular Avatar and the rest
         /// included). pick turns a referenced object into the asset to list, or null to leave it out.
         /// </summary>
         internal static List<T> InOpenScenes<T>(Func<Object, T> pick, string extension = null) where T : Object
         {
             var found = new HashSet<T>();
+            // A prefab open in Prefab Mode is in a scene of its own.
+            var stage = UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();
+            if (stage != null) Under(stage.prefabContentsRoot, pick, found);
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 Scene scene = SceneManager.GetSceneAt(i);
                 if (!scene.isLoaded) continue;
-                foreach (GameObject root in scene.GetRootGameObjects())
-                {
-                    foreach (Component component in root.GetComponentsInChildren<Component>(true))
-                    {
-                        if (component == null) continue;
-                        foreach (SerializedProperty property in SerializedReferences.Each(new SerializedObject(component)))
-                        {
-                            T asset = pick(property.objectReferenceValue);
-                            if (asset != null) found.Add(asset);
-                        }
-                    }
-                }
+                foreach (GameObject root in scene.GetRootGameObjects()) Under(root, pick, found);
             }
             return Editable(found, extension);
         }
 
-        /// <summary>Every asset in Assets that an AssetDatabase filter ("t:Material") finds.</summary>
+        private static void Under<T>(GameObject root, Func<Object, T> pick, HashSet<T> found) where T : Object
+        {
+            foreach (Component component in root.GetComponentsInChildren<Component>(true))
+            {
+                if (component != null) found.UnionWith(Of(component, pick));
+            }
+        }
+
+        /// <summary>Every asset the component references, as pick returns them.</summary>
+        internal static IEnumerable<T> Of<T>(Component component, Func<Object, T> pick) where T : Object
+        {
+            foreach (SerializedProperty property in SerializedReferences.Each(new SerializedObject(component)))
+            {
+                T asset = pick(property.objectReferenceValue);
+                if (asset != null) yield return asset;
+            }
+        }
+
+        /// <summary>Every asset in Assets that an AssetDatabase filter ("t:Material") finds, with every other one of the type in its file.</summary>
         internal static List<T> InProject<T>(string filter, string extension = null) where T : Object
         {
             return Editable(AssetDatabase.FindAssets(filter, new[] { "Assets" })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid))), extension);
+                .Distinct().SelectMany(guid => AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)).OfType<T>()), extension);
         }
 
         private static List<T> Editable<T>(IEnumerable<T> assets, string extension) where T : Object
@@ -64,6 +74,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // ReferencedAssets (this file)
-//   InOpenScenes<T>(pick, extension)  Assets any component in the open scenes references, as pick returns them.
-//   InProject<T>(filter, extension)   Every asset in Assets the filter finds.
+//   InOpenScenes<T>(pick, extension)  Assets any component in the open scenes (and the prefab open in Prefab Mode)
+//                            references, as pick returns them. Under / Of: the same for one object with its children / a component.
+//   InProject<T>(filter, extension)   Every asset in Assets the filter finds, all of the type in each file.
 //   Editable(assets, extension)       In Assets (and ending with the extension), each once, sorted by path.

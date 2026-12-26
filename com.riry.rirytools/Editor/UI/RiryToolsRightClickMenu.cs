@@ -156,12 +156,12 @@ namespace Riry.RiryTools.Editor
         // Menu Tools is 18 and Animator Tools/Find and Replace 19 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
 
         [MenuItem(ControllerCleanerHierarchy, false, 20)]
-        private static void ControllerCleanerHierarchyItem() { ControllerCleanerWindow.Open(ControllerCleanerWindow.ControllerOf(Selection.activeGameObject)); }
+        private static void ControllerCleanerHierarchyItem() { ControllerCleanerWindow.OpenForSelection(); }
 
         [MenuItem(ControllerCleanerHierarchy, true)]
         private static bool ControllerCleanerHierarchyValid()
         {
-            return !StopAllToolScripts.Active && AttachTo.Selected().Count > 0 && ControllerCleanerWindow.ControllerOf(Selection.activeGameObject) != null;
+            return !StopAllToolScripts.Active && AttachTo.Selected().Count > 0 && ControllerCleanerSources.Of(Selection.activeGameObject).Count > 0;
         }
 
         [MenuItem(AnimationPathRepairHierarchy, false, 21)]
@@ -301,8 +301,8 @@ namespace Riry.RiryTools.Editor
 //   General Tools/PopUp Tools/Avatar Migration Assistant (17) -> AvatarMigratorWindow.OpenPopup with the selection's avatar as Source
 //   Menu Tools (18)                             -> RiryToolsVRChatMenus.cs: MenuToolWindow.OpenFromHierarchy, the selection's avatar as target
 //   Animator Tools/Find and Replace (19)        -> RiryToolsVRChatMenus.cs, with the selected scene object
-//   Animator Tools/Controller Cleaner (20)      -> ControllerCleanerWindow.Open with the controller of the Animator on the selection
-//                                                or its nearest parent with one (ControllerCleanerWindow.ControllerOf)
+//   Animator Tools/Controller Cleaner (20)      -> ControllerCleanerWindow.OpenForSelection: the controller of the Animator on the selection
+//                                                or its nearest parent with one, else the avatar's (ControllerCleanerSources.Of)
 //   Animator Tools/Animation Path Repair (21)   -> AnimationPathRepairWindow.OpenForSelection: the selection's avatar, scanned
 //   Attach To (30)                              -> AttachToWindow.Open (Editor/UI/Utilities/AttachToWindow.cs)
 //   Invert Global Position (31)                 -> InvertGlobalPositionPrompts.Run (Editor/UI/Utilities/InvertGlobalPositionPrompts.cs),
