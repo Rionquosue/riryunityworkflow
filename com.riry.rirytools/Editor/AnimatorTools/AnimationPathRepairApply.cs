@@ -10,7 +10,8 @@ namespace Riry.RiryTools.Editor
     {
         /// <summary>
         /// The path a binding needs to reach target, written the way the root's tool reads it; null when target is outside
-        /// what that tool can reach (outside the avatar, or outside Modular Avatar's relative root).
+        /// what that tool can reach (outside the avatar, outside Modular Avatar's relative root, changed by a Path Rewrite
+        /// Rule, or hidden behind another object with the same path).
         /// </summary>
         internal static string PathTo(AnimationPathRepair.Root root, Transform target)
         {
@@ -21,10 +22,15 @@ namespace Riry.RiryTools.Editor
             {
                 // Relative to the Full Controller's object when there are no Path Rewrite Rules to change it; otherwise "/"
                 // in front, which VRCFury reads from the avatar and the rules leave alone.
-                if (underOwner && root.Rewrite == null) return AnimationUtility.CalculateTransformPath(target, root.Owner);
-                return "/" + AnimationUtility.CalculateTransformPath(target, root.Avatar);
+                // An empty path is the avatar with Root bindings always apply to avatar, so the object itself needs "/" too.
+                string relative = underOwner && root.Rewrite == null ? AnimationUtility.CalculateTransformPath(target, root.Owner) : null;
+                if (relative == null || relative.Length == 0 && root.RootBindingsApplyToAvatar && target != root.Avatar)
+                    return Reaches("/" + AnimationUtility.CalculateTransformPath(target, root.Avatar));
+                return Reaches(relative);
             }
-            return underOwner ? AnimationUtility.CalculateTransformPath(target, root.Owner) : null;
+            return underOwner ? Reaches(AnimationUtility.CalculateTransformPath(target, root.Owner)) : null;
+
+            string Reaches(string path) => AnimationPathRepairScan.Reach(root, path, null, out _) == target ? path : null;
         }
 
         /// <summary>
@@ -72,7 +78,8 @@ namespace Riry.RiryTools.Editor
 // AnimationPathRepairApply (this file)
 //   PathTo(root, target)     VRCFury: relative to the Full Controller's object when the target is under it and there are no
 //                            Path Rewrite Rules, else "/" + the path from the avatar. Others: relative to the root's Owner;
-//                            null outside it, or outside the avatar.
+//                            null outside it, outside the avatar, or when
+//                            AnimationPathRepairScan.Reach doesn't get from that path to the target.
 //   Repair(rows, out paths, out clips)  Rows whose Chosen has a PathTo; one Undo group (Undo.RecordObjects on their clips); each clip's
 //                            bindings on the row's path moved (AnimationBindingPaths.Rewrite), also ones that resolve; a binding already
 //                            at the new path is replaced. Returns the changes for the log and how many paths and which clips (saved) they are.

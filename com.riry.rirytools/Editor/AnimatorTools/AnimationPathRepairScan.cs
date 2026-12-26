@@ -276,28 +276,45 @@ namespace Riry.RiryTools.Editor
             return result;
         }
 
-        /// <summary>Whether the path reaches an object with the animated component, the way root's tool looks it up.</summary>
+        /// <summary>
+        /// Whether the path reaches an object with the animated component, the way root's tool looks it up; also when a
+        /// Path Rewrite Rule deletes it.
+        /// </summary>
         internal static bool Resolves(AnimationPathRepair.Root root, string path, Type type)
         {
-            if (root.Avatar == null || root.Owner == null) return false;
+            return Reach(root, path, type, out bool deleted) != null || deleted;
+        }
+
+        /// <summary>The object the path reaches (with the animated component), or null; deleted: a Path Rewrite Rule drops it.</summary>
+        internal static Transform Reach(AnimationPathRepair.Root root, string path, Type type, out bool deleted)
+        {
+            deleted = false;
+            if (root.Avatar == null || root.Owner == null) return null;
             if (root.Vrcfury)
             {
                 if (root.Rewrite != null)
                 {
                     path = root.Rewrite(path);
                     // Deleted by a rule: VRCFury drops the binding, so it is not broken.
-                    if (path == null) return true;
+                    if (path == null)
+                    {
+                        deleted = true;
+                        return null;
+                    }
                 }
-                if (path.Length == 0 && root.RootBindingsApplyToAvatar) return Valid(root.Avatar, type, root.Avatar);
-                if (path.StartsWith("/", StringComparison.Ordinal)) return Valid(Find(root.Avatar, path.TrimStart('/')), type, root.Avatar);
+                if (path.Length == 0 && root.RootBindingsApplyToAvatar) return Valid(root.Avatar, type, root.Avatar) ? root.Avatar : null;
+                if (path.StartsWith("/", StringComparison.Ordinal)) return Checked(Find(root.Avatar, path.TrimStart('/')));
                 for (Transform current = root.Owner; current != null; current = current.parent)
                 {
-                    if (Valid(Find(current, path), type, root.Avatar)) return true;
+                    Transform found = Checked(Find(current, path));
+                    if (found != null) return found;
                     if (current == root.Avatar) break;
                 }
-                return false;
+                return null;
             }
-            return Valid(Find(root.Owner, path), type, root.Avatar);
+            return Checked(Find(root.Owner, path));
+
+            Transform Checked(Transform target) => Valid(target, type, root.Avatar) ? target : null;
         }
 
         private static Transform Find(Transform from, string path)
@@ -331,14 +348,16 @@ namespace Riry.RiryTools.Editor
                 listed[within] = candidates = new Dictionary<string, Transform>();
                 foreach (Transform each in within.GetComponentsInChildren<Transform>(true)) candidates[HierarchyPath.Of(each)] = each;
             }
-            foreach (string key in FuzzyMatch.Ranked(candidates.Keys, key => Score(candidates[key], name, broken.Types), Suggestions, Minimum))
+            // Only objects Repair can write a path to.
+            foreach (string key in FuzzyMatch.Ranked(candidates.Keys, key => Score(root, candidates[key], name, broken.Types), Suggestions, Minimum))
                 broken.Suggestions.Add(candidates[key]);
         }
 
-        private static int Score(Transform candidate, string name, HashSet<Type> types)
+        private static int Score(AnimationPathRepair.Root root, Transform candidate, string name, HashSet<Type> types)
         {
             int score = string.Equals(candidate.name, name, StringComparison.OrdinalIgnoreCase) ? Exact : FuzzyMatch.Score(candidate.name, name) * 10;
             if (score < Minimum) return score;
+            if (AnimationPathRepairApply.PathTo(root, candidate) == null) return 0;
             bool hasTypes = types.All(type => !Checked(type) || candidate.GetComponent(type) != null);
             return hasTypes ? score + 5 : score;
         }
@@ -364,10 +383,10 @@ namespace Riry.RiryTools.Editor
 //                            empty: the component's object; $$$AVATAR_ROOT$$$: the avatar).
 //   Find(uses)               Per clip (clips with a ReadOnlyAsset.Reason are ReadOnly, not checked), the bindings none of its roots resolve;
 //                            one Broken per first root and path; Suggest; sorted by path.
-//   Resolves(root, path, type) VRCFury: rewritten (deleted counts as resolved), "" with Root bindings → avatar, "/..." from the
+//   Resolves(root, path, type) / Reach  Whether it reaches an object / which one. VRCFury: rewritten (deleted counts as resolved), "" with Root bindings → avatar, "/..." from the
 //                            avatar, else from Owner and each parent up to the avatar. Others: from Owner. The object must be
 //                            in the avatar and have the animated component.
 //   Suggest / Score          (The objects are listed once per scan.) Objects in the avatar (MA relative: in the root), FuzzyMatch.Ranked on the last path part:
 //                            exact 100, starts with 30, contains 20, +5 with the animated components; ties by path in
-//                            alphabetical order; siblings with one name count once; top 5.
+//                            alphabetical order; siblings with one name count once; top 5; only objects with a PathTo.
 // ============================================================================
