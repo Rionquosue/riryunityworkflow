@@ -156,9 +156,14 @@ namespace Riry.RiryTools.Editor
             {
                 foreach (MaterialCleaner.Result result in chosen.ToArray())
                 {
-                    string path = AssetDatabase.GetAssetPath(result.Material);
+                    string path = "(missing material)";
                     try
                     {
+                        if (result?.Material == null) continue;
+                        path = result.Material.name + " (instance " + result.Material.GetInstanceID() + ")";
+                        string assetPath = AssetDatabase.GetAssetPath(result.Material);
+                        if (!string.IsNullOrEmpty(assetPath))
+                            path = AssetDatabase.IsMainAsset(result.Material) ? assetPath : assetPath + " / " + result.Material.name;
                         if (!StillCurrent(result)) continue;
                         List<string> removed = MaterialCleaner.Clean(result);
                         if (removed.Count == 0) continue;
