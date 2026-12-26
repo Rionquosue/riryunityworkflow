@@ -112,9 +112,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `ControllerCleanerWindow` | Text shown through a variable (1, line 16) |
-| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 48-54) |
-| `Scan` | Console lines (1, line 64: Scanned, with the count of controllers with unused sub-assets) |
-| `Clean` | Dialogs (1, line 71), Console lines (2, lines 74-74: Cleaning failed, Removed) |
+| `OnGUI` | Text passed to `AssetCleanupResults` (field label, 2 button labels, the summary line; lines 50-56) |
+| `Scan` | Console lines (1, line 76: Scanned, with the count of controllers with unused sub-assets) |
+| `Clean` | Dialogs (1, line 83), Console lines (1, line 86: Cleaning failed, Removed) |
 
 ## Animator Tools: Find and Replace
 

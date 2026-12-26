@@ -19,6 +19,8 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private Vector2 scroll;
         [NonSerialized] private List<ControllerCleanerScan.Result> results = new List<ControllerCleanerScan.Result>();
         [NonSerialized] private string scanned = "";
+        // The rows' tooltips: the first names of what Clean removes, worked out when first drawn.
+        [NonSerialized] private readonly Dictionary<ControllerCleanerScan.Result, string> tooltips = new Dictionary<ControllerCleanerScan.Result, string>();
 
         internal static void Open()
         {
@@ -50,8 +52,16 @@ namespace Riry.RiryTools.Editor
                 "Scan all controllers in project", () => Scan(ControllerCleanerSources.InProject(), "the project"));
             if (scanned.Length == 0) return;
 
-            scroll = AssetCleanupResults.Results(results, r => r.Controller, r => r.Unused.Count, null,
+            scroll = AssetCleanupResults.Results(results, r => r.Controller, r => r.Unused.Count, Tooltip,
                 dirty => results.Count + " controller(s) in " + scanned + ", " + dirty + " with unused sub-assets", Clean, scroll);
+        }
+
+        private string Tooltip(ControllerCleanerScan.Result result)
+        {
+            if (!tooltips.TryGetValue(result, out string text))
+                tooltips[result] = text = AssetDatabase.GetAssetPath(result.Controller) + (result.Unused.Count > 0 ? "\n\nUnused:\n" +
+                    ControllerCleanerScan.Short(ControllerCleanerScan.Names(result), 10, "\n") : "");
+            return text;
         }
 
         private void Scan(List<AnimatorController> controllers, string where)
@@ -59,6 +69,8 @@ namespace Riry.RiryTools.Editor
             results = new List<ControllerCleanerScan.Result>();
             RiryToolGUI.ProgressEach(Title, controllers, controller => "Scanning " + controller.name,
                 controller => results.Add(ControllerCleanerScan.Scan(controller)));
+            results = results.OrderBy(r => r.Unused.Count == 0).ToList();
+            tooltips.Clear();
             scanned = where;
             GUI.FocusControl(null);
             RiryLog.Info(RiryLog.ControllerCleaner, "Scanned " + results.Count + " controller(s) in " + where + ": " +
@@ -68,10 +80,14 @@ namespace Riry.RiryTools.Editor
         // One undo group per click, so one Ctrl+Z restores everything it removed; the log lists everything removed.
         private void Clean(List<ControllerCleanerScan.Result> chosen)
         {
-            if (!EditorUtility.DisplayDialog(Title, "Remove " + chosen.Sum(r => r.Unused.Count) + " unused sub-asset(s) from " + chosen.Count + " controller(s)?" + ControllerCleanerCopies.Note(chosen),
-                    "Clean", "Cancel"))
+            if (!EditorUtility.DisplayDialog(Title, "Remove " + chosen.Sum(r => r.Unused.Count) + " unused sub-asset(s) from " + chosen.Count + " controller(s)?\n\n" +
+                    ControllerCleanerScan.Short(chosen.SelectMany(ControllerCleanerScan.Names).ToList(), 10, "\n") + ControllerCleanerCopies.Note(chosen), "Clean", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.ControllerCleaner, "Clean was cancelled; nothing removed.");
                 return;
+            }
             ControllerCleanerClean.All(chosen);
+            tooltips.Clear();
         }
     }
 }
@@ -88,7 +104,8 @@ namespace Riry.RiryTools.Editor
 //   [SerializeField]         controller, scroll. results / scanned ([NonSerialized]): the last scan and where it ran.
 //   OnGUI()                  Controller field + Scan, Scan scene controllers, Scan all controllers in project, then the
 //                            summary, Clean all and a row per controller (AssetCleanupResults).
-//   Scan(controllers, where) ControllerCleanerScan on each, with a progress bar; logs "Scanned n controller(s) in <where>:
+//   Tooltip(result) / tooltips  A row's path and the first 10 unused parts; emptied by Scan and Clean.
+//   Scan(controllers, where) ControllerCleanerScan on each, rows with unused parts first, with a progress bar; logs "Scanned n controller(s) in <where>:
 //                            n with unused sub-assets."
 //   Clean(chosen)            Asks first, then ControllerCleanerClean.All (one undo group per click).
 

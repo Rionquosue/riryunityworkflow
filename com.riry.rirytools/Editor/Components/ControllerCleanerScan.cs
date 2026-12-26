@@ -43,6 +43,47 @@ namespace Riry.RiryTools.Editor
             return result;
         }
 
+        /// <summary>The unused sub-assets as "name (Type)", a transition as "from -> to (Type)".</summary>
+        internal static List<string> Names(Result result)
+        {
+            var from = new Dictionary<Object, string>();
+            if (result.Unused.Any(item => item is AnimatorTransitionBase))
+            {
+                foreach (Object item in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(result.Controller)))
+                {
+                    if (item is AnimatorState state) Name(state.transitions, state.name);
+                    if (!(item is AnimatorStateMachine machine)) continue;
+                    Name(machine.anyStateTransitions, "Any State");
+                    Name(machine.entryTransitions, "Entry");
+                    foreach (ChildAnimatorStateMachine child in machine.stateMachines)
+                    {
+                        if (child.stateMachine != null) Name(machine.GetStateMachineTransitions(child.stateMachine), child.stateMachine.name);
+                    }
+                }
+            }
+            return result.Unused.Where(item => item != null).Select(item => Label(item) + " (" + item.GetType().Name + ")").ToList();
+
+            void Name(IEnumerable<AnimatorTransitionBase> transitions, string source)
+            {
+                foreach (AnimatorTransitionBase transition in transitions)
+                    if (transition != null) from[transition] = source;
+            }
+
+            string Label(Object item)
+            {
+                if (!(item is AnimatorTransitionBase transition)) return item.name;
+                string to = transition.destinationState != null ? transition.destinationState.name
+                    : transition.destinationStateMachine != null ? transition.destinationStateMachine.name : transition.isExit ? "Exit" : "nothing";
+                return (from.TryGetValue(transition, out string source) ? source : "nothing") + " -> " + to;
+            }
+        }
+
+        /// <summary>The first names, joined with separator, then "and n more".</summary>
+        internal static string Short(List<string> names, int limit, string separator)
+        {
+            return string.Join(separator, names.Take(limit)) + (names.Count > limit ? separator + "and " + (names.Count - limit) + " more" : "");
+        }
+
         private static bool Scanned(Object item)
         {
             return item is AnimatorStateMachine || item is AnimatorState || item is AnimatorTransitionBase || item is StateMachineBehaviour || item is BlendTree;
@@ -99,6 +140,8 @@ namespace Riry.RiryTools.Editor
 //   Result                   Controller and its Unused sub-assets.
 //   Scan(controller)         Marks what the controller's layers reach (synced layers' own motions and behaviours too); the
 //                            other parts of the file that Scanned accepts are unused.
+//   Names(result)            "name (Type)" per unused sub-asset; a transition as "from -> to (Type)".
+//   Short(names, limit, separator)  The first names, then "and n more".
 //   Scanned(item)            State machines, states, transitions, behaviours and blend trees.
 //   Layer(root, used)        Marks everything under a layer's state machine.
 //   Transitions(transitions, used)  Marks those that still have a destination or lead to Exit.

@@ -24,8 +24,8 @@ Finds and removes animator controller sub-assets that nothing in the controller'
 - Unused means no layer of the scanned controller reaches it, so parts used only by another controller in the same file, or a behaviour used only by another file, count as unused and are removed: state machines, states, transitions, behaviours and blend trees. A synced layer's own motions and behaviours count as used. Clips, masks, materials and behaviours with a missing script inside a controller aren't looked at.
 - An unused blend tree that another controller plays is first copied into that controller, which then plays its own copy. Any other file with a blend tree that holds the unused one gets the copy in the same way. The question names those files.
 - The list isn't refreshed: scan again after changing a controller or after Ctrl+Z.
-- Each row shows the unused count with a **Clean** button; **Clean all** cleans every listed controller.
-- Clean asks first. Each Clean click is one undo step, and the log lists everything removed. Ctrl+Z restores the controller in memory; it is written to its file on the next save. The same goes for the files that got copies.
+- Rows with unused parts come first; a row's tooltip names the first 10. Each row shows the unused count with a **Clean** button; **Clean all** cleans every listed controller.
+- Clean asks first. Each Clean click is one undo step, and the log lists what was removed (up to 50 per controller). Ctrl+Z restores the controller in memory; it is written to its file on the next save. The same goes for the files that got copies.
 
 ## 5. Flow chart
 

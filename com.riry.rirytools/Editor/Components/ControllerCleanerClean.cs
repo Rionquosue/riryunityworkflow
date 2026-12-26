@@ -33,7 +33,7 @@ namespace Riry.RiryTools.Editor
                 {
                     List<string> removed = Clean(result);
                     count += removed.Count;
-                    lines.Add(path + ": " + string.Join(", ", removed));
+                    lines.Add(path + ": " + ControllerCleanerScan.Short(removed, 50, ", "));
                 }
                 catch (System.Exception exception)
                 {
@@ -49,10 +49,9 @@ namespace Riry.RiryTools.Editor
                 RiryLog.Warn(RiryLog.ControllerCleaner, failed.Count + " controller(s) could not be cleaned:\n" + string.Join("\n", failed));
         }
 
-        /// <summary>Returns "name (Type)" for each sub-asset removed.</summary>
+        /// <summary>Returns ControllerCleanerScan.Names of what it removed.</summary>
         internal static List<string> Clean(ControllerCleanerScan.Result result)
         {
-            var removed = new List<string>();
             // An earlier clean may have put copies into this controller's unused blend trees since the scan: they go with them.
             var trees = result.Unused.OfType<BlendTree>().ToList();
             for (int i = 0; i < trees.Count; i++)
@@ -63,11 +62,10 @@ namespace Riry.RiryTools.Editor
             // The controller and the objects whose transition lists change below, recorded before anything is destroyed.
             List<Object> losing = Losing(result);
             Undo.RegisterCompleteObjectUndo(losing.Append(result.Controller).ToArray(), "Controller Cleaner");
+            List<string> removed = ControllerCleanerScan.Names(result);
             foreach (Object item in result.Unused)
             {
-                if (item == null) continue;
-                removed.Add(item.name + " (" + item.GetType().Name + ")");
-                Undo.DestroyObjectImmediate(item);
+                if (item != null) Undo.DestroyObjectImmediate(item);
             }
             DropEmptyTransitions(losing);
             EditorUtility.SetDirty(result.Controller);
@@ -135,6 +133,6 @@ namespace Riry.RiryTools.Editor
 //                            Used by the window and GUID Tools' offer.
 //   Clean(result)            Adds copies made in the unused trees since the scan, copies blend trees other files play into
 //                            them (ControllerCleanerCopies), records the objects whose transition lists change (Losing) for Undo, removes the unused ones, drops the empty transition slots and
-//                            saves the controller. Returns "name (Type)" per sub-asset removed.
+//                            saves the controller. Returns the Names of what it removed.
 //   Losing(result)           The reached state machines and states whose transition lists have an empty slot or lose one.
 //   DropEmptyTransitions(losing)  Rewrites their lists that hold an empty slot, without it.
