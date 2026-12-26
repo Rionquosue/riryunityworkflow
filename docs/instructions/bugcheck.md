@@ -91,8 +91,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **16.** (Z1) `BlendshapeSyncJob.Sync.cs`: dragging a master slider with Auto on often needs two Ctrl+Z. Recommended fix: let the first pass after the slider is released join the drag's undo group.
 
-**17.** (Z1) `BlendshapeSyncJob.cs`: after a script reload, Ctrl+Z of an earlier automatic sync doesn't turn Auto off, so the next pass does it again. Recommended fix: serialize `ownGroups`.
-
 **19.** (D, L2) `BlendshapeSyncJobs.cs`: an empty job file blocks saving that scene's jobs without a message. Recommended fix: treat an empty file as no file.
 
 **20.** (U) `BlendshapeSyncJob.Checks.cs`: a child chosen before the master skips the check for a renderer in two jobs; both jobs then pause, and one stays paused after the other is removed. An old refusal also stays in the info box after a correct choice. Recommended fix: always check the child, refresh every job's plan when jobs change, and clear the message on success.

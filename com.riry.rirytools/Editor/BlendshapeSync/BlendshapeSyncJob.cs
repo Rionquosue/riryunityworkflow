@@ -60,7 +60,7 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private List<ChildEntry> children = new List<ChildEntry>();
         [SerializeField] private bool runAutomatically;
         // The Undo groups this job's own passes made; IsOwnUndo stops only the job whose pass is undone.
-        [NonSerialized] private readonly HashSet<int> ownGroups = new HashSet<int>();
+        [SerializeField] private List<int> ownGroups = new List<int>();
         [SerializeField] private bool caseSensitive;
         // The job's serialization keeps the baseline over assembly reloads.
         [SerializeField] private List<OriginalState> originals = new List<OriginalState>();
