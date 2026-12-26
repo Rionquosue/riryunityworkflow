@@ -126,9 +126,13 @@ namespace Riry.RiryTools.Editor
             get { return whitelist; }
         }
 
+        /// <summary>Goes up with every change of the whitelist or an option, so the whitelist popup lists again.</summary>
+        internal int Revision { get; private set; }
+
         // The whitelist or an option changed.
         private void Changed()
         {
+            Revision++;
             summary = null;
             preview = null;
             if (extract != null) extract.SettingsChanged();
@@ -141,6 +145,7 @@ namespace Riry.RiryTools.Editor
             {
                 if (clip != null) AssetDatabase.SaveAssetIfDirty(clip);
             }
+            Revision++;
             keyedNames = null;
             summary = null;
             preview = null;
@@ -422,6 +427,7 @@ namespace Riry.RiryTools.Editor
 //   OpenFor(owner, name)     Opens a separate window for Extract Animation's Configure.
 //   HardLeft(window)         Places a new window against the left edge of Unity's main window.
 //   Add(clips)               Adds clips not listed yet, up to MaxAnimations (recorded for Undo).
+//   Revision                 Goes up with every change, for the whitelist popup.
 //   Changed()                Clears the summary; in Configure, saves the Extract Animation settings.
 //   DrawAnimations()         One row per animation with Whitelist, plus an empty row while under 64.
 //   DropSeveral()            Adds every animation of a drag of two or more on the list (animationsRect).

@@ -412,5 +412,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **231.** (U, D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: Preview keeps old lines after an animation is edited or deleted; a deleted animation can't be taken off the list; the empty row's picker adds every animation clicked. Recommended fix: drop missing animations on each draw, rebuild Preview on project changes, and take only the picker's last choice.
 
 **232.** (D) `AnimatorTools/CleanAnimationKeys.cs`: write-protected animations and ones in packages are changed without a word. Recommended fix: skip write-protected files with a reason, and name packages in the question.
-
-**234.** (U) `UI/AnimatorTools/CleanAnimationKeysWhitelistWindow.cs`: opened for a second animation, the window keeps the first one's title, and its list doesn't follow a changed rule. Recommended fix: set titleContent on every Open, and refresh when the owner changes.

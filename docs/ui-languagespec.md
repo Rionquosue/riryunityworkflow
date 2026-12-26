@@ -77,17 +77,18 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Help boxes (1, line 44), Buttons (1, line 56) |
+| `OnGUI` | Help boxes (1, line 64), Buttons (1, line 76) |
+| `Open` | Window titles (1, line 26) |
 
 ### `UI/AnimatorTools/CleanAnimationKeysWindow.cs`
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Labels (3, lines 162-170), Toggles (4, lines 175-181), Buttons (1, line 193) |
-| `DrawPreview` | Labels (1, line 212) |
-| `DrawAnimations` | Buttons (1, line 269) |
-| `DrawWhitelist` | Buttons (1, line 303) |
-| `Clean` | Dialogs (2, lines 379-396), Text shown through a variable (1, line 374) |
+| `OnGUI` | Labels (3, lines 167-175), Toggles (4, lines 180-186), Buttons (1, line 198) |
+| `DrawPreview` | Labels (1, line 217) |
+| `DrawAnimations` | Buttons (1, line 274) |
+| `DrawWhitelist` | Buttons (1, line 308) |
+| `Clean` | Dialogs (2, lines 384-401), Text shown through a variable (1, line 379) |
 
 ### `AnimatorTools/CleanAnimationKeys.cs`
 
