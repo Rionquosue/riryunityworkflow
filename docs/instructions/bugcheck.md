@@ -408,5 +408,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **229.** (D, U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: the question counts animations that are then skipped, and Preview's line for a skipped one is cut to one of its several lines. Recommended fix: use TryValidateEditableClip in Clean() too, and a short reason in Preview.
 
 **230.** (D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: animations past 64 are left out without a word. Recommended fix: say how many, or lift the limit.
-
-**231.** (U, D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: Preview keeps old lines after an animation is edited or deleted; a deleted animation can't be taken off the list; the empty row's picker adds every animation clicked. Recommended fix: drop missing animations on each draw, rebuild Preview on project changes, and take only the picker's last choice.

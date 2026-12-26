@@ -34,6 +34,9 @@ namespace Riry.RiryTools.Editor
         private Vector2 animationScroll;
         // Where the Animations list was last drawn, for DropSeveral.
         private Rect animationsRect;
+        // The open object picker and the row it last set, for Choose.
+        private int pickerId;
+        private int pickerRow = -1;
         private const string SettingsUndo = "Clean Animation Keys settings";
         // What the options and whitelist belong to, for Undo: Extract Animation's settings in Configure, else this window.
         private UnityEngine.Object SettingsOwner
@@ -153,9 +156,42 @@ namespace Riry.RiryTools.Editor
             Repaint();
         }
 
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            AnimationUtility.onCurveWasModified -= OnCurveModified;
+            AnimationUtility.onCurveWasModified += OnCurveModified;
+        }
+
+        protected override void OnDisable()
+        {
+            AnimationUtility.onCurveWasModified -= OnCurveModified;
+            base.OnDisable();
+        }
+
+        // A listed animation was edited elsewhere: Preview and the suggestions are built again.
+        private void OnCurveModified(AnimationClip clip, EditorCurveBinding binding, AnimationUtility.CurveModifiedType type)
+        {
+            if (animations.Contains(clip)) Refresh();
+        }
+
+        private void OnProjectChange()
+        {
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            Revision++;
+            preview = null;
+            keyedNames = null;
+            Repaint();
+        }
+
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            if (Event.current.type == EventType.Layout && animations.RemoveAll(clip => clip == null) > 0) Refresh();
             if (extract != null)
             {
                 options = extract.Settings.CleanOptions;
@@ -248,6 +284,8 @@ namespace Riry.RiryTools.Editor
             DropSeveral();
             animationScroll = EditorGUILayout.BeginScrollView(animationScroll, EditorStyles.helpBox,
                 GUILayout.Height(ListHeight));
+            // Each click in the object picker sends this; read before the field uses the event.
+            bool picking = Event.current.commandName == "ObjectSelectorUpdated";
             int rows = Math.Min(animations.Count + 1, MaxAnimations);
             for (int i = 0; i < rows; i++)
             {
@@ -258,12 +296,7 @@ namespace Riry.RiryTools.Editor
                     if (chosen != current)
                     {
                         Undo.RecordObject(this, SettingsUndo);
-                        if (chosen == null) animations.RemoveAt(i);
-                        else if (!animations.Contains(chosen))
-                        {
-                            if (current == null) animations.Add(chosen);
-                            else animations[i] = chosen;
-                        }
+                        Choose(i, chosen, picking);
                         keyedNames = null;
                         summary = null;
             preview = null;
@@ -278,6 +311,29 @@ namespace Riry.RiryTools.Editor
             }
             EditorGUILayout.EndScrollView();
             if (Event.current.type == EventType.Repaint) animationsRect = GUILayoutUtility.GetLastRect();
+        }
+
+        // Sets, adds or (null) removes a row's animation. While one picker is open, each click replaces its last choice.
+        private void Choose(int row, AnimationClip chosen, bool picking)
+        {
+            int picker = EditorGUIUtility.GetObjectPickerControlID();
+            if (picking && picker == pickerId && pickerRow >= 0 && pickerRow < animations.Count) row = pickerRow;
+            if (chosen == null)
+            {
+                if (row < animations.Count) animations.RemoveAt(row);
+                pickerRow = -1;
+            }
+            else if (!animations.Contains(chosen))
+            {
+                if (row < animations.Count) animations[row] = chosen;
+                else
+                {
+                    row = animations.Count;
+                    animations.Add(chosen);
+                }
+                pickerRow = picking ? row : -1;
+                pickerId = picker;
+            }
         }
 
         // Several animations dropped anywhere on the list are all added; a single one is left to the row it is dropped on.
@@ -433,6 +489,8 @@ namespace Riry.RiryTools.Editor
 //   Revision                 Goes up with every change, for the whitelist popup.
 //   Changed()                Clears the summary; in Configure, saves the Extract Animation settings.
 //   DrawAnimations()         One row per animation with Whitelist, plus an empty row while under 64.
+//   Choose(row, chosen, picking)  Sets, adds or removes a row's animation; one picker (pickerId, pickerRow) sets one row.
+//   OnCurveModified / OnProjectChange / Refresh  Build Preview, the suggestions and the whitelist popup again.
 //   DropSeveral()            Adds every animation of a drag of two or more on the list (animationsRect).
 //   DrawPreview() / BuildPreview()  Per animation, what Clean would remove and which are skipped.
 //   KeyedNames()             Every shapekey and bone name keyed in the listed animations.
