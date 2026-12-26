@@ -185,6 +185,12 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(6.0f);
         }
 
+        // The Animations and Preview lists: a quarter of a large window.
+        private float ListHeight
+        {
+            get { return Mathf.Max(AnimationListHeight, position.height * 0.25f); }
+        }
+
         // Each animation's shapekeys and bones Clean would remove, with their curve counts. Nothing is changed.
         private void DrawPreview()
         {
@@ -192,9 +198,10 @@ namespace Riry.RiryTools.Editor
             string title = preview == null ? "Preview" : "Preview (" + previewCurves + " curve(s))";
             showPreview = EditorGUILayout.Foldout(showPreview, title, true);
             if (!showPreview) return;
-            previewScroll = EditorGUILayout.BeginScrollView(previewScroll, EditorStyles.helpBox, GUILayout.Height(AnimationListHeight));
+            previewScroll = EditorGUILayout.BeginScrollView(previewScroll, EditorStyles.helpBox, GUILayout.Height(ListHeight));
             if (preview.Count == 0) EditorGUILayout.LabelField("Nothing would be removed.", EditorStyles.miniLabel);
-            foreach (string line in preview) EditorGUILayout.LabelField(line, line.StartsWith("    ") ? EditorStyles.miniLabel : EditorStyles.boldLabel);
+            foreach (string line in preview)
+                EditorGUILayout.LabelField(new GUIContent(line, line.Trim()), line.StartsWith("    ") ? EditorStyles.miniLabel : EditorStyles.boldLabel, GUILayout.MinWidth(0.0f));
             EditorGUILayout.EndScrollView();
         }
 
@@ -224,7 +231,7 @@ namespace Riry.RiryTools.Editor
         private void DrawAnimations()
         {
             animationScroll = EditorGUILayout.BeginScrollView(animationScroll, EditorStyles.helpBox,
-                GUILayout.Height(AnimationListHeight));
+                GUILayout.Height(ListHeight));
             int rows = Math.Min(animations.Count + 1, MaxAnimations);
             for (int i = 0; i < rows; i++)
             {
@@ -287,12 +294,12 @@ namespace Riry.RiryTools.Editor
                 }
             }
 
-            whitelistScroll = EditorGUILayout.BeginScrollView(whitelistScroll, GUILayout.MaxHeight(110.0f));
+            whitelistScroll = EditorGUILayout.BeginScrollView(whitelistScroll, GUILayout.Height(Mathf.Clamp(whitelist.Count * 22.0f + 4.0f, 26.0f, Mathf.Max(110.0f, position.height * 0.2f))));
             for (int i = 0; i < whitelist.Count; i++)
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    EditorGUILayout.LabelField(whitelist[i]);
+                    EditorGUILayout.LabelField(new GUIContent(whitelist[i], whitelist[i]), GUILayout.MinWidth(0.0f));
                     if (GUILayout.Button("x", GUILayout.Width(22.0f)))
                     {
                         Undo.RecordObject(SettingsOwner, SettingsUndo);
@@ -375,7 +382,8 @@ namespace Riry.RiryTools.Editor
 //   search                   string          Whitelist search text.
 //   summary                  string          Result of the last Clean.
 //   keyedNames               List<string>    Names keyed in the listed animations, for suggestions.
-//   AnimationListHeight      const float     Height of the scrolling Animations list (150).
+//   AnimationListHeight      const float     Smallest height of the Animations and Preview lists (150); ListHeight
+//                                            is a quarter of a large window.
 //   MaxSuggestions           const int       Suggestions shown (8).
 //   showPreview / preview / previewCurves  The Preview foldout, its lines and their curve count; null until built.
 //   extract                  ImportPresetExtractAnimationWindow  Set for Configure: options and whitelist are its settings.
