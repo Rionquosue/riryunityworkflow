@@ -69,6 +69,7 @@ namespace Riry.RiryTools.Editor
         private double animateUntil;
 
         // Resizing with a side handle: 0 left, 1 right, 2 top, 3 bottom.
+        private int resizeGroup;
         private MenuMockupBlock resizing;
         private VisualElement resizingElement;
         private int resizeSide;
@@ -332,7 +333,8 @@ namespace Riry.RiryTools.Editor
             {
                 if (evt.button != 0) return;
                 evt.StopPropagation();
-                Record("Resize");
+                Undo.IncrementCurrentGroup();
+                resizeGroup = Undo.GetCurrentGroup();
                 resizing = block;
                 resizingElement = element;
                 resizeSide = side;
@@ -345,6 +347,7 @@ namespace Riry.RiryTools.Editor
 
         private void Resize(Vector2 at)
         {
+            Record("Resize");
             Vector2 moved = at - resizeStart;
             switch (resizeSide)
             {
@@ -398,6 +401,8 @@ namespace Riry.RiryTools.Editor
             if (canvas.HasPointerCapture(evt.pointerId)) canvas.ReleasePointer(evt.pointerId);
             if (resizing != null)
             {
+                Undo.FlushUndoRecordObjects();
+                Undo.CollapseUndoOperations(resizeGroup);
                 resizing = null;
                 resizingElement = null;
                 return;
