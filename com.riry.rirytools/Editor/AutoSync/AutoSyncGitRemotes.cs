@@ -28,10 +28,15 @@ namespace Riry.RiryTools.Editor
             return names;
         }
 
+        internal static string Redact(string text)
+        {
+            return Regex.Replace(text ?? "", @"(?i)([a-z][a-z0-9+.-]*://)[^/\s@]+(?::[^/\s]*)?@", "$1");
+        }
+
         internal static string Url(string projectRoot, string name)
         {
             GitRunner.Result result = GitRunner.Run(projectRoot, null, 10000, "remote", "get-url", name);
-            return result.Succeeded ? result.Output.Trim() : "";
+            return result.Succeeded ? Redact(result.Output.Trim()) : "";
         }
 
         /// <summary>The remote Sync pushes to, or null without remotes. Main thread only.</summary>

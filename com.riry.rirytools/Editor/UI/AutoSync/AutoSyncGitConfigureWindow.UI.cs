@@ -82,8 +82,8 @@ namespace Riry.RiryTools.Editor
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    remoteUrl = EditorGUILayout.TextField(new GUIContent("Push to remote",
-                        "Each Sync commit is pushed here. Sign-in is handled by Git's credential manager."), remoteUrl).Trim();
+                    remoteUrl = AutoSyncGitRemotes.Redact(EditorGUILayout.TextField(new GUIContent("Push to remote",
+                        "Each Sync commit is pushed here. Sign-in is handled by Git's credential manager."), remoteUrl).Trim());
                     // Add Remote without a remote; Change Remote once one exists.
                     using (new EditorGUI.DisabledScope(remoteUrl.Length == 0 || remoteUrl == currentRemoteUrl))
                     {

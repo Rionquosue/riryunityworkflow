@@ -250,6 +250,7 @@ namespace Riry.RiryTools.Editor
         {
             List<string> shown = Lines(SessionState.GetString(NoticeShownKey, ""));
             List<string> off = Lines(EditorUserSettings.GetConfigValue(NoticeOffKey));
+            held.Url = AutoSyncGitRemotes.Redact(held.Url);
             if (shown.Contains(held.Url) || off.Contains(held.Url)) return;
             shown.Add(held.Url);
             SessionState.SetString(NoticeShownKey, string.Join("\n", shown));

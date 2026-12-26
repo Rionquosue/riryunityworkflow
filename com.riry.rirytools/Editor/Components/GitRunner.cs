@@ -29,7 +29,7 @@ namespace Riry.RiryTools.Editor
 
             public string Describe(string action)
             {
-                string detail = (Error.Trim().Length > 0 ? Error : Output).Trim();
+                string detail = AutoSyncGitRemotes.Redact((Error.Trim().Length > 0 ? Error : Output).Trim());
                 return action + " failed (git exit code " + ExitCode + ")" + (detail.Length > 0 ? ":\n" + detail : ".");
             }
 

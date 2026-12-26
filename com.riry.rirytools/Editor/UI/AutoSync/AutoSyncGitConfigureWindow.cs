@@ -210,6 +210,7 @@ namespace Riry.RiryTools.Editor
         {
             GitState.RequireGit();
             string project = RiryToolsPaths.ProjectRoot;
+            remoteUrl = AutoSyncGitRemotes.Redact(remoteUrl);
             (selectedRemote == null
                 ? GitRunner.Run(project, null, 30000, "remote", "add", AutoSyncGitRemotes.DefaultName, remoteUrl)
                 : GitRunner.Run(project, null, 30000, "remote", "set-url", selectedRemote, remoteUrl)).RequireSuccess("Setting the remote");
