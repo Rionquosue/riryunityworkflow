@@ -31,6 +31,43 @@ namespace Riry.RiryTools.Editor
         /// <summary>The clips the avatar's controllers use, each with where its paths start.</summary>
         internal static AnimationPathRepair.Result FromAvatar(Transform avatar)
         {
+            return Find(UsesOf(avatar));
+        }
+
+        /// <summary>
+        /// A number that changes when a scan could give another result: the avatar's objects (names, parents, components),
+        /// the settings of components that hold controllers, and the clips.
+        /// </summary>
+        internal static int State(Transform avatar, List<AnimationClip> clips)
+        {
+            int state = 17;
+            void Add(int value) => state = unchecked(state * 31 + value);
+            foreach (Component component in avatar.GetComponentsInChildren<Component>(true))
+            {
+                if (component == null) continue;
+                Add(component.GetInstanceID());
+                if (!(component is Transform transform)) continue;
+                Add(transform.name.GetHashCode());
+                Add(transform.parent != null ? transform.parent.GetInstanceID() : 0);
+            }
+            Dictionary<AnimationClip, List<AnimationPathRepair.Root>> uses = clips.Count > 0 ? UsesOf(clips, avatar) : UsesOf(avatar);
+            foreach (KeyValuePair<AnimationClip, List<AnimationPathRepair.Root>> use in uses)
+            {
+                Add(use.Key.GetInstanceID());
+                Add(EditorUtility.GetDirtyCount(use.Key));
+                foreach (AnimationPathRepair.Root root in use.Value)
+                {
+                    Add(root.Owner.GetInstanceID());
+                    Add(root.RootBindingsApplyToAvatar ? 1 : 0);
+                    // Path Rewrite Rules are in the component.
+                    if (root.Source != null) Add(EditorUtility.GetDirtyCount(root.Source));
+                }
+            }
+            return state;
+        }
+
+        private static Dictionary<AnimationClip, List<AnimationPathRepair.Root>> UsesOf(Transform avatar)
+        {
             var uses = new Dictionary<AnimationClip, List<AnimationPathRepair.Root>>();
             Type descriptor = RiryToolsTypes.Named(AvatarRoot.DescriptorType);
             Component component = descriptor != null ? avatar.GetComponent(descriptor) : null;
@@ -52,16 +89,21 @@ namespace Riry.RiryTools.Editor
             }
             AddVrcfury(uses, avatar);
             AddMergeAnimators(uses, avatar);
-            return Find(uses);
+            return uses;
         }
 
         /// <summary>Chosen clips (from the Project window), with paths from the avatar root.</summary>
         internal static AnimationPathRepair.Result FromClips(IEnumerable<AnimationClip> clips, Transform avatar)
         {
+            return Find(UsesOf(clips, avatar));
+        }
+
+        private static Dictionary<AnimationClip, List<AnimationPathRepair.Root>> UsesOf(IEnumerable<AnimationClip> clips, Transform avatar)
+        {
             var uses = new Dictionary<AnimationClip, List<AnimationPathRepair.Root>>();
             var root = new AnimationPathRepair.Root { Label = "Chosen clips", Avatar = avatar, Owner = avatar };
             foreach (AnimationClip clip in clips.Where(c => c != null).Distinct()) Use(uses, clip, root);
-            return Find(uses);
+            return uses;
         }
 
         /// <summary>The clips in the selected Project items: clips, and the clips in selected folders.</summary>
@@ -114,7 +156,7 @@ namespace Riry.RiryTools.Editor
                     SerializedProperty applies = feature.FindPropertyRelative("rootBindingsApplyToAvatar");
                     var root = new AnimationPathRepair.Root
                     {
-                        Label = "VRCFury: " + component.gameObject.name, Avatar = avatar,
+                        Label = "VRCFury: " + component.gameObject.name, Avatar = avatar, Source = component,
                         Owner = overrideRoot != null ? overrideRoot.transform : component.transform, Vrcfury = true,
                         RootBindingsApplyToAvatar = applies != null && applies.boolValue, Rewrite = Rules(feature.FindPropertyRelative("rewriteBindings"))
                     };
@@ -227,7 +269,9 @@ namespace Riry.RiryTools.Editor
                     if (binding.type != null) broken.Types.Add(binding.type);
                 }
             }
-            foreach (AnimationPathRepair.Broken broken in result.Broken) Suggest(broken);
+            // The objects under each place paths can be moved within, by hierarchy path: listed once per scan.
+            var candidates = new Dictionary<Transform, Dictionary<string, Transform>>();
+            foreach (AnimationPathRepair.Broken broken in result.Broken) Suggest(broken, candidates);
             result.Broken.Sort((a, b) => string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
             return result;
         }
@@ -276,14 +320,17 @@ namespace Riry.RiryTools.Editor
 
         // The objects Repair can move it to (inside the avatar; for Modular Avatar's relative paths, inside the root),
         // ranked by name against the path's last part.
-        private static void Suggest(AnimationPathRepair.Broken broken)
+        private static void Suggest(AnimationPathRepair.Broken broken, Dictionary<Transform, Dictionary<string, Transform>> listed)
         {
             AnimationPathRepair.Root root = broken.Root;
             Transform within = root.Vrcfury ? root.Avatar : root.Owner;
             if (within == null) return;
             string name = broken.Path.Substring(broken.Path.LastIndexOf('/') + 1);
-            var candidates = new Dictionary<string, Transform>();
-            foreach (Transform each in within.GetComponentsInChildren<Transform>(true)) candidates[HierarchyPath.Of(each)] = each;
+            if (!listed.TryGetValue(within, out Dictionary<string, Transform> candidates))
+            {
+                listed[within] = candidates = new Dictionary<string, Transform>();
+                foreach (Transform each in within.GetComponentsInChildren<Transform>(true)) candidates[HierarchyPath.Of(each)] = each;
+            }
             foreach (string key in FuzzyMatch.Ranked(candidates.Keys, key => Score(candidates[key], name, broken.Types), Suggestions, Minimum))
                 broken.Suggestions.Add(candidates[key]);
         }
@@ -304,6 +351,9 @@ namespace Riry.RiryTools.Editor
 //
 // AnimationPathRepairScan (this file)
 //   AvatarOf(selected)       AvatarRoot.Of the selected object.
+//   State(avatar, clips)     A hash of what a scan reads: the avatar's objects and components, each clip in use and its dirty
+//                            count, where its paths start, and the VRCFury component's dirty count.
+//   UsesOf(avatar) / UsesOf(clips, avatar)  The clips to check with their roots, for the scans and State.
 //   FromAvatar(avatar)       Descriptor playable layers not set to default (from the avatar), VRCFury Full Controllers
 //                            (AddVrcfury) and Modular Avatar Merge Animators (AddMergeAnimators); then Find.
 //   FromClips(clips, avatar) Chosen clips, paths from the avatar root.
@@ -317,7 +367,7 @@ namespace Riry.RiryTools.Editor
 //   Resolves(root, path, type) VRCFury: rewritten (deleted counts as resolved), "" with Root bindings → avatar, "/..." from the
 //                            avatar, else from Owner and each parent up to the avatar. Others: from Owner. The object must be
 //                            in the avatar and have the animated component.
-//   Suggest / Score          Objects in the avatar (MA relative: in the root), FuzzyMatch.Ranked on the last path part:
+//   Suggest / Score          (The objects are listed once per scan.) Objects in the avatar (MA relative: in the root), FuzzyMatch.Ranked on the last path part:
 //                            exact 100, starts with 30, contains 20, +5 with the animated components; ties by path in
 //                            alphabetical order; siblings with one name count once; top 5.
 // ============================================================================

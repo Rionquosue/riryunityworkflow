@@ -20,6 +20,8 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private List<AnimationClip> repaired = new List<AnimationClip>();
         [SerializeField] private List<Choice> choices = new List<Choice>();
         [NonSerialized] private AnimationPathRepair.Result result;
+        // AnimationPathRepairScan.State at the last scan.
+        [NonSerialized] private int scanned;
         // Something that isn't in a scene was dropped into Avatar.
         [NonSerialized] private bool refused;
         // Opened from the Project window with a selection that has no clips.
@@ -77,7 +79,8 @@ namespace Riry.RiryTools.Editor
         {
             foreach (AnimationClip clip in repaired.Where(c => c != null)) AssetDatabase.SaveAssetIfDirty(clip);
             if (avatar == null) result = null;
-            if (result != null) Scan(false);
+            if (result != null && AnimationPathRepairScan.State(avatar.transform, clips) != scanned) Scan(false);
+            else if (result != null) ApplyChoices();
             Repaint();
         }
 
@@ -226,6 +229,7 @@ namespace Riry.RiryTools.Editor
         {
             Transform root = avatar.transform;
             result = clips.Count > 0 ? AnimationPathRepairScan.FromClips(clips, root) : AnimationPathRepairScan.FromAvatar(root);
+            scanned = AnimationPathRepairScan.State(root, clips);
             ApplyChoices();
             // Rows Repair would move come first; the order stays while choices are edited.
             List<AnimationPathRepair.Broken> ordered = result.Broken.OrderBy(r => AnimationPathRepairApply.PathTo(r.Root, r.Chosen) == null).ToList();
@@ -261,7 +265,8 @@ namespace Riry.RiryTools.Editor
 //   refused                  A prefab was dropped into Avatar: the window says so.
 //   noClips                  The Project selection had no clips: the window says so.
 //   Scan(logged)             Scans, puts the rows Repair would move first, and logs the summary when the user asked for it.
-//   OnUndoRedo               Saves the repaired clips and scans again after Undo or Redo when there was a result.
+//   OnUndoRedo               Saves the repaired clips and after Undo or Redo, when there was a result, scans
+//                            again if the avatar or a clip changed (scanned), else only puts the choices back.
 //   OnHierarchyChange / OnProjectChange / Outdated  Redraw; a deleted object or clip in the list starts a new scan first.
 //   ReadOnlyReasons()        How many clips weren't checked, per reason.
 //   DrawRow                  Path and clip count (clip names in the tooltip), the root's label, Move to (Leave as is, the

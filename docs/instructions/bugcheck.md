@@ -492,5 +492,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **284.** (D) `AnimatorTools/AnimationPathRepairApply.cs`: with VRCFury's Root bindings always apply to avatar, choosing the Full Controller's own object writes an empty path, which animates the whole avatar; with a rule that deletes everything or starts with "/" the written path isn't read. Recommended fix: write "/" and the full path, and check each new path with Resolves before offering it.
 
 **285.** (R, U) `AnimatorTools/AnimationPathRepairScan.cs`: missing blendshapes, material slots and material properties aren't reported. Recommended fix: check them, or say in the window that only objects and components are checked.
-
-**287.** (U) `AnimatorTools/AnimationPathRepairScan.cs`, `UI/AnimatorTools/AnimationPathRepairWindow.cs`: with 1000 objects and 600 broken paths a scan takes 4.5 to 5.5 s without a progress bar, and every undo in Unity takes 3.9 s while the list is open. Recommended fix: build the object list once per scan, and scan after an undo only when a listed clip or the avatar changed.
