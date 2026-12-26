@@ -62,6 +62,14 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private string previewProblem;
         [NonSerialized] private readonly HashSet<string> loggedPreviewProblems = new HashSet<string>();
         [NonSerialized] private int previewRequest;
+        [NonSerialized] private string previewKey;
+        [NonSerialized] private bool previewVisible;
+
+        private void InvalidatePreview(ref ObjectChangeEventStream changes)
+        {
+            previewKey = null;
+            Repaint();
+        }
         [NonSerialized] private double previewTime;
         [NonSerialized] private Vector3 viewPosition;
         [NonSerialized] private Quaternion viewRotation;
@@ -156,6 +164,7 @@ namespace Riry.RiryTools.Editor
             base.OnEnable();
             Keep();
             EditorApplication.update += Watch;
+            ObjectChangeEvents.changesPublished += InvalidatePreview;
             if (slots.TrueForAll(slot => slot == null)) SnapToSelection();
         }
 
@@ -163,6 +172,7 @@ namespace Riry.RiryTools.Editor
         {
             base.OnDisable();
             EditorApplication.update -= Watch;
+            ObjectChangeEvents.changesPublished -= InvalidatePreview;
             ReleasePreviews();
             foreach (var entry in session)
             {
@@ -223,8 +233,17 @@ namespace Riry.RiryTools.Editor
                 int side = previewRequest;
                 previewRequest = 0;
                 previewTime = EditorApplication.timeSinceStartup;
-                RenderPreview(side);
-                Repaint();
+                string key = side + "|" + JsonUtility.ToJson(settings) + "|" + session.Count + "|" + onlySelected +
+                    "|" + (isolated != null ? isolated.GetInstanceID() : 0) + "|" + (throughGenerator == null ? "" : EditorJsonUtility.ToJson(throughGenerator));
+                if (view != null && view.camera != null)
+                    key += "|" + view.camera.worldToCameraMatrix.GetHashCode() + "|" + view.camera.projectionMatrix.GetHashCode();
+                foreach (var slot in slots) key += "|" + (slot == null ? 0 : slot.GetInstanceID());
+                if (previewVisible && (key != previewKey || EditorApplication.isPlaying || AnimationMode.InAnimationMode()))
+                {
+                    RenderPreview(side);
+                    previewKey = key;
+                    Repaint();
+                }
             }
             if (generatorRequest > 0)
             {
@@ -295,6 +314,8 @@ namespace Riry.RiryTools.Editor
         private string GeneratorKey(float thumbnail)
         {
             string key = thumbnail + "|" + EditorJsonUtility.ToJson(generator);
+            foreach (var source in generator.Sources)
+                if (source?.Texture != null) key += "|" + source.Texture.imageContentsHash;
             var seen = new HashSet<IconGenerator>();
             for (IconGenerator template = generator.Template; template != null && seen.Add(template); template = template.Template)
                 key += "|" + EditorJsonUtility.ToJson(template);

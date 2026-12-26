@@ -99,7 +99,8 @@ namespace Riry.RiryTools.Editor
             Rect rect = GUILayoutUtility.GetRect(side, side, GUILayout.Width(side), GUILayout.Height(side));
             if (Event.current.type == EventType.Repaint)
             {
-                previewRequest = Mathf.RoundToInt(side * EditorGUIUtility.pixelsPerPoint);
+                previewVisible = rect.yMax >= scroll.y && rect.yMin <= scroll.y + position.height;
+                previewRequest = previewVisible ? Mathf.RoundToInt(side * EditorGUIUtility.pixelsPerPoint) : 0;
                 if (preview != null) EditorGUI.DrawTextureTransparent(rect, preview, ScaleMode.ScaleToFit);
                 else EditorGUI.DrawRect(rect, new Color(0f, 0f, 0f, 0.2f));
             }
@@ -348,7 +349,7 @@ namespace Riry.RiryTools.Editor
             float cell = thumbnail * 2f + 12f + 12f;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((EditorGUIUtility.currentViewWidth - 40f) / cell));
             List<IconGenerator.Source> sources = generator.Sources;
-            sources.RemoveAll(source => source == null || source.Texture == null);
+
             string key = GeneratorKey(thumbnail);
             if (Event.current.type == EventType.Repaint && key != generatorPreviewKey)
                 generatorRequest = Mathf.RoundToInt(thumbnail * EditorGUIUtility.pixelsPerPoint);
@@ -368,8 +369,19 @@ namespace Riry.RiryTools.Editor
                             GUILayout.Label("+ Add", EditorStyles.miniLabel);
                             break;
                         }
+                        if (sources[i] == null || sources[i].Texture == null)
+                        {
+                            if (GUILayout.Button("Remove missing", GUILayout.Width(thumbnail * 2f), GUILayout.Height(thumbnail)))
+                            {
+                                sources.RemoveAt(i);
+                                GUI.changed = true;
+                                break;
+                            }
+                            continue;
+                        }
                         var changed = (Texture2D)EditorGUILayout.ObjectField(GUIContent.none, sources[i].Texture, typeof(Texture2D), false,
                             GUILayout.Width(thumbnail), GUILayout.Height(thumbnail));
+                        if (changed == null) { sources.RemoveAt(i); break; }
                         if (changed != sources[i].Texture) sources[i].Texture = changed;
                         Rect result = GUILayoutUtility.GetRect(thumbnail, thumbnail, GUILayout.Width(thumbnail), GUILayout.Height(thumbnail));
                         if (Event.current.type == EventType.Repaint)
