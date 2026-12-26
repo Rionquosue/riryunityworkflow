@@ -193,8 +193,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **99.** (D) `AvatarMigrator/AvatarMigratorMatchObjects.cs`: two siblings with the same name both go to the first one. Recommended fix: pair same-named siblings in order.
 
-**104.** (D) `AvatarMigrator/AvatarMigratorCopyRun.TypeRules.cs`: Avatar scale together with Viewpoint moves the viewpoint twice. Recommended fix: scale it only when Viewpoint isn't copied.
-
 **106.** (U) `UI/AvatarMigrator/AvatarMigratorMatchWindow.cs`: "Matched by" says "None" for rows filled in automatically, a horizontal scroll bar always shows, and the heading isn't above its column; in the main window at 420 px two labels are cut off. Recommended fix: show the row's automatic method, subtract the scroll bar and spacing from the widths, and widen the labels.
 
 **109.** (D, L) `AvatarMigrator/AvatarMigratorCopyTypes.cs`: a damaged `types.yml` gives an empty or short list without a message, and Copy then copies nothing. Recommended fix: log it and show it in the window.

@@ -367,7 +367,7 @@ namespace Riry.RiryTools.Editor
                 Undo.RecordObject(targetRoot, AvatarMigratorWindow.Title);
                 targetRoot.localScale = sourceRoot.localScale;
                 SerializedProperty view = to.FindProperty("ViewPosition");
-                if (view != null && before.y != 0f)
+                if (!settings.DescriptorViewpoint && view != null && before.y != 0f)
                 {
                     to.Update();
                     view.vector3Value *= sourceRoot.localScale.y / before.y;
