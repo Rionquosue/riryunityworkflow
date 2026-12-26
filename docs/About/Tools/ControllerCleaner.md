@@ -26,7 +26,7 @@ Finds and removes animator controller sub-assets that nothing in the controller'
 - Ctrl+Z and redo refresh the rows that were cleaned; after changing a controller yourself, scan again.
 - Rows with unused parts come first; a row's tooltip names the first 10. Each row shows the unused count with a **Clean** button; **Clean all** cleans every listed controller.
 - Controllers that are write-protected or in a package are skipped with a warning, and so is one whose blend trees such a file plays.
-- Clean asks first. Each Clean click is one undo step, and the log lists what was removed (up to 50 per controller). Ctrl+Z restores the controller and the files that got copies; the open window saves them at once (without it, the next save does).
+- Clean scans again and asks first. Each Clean click is one undo step, and the log lists what was removed (up to 50 per controller). Ctrl+Z restores the controller and the files that got copies; the open window saves them at once (without it, the next save does).
 
 ## 5. Flow chart
 

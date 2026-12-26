@@ -85,6 +85,15 @@ namespace Riry.RiryTools.Editor
         // One undo group per click, so one Ctrl+Z restores everything it removed; the log lists everything removed.
         private void Clean(List<ControllerCleanerScan.Result> chosen)
         {
+            // The list may be older than the controllers.
+            foreach (ControllerCleanerScan.Result result in chosen) ControllerCleanerClean.Rescan(result);
+            tooltips.Clear();
+            chosen = chosen.Where(r => r.Unused.Count > 0).ToList();
+            if (chosen.Count == 0)
+            {
+                RiryLog.Info(RiryLog.ControllerCleaner, "Nothing to remove: every part is in use by now.");
+                return;
+            }
             if (!EditorUtility.DisplayDialog(Title, "Remove " + chosen.Sum(r => r.Unused.Count) + " unused sub-asset(s) from " + chosen.Count + " controller(s)?\n\n" +
                     ControllerCleanerScan.Short(chosen.SelectMany(ControllerCleanerScan.Names).ToList(), 10, "\n") + ControllerCleanerCopies.Note(chosen), "Clean", "Cancel"))
             {
@@ -113,5 +122,5 @@ namespace Riry.RiryTools.Editor
 //   Tooltip(result) / tooltips  A row's path and the first 10 unused parts; emptied by Scan and Clean.
 //   Scan(controllers, where) ControllerCleanerScan on each, rows with unused parts first, with a progress bar; logs "Scanned n controller(s) in <where>:
 //                            n with unused sub-assets."; a cancelled one says "stopped after n of m"
-//   Clean(chosen)            Asks first, then ControllerCleanerClean.All (one undo group per click).
+//   Clean(chosen)            Scans them again, asks, then ControllerCleanerClean.All (one undo group per click).
 
