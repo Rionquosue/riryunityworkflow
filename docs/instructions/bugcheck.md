@@ -396,5 +396,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **218.** (U) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`, `VRChat/AnimatorTools/BehaviourFindReplace.cs`: the lists are hard to read: rows are cut off and scroll sideways, stay about 160 px high in a large window, and look the same for states with one name in different sub-state machines. Recommended fix: wrap the rows, add the sub-state machine path, and let the lists grow.
 
 **219.** (U) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: every menu click opens another popup on top of the last. Recommended fix: reuse the open one.
-
-**220.** (D) `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: swapping an avatar for the child prefab loses its name in the scene. Recommended fix: keep the name and set it again after the swap.
