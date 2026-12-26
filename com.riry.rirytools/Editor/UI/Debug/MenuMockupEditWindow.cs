@@ -205,6 +205,16 @@ namespace Riry.RiryTools.Editor
             if (preview != null)
             {
                 preview.name = MenuMockupPreview.Name;
+                preview.Query<TextElement>().ForEach(text =>
+                {
+                    text.enableRichText = false;
+                    text.parseEscapeSequences = false;
+                });
+                if (preview is TextElement label)
+                {
+                    label.enableRichText = false;
+                    label.parseEscapeSequences = false;
+                }
                 preview.style.flexShrink = 0;
                 if (!tabs) IgnorePointer(preview);
                 element.Add(preview);

@@ -169,7 +169,12 @@ namespace Riry.RiryTools.Editor
             switch (key)
             {
                 case "type":
-                    if (block.Id != 0) block.Type = MenuMockupTypes.Find(Unquote(value)).Name;
+                    if (block.Id != 0)
+                    {
+                        string requested = Unquote(value);
+                        block.Type = MenuMockupTypes.Find(requested).Name;
+                        if (requested != block.Type) RiryLog.Warn(RiryLog.MenuMockup, "Unknown block type " + requested + ". Using " + block.Type + ".");
+                    }
                     break;
                 case "label": block.Label = Unquote(value); break;
                 case "content": block.Content = Unquote(value); break;

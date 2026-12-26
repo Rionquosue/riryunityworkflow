@@ -32,6 +32,9 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            bool enter = Event.current.type == EventType.KeyDown &&
+                (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
+            if (enter) Event.current.Use();
             mockupName = EditorGUILayout.TextField("Name", mockupName);
             // A name problem shows only after Save was clicked with it.
             if (error != null) EditorGUILayout.HelpBox(error, MessageType.Warning);
@@ -44,7 +47,7 @@ namespace Riry.RiryTools.Editor
                     RiryLog.Info(RiryLog.MenuMockup, "Save Mockup cancelled; nothing saved.");
                     Close();
                 }
-                if (GUILayout.Button("Save", GUILayout.Width(80f))) { Save(); RiryToolGUI.ExitAfterModal(); }
+                if (GUILayout.Button("Save", GUILayout.Width(80f)) || enter) { Save(); RiryToolGUI.ExitAfterModal(); }
             }
         }
 
