@@ -68,6 +68,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Stream` (method): Runs git and hands each output line to onLine on the calling thread.
 
 - `GitState` (class, `GitState.cs`): Whether git is installed and the project folder is a repository, cached for a few seconds.
+    - `LocationError` (property)
     - `GitInstalled` (property)
     - `RepositoryExists` (property): True when the project folder is the top folder of a repository.
     - `EnclosingRepository` (property): A repository above the project folder that contains it, or null.

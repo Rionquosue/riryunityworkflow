@@ -28,6 +28,8 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.LabelField("Repository", GitState.RepositoryExists
                 ? RiryToolsPaths.ProjectRoot
                 : "None. Turning on Sync creates one.", EditorStyles.wordWrappedLabel);
+            if (!GitState.RepositoryExists && !string.IsNullOrEmpty(GitState.LocationError))
+                EditorGUILayout.HelpBox(GitState.LocationError, MessageType.Info);
             if (branches.Length > 0)
             {
                 int chosen = EditorGUILayout.Popup(new GUIContent("Branch", "Choosing a branch checks it out (git switch)."),
@@ -101,7 +103,20 @@ namespace Riry.RiryTools.Editor
                 }
             }
             // SSH remotes (git@host:... or ssh://) are not affected.
-            if (AutoSyncGitRemotes.IsHttps(remoteUrl)) EditorGUILayout.HelpBox(CloudflareWarning, MessageType.Warning);
+            if (selectedRemote != null && GUILayout.Button("Remove selected remote") &&
+                EditorUtility.DisplayDialog("Remove remote?", "Remove " + selectedRemote + " and its local tracking branches?", "Remove", "Cancel"))
+            {
+                AutoSyncGitActions.Guard(() =>
+                {
+                    GitRunner.Run(RiryToolsPaths.ProjectRoot, null, 30000, "remote", "remove", "--", selectedRemote).RequireSuccess("Removing remote");
+                    RiryLog.Info(RiryLog.AutoSync, "Removed remote " + selectedRemote);
+                    Reload();
+                });
+                RiryToolGUI.ExitAfterModal();
+            }
+            if (AutoSyncGitRemotes.IsHttps(remoteUrl))
+                EditorGUILayout.HelpBox(remoteUrl.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ?
+                    CloudflareWarning.Replace("HTTPS", "HTTP") : CloudflareWarning, MessageType.Warning);
             if (lfsStatus != null)
                 EditorGUILayout.HelpBox(lfsStatus, lfsStatus.StartsWith("Git LFS is enabled", System.StringComparison.Ordinal)
                     ? MessageType.Info

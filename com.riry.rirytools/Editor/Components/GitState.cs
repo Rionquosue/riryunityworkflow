@@ -18,6 +18,7 @@ namespace Riry.RiryTools.Editor
     {
         private const double CacheSeconds = 5.0;
         private static double checkedAt = double.MinValue;
+        internal static string LocationError { get; private set; }
         private static bool installed;
         private static bool repositoryExists;
         private static string enclosingRepository;
@@ -66,6 +67,7 @@ namespace Riry.RiryTools.Editor
         internal static string[] Location(string directory)
         {
             GitRunner.Result result = GitRunner.Run(directory, null, 10000, "rev-parse", "--show-toplevel", "--show-prefix");
+            LocationError = result.Succeeded ? null : AutoSyncGitRemotes.Redact(result.Error.Trim());
             if (!result.Succeeded) return null;
             string[] lines = result.Output.Replace("\r", "").Split('\n');
             return new[] { lines[0].Trim(), lines.Length > 1 ? lines[1].Trim() : "" };

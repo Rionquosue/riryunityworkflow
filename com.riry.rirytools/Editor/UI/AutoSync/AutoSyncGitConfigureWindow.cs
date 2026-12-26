@@ -154,7 +154,12 @@ namespace Riry.RiryTools.Editor
             }
             AutoSync.CommitNow();
             SceneSetup[] open = EditorSceneManager.GetSceneManagerSetup();
-            GitRunner.Run(RiryToolsPaths.ProjectRoot, null, 120000, "switch", name).RequireSuccess("Switching to " + name);
+            string project = RiryToolsPaths.ProjectRoot;
+            bool local = GitRunner.Run(project, null, 10000, "show-ref", "--verify", "--quiet", "refs/heads/" + name).Succeeded;
+            (local || selectedRemote == null
+                ? GitRunner.Run(project, null, 120000, "switch", "--", name)
+                : GitRunner.Run(project, null, 120000, "switch", "--track", "--", selectedRemote + "/" + name))
+                .RequireSuccess("Switching to " + name);
             AssetDatabase.Refresh();
             int reopened = ReopenFromDisk(open);
             RiryLog.Info(RiryLog.AutoSync, "Switched to branch " + name + "; reopened " + reopened + " scene(s) from disk.");
@@ -211,9 +216,15 @@ namespace Riry.RiryTools.Editor
             GitState.RequireGit();
             string project = RiryToolsPaths.ProjectRoot;
             remoteUrl = AutoSyncGitRemotes.Redact(remoteUrl);
+            if (remoteUrl.StartsWith("-", StringComparison.Ordinal) ||
+                !(Directory.Exists(remoteUrl) ||
+                  (Uri.TryCreate(remoteUrl, UriKind.Absolute, out var uri) &&
+                   new[] { "https", "http", "git", "ssh", "file" }.Contains(uri.Scheme)) ||
+                  System.Text.RegularExpressions.Regex.IsMatch(remoteUrl, @"^(?:[\w.-]+@)?[\w.-]+:[^\s]+$")))
+                throw new ArgumentException("Enter a Git remote URL or an existing repository directory.");
             (selectedRemote == null
-                ? GitRunner.Run(project, null, 30000, "remote", "add", AutoSyncGitRemotes.DefaultName, remoteUrl)
-                : GitRunner.Run(project, null, 30000, "remote", "set-url", selectedRemote, remoteUrl)).RequireSuccess("Setting the remote");
+                ? GitRunner.Run(project, null, 30000, "remote", "add", "--", AutoSyncGitRemotes.DefaultName, remoteUrl)
+                : GitRunner.Run(project, null, 30000, "remote", "set-url", "--", selectedRemote, remoteUrl)).RequireSuccess("Setting the remote");
             RiryLog.Info(RiryLog.AutoSync, (selectedRemote == null ? "Added remote " + AutoSyncGitRemotes.DefaultName + " with URL " : "Changed remote " + selectedRemote + "'s URL to ") +
                 remoteUrl + ". Ctrl+Z doesn't undo it.");
             Reload();

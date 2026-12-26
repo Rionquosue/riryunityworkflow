@@ -85,7 +85,7 @@ namespace Riry.RiryTools.Editor
         {
             string[] location = GitState.Location(ProjectRoot);
             if (location == null)
-                throw new InvalidOperationException("The project folder is not a Git repository. Turn Sync off and on to create one.");
+                throw new InvalidOperationException(GitState.LocationError ?? "Could not locate the Git repository.");
             // The repository is always the whole project folder, never a folder above it.
             if (location[1].Length > 0)
                 throw new InvalidOperationException("The Git repository must be the project folder itself (" + ProjectRoot +
