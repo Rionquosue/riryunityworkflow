@@ -534,5 +534,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **315.** (L, U) `Debug/FindNullReferences.cs`, `UI/RiryToolsMainMenu.cs`: the log says "1 report(s)" when there was no error; "Nothing found from the log" stands under a location that was found; the source line is wrong when the file changed since; the Main Menu button has no tooltip. Recommended fix: count errors and hits, reword the title, say when the file is newer than the error, and add a tooltip.
 
 **316.** (U, L) `UI/RiryToolsRightClickMenu.cs`: the Hierarchy's right-click with several objects opens one identical popup, with one log line, per selected top-level object, and each searches everything again. Recommended fix: run once through `EditorApplication.delayCall`.
-
-**317.** (R) `UI/Utilities/FindReferencingScriptsWindow.cs`: "No component in its avatar references it." can read as safe to delete: other scene objects, other avatars and animation paths aren't searched, and objects in no avatar get the same text. Recommended fix: name what was searched and that animation paths aren't.

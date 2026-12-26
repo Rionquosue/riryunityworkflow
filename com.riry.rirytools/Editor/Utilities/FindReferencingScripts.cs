@@ -33,8 +33,7 @@ namespace Riry.RiryTools.Editor
         {
             var results = new List<Result>();
             if (target == null) return results;
-            Transform root = AvatarRoot.Of(target.transform);
-            if (root == null) root = target.transform.root;
+            Transform root = RootOf(target);
             var targets = new HashSet<Object> { target };
             foreach (Component component in target.GetComponents<Component>())
             {
@@ -57,6 +56,13 @@ namespace Riry.RiryTools.Editor
                 }
             }
             return results;
+        }
+
+        /// <summary>Where Find searches: the object's avatar, or the top of its hierarchy when it is in none.</summary>
+        internal static Transform RootOf(GameObject target)
+        {
+            Transform root = AvatarRoot.Of(target.transform);
+            return root != null ? root : target.transform.root;
         }
 
         private static string NameOf(Component component, SerializedObject serialized)
@@ -87,6 +93,7 @@ namespace Riry.RiryTools.Editor
 //   Title                    "Find scripts that reference this": the menu entry, popup title and log name.
 //   Result                   Source (the component holding the field), SourceName (NameOf), Field (FieldName), Target
 //                            (the object or component it points at).
+//   RootOf(target)           Where Find searches: the avatar root, or the top of the hierarchy.
 //   NameOf(component, serialized)  The type, VRCFury's feature names, and "#2" when the object has several of the type.
 //   FieldName(path)          "Sources.Array.data[0].SourceTransform" as "Sources [0] > Source Transform".
 //   Find(target)             Walks every serialized object reference of every component under the avatar root (or the top of

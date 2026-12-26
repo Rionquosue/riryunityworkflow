@@ -57,7 +57,8 @@ namespace Riry.RiryTools.Editor
                     EditorGUILayout.LabelField(entry.Key.name + " (" + entry.Value.Count + ")", EditorStyles.boldLabel);
                     if (entry.Value.Count == 0)
                     {
-                        EditorGUILayout.LabelField("No component in its avatar references it.", EditorStyles.miniLabel);
+                        EditorGUILayout.LabelField("No component under " + FindReferencingScripts.RootOf(entry.Key).name + " references it. " +
+                            "Animations that use it by its path, other avatars and the rest of the scene weren't searched.", EditorStyles.wordWrappedMiniLabel);
                         continue;
                     }
                     foreach (FindReferencingScripts.Result result in entry.Value)
