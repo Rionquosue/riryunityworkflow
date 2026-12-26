@@ -170,9 +170,12 @@ namespace Riry.RiryTools.Editor
             {
                 isolated = RiryToolGUI.Set(this, SettingsUndo, isolated, (GameObject)EditorGUILayout.ObjectField(new GUIContent("Isolated item", "Only this item and its children are captured."),
                     isolated, typeof(GameObject), true));
-                using (new EditorGUI.DisabledScope(isolated == null))
+                using (new EditorGUI.DisabledScope(ReferenceEquals(isolated, null)))
                 {
-                    if (GUILayout.Button("Clear", GUILayout.Width(50f))) isolated = RiryToolGUI.Set(this, SettingsUndo, isolated, (GameObject)null);
+                    if (GUILayout.Button("Clear", GUILayout.Width(50f))) {
+                        Undo.RecordObject(this, SettingsUndo);
+                        isolated = null;
+                    }
                 }
             }
             if (isolated != null && EditorUtility.IsPersistent(isolated)) isolated = null;

@@ -354,6 +354,11 @@ namespace Riry.RiryTools.Editor
 
         private List<Renderer> CurrentTargets(out string problem)
         {
+            if (isolated == null && !ReferenceEquals(isolated, null))
+            {
+                problem = "The isolated item was deleted. Clear it or choose another object.";
+                return null;
+            }
             var selected = new List<Renderer>();
             foreach (SkinnedMeshRenderer slot in slots)
             {
