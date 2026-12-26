@@ -82,7 +82,11 @@ namespace Riry.RiryTools.Editor
 
             // Per material only, so a scan of many materials can't clear references by accident.
             MaterialCleaner.Result one = single && results.Count == 1 ? results[0] : null;
-            if (one == null || one.Material == null || one.Broken.Count == 0) return;
+            if (one == null || one.Material == null) return;
+            if (one.Unavailable.Count > 0)
+                EditorGUILayout.HelpBox("Textures failed to import or could not be verified. Kept: " +
+                    string.Join(", ", one.Unavailable), MessageType.Warning);
+            if (one.Broken.Count == 0) return;
             EditorGUILayout.HelpBox(one.Broken.Count + " texture slot(s) reference a texture that no longer exists in the project: " +
                 string.Join(", ", one.Broken) + ".", MessageType.Warning);
             if (GUILayout.Button(new GUIContent("Clean broken overrides", "Set those textures to None; the slots stay."))) CleanBroken(one);

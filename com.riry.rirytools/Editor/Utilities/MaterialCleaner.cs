@@ -21,6 +21,7 @@ namespace Riry.RiryTools.Editor
             // The texture, float and color entries the shader does not have, as "name (kind)".
             internal readonly List<string> Stale = new List<string>();
             // Texture slots whose texture's GUID no longer exists in the project, by slot name.
+            internal readonly List<string> Unavailable = new List<string>();
             internal readonly List<string> Broken = new List<string>();
         }
 
@@ -37,8 +38,10 @@ namespace Riry.RiryTools.Editor
                 SerializedProperty textures = serialized.FindProperty(Lists[0]);
                 for (int i = 0; textures != null && i < textures.arraySize; i++)
                 {
-                    if (IsBroken(textures.GetArrayElementAtIndex(i)))
-                        result.Broken.Add(textures.GetArrayElementAtIndex(i).FindPropertyRelative("first")?.stringValue);
+                    SerializedProperty slot = textures.GetArrayElementAtIndex(i);
+                    if (!MissingTexture(slot, out bool hasFile)) continue;
+                    string name = slot.FindPropertyRelative("first")?.stringValue;
+                    (hasFile ? result.Unavailable : result.Broken).Add(name);
                 }
             }
             Shader shader = result.Shader = MaterialShaderProperties.ShaderOf(material);
@@ -67,6 +70,8 @@ namespace Riry.RiryTools.Editor
             result.Stale.AddRange(current.Stale);
             result.Broken.Clear();
             result.Broken.AddRange(current.Broken);
+            result.Unavailable.Clear();
+            result.Unavailable.AddRange(current.Unavailable);
         }
 
         internal static List<string> Clean(Result result)
@@ -114,7 +119,7 @@ namespace Riry.RiryTools.Editor
                 for (int i = 0; textures != null && i < textures.arraySize; i++)
                 {
                     SerializedProperty slot = textures.GetArrayElementAtIndex(i);
-                    if (!IsBroken(slot)) continue;
+                    if (!MissingTexture(slot, out bool hasFile) || hasFile) continue;
                     slot.FindPropertyRelative("second.m_Texture").objectReferenceValue = null;
                     cleared.Add(slot.FindPropertyRelative("first")?.stringValue);
                 }
@@ -132,10 +137,16 @@ namespace Riry.RiryTools.Editor
         }
 
         // A texture reference Unity can't load but still holds (shown as Missing): deleted, or its import failed.
-        private static bool IsBroken(SerializedProperty slot)
+        private static bool MissingTexture(SerializedProperty slot, out bool hasFile)
         {
             SerializedProperty texture = slot.FindPropertyRelative("second.m_Texture");
-            return texture != null && SerializedReferences.IsMissing(texture);
+            hasFile = true;
+            if (texture == null || !SerializedReferences.IsMissing(texture)) return false;
+            string guid = GlobalObjectId.GetGlobalObjectIdSlow(texture.objectReferenceInstanceIDValue).assetGUID.ToString();
+            // Never clear an unresolved pointer unless we can prove its file is missing.
+            if (!string.IsNullOrEmpty(guid) && guid.Trim('0').Length != 0)
+                hasFile = !string.IsNullOrEmpty(AssetDatabase.GUIDToAssetPath(guid));
+            return true;
         }
     }
 }
