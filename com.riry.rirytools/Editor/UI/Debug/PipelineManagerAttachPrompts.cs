@@ -49,6 +49,8 @@ namespace Riry.RiryTools.Editor
             }
             if (FieldMissing(PipelineManagerAttach.ReattachTitle)) return;
             List<PipelineManagerAttach.Check> checks;
+            // A script reload would end the wait with its progress bar still up, and Unity would take no clicks.
+            EditorApplication.LockReloadAssemblies();
             try
             {
                 checks = await PipelineManagerAttach.CheckSaved((done, total) => !EditorUtility.DisplayCancelableProgressBar(
@@ -62,6 +64,7 @@ namespace Riry.RiryTools.Editor
             finally
             {
                 EditorUtility.ClearProgressBar();
+                EditorApplication.UnlockReloadAssemblies();
             }
             if (checks == null)
             {
@@ -121,7 +124,8 @@ namespace Riry.RiryTools.Editor
 //   Detach()                 PipelineManagerAttach.Detach, then a dialog and a log line with what was detached. Without the
 //                            SDK, a dialog and a warning.
 //   FieldMissing(title)      Says so when the SDK's Pipeline Manager has no blueprintId field.
-//   Reattach()               A progress bar with the count and Cancel while PipelineManagerAttach.CheckSaved asks VRChat, the log-in message when
+//   Reattach()               A progress bar with the count and Cancel while PipelineManagerAttach.CheckSaved asks VRChat (script
+//                            reloads wait), the log-in message when
 //                            nobody is logged in, Reattach, then the IDs to change by hand (path, ID, reason).
 //                            The log has the paths and reasons, not the IDs. With nothing left to fix, it offers to forget the saved
 //                            IDs (asked twice, PipelineManagerAttach.Forget).

@@ -1298,7 +1298,7 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `SdkMissing` | Text shown through a variable (1, line 13) |
 | `Detach` | Dialogs (2, lines 20-28: the SDK-missing and result dialogs), Console lines (2, lines 19-27) |
-| `Reattach` | Dialogs (6, lines 47-110), Progress bars (1, line 54), Console lines (6, lines 46-113), Text shown through a variable (1, line 87) |
+| `Reattach` | Dialogs (6, lines 47-113), Progress bars (1, line 56), Console lines (6, lines 46-116), Text shown through a variable (1, line 90) |
 | `FieldMissing` | Dialogs (1, line 38) |
 
 ### `Debug/PipelineManagerAttach.cs`

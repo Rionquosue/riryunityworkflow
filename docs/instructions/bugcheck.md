@@ -578,5 +578,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **340.** (D) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: after Detach the scene file still holds the avatar IDs until the scene is saved, and the dialog doesn't say so; a package exported right away holds them. Recommended fix: say it in the dialog, or offer to save.
 
 **341.** (D) `Debug/PipelineManagerAttach.cs`: prefab assets keep their IDs and go along with an exported scene, and the dialog doesn't say so. Recommended fix: list the prefabs that still hold an ID.
-
-**342.** (U, D) `UI/Debug/PipelineManagerAttachPrompts.cs`: a script reload while Re-attach asks VRChat leaves the progress bar standing, and Unity takes no clicks. Recommended fix: lock reloads during the check, clear the bar before a reload, or use no modal bar.
