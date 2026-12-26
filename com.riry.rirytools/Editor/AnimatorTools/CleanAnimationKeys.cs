@@ -129,7 +129,7 @@ namespace Riry.RiryTools.Editor
                         continue;
                     }
                     removedCurves += bindings.Count;
-                    cleaned++;
+                    if (bindings.Count > 0) cleaned++;
                 }
             }
             finally
