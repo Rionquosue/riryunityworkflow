@@ -1097,7 +1097,7 @@ namespace Riry.RiryTools.Editor
         private void DrawBits()
         {
             MenuToolEntry entry = lastClicked;
-            EditorGUILayout.LabelField("Last clicked: " + (entry == null ? "nothing yet" : entry.Path + " (" + MenuToolIcons.TypeName(entry.Type) + ")"), EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Last clicked: " + (entry == null ? "nothing yet" : MenuToolRichText.Plain(entry.Path) + " (" + MenuToolIcons.TypeName(entry.Type) + ")"), EditorStyles.boldLabel);
             if (entry != null)
             {
                 foreach (string name in entry.Parameters())
