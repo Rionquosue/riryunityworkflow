@@ -22,6 +22,8 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private CleanAnimationKeys.Options options = new CleanAnimationKeys.Options();
         [SerializeField] private string search = "";
         [SerializeField] private string summary;
+        // The animations Clean went through, saved again after Undo and Redo.
+        [SerializeField] private List<AnimationClip> cleaned = new List<AnimationClip>();
         // Preview: what Clean would remove, built only while the foldout is open and cleared by any change made in this window.
         [SerializeField] private bool showPreview;
         [NonSerialized] private List<string> preview;
@@ -135,6 +137,10 @@ namespace Riry.RiryTools.Editor
         // A list, whitelist or option put back by Undo or Redo: refresh, and in Configure save the settings again.
         protected override void OnUndoRedo()
         {
+            foreach (AnimationClip clip in cleaned)
+            {
+                if (clip != null) AssetDatabase.SaveAssetIfDirty(clip);
+            }
             keyedNames = null;
             summary = null;
             preview = null;
@@ -379,6 +385,7 @@ namespace Riry.RiryTools.Editor
             }
             try
             {
+                cleaned = cleaned.Union(animations).ToList();
                 summary = CleanAnimationKeys.Clean(animations, options, whitelist);
                 preview = null;
             }
@@ -404,6 +411,7 @@ namespace Riry.RiryTools.Editor
 //   options                  CleanAnimationKeys.Options  The four keep-rule checkboxes.
 //   search                   string          Whitelist search text.
 //   summary                  string          Result of the last Clean.
+//   cleaned                  List<AnimationClip>  The animations Clean went through; OnUndoRedo saves them again.
 //   keyedNames               List<string>    Names keyed in the listed animations, for suggestions.
 //   AnimationListHeight      const float     Smallest height of the Animations and Preview lists (150); ListHeight
 //                                            is a quarter of a large window.
