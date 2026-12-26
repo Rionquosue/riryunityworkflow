@@ -73,6 +73,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `HierarchyPath` (class, `HierarchyPath.cs`): A transform's place in the hierarchy, from its root down: "Avatar/Body".
     - `Of` (method)
 
+- `LockedConstraints` (class, `LockedConstraints.cs`): Finds the active, locked constraint that holds an object, so that a tool that moves it can say that it will jump back.
+    - `VrcNamespace` (field)
+    - `Hold` (method): True when an active, locked constraint moves target.
+
 - `MaterialShaderProperties` (class, `MaterialShaderProperties.cs`): A material's shader as the cleaners see it: none when Unity stands in its error shader, and whether that shader has a property.
     - `ShaderOf` (method): The material's shader, or null when it is missing (Unity's error shader stands in for it).
     - `Has` (method): Whether the shader has a property of that name.

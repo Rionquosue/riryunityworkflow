@@ -136,6 +136,7 @@ com.riry.rirytools/
     │   ├── GitRunner.cs
     │   ├── GitState.cs
     │   ├── HierarchyPath.cs
+    │   ├── LockedConstraints.cs
     │   ├── MaterialShaderProperties.cs
     │   ├── ProcessArguments.cs
     │   ├── ReferencedAssets.cs
