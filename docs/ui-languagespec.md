@@ -1209,9 +1209,9 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Repath` | Text shown through a variable (1, line 342) |
-| `NewRule` | Text shown through a variable (1, line 486) |
-| `NewMaObject` | Text shown through a variable (1, line 517) |
+| `Repath` | Text shown through a variable (1, line 349) |
+| `NewRule` | Text shown through a variable (1, line 493) |
+| `NewMaObject` | Text shown through a variable (1, line 524) |
 
 ### `VRChat/MenuTool/MenuToolBudget.cs`
 

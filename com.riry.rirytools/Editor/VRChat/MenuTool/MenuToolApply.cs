@@ -153,7 +153,8 @@ namespace Riry.RiryTools.Editor
                         case MenuToolMoveEdit.VrcfuryRule:
                             // Paths as VRCFury reads them: a slash inside a name written "\/".
                             string from = MenuToolVrcfuryMenu.PathOf(entry), into = MenuToolVrcfuryMenu.PathOf(destination);
-                            AddRule(scan, from, (into.Length == 0 ? "" : into + "/") + MenuToolVrcfuryMenu.Escape(entry.Name), move.Index, entry.Parent == destination);
+                            AddRule(scan, from, (into.Length == 0 ? "" : into + "/") + MenuToolVrcfuryMenu.Escape(entry.Name),
+                                entry.Parent == destination ? PlaceIn(entry, move.Index) : move.Index, entry.Parent == destination);
                             break;
 #if RIRYTOOLS_MENUTOOL_MA
                         case MenuToolMoveEdit.MaReparent: Reparent(entry, destination, move.Index); break;
@@ -227,10 +228,8 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         private static void ReorderIn(VRCExpressionsMenu asset, MenuToolEntry entry, int index)
         {
-            List<MenuToolEntry> children = entry.Parent.Children;
-            int current = children.IndexOf(entry);
-            var siblings = children.Where(child => child != entry).ToList();
-            int place = index < 0 ? siblings.Count : index > current ? index - 1 : index;
+            var siblings = entry.Parent.Children.Where(child => child != entry).ToList();
+            int place = PlaceIn(entry, index);
             int at = -1;
             for (int i = Math.Max(0, place); i < siblings.Count; i++)
             {
@@ -239,6 +238,14 @@ namespace Riry.RiryTools.Editor
                 break;
             }
             MoveControl(asset, asset, entry.OwnerIndex, at);
+        }
+
+        // An insert index counted with the entry still in its submenu (-1 the end), as its place once it is taken out. VRCFury's
+        // Reorder Menu Item counts the same way.
+        private static int PlaceIn(MenuToolEntry entry, int index)
+        {
+            List<MenuToolEntry> children = entry.Parent.Children;
+            return index < 0 ? children.Count - 1 : index > children.IndexOf(entry) ? index - 1 : index;
         }
 
         // Takes the control at index out of one menu asset and puts it in another (or the same one) at a place; -1, or a
@@ -587,7 +594,7 @@ namespace Riry.RiryTools.Editor
 //                            descriptor's), edited in place.
 //   AddRule / NewRule        VRCFury on the avatar object: updates a Move Menu Item whose toPath is the entry's path
 //                            (MenuToolVrcfuryMenu.SamePath), else adds one (content set through SerializedObject); a set index
-//                            adds a Reorder Menu Item. Paths are written as VRCFury reads them (PathOf / Escape: "\/" in names).
+//                            adds a Reorder Menu Item (inside one submenu, the place from PlaceIn). Paths are written as VRCFury reads them (PathOf / Escape: "\/" in names).
 //   Reparent                 Undo.SetTransformParent into the destination's MA children object, then the sibling index.
 //   Retarget                 The MA installer's installTargetMenu (none for the root menu).
 //   NewMaItem                Add menu: a new object named after the menu (RegisterCreatedObjectUndo), last under the parent's MA
