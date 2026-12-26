@@ -107,8 +107,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **25.** (L3) `BlendshapeSyncJob.cs`: typing a manual link with Auto on logs a warning every half second; Auto turned off by Ctrl+Z isn't logged. Recommended fix: use delayed text fields, and log every change of Auto.
 
-**30.** (D, L2) `ImportPresets/ImportPresetLibrary.cs`: a save to a folder that can't be written, or with a name too long, is reported as saved. With a broken `config.json` the file is written but "Could not save" is shown. Recommended fix: check the folder, name and `config.json` first, and that the file exists afterwards.
-
 **31.** (D) `UI/ImportPresets/ImportPresetDragOverlay.cs`, `ImportPresets/ImportPresetDropChoices.cs`: a drag can use an old preset: after the folder's presets changed, or from a cancelled drag of a file with the same name within a minute. Recommended fix: clear the files and choices when a drag ends without a drop.
 
 **32.** (U1, L) `UI/ImportPresets/ImportPresetDragOverlay.cs`: the drag box is drawn under the rows below it and can't be seen under the last visible row. Dragging over a folder without presets logs "Could not read". Recommended fix: draw it after all rows, above the folder when there is no room, and check that the file exists.
