@@ -65,13 +65,13 @@ namespace Riry.RiryTools.Editor
         private void Scan(List<AnimatorController> controllers, string where)
         {
             results = new List<ControllerCleanerScan.Result>();
-            RiryToolGUI.ProgressEach(Title, controllers, controller => "Scanning " + controller.name,
+            bool complete = RiryToolGUI.ProgressEach(Title, controllers, controller => "Scanning " + controller.name,
                 controller => results.Add(ControllerCleanerScan.Scan(controller)));
             results = results.OrderBy(r => r.Unused.Count == 0).ToList();
             tooltips.Clear();
-            scanned = where;
+            scanned = where + (complete ? "" : " (stopped after " + results.Count + " of " + controllers.Count + ")");
             GUI.FocusControl(null);
-            RiryLog.Info(RiryLog.ControllerCleaner, "Scanned " + results.Count + " controller(s) in " + where + ": " +
+            RiryLog.Info(RiryLog.ControllerCleaner, "Scanned " + results.Count + " controller(s) in " + scanned + ": " +
                 results.Count(r => r.Unused.Count > 0) + " with unused sub-assets.");
         }
 
@@ -104,6 +104,6 @@ namespace Riry.RiryTools.Editor
 //                            summary, Clean all and a row per controller (AssetCleanupResults).
 //   Tooltip(result) / tooltips  A row's path and the first 10 unused parts; emptied by Scan and Clean.
 //   Scan(controllers, where) ControllerCleanerScan on each, rows with unused parts first, with a progress bar; logs "Scanned n controller(s) in <where>:
-//                            n with unused sub-assets."
+//                            n with unused sub-assets."; a cancelled one says "stopped after n of m"
 //   Clean(chosen)            Asks first, then ControllerCleanerClean.All (one undo group per click).
 

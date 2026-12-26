@@ -115,17 +115,18 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// Runs each on every item behind a cancellable progress bar that shows the item's label; Cancel stops before
-        /// the next item. The bar is cleared when done, cancelled or failed.
+        /// the next item. The bar is cleared when done, cancelled or failed. False when it was cancelled.
         /// </summary>
-        internal static void ProgressEach<T>(string title, IList<T> items, System.Func<T, string> label, System.Action<T> each)
+        internal static bool ProgressEach<T>(string title, IList<T> items, System.Func<T, string> label, System.Action<T> each)
         {
             try
             {
                 for (int i = 0; i < items.Count; i++)
                 {
-                    if (EditorUtility.DisplayCancelableProgressBar(title, label(items[i]), (float)i / items.Count)) break;
+                    if (EditorUtility.DisplayCancelableProgressBar(title, label(items[i]), (float)i / items.Count)) return false;
                     each(items[i]);
                 }
+                return true;
             }
             finally
             {
@@ -145,7 +146,8 @@ namespace Riry.RiryTools.Editor
 //                           Space); true when clicked.
 // RiryToolGUI.FitFromStart(text, width, style)  The end of text that fits width, with "…" in front when cut (binary search).
 // RiryToolGUI.CutLabel(text, tooltip, style)  A label over the width of its layout, cut with FitFromStart.
-// RiryToolGUI.ProgressEach(title, items, label, each)  Runs each on every item behind a cancellable progress bar.
+// RiryToolGUI.ProgressEach(title, items, label, each)  Runs each on every item behind a cancellable progress bar; false when
+//                           cancelled.
 // RiryToolGUI.Set(owner, name, current, edited)  A window setting's new value, after recording the owner for Undo when it
 //                           changed, so Ctrl+Z puts the setting back.
 // RiryToolGUI.ExitAfterModal()  After a dialog or file panel opened from OnGUI: GUIUtility.ExitGUI when inside OnGUI
