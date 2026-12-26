@@ -47,6 +47,8 @@ namespace Riry.RiryTools.Editor
             internal string ScenePath;
             internal SavedEntry Entry;
             internal Component Manager;
+            // Shown in the dialog only: it can hold an avatar ID.
+            internal string Detail;
             internal string Problem;
             // Its Pipeline Manager already has this same ID (re-attached before): nothing to do, not a problem.
             internal bool AlreadyAttached;
@@ -159,7 +161,8 @@ namespace Riry.RiryTools.Editor
                 }
                 Write(file, saved);
                 foreach (Component manager in attached) SetId(manager, "", DetachTitle);
-                lines.Add(scene.name + ": detached " + attached.Count + " Pipeline Manager(s); their IDs are saved in " + file + ".");
+                lines.Add(scene.name + ": detached " + attached.Count + " Pipeline Manager(s); their IDs are saved in " +
+                    file.Substring(RiryToolsPaths.ProjectRoot.Length).Replace('\\', '/').TrimStart('/') + ".");
             }
             Undo.CollapseUndoOperations(group);
             return lines;
@@ -200,7 +203,8 @@ namespace Riry.RiryTools.Editor
                     }
                     if (IdOf(check.Manager).Length > 0)
                     {
-                        check.Problem = "it is already attached to " + IdOf(check.Manager);
+                        check.Problem = "it already has another ID";
+                        check.Detail = IdOf(check.Manager);
                         continue;
                     }
                     if (getAvatar == null)
@@ -225,7 +229,8 @@ namespace Riry.RiryTools.Editor
                     catch (Exception exception)
                     {
                         Exception inner = exception is TargetInvocationException && exception.InnerException != null ? exception.InnerException : exception;
-                        check.Problem = "VRChat did not find this avatar (" + inner.Message + ")";
+                        check.Problem = "VRChat did not find this avatar";
+                        check.Detail = inner.Message;
                     }
                 }
             }

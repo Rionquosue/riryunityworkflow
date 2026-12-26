@@ -23,7 +23,7 @@ Detach saves and clears the avatar ID on every VRChat Pipeline Manager in the op
   - its object is found again (not after it was unpacked or made into a prefab, nor in a copy of the scene) and its Pipeline Manager has no ID now;
   - VRChat finds the avatar, and it belongs to the logged-in account.
 - Valid IDs are put back as one Ctrl+Z; one that already has its ID is skipped. The others are listed (object path, ID, reason) to change by hand in each Pipeline Manager. "VRChat did not find this avatar" is also shown when VRChat couldn't be reached: then try again and don't change the ID. Every ID stays saved, so a Ctrl+Z after Re-attach loses nothing and Re-attach can try again; the next Detach replaces the entry of each object that has an ID then, also when it is a different ID. Entries are never removed.
-- Both log what they did under "Pipeline Manager". The messages that nobody is logged in, that nothing is saved and that the SDK is missing are only shown in a dialog.
+- Both log what they did under "Pipeline Manager". The log never holds an ID; the dialogs do.
 
 ## 5. Flow chart
 

@@ -16,6 +16,7 @@ namespace Riry.RiryTools.Editor
         {
             if (!PipelineManagerAttach.SdkPresent)
             {
+                RiryLog.Warn(RiryLog.PipelineManager, SdkMissing);
                 EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, SdkMissing, "OK");
                 return;
             }
@@ -40,6 +41,7 @@ namespace Riry.RiryTools.Editor
         {
             if (!PipelineManagerAttach.SdkPresent)
             {
+                RiryLog.Warn(RiryLog.PipelineManager, SdkMissing);
                 EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, SdkMissing, "OK");
                 return;
             }
@@ -56,6 +58,7 @@ namespace Riry.RiryTools.Editor
             }
             if (checks == null)
             {
+                RiryLog.Info(RiryLog.PipelineManager, "Nothing re-attached: nobody is logged in to the VRChat SDK.");
                 EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle,
                     "Log in to the VRChat SDK (VRChat SDK > Show Control Panel), then run Re-attach again: each avatar ID is checked " +
                     "with your account first. Nothing was changed.", "OK");
@@ -63,18 +66,25 @@ namespace Riry.RiryTools.Editor
             }
             if (checks.Count == 0)
             {
-                EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, "No saved avatar IDs for the open scenes.", "OK");
+                const string none = "No saved avatar IDs for the open scenes.";
+                RiryLog.Info(RiryLog.PipelineManager, "Nothing re-attached: " + none);
+                EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, none, "OK");
                 return;
             }
             int done = PipelineManagerAttach.Reattach(checks);
             List<PipelineManagerAttach.Check> invalid = checks.Where(check => check.Problem != null).ToList();
             int already = checks.Count(check => check.AlreadyAttached);
             string message = "Re-attached " + done + " Pipeline Manager(s)." + (already > 0 ? " " + already + " already had their ID." : "");
+            string logged = message;
             if (invalid.Count > 0)
+            {
+                logged += " Not re-attached: " + string.Join("; ", invalid.Select(check => check.Entry.Path + " (" + check.Problem + ")")) + ".";
                 message += "\n\nThese avatar IDs were not re-attached; change them by hand in each Pipeline Manager:\n\n" +
-                    string.Join("\n", invalid.Select(check => check.Entry.Path + ": " + check.Entry.BlueprintId + " (" + check.Problem + ")")) +
+                    string.Join("\n", invalid.Select(check => check.Entry.Path + ": " + check.Entry.BlueprintId + " (" + check.Problem +
+                        (string.IsNullOrEmpty(check.Detail) ? "" : ": " + check.Detail) + ")")) +
                     "\n\nEvery ID stays saved, so Re-attach can try again; Ctrl+Z undoes it.";
-            RiryLog.Info(RiryLog.PipelineManager, message);
+            }
+            RiryLog.Info(RiryLog.PipelineManager, logged);
             EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, message, "OK");
         }
     }
@@ -83,8 +93,9 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: PipelineManagerAttachPrompts
 //   Detach()                 PipelineManagerAttach.Detach, then a dialog and a log line with what was detached. Without the
-//                            SDK only a dialog.
+//                            SDK, a dialog and a warning.
 //   FieldMissing(title)      Says so when the SDK's Pipeline Manager has no blueprintId field.
 //   Reattach()               A progress bar while PipelineManagerAttach.CheckSaved asks VRChat, the log-in message when
 //                            nobody is logged in, Reattach, then the IDs to change by hand (path, ID, reason).
+//                            The log has the paths and reasons, not the IDs.
 // ============================================================================

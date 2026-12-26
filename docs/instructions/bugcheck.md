@@ -600,5 +600,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **351.** (U) `UI/Debug/PipelineManagerAttachPrompts.cs`: with many failed IDs the dialog is taller than the screen and OK can't be reached; "Ctrl+Z undoes it" also shows when nothing changed; a scene without a name gives ": not saved yet". Recommended fix: the first ten in the dialog and the rest in the log, the sentence only after a change, and "Untitled".
 
 **352.** (R, D) `Debug/PipelineManagerAttach.cs`: saved IDs stay for ever and go along when the project folder is shared. Recommended fix: say it in the dialog, and offer to forget them.
-
-**353.** (L) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: the Console text holds the user's full path and the avatar IDs; the endings "Log in" and "No saved avatar IDs" aren't logged. Recommended fix: the path from the project folder, IDs only in the dialog, and one entry per ending.
