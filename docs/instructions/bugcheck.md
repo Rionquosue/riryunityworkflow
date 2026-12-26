@@ -502,5 +502,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **289.** (D, Z) `UI/AnimatorTools/AnimationPathRepairWindow.cs`, `AnimatorTools/AnimationPathRepairApply.cs`: after Ctrl+Z the file on disk stays repaired until the project is saved, if it was saved after Repair; Clear, Avatar and the choices in the rows can't be undone. Recommended fix: save the clips after Repair, undo and redo, and set the window's settings with RiryToolGUI.Set.
 
 **290.** (D) `AnimatorTools/AnimationPathRepairScan.cs`: write-protected clips are changed and their files become writable; clips in packages are offered for repair (from code only). Recommended fix: treat both as read-only, with the reason in the window.
-
-**291.** (D, U) `UI/AnimatorTools/AnimationPathRepairWindow.cs`: when a listed object or clip is deleted, rows and the Repair button disappear and every repaint logs errors until the next Scan. Recommended fix: skip deleted items when drawing, and scan again when the hierarchy or project changes.

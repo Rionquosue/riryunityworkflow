@@ -62,9 +62,27 @@ namespace Riry.RiryTools.Editor
             Repaint();
         }
 
+        private void OnHierarchyChange()
+        {
+            Repaint();
+        }
+
+        private void OnProjectChange()
+        {
+            Repaint();
+        }
+
+        // Whether an object or clip in the list was deleted since the scan.
+        private bool Outdated()
+        {
+            return result.Broken.Any(row => row.Root.Owner == null || row.Clips.Any(c => c == null) || row.Suggestions.Any(t => t == null) ||
+                !ReferenceEquals(row.Chosen, null) && row.Chosen == null);
+        }
+
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            if (Event.current.type == EventType.Layout && result != null && avatar != null && Outdated()) Scan(false);
             EditorGUILayout.Space(4f);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -187,6 +205,7 @@ namespace Riry.RiryTools.Editor
 //   refused                  A prefab was dropped into Avatar: the window says so.
 //   Scan(logged)             Scans, puts the rows Repair would move first, and logs the summary when the user asked for it.
 //   OnUndoRedo               Scans again after Undo or Redo when there was a result.
+//   OnHierarchyChange / OnProjectChange / Outdated  Redraw; a deleted object or clip in the list starts a new scan first.
 //   DrawRow                  Path and clip count (clip names in the tooltip), the root's label, Move to (Leave as is, the
 //                            suggestions, or the object picked in Or pick), a warning when the object is out of reach.
 //   Repair                   AnimationPathRepairApply.Repair, logs the changes, scans again.
