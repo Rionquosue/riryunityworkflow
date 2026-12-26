@@ -173,7 +173,60 @@ namespace Riry.RiryTools.Editor
                 }
             }
             foreach (string clip in reachedClips) found.Remove(clip);
+            if (found.Count > 0)
+            {
+                foreach (string clip in UsedElsewhere(controller, states.Where(state => !reached.Contains(state)))) found.Remove(clip);
+            }
             return found;
+        }
+
+        // The clips anything in the controller's file references apart from its unreached states: behaviours, other
+        // controllers in the file and blend trees no state plays.
+        private static HashSet<string> UsedElsewhere(AnimatorController controller, IEnumerable<AnimatorState> unreached)
+        {
+            var clips = new HashSet<string>();
+            var skipped = new HashSet<Object>(unreached);
+            foreach (AnimatorState state in skipped.Cast<AnimatorState>().ToList())
+            {
+                AddTrees(state.motion, skipped);
+                foreach (AnimatorControllerLayer layer in controller.layers)
+                {
+                    if (layer.syncedLayerIndex >= 0) AddTrees(layer.GetOverrideMotion(state), skipped);
+                }
+            }
+            var visit = new Queue<Object>(AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller)).Where(each => each != null && !skipped.Contains(each)));
+            while (visit.Count > 0)
+            {
+                Object item = visit.Dequeue();
+                using (var serialized = new SerializedObject(item))
+                {
+                    foreach (SerializedProperty property in SerializedReferences.Each(serialized))
+                    {
+                        Object target = property.objectReferenceValue;
+                        // A synced layer's motion for an unreached state goes with that state.
+                        if (target == null || item == controller && IsSyncedMotionOf(serialized, property.propertyPath, skipped)) continue;
+                        if (target is AnimationClip) clips.Add(AssetDatabase.GetAssetPath(target));
+                        // A tree of an unreached state that something else plays too.
+                        else if (target is BlendTree && skipped.Remove(target)) visit.Enqueue(target);
+                    }
+                }
+            }
+            return clips;
+        }
+
+        private static void AddTrees(Motion motion, HashSet<Object> trees)
+        {
+            var tree = motion as BlendTree;
+            if (tree == null || !trees.Add(tree)) return;
+            foreach (ChildMotion child in tree.children) AddTrees(child.motion, trees);
+        }
+
+        private static bool IsSyncedMotionOf(SerializedObject controller, string path, HashSet<Object> states)
+        {
+            const string motion = ".m_Motion";
+            if (!path.EndsWith("]" + motion, StringComparison.Ordinal)) return false;
+            SerializedProperty state = controller.FindProperty(path.Substring(0, path.Length - motion.Length) + ".m_State");
+            return state != null && state.objectReferenceValue != null && states.Contains(state.objectReferenceValue);
         }
 
         // A state is reached when it is a state machine's default or any transition leads to it.
@@ -246,4 +299,6 @@ namespace Riry.RiryTools.Editor
 //   UnreachedClips / Reach (AnimatorGraph) / Lead / Clips / Collect   A controller's states nothing leads to (not a default, no transition
 //                            target; Any State only on a layer's root) and the clips only they play, synced motions and
 //                            blend trees included.
+//   UsedElsewhere / AddTrees / IsSyncedMotionOf  The clips the rest of the controller's file references (behaviours, other
+//                            controllers, leftover trees): those aren't listed.
 // ============================================================================
