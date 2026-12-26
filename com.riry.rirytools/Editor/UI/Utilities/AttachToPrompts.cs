@@ -36,8 +36,10 @@ namespace Riry.RiryTools.Editor
             Undo.FlushUndoRecordObjects();
 
             var moving = targets.Where(each => each.parent != bone).ToList();
-            bool move = moving.Count > 0 && PrefabReparentPrompt.Ask("Move " + PrefabReparentPrompt.Names(moving.Select(each => each.name)) + " under " + bone.name + "?",
-                moving, "snapped");
+            var requested = moving.ToList();
+            bool move = moving.Count > 0 && PrefabReparentPrompt.Ask(
+                "Move " + (moving.Count == 1 ? "this object" : "these objects") + " under " + bone.name + "?\n\n" +
+                PrefabReparentPrompt.Names(moving.Select(each => each.name)), moving, "snapped");
             if (move)
             {
                 foreach (Transform target in AttachTo.Reparent(moving, bone))
@@ -45,8 +47,11 @@ namespace Riry.RiryTools.Editor
                         "instance could not be unpacked (for example a variant's base in Prefab Mode).", target);
             }
             Undo.CollapseUndoOperations(group);
-            RiryLog.Info(RiryLog.AttachTo, "Snapped " + PrefabReparentPrompt.Names(targets.Select(each => each.name)).Replace("\n", ", ") + " to " + bone.name +
-                (move ? " and moved " + string.Join(", ", moving.Select(item => item.name)) + " under it." : "."), bone);
+            var moved = requested.Where(item => item.parent == bone).Select(item => item.name).ToList();
+            var skipped = requested.Where(item => item.parent != bone).Select(item => item.name).ToList();
+            RiryLog.Info(RiryLog.AttachTo, "Snapped " + string.Join(", ", targets.Select(item => item.name)) + " to " + bone.name + "." +
+                (moved.Count > 0 ? " Moved under it: " + string.Join(", ", moved) + "." : "") +
+                (skipped.Count > 0 ? " Skipped reparenting: " + string.Join(", ", skipped) + "." : ""), bone);
         }
     }
 }
