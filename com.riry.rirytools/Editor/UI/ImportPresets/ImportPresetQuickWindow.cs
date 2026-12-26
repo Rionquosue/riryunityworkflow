@@ -39,6 +39,7 @@ namespace Riry.RiryTools.Editor
         {
             var window = CreateInstance<ImportPresetQuickWindow>();
             window.folders = folders;
+            window.applyToAll = folders.Count == 1;
             window.titleContent = new GUIContent("Set Folder Import Presets");
             window.minSize = new Vector2(380.0f, 140.0f);
             window.all = NewGroup(folders);
