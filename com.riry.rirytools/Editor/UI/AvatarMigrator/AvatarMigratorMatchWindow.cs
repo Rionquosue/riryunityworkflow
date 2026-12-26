@@ -132,10 +132,14 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.LabelField("Source: " + map.SourceRoot.name + "    Target: " + map.TargetRoot.name, EditorStyles.boldLabel);
             EditorGUILayout.LabelField("Type a path from the target root, or pick an object on the target. Leave a row empty to keep it unmatched.",
                 EditorStyles.wordWrappedMiniLabel);
+            float available = position.width - GUI.skin.verticalScrollbar.fixedWidth - 30f;
+            float sourceWidth = available * 0.32f;
+            float targetWidth = available - sourceWidth - 230f;
             using (new EditorGUILayout.HorizontalScope())
             {
-                GUILayout.Label("Source path", EditorStyles.miniBoldLabel, GUILayout.Width(position.width * 0.35f));
-                GUILayout.Label("Target path", EditorStyles.miniBoldLabel);
+                GUILayout.Label("Source path", EditorStyles.miniBoldLabel, GUILayout.Width(sourceWidth));
+                GUILayout.Label("Target path", EditorStyles.miniBoldLabel, GUILayout.Width(targetWidth));
+                GUILayout.Label("Target object", EditorStyles.miniBoldLabel, GUILayout.Width(150f));
                 GUILayout.Label("Matched by", EditorStyles.miniBoldLabel, GUILayout.Width(80f));
                 // The rows' scroll bar is always shown, so the headers keep the same room for it.
                 GUILayout.Space(GUI.skin.verticalScrollbar.fixedWidth);
@@ -151,8 +155,8 @@ namespace Riry.RiryTools.Editor
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     string source = row.Match != null ? row.Match.SourcePath : row.AnimationPath + " (animation path)";
-                    EditorGUILayout.SelectableLabel(source, GUILayout.Width(position.width * 0.35f), GUILayout.Height(EditorGUIUtility.singleLineHeight));
-                    string typed = EditorGUILayout.TextField(row.Path, invalid ? invalidStyle : EditorStyles.textField);
+                    EditorGUILayout.SelectableLabel(source, GUILayout.Width(sourceWidth), GUILayout.Height(EditorGUIUtility.singleLineHeight));
+                    string typed = EditorGUILayout.TextField(row.Path, invalid ? invalidStyle : EditorStyles.textField, GUILayout.Width(targetWidth));
                     if (typed != row.Path)
                     {
                         row.Path = typed;
@@ -208,7 +212,7 @@ namespace Riry.RiryTools.Editor
             {
                 case AvatarMigratorMatchMethod.NamePath: return "Name path";
                 case AvatarMigratorMatchMethod.Mesh: return "Mesh";
-                default: return row.Match.Method.ToString();
+                default: return row.Auto.ToString();
             }
         }
     }

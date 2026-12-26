@@ -127,6 +127,8 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            float oldLabelWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = Mathf.Max(oldLabelWidth, 208f);
             scroll = EditorGUILayout.BeginScrollView(scroll);
             GameObject before = target;
             EditorGUI.BeginChangeCheck();
@@ -146,6 +148,7 @@ namespace Riry.RiryTools.Editor
             DrawAnimations();
             if (EditorGUI.EndChangeCheck()) Settings.Save();
             EditorGUILayout.EndScrollView();
+            EditorGUIUtility.labelWidth = oldLabelWidth;
 
             string problem = Problem();
             if (problem != null) EditorGUILayout.HelpBox(problem, MessageType.Info);
