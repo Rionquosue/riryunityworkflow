@@ -28,6 +28,17 @@ namespace Riry.RiryTools.Editor
                 return;
             }
 
+            var constrained = targets.Where(item => item.GetComponents<Component>().Any(component =>
+                component is UnityEngine.Animations.IConstraint constraint && constraint.constraintActive &&
+                constraint.weight > 0f && (!(component is Behaviour behaviour) || behaviour.isActiveAndEnabled)))
+                .Select(item => item.name).ToList();
+            if (constrained.Count > 0)
+            {
+                string warning = "Active constraints may undo the snap or prevent Undo from restoring the position:\n" +
+                    string.Join("\n", constrained);
+                RiryLog.Warn(RiryLog.AttachTo, warning);
+                if (!EditorUtility.DisplayDialog(AttachTo.UndoName, warning, "Continue", "Cancel")) return;
+            }
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(AttachTo.UndoName + " " + boneLabel);
@@ -49,7 +60,7 @@ namespace Riry.RiryTools.Editor
             Undo.CollapseUndoOperations(group);
             var moved = requested.Where(item => item.parent == bone).Select(item => item.name).ToList();
             var skipped = requested.Where(item => item.parent != bone).Select(item => item.name).ToList();
-            RiryLog.Info(RiryLog.AttachTo, "Snapped " + string.Join(", ", targets.Select(item => item.name)) + " to " + bone.name + "." +
+            RiryLog.Info(RiryLog.AttachTo, (constrained.Count > 0 ? "Requested snap of " : "Snapped ") + string.Join(", ", targets.Select(item => item.name)) + " to " + bone.name + "." +
                 (moved.Count > 0 ? " Moved under it: " + string.Join(", ", moved) + "." : "") +
                 (skipped.Count > 0 ? " Skipped reparenting: " + string.Join(", ", skipped) + "." : ""), bone);
         }
