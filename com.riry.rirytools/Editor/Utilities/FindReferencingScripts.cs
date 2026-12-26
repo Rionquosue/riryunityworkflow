@@ -97,6 +97,5 @@ namespace Riry.RiryTools.Editor
 //   NameOf(component, serialized)  The type, VRCFury's feature names, and "#2" when the object has several of the type.
 //   FieldName(path)          "Sources.Array.data[0].SourceTransform" as "Sources [0] > Source Transform".
 //   Find(target)             Walks every serialized object reference of every component under the avatar root (or the top of
-//                            the hierarchy), skipping Transforms and each component's own m_GameObject. Never returns when
-//                            [SerializeReference] data loops (bug 303).
+//                            the hierarchy), skipping Transforms and each component's own m_GameObject.
 // ============================================================================

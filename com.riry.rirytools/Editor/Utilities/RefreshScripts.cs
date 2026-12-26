@@ -58,7 +58,8 @@ namespace Riry.RiryTools.Editor
                 reopen.MinSizes.Add(window.minSize);
                 window.Close();
             }
-            if (reopen.Types.Count > 0) SessionState.SetString(Key, JsonUtility.ToJson(reopen));
+            // Also with no windows, so the completion is logged after the reload.
+            SessionState.SetString(Key, JsonUtility.ToJson(reopen));
             RiryLog.Info(RiryLog.RefreshScripts, "Reloading scripts" + (reopen.Types.Count > 0 ? "; closed " + reopen.Types.Count +
                 " RiryTools window(s) to reopen after the reload." : "."));
             AssetDatabase.Refresh();
@@ -103,7 +104,7 @@ namespace Riry.RiryTools.Editor
                 if (i < reopen.Positions.Count) window.position = reopen.Positions[i];
                 reopened++;
             }
-            RiryLog.Info(RiryLog.RefreshScripts, "Scripts reloaded; reopened " + reopened + " window(s).");
+            RiryLog.Info(RiryLog.RefreshScripts, "Scripts reloaded" + (reopened > 0 ? "; reopened " + reopened + " window(s)." : "."));
             if (skipped.Count > 0)
                 RiryLog.Warn(RiryLog.RefreshScripts, "Not reopened (the window's class no longer exists): " + string.Join(", ", skipped));
         }

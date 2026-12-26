@@ -1371,8 +1371,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `RefreshScripts` | Text shown through a variable (1, line 20) |
-| `Run` | Console lines (1, line 62: Reloading scripts, with the windows closed to reopen) |
-| `ReopenWindows` | Console lines (3, lines 85-108: could not reopen, reopened n window(s), not reopened) |
+| `Run` | Console lines (1, line 63: Reloading scripts, with the windows closed to reopen) |
+| `ReopenWindows` | Console lines (3, lines 86-109: could not reopen, reopened n window(s), not reopened) |
 
 ## Shared
 
