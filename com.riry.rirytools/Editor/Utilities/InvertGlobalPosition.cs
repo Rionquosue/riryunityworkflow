@@ -26,12 +26,13 @@ namespace Riry.RiryTools.Editor
                 Transform root = target != null ? AvatarRoot.Of(target) : null;
                 if (root == null || root == target) continue;
                 Undo.RecordObject(target, UndoName);
-                Vector3 local = root.InverseTransformPoint(target.position);
-                local.x = -local.x;
+                // Reflected in the plane through the root with the normal root.right, so an uneven scale above the root doesn't matter.
+                Vector3 normal = root.right;
+                Vector3 position = target.position - 2f * Vector3.Dot(target.position - root.position, normal) * normal;
                 // The rotation in the root's space, reflected across its left/right plane: x stays, y and z change sign.
                 Quaternion rotation = Quaternion.Inverse(root.rotation) * target.rotation;
                 rotation = new Quaternion(rotation.x, -rotation.y, -rotation.z, rotation.w);
-                target.SetPositionAndRotation(root.TransformPoint(local), root.rotation * rotation);
+                target.SetPositionAndRotation(position, root.rotation * rotation);
                 moved.Add(target);
             }
             return moved;
@@ -81,7 +82,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: InvertGlobalPosition
 //   UndoName                 "Invert Global Position": the undo step and the dialogs' title.
-//   Mirror(objects)          Position mirrored across the avatar root's local X (through its position); rotation reflected the
+//   Mirror(objects)          Position reflected in the plane through the avatar root with the normal root.right; rotation reflected the
 //                            same way (in the root's space, x kept, y and z negated). Objects without a root, or the root itself,
 //                            are skipped. Records undo; the caller groups it.
 //   MirroredBone(target)     The nearest Left/Right humanoid bone above the object, swapped to the other side (humanoid only).

@@ -650,5 +650,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **396.** (R) `Utilities/InvertGlobalPosition.cs`: the mirror uses the avatar root, not the hands, so with a posed arm or a model turned under its root the object isn't at the other hand, and nothing says so. Recommended fix: say it in the dialog.
 
 **397.** (R) `UI/Components/PrefabReparentPrompt.cs`: "position, rotation and scale stay the same" isn't true for a rotated object under an unevenly scaled bone. Recommended fix: add that it can be distorted there.
-
-**398.** (D) `Utilities/InvertGlobalPosition.cs`: with an avatar root rotated inside an unevenly scaled parent, the mirrored position is wrong. Recommended fix: reflect in the plane through the root with the normal `root.right`.
