@@ -131,15 +131,37 @@ namespace Riry.RiryTools.Editor
                 {
                     using (new EditorGUI.DisabledScope(targetError != null))
                     {
-                        if (GUILayout.Button("Move all")) MoveAll();
+                        if (GUILayout.Button("Move all"))
+                        {
+                            MoveAll();
+                            RiryToolGUI.ExitAfterModal();
+                        }
                     }
-                    if (GUILayout.Button("Delete all")) DeleteAll();
+                    if (GUILayout.Button("Delete all"))
+                    {
+                        DeleteAll();
+                        RiryToolGUI.ExitAfterModal();
+                    }
                 }
             }
         }
 
+        // The list is from when the popup opened: scans again, and when anything changed since, shows the new list instead.
+        private bool StillTheSame()
+        {
+            FindUnusedAssets.Result now = Scan(folder);
+            if (now == null) return false;
+            bool same = now.SameAs(result);
+            result = now;
+            if (same) return true;
+            RiryLog.Info(RiryLog.FindUnusedAssets, "The unused files of " + folder + " changed since the popup opened; nothing was changed.");
+            EditorUtility.DisplayDialog(FindUnusedAssets.Title, "The list changed since the popup opened, and was updated. Check it, then choose again.", "OK");
+            return false;
+        }
+
         private void MoveAll()
         {
+            if (!StillTheSame()) return;
             int states = FindUnusedAssetsApply.StatesToRemoveCount(result);
             if (!EditorUtility.DisplayDialog(FindUnusedAssets.Title,
                     "Move " + result.Unused.Count + " asset(s) to " + FindUnusedAssetsApply.Target(moveTo) + "? Unity can't undo this." +
@@ -167,6 +189,7 @@ namespace Riry.RiryTools.Editor
 
         private void DeleteAll()
         {
+            if (!StillTheSame()) return;
             int count = FindUnusedAssetsApply.StatesToRemoveCount(result);
             if (!EditorUtility.DisplayDialog(FindUnusedAssets.Title,
                     "Move " + result.Unused.Count + " asset(s) to the system trash? Unity can't undo this; they can be restored " +
@@ -215,6 +238,7 @@ namespace Riry.RiryTools.Editor
 //   SaveFirst()              Before a scan, asks to save unsaved scenes and assets (FindUnusedAssetsScan.Unsaved); false stops.
 //   OnGUI()                  The list (links that select and ping each asset; clips only in unreached states name their
 //                            controllers), Move to with its warning, then Cancel, Move all and Delete all.
+//   StillTheSame()           Scans again before a change; when the result differs (Result.SameAs), shows the new list and stops.
 //   MoveAll() / DeleteAll()  Move / trash the assets, then remove the unreached states whose clips went; both ask first.
 //   Cancelled(action)        The log line when that question is answered with Cancel.
 //   Report(...)              One log entry with a line per file and state, a warning with what failed, a dialog when something failed, then closes.

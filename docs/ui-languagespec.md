@@ -227,18 +227,19 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Open` | Window titles (1, line 75, `FindUnusedAssets.Title`), Console lines (2, lines 70-73: scan cancelled, Scanned with the counts) |
-| `OnGUI` | Labels (2, lines 98-103), Links (1, lines 106-110: each asset, with a tooltip), Field labels (1, line 123), Tooltips (1, lines 123-124), Help boxes (1, line 83), Buttons (5, lines 86-136) |
-| `MoveAll` | Dialogs (1, line 144), Progress bars (1, line 154) |
-| `DeleteAll` | Dialogs (1, line 171) |
-| `Report` | Console lines (2, lines 197-200), Dialogs (1, line 201) |
+| `OnGUI` | Labels (2, lines 98-103), Links (1, lines 106-110: each asset, with a tooltip), Field labels (1, line 123), Tooltips (1, lines 123-124), Help boxes (1, line 83), Buttons (5, lines 86-140) |
+| `MoveAll` | Dialogs (1, line 166), Progress bars (1, line 176) |
+| `DeleteAll` | Dialogs (1, line 194) |
+| `Report` | Console lines (2, lines 220-223), Dialogs (1, line 224) |
 | `SaveFirst` | Text shown through a variable (1, line 39), Dialogs (2, lines 42-45) |
+| `StillTheSame` | Dialogs (1, line 158) |
 
 ### `Utilities/FindUnusedAssets.cs`
 
 | Method | Text |
 |---|---|
-| `Title` | Text shown through a variable (1, line 13: the menu entry and the popup's title) |
-| `DefaultTarget` | Text shown through a variable (1, line 16: the Move to field's starting value) |
+| `Title` | Text shown through a variable (1, line 14: the menu entry and the popup's title) |
+| `DefaultTarget` | Text shown through a variable (1, line 17: the Move to field's starting value) |
 
 ### `Utilities/FindUnusedAssetsApply.cs`
 

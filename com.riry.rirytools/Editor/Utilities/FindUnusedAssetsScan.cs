@@ -122,6 +122,7 @@ namespace Riry.RiryTools.Editor
                 }
             }
             result.Unused.Sort(StringComparer.OrdinalIgnoreCase);
+            result.Guids.AddRange(result.Unused.Select(AssetDatabase.AssetPathToGUID));
             return result;
         }
 

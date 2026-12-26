@@ -548,5 +548,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **323.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: rows can't be reached by keyboard. Recommended fix: focusable buttons.
 
 **324.** (L) `UI/Utilities/FindReferencingScriptsWindow.cs`: the log line names every selected object, however many there are. Recommended fix: the first few names and the count.
-
-**326.** (D) `UI/Utilities/FindUnusedAssetsWindow.cs`, `Utilities/FindUnusedAssets.cs`: Move all and Delete all trust the list made when the popup opened: a file put to use since, another file at a listed path and a state connected since are trashed or removed. Recommended fix: scan again on the button and compare by GUID.
