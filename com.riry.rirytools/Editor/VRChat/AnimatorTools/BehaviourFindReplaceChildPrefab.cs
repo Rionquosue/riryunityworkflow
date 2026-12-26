@@ -41,9 +41,24 @@ namespace Riry.RiryTools.Editor
             return string.IsNullOrEmpty(path) ? null : path;
         }
 
+        /// <summary>Makes the copies and the child prefab. When that fails, the files made so far are deleted and it throws.</summary>
         internal static Result Make(string mainPath, IEnumerable<AnimatorController> controllers)
         {
             var result = new Result { MainPath = mainPath };
+            try
+            {
+                Make(mainPath, controllers, result);
+                return result;
+            }
+            catch
+            {
+                foreach (string path in result.Created) AssetDatabase.DeleteAsset(path);
+                throw;
+            }
+        }
+
+        private static void Make(string mainPath, IEnumerable<AnimatorController> controllers, Result result)
+        {
             var main = AssetDatabase.LoadAssetAtPath<GameObject>(mainPath);
             if (main == null) throw new InvalidOperationException(mainPath + " could not be loaded.");
             string folder = Path.GetDirectoryName(mainPath).Replace('\\', '/');
@@ -92,13 +107,13 @@ namespace Riry.RiryTools.Editor
                     }
                     if (changed) serialized.ApplyModifiedPropertiesWithoutUndo();
                 }
-                PrefabUtility.SaveAsPrefabAsset(contents, result.VariantPath);
+                PrefabUtility.SaveAsPrefabAsset(contents, result.VariantPath, out bool saved);
+                if (!saved) throw new IOException("Could not save " + result.VariantPath + " (a missing script, for example, prevents it).");
             }
             finally
             {
                 PrefabUtility.UnloadPrefabContents(contents);
             }
-            return result;
         }
 
         /// <summary>The hits moved onto the copied controllers (the same behaviour, by its place); hits of other controllers as they are.</summary>
@@ -183,7 +198,8 @@ namespace Riry.RiryTools.Editor
 //                            asset, an object outside any prefab instance, a component added as a scene override or using an override controller).
 //   Make(mainPath, controllers)  Copies each controller to "<name> Variant.controller" next to the main prefab, saves an
 //                            instance as "<prefab> Variant.prefab" (a Prefab Variant), and points every reference to a
-//                            copied controller in it at the copy, as overrides. Names are made unique; throws on failure.
+//                            copied controller in it at the copy, as overrides. Names are made unique; on failure it deletes the files
+//                            it made and throws.
 //   Remap(hits, copies)      The hits moved onto the copied controllers (the same behaviour by its place); others as they are.
 //   SwapInActiveScene(mainPath, variantPath, skipped)  Swaps the active scene's outermost instances of the main prefab for
 //                            the child prefab (ReplacePrefabAssetOfPrefabInstance, overrides kept, names put back), one undo step named

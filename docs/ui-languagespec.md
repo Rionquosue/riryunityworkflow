@@ -135,8 +135,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Make` | Text shown through a variable (2, lines 55-66) |
-| `Remap` | Text shown through a variable (1, line 121) |
+| `Make` | Text shown through a variable (3, lines 70-111) |
+| `Remap` | Text shown through a variable (1, line 136) |
 
 ## Animator Tools: Animation Path Repair
 
