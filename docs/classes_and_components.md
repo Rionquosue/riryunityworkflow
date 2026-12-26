@@ -190,6 +190,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `RiryToolUndoWindow` (class, `RiryToolUndoWindow.cs`): A tool window that hears Undo and Redo: OnUndoRedo is called after each, from when the window is enabled until it is disabled.
 
+- `ToolWindow` (class, `ToolWindow.cs`): Opens a tool's own window.
+
 ### `VRChat/Components/`
 
 - `ConstraintToolChains` (class, `ConstraintToolChains.cs`): Bone chains for Constraint Tools' Train and Bezier tabs: collecting a chain from its start and end, picking the end from a selection, and creating empty chains that match it.

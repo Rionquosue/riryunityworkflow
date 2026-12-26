@@ -233,7 +233,8 @@ com.riry.rirytools/
     │   │   ├── IRiryHostedTool.cs
     │   │   ├── PrefabReparentPrompt.cs
     │   │   ├── RiryToolGUI.cs
-    │   │   └── RiryToolUndoWindow.cs
+    │   │   ├── RiryToolUndoWindow.cs
+    │   │   └── ToolWindow.cs
     │   ├── Debug/
     │   │   ├── FindNullReferencesWindow.cs
     │   │   ├── MenuMockupComponentsWindow.cs

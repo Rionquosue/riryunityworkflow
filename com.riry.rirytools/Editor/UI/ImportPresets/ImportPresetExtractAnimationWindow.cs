@@ -22,7 +22,7 @@ namespace Riry.RiryTools.Editor
 
         internal static void Open()
         {
-            ImportPresetExtractAnimationWindow window = GetWindow<ImportPresetExtractAnimationWindow>(true, "Extract Animation");
+            ImportPresetExtractAnimationWindow window = ToolWindow.Open<ImportPresetExtractAnimationWindow>("Extract Animation", true);
             window.minSize = new Vector2(420.0f, 190.0f);
             window.UseSelection();
             window.Show();
