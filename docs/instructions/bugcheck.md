@@ -384,5 +384,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **212.** (U) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: a result inside a sub-state machine isn't opened in the Animator window, since `AddBreadCrumb` takes two parameters in this Unity version. Recommended fix: look for the version with (Object, Boolean).
 
 **213.** (U) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: with Partial or Regex and an empty Replace with, Apply does nothing and doesn't say why, so text can't be removed. Recommended fix: allow an empty replacement for these two, or switch Apply off with a hint.
-
-**214.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: behaviours a synced layer puts in place of the original aren't found. Recommended fix: read them with GetOverrideBehaviours, as Controller Cleaner does.

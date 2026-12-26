@@ -99,8 +99,7 @@ namespace Riry.RiryTools.Editor
                 AnimatorControllerLayer[] layers = controller.layers;
                 for (int i = 0; i < layers.Length; i++)
                 {
-                    if (layers[i].stateMachine == null) continue;
-                    Walk(layers[i].stateMachine, (owner, machines, behaviour) =>
+                    Walk(layers, i, (owner, machines, behaviour) =>
                     {
                         if (behaviour == null) return;
                         var serialized = new SerializedObject(behaviour);
@@ -171,10 +170,25 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        // Each behaviour under root: a machine's own, then its states', then its sub-state machines' (AnimatorGraph order).
-        private static void Walk(AnimatorStateMachine root, Action<Object, List<AnimatorStateMachine>, StateMachineBehaviour> visit)
+        // Each behaviour of a layer: those a synced layer puts in place of the other layer's, then a machine's own, its states'
+        // and its sub-state machines' (AnimatorGraph order).
+        private static void Walk(AnimatorControllerLayer[] layers, int index, Action<Object, List<AnimatorStateMachine>, StateMachineBehaviour> visit)
         {
-            AnimatorGraph.Walk(root, (machine, machines) =>
+            AnimatorControllerLayer layer = layers[index];
+            AnimatorStateMachine synced = AnimatorGraph.SyncedMachine(layers, layer);
+            if (synced != null)
+            {
+                AnimatorGraph.Walk(synced, (machine, machines) =>
+                {
+                    foreach (ChildAnimatorState child in machine.states)
+                    {
+                        if (child.state == null) continue;
+                        foreach (StateMachineBehaviour behaviour in layer.GetOverrideBehaviours(child.state)) visit(child.state, machines, behaviour);
+                    }
+                });
+            }
+            if (layer.stateMachine == null) return;
+            AnimatorGraph.Walk(layer.stateMachine, (machine, machines) =>
             {
                 foreach (StateMachineBehaviour behaviour in machine.behaviours) visit(machine, machines, behaviour);
                 foreach (ChildAnimatorState child in machine.states)
@@ -192,9 +206,8 @@ namespace Riry.RiryTools.Editor
             AnimatorControllerLayer[] layers = controller.layers;
             for (int i = 0; i < layers.Length; i++)
             {
-                if (layers[i].stateMachine == null) continue;
                 int layer = i;
-                Walk(layers[i].stateMachine,
+                Walk(layers, i,
                     (owner, machines, behaviour) => places.Add(new Place { Layer = layer, Owner = owner, Machines = machines, Behaviour = behaviour }));
             }
             return places;
@@ -315,10 +328,10 @@ namespace Riry.RiryTools.Editor
 //   PatternError(pattern)    Null for a valid regular expression, otherwise why it is not.
 //   Matches(value, text, match)  Whether a string is found; a regular expression that times out finds nothing.
 //   Replaced(hit, value, replace)  The string after Apply: whole, each occurrence, or each regex match.
-//   Walk(root, visit)        Each behaviour under a state machine, in AnimatorGraph order.
+//   Walk(layers, index, visit)  Each behaviour of a layer: a synced layer's own ones, then those under its state machine in
+//                            AnimatorGraph order.
 //   Places(controller)       Every behaviour of a controller in that order (the child prefab's Remap matches by it).
 //   Controllers(from)        The source's controllers, each once with its first Usage. For an Animator
-//                            Override Controller it is the controller below it (Overridden). Synced layers' own behaviours are
-//                            left out.
+//                            Override Controller it is the controller below it (Overridden).
 //   RootOf(usageSource, controller)  The avatar, or for VRCFury the Full Controller's root object.
 //   Reveal(hit)              Shows the hit's controller and layer in the Animator window, selects its state and frames it.
