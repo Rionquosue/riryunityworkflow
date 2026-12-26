@@ -99,7 +99,7 @@ namespace Riry.RiryTools.Editor
                 {
                     if (GUILayout.Button("Apply", GUILayout.Width(80))) { Apply(); RiryToolGUI.ExitAfterModal(); }
                 }
-                if (GUILayout.Button("Close", GUILayout.Width(80))) Close();
+                if ((hideFlags & HideFlags.HideAndDontSave) != HideFlags.HideAndDontSave && GUILayout.Button("Close", GUILayout.Width(80))) Close();
             }
             EditorGUILayout.Space(4);
         }
