@@ -173,8 +173,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **71.** (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: every Ctrl+Z scans, also while another Main Menu tab is shown (up to 0.26 s on a very large avatar). Recommended fix: mark the list as old and scan when it is next drawn.
 
-**78.** (D) `AutoSync/AutoSync.cs`: a save whose commit fails (locked index, failing hook, no Git) is never tried again. Recommended fix: put it back in the queue, and create the job inside the error handling.
-
 **84.** (D) `AutoSync/AutoSyncGitTemplates.cs`: without internet, Sync can't be turned on the first time. Recommended fix: include a Unity `.gitignore`, save the built-in files first, and only log a failed download.
 
 **85.** (D) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`: switching branches with unsaved changes in Prefab Mode asks only after the switch; Save then writes the old branch's prefab over the new one's and commits it. Recommended fix: leave Prefab Mode before `git switch`, and stop on Cancel.

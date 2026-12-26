@@ -30,6 +30,8 @@ namespace Riry.RiryTools.Editor
         private static readonly List<AutoSyncJob.Save> queue = new List<AutoSyncJob.Save>();
         private static AutoSyncJob.Save collecting;
         private static Task<AutoSyncJob.Outcome> worker;
+        private static AutoSyncJob activeJob;
+        private static double retryAt;
         private static List<AutoSyncJob.Save> running;
         private static string reported;
 
@@ -98,11 +100,27 @@ namespace Riry.RiryTools.Editor
                 worker = null;
                 running = null;
             }
-            if (queue.Count == 0) return;
+            if (queue.Count == 0 || EditorApplication.timeSinceStartup < retryAt) return;
             running = new List<AutoSyncJob.Save>(queue);
-            queue.Clear();
-            AutoSyncJob job = CreateJob(running, true);
-            worker = Task.Run(() => job.Execute());
+            try
+            {
+                activeJob = CreateJob(running, true);
+                var job = activeJob;
+                worker = Task.Run(() => job.Execute());
+                queue.Clear();
+            }
+            catch (Exception error)
+            {
+                running = null;
+                Retry(error);
+            }
+        }
+
+        private static void Retry(Exception cause)
+        {
+            retryAt = EditorApplication.timeSinceStartup + 5;
+            if (cause.Message != reported) RiryLog.Exception(RiryLog.AutoSync, "Sync failed", cause);
+            reported = cause.Message;
         }
 
         private static void FlushOnQuit()
@@ -139,7 +157,19 @@ namespace Riry.RiryTools.Editor
             List<AutoSyncJob.Save> saves = Unfinished();
             queue.Clear();
             collecting = null;
-            if (saves.Count > 0) Describe(CreateJob(saves, false).Execute());
+            if (saves.Count == 0) return;
+            AutoSyncJob job = null;
+            try
+            {
+                job = CreateJob(saves, false);
+                Describe(job.Execute());
+            }
+            catch
+            {
+                int completed = job?.CompletedSaves ?? 0;
+                queue.InsertRange(0, saves.GetRange(completed, saves.Count - completed));
+                throw;
+            }
         }
 
         // A running pass has the index; give it a moment to finish.
@@ -152,7 +182,8 @@ namespace Riry.RiryTools.Editor
         private static List<AutoSyncJob.Save> Unfinished()
         {
             var saves = new List<AutoSyncJob.Save>();
-            if (worker != null && !worker.IsCompleted && running != null) saves.AddRange(running);
+            if (worker != null && running != null && (!worker.IsCompleted || worker.IsFaulted))
+                saves.AddRange(running.GetRange(activeJob.CompletedSaves, running.Count - activeJob.CompletedSaves));
             saves.AddRange(queue);
             if (collecting != null) saves.Add(collecting);
             return saves;
@@ -194,10 +225,10 @@ namespace Riry.RiryTools.Editor
                 if (finished.Result.ConflictBranch != null) AutoSyncConflictNotice.Show(finished.Result);
                 return;
             }
-            Exception cause = finished.Exception.GetBaseException();
-            // The same failure repeats on every save; the Console gets it once, with its stack.
-            if (cause.Message != reported) RiryLog.Exception(RiryLog.AutoSync, "Sync failed", cause);
-            reported = cause.Message;
+            int completed = activeJob.CompletedSaves;
+            if (running != null && completed < running.Count)
+                queue.InsertRange(0, running.GetRange(completed, running.Count - completed));
+            Retry(finished.Exception.GetBaseException());
         }
 
         // A repeating job: a pass that committed and pushed logs nothing. Only a pass that could not push says so.
