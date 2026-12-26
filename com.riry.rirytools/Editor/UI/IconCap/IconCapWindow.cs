@@ -428,7 +428,7 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.DisplayDialog("IconCap", problem, "OK");
                 return;
             }
-            var entry = new IconCapEntry { FileName = NewName(), Settings = Snapshot(view), Objects = CurrentObjects() };
+            var entry = new IconCapEntry { TextureIndex = session.Count, HasTextureIndex = true, FileName = NewName(), Settings = Snapshot(view), Objects = CurrentObjects() };
             RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, session.Count);
             entry.Image = IconCapEffects.Read(image);
             RenderTexture.ReleaseTemporary(image);
@@ -451,7 +451,7 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.DisplayDialog("IconCap", entry.FileName + ": " + problem, "OK");
                 return null;
             }
-            RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, index);
+            RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, entry.HasTextureIndex ? entry.TextureIndex : index);
             entry.Image = IconCapEffects.Read(image);
             RenderTexture.ReleaseTemporary(image);
             return entry.Image;

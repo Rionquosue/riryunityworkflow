@@ -225,6 +225,9 @@ namespace Riry.RiryTools.Editor
     [Serializable]
     internal sealed class IconCapEntry
     {
+        // Nullable behaviour for legacy jobs without a recorded cycle position.
+        public bool HasTextureIndex;
+        public int TextureIndex;
         public string FileName = "";
         // The full path it was saved to; empty until it is exported.
         public string SavedPath = "";

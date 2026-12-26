@@ -164,7 +164,7 @@ namespace Riry.RiryTools.Editor
                         problems.AppendLine(entry.FileName + ": " + problem);
                         continue;
                     }
-                    RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, i);
+                    RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, entry.HasTextureIndex ? entry.TextureIndex : i);
                     images.Add(new KeyValuePair<string, Texture2D>(entry.FileName, IconCapEffects.Read(image)));
                     RenderTexture.ReleaseTemporary(image);
                 }
