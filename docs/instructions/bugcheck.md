@@ -175,8 +175,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **84.** (D) `AutoSync/AutoSyncGitTemplates.cs`: without internet, Sync can't be turned on the first time. Recommended fix: include a Unity `.gitignore`, save the built-in files first, and only log a failed download.
 
-**85.** (D) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`: switching branches with unsaved changes in Prefab Mode asks only after the switch; Save then writes the old branch's prefab over the new one's and commits it. Recommended fix: leave Prefab Mode before `git switch`, and stop on Cancel.
-
 **86.** (L) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`, `AutoSync/AutoSync.cs`: a password in the remote's address is written to the Console and Editor.log. Recommended fix: remove `user:password@` wherever the address is shown, logged or stored.
 
 **87.** (D) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`: the chosen template is kept by number, so saving a new one changes which one Apply uses; replacing a hand-edited `.gitignore` keeps no copy. Recommended fix: keep the name, go back to "(keep current file)" after Apply, and save the old file as `.gitignore.bak`.

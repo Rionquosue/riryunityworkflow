@@ -135,6 +135,15 @@ namespace Riry.RiryTools.Editor
         {
             if (name == Detached) return;
             GitState.RequireGit();
+            if (PrefabStageUtility.GetCurrentPrefabStage() != null)
+            {
+                StageUtility.GoToMainStage();
+                if (PrefabStageUtility.GetCurrentPrefabStage() != null)
+                {
+                    RiryLog.Info(RiryLog.AutoSync, "Branch switch cancelled while leaving Prefab Mode.");
+                    return;
+                }
+            }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 RiryLog.Info(RiryLog.AutoSync, "Branch not switched to " + name + ": saving the modified scenes was cancelled.");
