@@ -132,6 +132,8 @@ namespace Riry.RiryTools.Editor
             public bool Undoable;
             /// <summary>Cancelled in the question about replacing: nothing was written.</summary>
             public bool Cancelled;
+            /// <summary>The clips written.</summary>
+            public readonly List<string> Paths = new List<string>();
             public readonly List<string> Skipped = new List<string>();
             /// <summary>The folder the clips went to (Destination, or Animations/ when it was not valid).</summary>
             public string Folder;
@@ -403,6 +405,7 @@ namespace Riry.RiryTools.Editor
             // Recorded again after cleaning, so a cleaned clip still counts as unchanged.
             foreach (string path in written) ImportPresetOwnedFiles.Record(path, modelGuid);
             result.Written = written.Count;
+            result.Paths.AddRange(written);
             return result;
         }
 
@@ -460,13 +463,15 @@ namespace Riry.RiryTools.Editor
         /// <summary>
         /// Extract in the Extract Animation window: extracts the model with the window's
         /// settings; ask is called once about files the user edited or made (null: cancel).
+        /// Returns the clips written.
         /// </summary>
-        internal static void Extract(ModelImporter importer, ImportPresetAnimationExtraction settings, Func<List<string>, bool?> ask)
+        internal static List<string> Extract(ModelImporter importer, ImportPresetAnimationExtraction settings, Func<List<string>, bool?> ask)
         {
             Extraction result = ExtractPreservingSettings(importer, settings, ask);
-            if (result.Cancelled) return;
+            if (result.Cancelled) return result.Paths;
             ReportSkipped(importer.assetPath, result.Skipped);
             result.Log(importer.assetPath, "Extracted " + result.Written + " clip(s) from " + importer.assetPath + " to " + result.Folder);
+            return result.Paths;
         }
 
         /// <summary>The model selected in the Project window (of several, the active one, else the first), or null.</summary>
@@ -507,7 +512,7 @@ namespace Riry.RiryTools.Editor
 //   ExtractPreservingSettings(importer, settings, ask)  Snapshots the import settings, extracts as Generic,
 //                            then puts them back (logs an error when that fails). Only the Extract button's run has ask and is undoable.
 //   ExtractAgain(importer)   Folder Presets' Apply: an automatic run with the saved settings that logs its result or failure.
-//   Extraction               Written, Replaced, Undoable, Cancelled, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
+//   Extraction               Written, Replaced, Undoable, Cancelled, Paths, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
 //                            a warning when cleaning failed or no clip was written; its end says what Ctrl+Z does.
 //   ShouldExtract / Normalized / Destination / DestinationProblem  Automatically extract animations; the Destination (Normalized: "/" only, none
 //                            at the end) when valid, else

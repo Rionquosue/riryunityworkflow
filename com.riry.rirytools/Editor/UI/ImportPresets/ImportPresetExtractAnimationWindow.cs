@@ -67,6 +67,8 @@ namespace Riry.RiryTools.Editor
         }
 
         private const string SettingsUndo = "Extract Animation settings";
+        // The clips this window wrote, saved again after Undo and Redo.
+        [SerializeField] private List<string> extracted = new List<string>();
         // The target as last chosen: picking a model is not an Undo step, so Undo never switches it back (OnUndoRedo).
         [NonSerialized] private GameObject keptTarget;
 
@@ -81,6 +83,12 @@ namespace Riry.RiryTools.Editor
         // target leaves the current target and its file as they are.
         protected override void OnUndoRedo()
         {
+            // A clip brought back is saved, so its file is the clip shown and the next Extract asks about it.
+            foreach (string clip in extracted)
+            {
+                var brought = AssetDatabase.LoadAssetAtPath<AnimationClip>(clip);
+                if (brought != null) AssetDatabase.SaveAssetIfDirty(brought);
+            }
             if (target != keptTarget) SetTarget(keptTarget);
             else if (target != null && !ReadAgain() && JsonUtility.ToJson(settings) != savedSettings) SettingsChanged();
             Repaint();
@@ -250,7 +258,7 @@ namespace Riry.RiryTools.Editor
             if (importer == null) return;
             try
             {
-                ImportPresetAnimations.Extract(importer, settings, AskReplace);
+                extracted = extracted.Union(ImportPresetAnimations.Extract(importer, settings, AskReplace)).ToList();
             }
             catch (Exception exception)
             {
@@ -289,6 +297,7 @@ namespace Riry.RiryTools.Editor
 //                            changed. keptTarget: the
 //                            model as last chosen; a step recorded for an earlier target does not switch it back.
 //   AskReplace(files)        Names up to 10 edited or foreign files: Replace, Keep, or Cancel (Escape).
+//   extracted                The clips this window wrote; OnUndoRedo saves them again.
 //   Remember / ReadAgain / ReadSettings  The settings and file text as last read or written; reads the file again when it
 //                            changed on disk (OnFocus, OnUndoRedo).
 //   Extract(path)            ImportPresetAnimations.Extract with these settings.
