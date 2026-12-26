@@ -168,6 +168,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `RiryToolGUI` (class, `RiryToolGUI.cs`): Shared IMGUI helpers.
     - `Stopped` (method): Stop all tool scripts: while it is on, a window draws only this notice.
+    - `Stopped` (method): For a UI Toolkit window's CreateGUI: the same notice as its only content; true while stopped.
     - `ExitAfterModal` (method): Call after an action that can open a dialog or file panel from a window's OnGUI.
 
 - `RiryToolUndoWindow` (class, `RiryToolUndoWindow.cs`): A tool window that hears Undo and Redo: OnUndoRedo is called after each, from when the window is enabled until it is disabled.

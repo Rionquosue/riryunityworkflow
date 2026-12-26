@@ -133,6 +133,7 @@ namespace Riry.RiryTools.Editor
         private void CreateGUI()
         {
             VisualElement root = rootVisualElement;
+            if (RiryToolGUI.Stopped(root)) return;
             ratio = new Label();
             ratio.style.height = BarHeight;
             ratio.style.flexShrink = 0;

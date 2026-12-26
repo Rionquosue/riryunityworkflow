@@ -7,7 +7,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// Stop all tool scripts: an emergency switch that keeps every RiryTools script from running. While it is on, nothing
     /// starts on load (each tool's InitializeOnLoad and editor hooks return at once), importers and save processors pass
-    /// files through untouched, every RiryTools window but Menu Mockup draws only a notice, and every menu entry is greyed out but this
+    /// files through untouched, every RiryTools window draws only a notice, and every menu entry is greyed out but this
     /// toggle, the Main Menu and Documentation. Saved for this user in this project (UserSettings), so it stays on through
     /// script reloads and restarts until turned off. Turning it on or off asks for a script reload; tools stop or
     /// start with it, so with a compile error or a delayed reload in Play Mode they do so later.

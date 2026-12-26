@@ -19,6 +19,14 @@ namespace Riry.RiryTools.Editor
             return true;
         }
 
+        /// <summary>For a UI Toolkit window's CreateGUI: the same notice as its only content; true while stopped.</summary>
+        internal static bool Stopped(UnityEngine.UIElements.VisualElement root)
+        {
+            if (!StopAllToolScripts.Active) return false;
+            root.Add(new UnityEngine.UIElements.IMGUIContainer(() => Stopped()));
+            return true;
+        }
+
         /// <summary>
         /// Call after an action that can open a dialog or file panel from a window's OnGUI. A modal
         /// window repaints other windows while it is open, which leaves this window's layout groups
@@ -72,7 +80,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // RiryToolGUI.Stopped()     Draws the Stop all tool scripts notice and returns true while it is on; the window then draws
-//                           nothing else.
+//                           nothing else. Stopped(root) does the same in a UI Toolkit window's CreateGUI.
 // RiryToolGUI.ProgressEach(title, items, label, each)  Runs each on every item behind a cancellable progress bar.
 // RiryToolGUI.Set(owner, name, current, edited)  A window setting's new value, after recording the owner for Undo when it
 //                           changed, so Ctrl+Z puts the setting back.

@@ -17,7 +17,7 @@ An emergency switch that keeps every RiryTools script from running.
 
 ## 4. How the tool behaves
 
-- While on, nothing starts on load: each tool's load hooks return at once, importers and save processors pass files through untouched, and every RiryTools window except Menu Mockup shows only a notice.
+- While on, nothing starts on load: each tool's load hooks return at once, importers and save processors pass files through untouched, and every RiryTools window shows only a notice.
 - Every menu entry is greyed out except this toggle, the Main Menu and Documentation.
 - Saved for this user in this project, so it stays on through script reloads and restarts until turned off. Turned on during Play Mode, it may not be saved until scripts reload.
 - Turning it on or off reloads scripts, and tools stop or start with that reload. With a compile error in the project, that is only once the error is fixed. In Play Mode with **Recompile After Finished Playing** (Preferences > General), it is when Play Mode ends.

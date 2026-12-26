@@ -1314,15 +1314,15 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `CreateGUI` | Tooltips (1, line 61) |
-| `Load` | Dialogs (1, line 119), Console lines (2, lines 106-114: cancelled, Loaded) |
+| `CreateGUI` | Tooltips (1, line 62) |
+| `Load` | Dialogs (1, line 120), Console lines (3, lines 107-119: cancelled, Loaded) |
 
 ### `UI/Debug/MenuMockupEditWindow.cs`
 
 | Method | Text |
 |---|---|
-| `Save` | Dialogs (1, line 698), Console lines (1, line 693: Saved, not undoable) |
-| `New` | Console lines (1, line 718: new mockup, Ctrl+Z brings back the previous one) |
+| `Save` | Dialogs (1, line 699), Console lines (2, lines 694-698: Saved, not undoable) |
+| `New` | Console lines (1, line 713: new mockup, Ctrl+Z brings back the previous one) |
 
 ### `UI/Debug/MenuMockupNameWindow.cs`
 
