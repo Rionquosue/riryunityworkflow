@@ -20,7 +20,7 @@ Removes blank blendshape curves and static bone transform curves from animation 
 ## 4. How the tool behaves
 
 - Opened from the Project window's right-click **RiryTools > Animator Tools > Clean Animation Keys** with clips selected, from **Tools > RiryTools > Animator Tools**, from the Main Menu's Animator Tools tab, or with **Clean Keys** in the Animation window.
-- The window opens against the left edge of Unity's main window, unless it is already open or docked. It lists up to 64 animations.
+- The window opens against the left edge of Unity's main window, unless it is already open or docked. It lists up to 64 animations and says how many more were left out.
 - A held pose, a bone hidden with scale 0 and a blank shapekey that switches something off count as static or blank, so whitelist them if they matter. An animation gets shorter when its longest curves are removed.
 - A name **Whitelist** and four **Keep** rules decide what stays; the per-animation **Whitelist** lists only keys that would be removed.
 - **Preview** (a foldout) lists, per animation, the shapekeys and bones Clean would remove with their curve counts, and the animations it would skip. It changes nothing.

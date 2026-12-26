@@ -84,11 +84,11 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Labels (3, lines 203-211), Toggles (4, lines 216-222), Buttons (1, line 234) |
-| `DrawPreview` | Labels (1, line 253) |
-| `DrawAnimations` | Buttons (1, line 307) |
-| `DrawWhitelist` | Buttons (1, line 364) |
-| `Clean` | Dialogs (2, lines 442-460), Text shown through a variable (1, line 435) |
+| `OnGUI` | Labels (3, lines 211-222), Toggles (4, lines 227-233), Buttons (1, line 245), Help boxes (1, line 218) |
+| `DrawPreview` | Labels (1, line 264) |
+| `DrawAnimations` | Buttons (1, line 318) |
+| `DrawWhitelist` | Buttons (1, line 375) |
+| `Clean` | Dialogs (2, lines 453-471), Text shown through a variable (1, line 446) |
 
 ### `AnimatorTools/CleanAnimationKeys.cs`
 

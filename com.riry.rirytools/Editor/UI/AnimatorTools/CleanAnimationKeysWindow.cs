@@ -36,6 +36,8 @@ namespace Riry.RiryTools.Editor
         private Rect animationsRect;
         // The open object picker and the row it last set, for Choose.
         private int pickerId;
+        // How many animations of the last Add didn't fit.
+        private int leftOut;
         private int pickerRow = -1;
         private const string SettingsUndo = "Clean Animation Keys settings";
         // What the options and whitelist belong to, for Undo: Extract Animation's settings in Configure, else this window.
@@ -66,7 +68,7 @@ namespace Riry.RiryTools.Editor
                 window.ShowUtility();
                 HardLeft(window);
             }
-            foreach (AnimationClip clip in clips) window.Add(clip);
+            window.Add(clips);
             window.ShowUtility();
             window.Focus();
         }
@@ -96,12 +98,18 @@ namespace Riry.RiryTools.Editor
 
         internal void Add(IEnumerable<AnimationClip> clips)
         {
+            leftOut = 0;
             foreach (AnimationClip clip in clips) Add(clip);
         }
 
         private void Add(AnimationClip clip)
         {
-            if (clip == null || animations.Contains(clip) || animations.Count >= MaxAnimations) return;
+            if (clip == null || animations.Contains(clip)) return;
+            if (animations.Count >= MaxAnimations)
+            {
+                leftOut++;
+                return;
+            }
             Undo.RecordObject(this, SettingsUndo);
             animations.Add(clip);
             keyedNames = null;
@@ -206,6 +214,9 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(6.0f);
             EditorGUILayout.LabelField("Animations", EditorStyles.boldLabel);
             DrawAnimations();
+            if (leftOut > 0)
+                EditorGUILayout.HelpBox(leftOut + " animation(s) were left out: the list holds " + MaxAnimations + ". Clean these first, then add the rest.",
+                    MessageType.Warning);
 
             EditorGUILayout.Space(6.0f);
             EditorGUILayout.LabelField("Whitelist", EditorStyles.boldLabel);
@@ -485,7 +496,8 @@ namespace Riry.RiryTools.Editor
 //   Open(clips)              Opens the window and adds clips (Project selection or Animation window clip).
 //   OpenFor(owner, name)     Opens a separate window for Extract Animation's Configure.
 //   HardLeft(window)         Places a new window against the left edge of Unity's main window.
-//   Add(clips)               Adds clips not listed yet, up to MaxAnimations (recorded for Undo).
+//   Add(clips)               Adds clips not listed yet, up to MaxAnimations (recorded for Undo); the window says how many
+//                            didn't fit (leftOut).
 //   Revision                 Goes up with every change, for the whitelist popup.
 //   Changed()                Clears the summary; in Configure, saves the Extract Animation settings.
 //   DrawAnimations()         One row per animation with Whitelist, plus an empty row while under 64.
