@@ -101,6 +101,10 @@ namespace Riry.RiryTools.Editor
                     // Active state, tag and layer (Transforms sub-options) have their place after Cameras.
                     if (type.Rule == AvatarMigratorCopyTypes.CamerasRule) Step("Active state, tag and layer", CopyActiveTagLayer);
                 }
+                // Flush component creation before tracking corrections to the newly created objects.
+                Undo.FlushUndoRecordObjects();
+                Undo.IncrementCurrentGroup();
+                Undo.SetCurrentGroupName(AvatarMigratorWindow.Title);
                 Step("Re-pointing references", RepointReferences);
                 Step("Checking blendshape names", FixDescriptorBlendshapes);
                 Step("Correcting rotation", CorrectRotation);
@@ -112,6 +116,7 @@ namespace Riry.RiryTools.Editor
                 Step("Removing the temporary constraint copy", RemoveConstraintCopy);
                 EditorUtility.SetDirty(targetRoot.gameObject);
                 EditorSceneManager.MarkSceneDirty(targetRoot.gameObject.scene);
+                Undo.FlushUndoRecordObjects();
                 Undo.CollapseUndoOperations(group);
             }
             report.Copied = copied.Count;

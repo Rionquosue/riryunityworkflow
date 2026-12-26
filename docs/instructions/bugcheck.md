@@ -187,8 +187,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **90.** (U, R) AutoSync, small: a repository owned by another user reads "not a Git repository"; a branch on two remotes can't be chosen; remotes can't be removed and "not a url" is accepted; a leading dash shows Git's help text; the warning says HTTPS for http too. Recommended fix: show Git's text, use `git switch --track <remote>/<name>`, add Remove and a check, put `--` before the address, and name the protocol used.
 
-**91.** (Z, D) `AvatarMigrator/AvatarMigratorCopyRun.cs`: undo then redo breaks a copy: every repointed reference points at the old avatar again, and scale and rotation corrections are lost, since components are added and corrected in one undo group. Recommended fix: start a new undo group between copying and repointing, then collapse them.
-
 **92.** (D) `AvatarMigrator/AvatarMigratorCopyRun.Prefabs.cs`: child prefabs inside the avatar's own prefab lose their changes (name, material, switched off) and get the avatar root's instead, without a report line: GetPropertyModifications returns the outermost prefab's. Recommended fix: take only the changes whose object belongs to the child prefab, and set the name after them.
 
 **93.** (D) `AvatarMigrator/AvatarMigratorCopyRun.UpgradeConstraints.cs`: "Upgrade to VRCConstraints" fails for ordinary constraints: the SDK converter's false is taken as failure, but it returns true when there were issues. Recommended fix: go on after false, and report true as a warning.
