@@ -66,6 +66,27 @@ namespace Riry.RiryTools.Editor
             return false;
         }
 
+        /// <summary>The end of text that fits width, with "…" in front when it was cut.</summary>
+        internal static string FitFromStart(string text, float width, GUIStyle style)
+        {
+            if (style.CalcSize(new GUIContent(text)).x <= width) return text;
+            int low = 0, high = text.Length;
+            while (low < high)
+            {
+                int mid = (low + high) / 2;
+                if (style.CalcSize(new GUIContent("\u2026" + text.Substring(mid))).x <= width) high = mid;
+                else low = mid + 1;
+            }
+            return "\u2026" + text.Substring(low);
+        }
+
+        /// <summary>A label as wide as the layout, cut from the start when it is too long; the tooltip shows all of it.</summary>
+        internal static void CutLabel(string text, string tooltip, GUIStyle style)
+        {
+            Rect rect = GUILayoutUtility.GetRect(GUIContent.none, style, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true));
+            if (Event.current.type == EventType.Repaint) GUI.Label(rect, new GUIContent(FitFromStart(text, rect.width, style), tooltip), style);
+        }
+
         /// <summary>
         /// Call after an action that can open a dialog or file panel from a window's OnGUI. A modal
         /// window repaints other windows while it is open, which leaves this window's layout groups
@@ -122,6 +143,8 @@ namespace Riry.RiryTools.Editor
 //                           nothing else. Stopped(root) does the same in a UI Toolkit window's CreateGUI.
 // RiryToolGUI.LinkRow(content)  A link that wraps over the width of its layout, with keyboard focus (Tab, then Enter or
 //                           Space); true when clicked.
+// RiryToolGUI.FitFromStart(text, width, style)  The end of text that fits width, with "…" in front when cut (binary search).
+// RiryToolGUI.CutLabel(text, tooltip, style)  A label over the width of its layout, cut with FitFromStart.
 // RiryToolGUI.ProgressEach(title, items, label, each)  Runs each on every item behind a cancellable progress bar.
 // RiryToolGUI.Set(owner, name, current, edited)  A window setting's new value, after recording the owner for Undo when it
 //                           changed, so Ctrl+Z puts the setting back.

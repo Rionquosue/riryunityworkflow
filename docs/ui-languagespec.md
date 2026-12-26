@@ -143,10 +143,10 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Show` | Window titles (1, from `AnimationPathRepair.Title`) |
-| `OnGUI` | Field labels (1, line 68, with a tooltip), Buttons (4, lines 70-112: Use selection, Clear (with a tooltip), Scan, Repair n path(s)), Labels (3, lines 85-103: the chosen clips (names in the tooltip), the controllers line, the summary), Help boxes (2, lines 97-105) |
-| `DrawRow` | Labels (2, lines 121-124: path and clip count (clip names in the tooltip), where its paths start (in full in its tooltip)), Popups (1, line 130: Move to, "Leave as is", "Other: …", line 125-128), Field labels (2, lines 130-132, with tooltips), Help boxes (1, line 135) |
-| `Scan` | Console lines (1, line 153: Scanned, with the counts) |
-| `Repair` | Console lines (2, lines 160-161: Moved, or that nothing was moved) |
+| `OnGUI` | Field labels (1, line 71, with a tooltip), Buttons (4, lines 73-117: Use selection, Clear (with a tooltip), Scan, Repair n path(s)), Labels (3, lines 89-108: the chosen clips (names in the tooltip), the controllers line, the summary), Help boxes (3, lines 101-110) |
+| `DrawRow` | Labels (2, lines 126-129: path and clip count (clip names in the tooltip), where its paths start (in full in its tooltip)), Popups (1, line 135: Move to, "Leave as is", "Other: …", line 125-128), Field labels (2, lines 135-138, with tooltips), Help boxes (1, line 141) |
+| `Scan` | Console lines (1, line 163: Scanned, with the counts) |
+| `Repair` | Console lines (2, lines 170-171: Moved, or that nothing was moved) |
 
 ### `AnimatorTools/AnimationPathRepair.cs`
 

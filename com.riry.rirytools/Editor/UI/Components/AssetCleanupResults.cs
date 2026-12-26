@@ -64,7 +64,7 @@ namespace Riry.RiryTools.Editor
                     // The path shrinks so the count and Clean stay in view without scrolling sideways; it is cut from the
                     // start, so the file name stays readable (many paths share their first folders).
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, EditorStyles.linkLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true));
-                    string shown = Event.current.type == EventType.Layout ? path : FitFromStart(path, rect.width, EditorStyles.linkLabel);
+                    string shown = Event.current.type == EventType.Layout ? path : RiryToolGUI.FitFromStart(path, rect.width, EditorStyles.linkLabel);
                     if (GUI.Button(rect, new GUIContent(shown, tooltip != null ? tooltip(result) : path), EditorStyles.linkLabel))
                         EditorGUIUtility.PingObject(item);
                     EditorGUILayout.LabelField(n == 0 ? "Clean" : n + " unused", GUILayout.Width(90f));
@@ -77,20 +77,6 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.EndScrollView();
             return scroll;
         }
-
-        // The end of text that fits width, with "…" in front when it was cut.
-        private static string FitFromStart(string text, float width, GUIStyle style)
-        {
-            if (style.CalcSize(new GUIContent(text)).x <= width) return text;
-            int low = 0, high = text.Length;
-            while (low < high)
-            {
-                int mid = (low + high) / 2;
-                if (style.CalcSize(new GUIContent("\u2026" + text.Substring(mid))).x <= width) high = mid;
-                else low = mid + 1;
-            }
-            return "\u2026" + text.Substring(low);
-        }
     }
 }
 
@@ -98,7 +84,6 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: AssetCleanupResults
 //   Sources(...)             Asset field + Scan (disabled when empty), then the scene and project scan buttons.
 //   Results(...)             Summary (summaryStyle: bold, wraps), Clean all (the results with a count), and a row per result:
-//                            path link (ping; shrinks to the room left, cut from the start by FitFromStart; the tooltip from
+//                            path link (ping; shrinks to the room left, cut from the start by RiryToolGUI.FitFromStart; the tooltip from
 //                            the caller, else the full path), count, Clean.
-//   FitFromStart(text, width, style)  The end of text that fits width, with "…" in front when cut (binary search).
 // ============================================================================

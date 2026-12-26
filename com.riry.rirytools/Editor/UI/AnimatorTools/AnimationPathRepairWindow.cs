@@ -17,6 +17,8 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private List<AnimationClip> clips = new List<AnimationClip>();
         [SerializeField] private Vector2 scroll;
         [NonSerialized] private AnimationPathRepair.Result result;
+        // Something that isn't in a scene was dropped into Avatar.
+        [NonSerialized] private bool refused;
 
         internal static void Open()
         {
@@ -46,6 +48,7 @@ namespace Riry.RiryTools.Editor
         {
             var window = GetWindow<AnimationPathRepairWindow>();
             window.titleContent = new GUIContent(AnimationPathRepair.Title);
+            window.minSize = new Vector2(380f, 300f);
             if (avatar != null) window.avatar = avatar;
             if (chosen != null) window.clips = chosen;
             window.result = null;
@@ -74,7 +77,8 @@ namespace Riry.RiryTools.Editor
                 }
                 if (picked != avatar)
                 {
-                    avatar = picked != null && !EditorUtility.IsPersistent(picked) ? picked : null;
+                    refused = picked != null && EditorUtility.IsPersistent(picked);
+                    avatar = refused ? null : picked;
                     result = null;
                 }
             }
@@ -91,10 +95,11 @@ namespace Riry.RiryTools.Editor
                     }
                 }
             }
-            else EditorGUILayout.LabelField("Clips: the avatar's controllers (descriptor, VRCFury, Modular Avatar)", EditorStyles.wordWrappedMiniLabel);
+            else EditorGUILayout.LabelField("Clips: the avatar's controllers (descriptor, VRCFury Full Controllers, Modular Avatar Merge Animators)", EditorStyles.wordWrappedMiniLabel);
             if (avatar == null)
             {
-                EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
+                if (refused) EditorGUILayout.HelpBox("That is a prefab in the project; choose an avatar in the scene.", MessageType.Warning);
+                else EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
                 return;
             }
             if (GUILayout.Button("Scan", GUILayout.Height(24f))) Scan(true);
@@ -118,18 +123,19 @@ namespace Riry.RiryTools.Editor
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 string path = row.Path.Length == 0 ? "(root)" : row.Path;
-                EditorGUILayout.LabelField(new GUIContent(path + "  —  " + row.Clips.Count + " clip(s)",
-                    string.Join("\n", row.Clips.Select(c => c.name))), EditorStyles.boldLabel, GUILayout.MinWidth(0f));
-                // Both may be long; they are cut off rather than making the list scroll sideways.
-                EditorGUILayout.LabelField(new GUIContent(row.Root.Label, row.Root.Label), EditorStyles.miniLabel, GUILayout.MinWidth(0f));
+                // Both may be long; they are cut at the front rather than making the list scroll sideways.
+                RiryToolGUI.CutLabel(path + "  —  " + row.Clips.Count + " clip(s)",
+                    path + "\n\n" + string.Join("\n", row.Clips.Select(c => c.name)), EditorStyles.boldLabel);
+                RiryToolGUI.CutLabel(row.Root.Label, row.Root.Label, EditorStyles.miniLabel);
                 var options = new List<string> { "Leave as is" };
                 options.AddRange(row.Suggestions.Select(t => Relative(t, row.Root.Avatar)));
                 int current = row.Chosen == null ? 0 : row.Suggestions.IndexOf(row.Chosen) + 1;
                 if (current == 0 && row.Chosen != null) options.Add("Other: " + Relative(row.Chosen, row.Root.Avatar));
                 int shown = current == 0 && row.Chosen != null ? options.Count - 1 : current;
-                int chosen = EditorGUILayout.Popup(new GUIContent("Move to", "The closest existing objects, best first."), shown, options.ToArray());
+                int chosen = EditorGUILayout.Popup(new GUIContent("Move to", "Objects with the same or a similar name.\n\nNow: " + options[shown]),
+                    shown, options.Select(o => o.Replace("/", "∕")).ToArray()); // U+2215: a "/" would open a submenu per object level
                 if (chosen != shown) row.Chosen = chosen == 0 ? null : chosen <= row.Suggestions.Count ? row.Suggestions[chosen - 1] : row.Chosen;
-                var other = (Transform)EditorGUILayout.ObjectField(new GUIContent("Or pick", "Any object in the avatar."), null, typeof(Transform), true);
+                var other = (Transform)EditorGUILayout.ObjectField(new GUIContent("Or pick", "An object in the avatar; it needs the component the clip animates."), null, typeof(Transform), true);
                 if (other != null) row.Chosen = other;
                 if (row.Chosen != null && AnimationPathRepairApply.PathTo(row.Root, row.Chosen) == null)
                     EditorGUILayout.HelpBox(row.Chosen.name + " is outside what " + row.Root.Label + " can reach; it is left as it is.", MessageType.Warning);
@@ -148,6 +154,10 @@ namespace Riry.RiryTools.Editor
         {
             Transform root = avatar.transform;
             result = clips.Count > 0 ? AnimationPathRepairScan.FromClips(clips, root) : AnimationPathRepairScan.FromAvatar(root);
+            // Rows Repair would move come first; the order stays while choices are edited.
+            List<AnimationPathRepair.Broken> ordered = result.Broken.OrderBy(r => AnimationPathRepairApply.PathTo(r.Root, r.Chosen) == null).ToList();
+            result.Broken.Clear();
+            result.Broken.AddRange(ordered);
             GUI.FocusControl(null);
             if (!logged) return;
             RiryLog.Info(RiryLog.AnimationPathRepair, "Scanned " + avatar.name + ": " + result.Clips + " clip(s) checked, " + result.Broken.Count +
@@ -156,8 +166,8 @@ namespace Riry.RiryTools.Editor
 
         private void Repair()
         {
-            List<string> changes = AnimationPathRepairApply.Repair(result.Broken);
-            if (changes.Count > 0) RiryLog.Info(RiryLog.AnimationPathRepair, "Moved " + changes.Count + " path(s):\n" + string.Join("\n", changes));
+            List<string> changes = AnimationPathRepairApply.Repair(result.Broken, out int paths, out int inClips);
+            if (changes.Count > 0) RiryLog.Info(RiryLog.AnimationPathRepair, "Moved " + paths + " path(s) in " + inClips + " clip(s):\n" + string.Join("\n", changes));
             else RiryLog.Info(RiryLog.AnimationPathRepair, "Repair moved no paths: no chosen target could be reached.");
             Scan(false);
         }
@@ -174,6 +184,8 @@ namespace Riry.RiryTools.Editor
 //   Open / OpenForSelection / OpenForSelectedClips  Menu bar; Hierarchy (the selection's avatar, scanned at once); Project
 //                            (the selected clips and the clips in selected folders).
 //   ClipsOrFoldersSelected   The Project entry's validator.
+//   refused                  A prefab was dropped into Avatar: the window says so.
+//   Scan(logged)             Scans, puts the rows Repair would move first, and logs the summary when the user asked for it.
 //   OnUndoRedo               Scans again after Undo or Redo when there was a result.
 //   DrawRow                  Path and clip count (clip names in the tooltip), the root's label, Move to (Leave as is, the
 //                            suggestions, or the object picked in Or pick), a warning when the object is out of reach.

@@ -177,6 +177,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Stopped` (method): Stop all tool scripts: while it is on, a window draws only this notice.
     - `Stopped` (method): For a UI Toolkit window's CreateGUI: the same notice as its only content; true while stopped.
     - `LinkRow` (method): A link as wide as the layout: long text wraps, Tab reaches it, and Enter or Space clicks it.
+    - `FitFromStart` (method): The end of text that fits width, with "…" in front when it was cut.
+    - `CutLabel` (method): A label as wide as the layout, cut from the start when it is too long; the tooltip shows all of it.
     - `ExitAfterModal` (method): Call after an action that can open a dialog or file panel from a window's OnGUI.
 
 - `RiryToolUndoWindow` (class, `RiryToolUndoWindow.cs`): A tool window that hears Undo and Redo: OnUndoRedo is called after each, from when the window is enabled until it is disabled.

@@ -29,11 +29,14 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// Moves the bindings of every row with a chosen object that its tool can reach; one Undo group. Returns each change
-        /// as "clip: old -> new" for the log.
+        /// as "clip: old -> new" for the log; paths is how many rows were moved, clips in how many clips.
         /// </summary>
-        internal static List<string> Repair(IEnumerable<AnimationPathRepair.Broken> rows)
+        internal static List<string> Repair(IEnumerable<AnimationPathRepair.Broken> rows, out int paths, out int clips)
         {
             var changes = new List<string>();
+            var movedRows = new HashSet<AnimationPathRepair.Broken>();
+            var movedClips = new HashSet<AnimationClip>();
+            paths = clips = 0;
             List<AnimationPathRepair.Broken> chosen = rows.Where(r => PathTo(r.Root, r.Chosen) != null).ToList();
             if (chosen.Count == 0) return changes;
             Undo.IncrementCurrentGroup();
@@ -46,10 +49,15 @@ namespace Riry.RiryTools.Editor
                 foreach (AnimationClip clip in row.Clips)
                 {
                     int moved = AnimationBindingPaths.Rewrite(clip, binding => binding.path == row.Path ? path : null);
-                    if (moved > 0) changes.Add(clip.name + ": " + row.Path + " -> " + path + " (" + moved + " binding(s))");
+                    if (moved == 0) continue;
+                    movedRows.Add(row);
+                    movedClips.Add(clip);
+                    changes.Add(clip.name + ": " + row.Path + " -> " + path + " (" + moved + " binding(s))");
                 }
             }
             Undo.CollapseUndoOperations(group);
+            paths = movedRows.Count;
+            clips = movedClips.Count;
             return changes;
         }
     }
@@ -63,7 +71,7 @@ namespace Riry.RiryTools.Editor
 //   PathTo(root, target)     VRCFury: relative to the Full Controller's object when the target is under it and there are no
 //                            Path Rewrite Rules, else "/" + the path from the avatar. Others: relative to the root's Owner;
 //                            null outside it, or outside the avatar.
-//   Repair(rows)             Rows whose Chosen has a PathTo; one Undo group (Undo.RecordObjects on their clips); each clip's
+//   Repair(rows, out paths, out clips)  Rows whose Chosen has a PathTo; one Undo group (Undo.RecordObjects on their clips); each clip's
 //                            bindings on the row's path moved (AnimationBindingPaths.Rewrite), also ones that resolve; a binding already
-//                            at the new path is replaced. Returns the changes for the log.
+//                            at the new path is replaced. Returns the changes for the log and how many paths and clips they are.
 // ============================================================================
