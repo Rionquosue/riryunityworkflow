@@ -111,7 +111,7 @@ namespace Riry.RiryTools.Editor
         private void DrawCaptureStack()
         {
             foldEffects = EditorGUILayout.Foldout(foldEffects, "Effect stack", true);
-            if (foldEffects) captureStack.Draw(settings.Effects, null);
+            if (foldEffects) captureStack.Draw(settings.Effects, null, this);
         }
 
         private void DrawExport()

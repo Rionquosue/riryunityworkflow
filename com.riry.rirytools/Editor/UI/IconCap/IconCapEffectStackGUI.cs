@@ -32,7 +32,7 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Draws the stack; true when it changed. undoTarget, when set, is recorded for Undo and marked dirty.</summary>
-        internal bool Draw(List<IconCapEffect> stack, UnityEngine.Object undoTarget)
+        internal bool Draw(List<IconCapEffect> stack, UnityEngine.Object undoTarget, UnityEngine.Object menuOwner = null)
         {
             effects = stack;
             list.list = stack;
@@ -41,7 +41,7 @@ namespace Riry.RiryTools.Editor
             if (undoTarget != null) Undo.RecordObject(undoTarget, "Edit Effect Stack");
             EditorGUI.BeginChangeCheck();
             list.DoLayoutList();
-            if (GUILayout.Button("+ Add effect", EditorStyles.miniPullDown)) AddMenu(stack, undoTarget).ShowAsContext();
+            if (GUILayout.Button("+ Add effect", EditorStyles.miniPullDown)) AddMenu(stack, menuOwner != null ? menuOwner : undoTarget).ShowAsContext();
             if (EditorGUI.EndChangeCheck()) changed = true;
             if (removeAt >= 0 && removeAt < stack.Count)
             {
