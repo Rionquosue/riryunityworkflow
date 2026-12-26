@@ -160,8 +160,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>Why the clip can't be rewritten (imported or read-only), or null.</summary>
         internal static string ClipError(AnimationClip clip)
         {
-            if (!AssetDatabase.IsNativeAsset(clip) || (clip.hideFlags & HideFlags.NotEditable) != 0 ||
-                IsInImmutablePackage(clip) || !AssetDatabase.IsOpenForEdit(clip))
+            if (!AssetDatabase.IsNativeAsset(clip) || ReadOnlyAsset.Reason(clip) != null)
                 return "The assigned clip is imported or read-only. Clear the field to save a new clip.";
             return null;
         }
@@ -174,13 +173,6 @@ namespace Riry.RiryTools.Editor
             WriteCurves(clip, plan);
             EditorUtility.SetDirty(clip);
             AssetDatabase.SaveAssetIfDirty(clip);
-        }
-
-        private static bool IsInImmutablePackage(UnityEngine.Object asset)
-        {
-            var package = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(AssetDatabase.GetAssetPath(asset));
-            return package != null && package.source != UnityEditor.PackageManager.PackageSource.Embedded &&
-                package.source != UnityEditor.PackageManager.PackageSource.Local;
         }
 
         private static void WriteCurves(AnimationClip target, ConstraintTrainPlan plan)

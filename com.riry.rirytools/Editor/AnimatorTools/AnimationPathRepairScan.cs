@@ -206,9 +206,10 @@ namespace Riry.RiryTools.Editor
             foreach (KeyValuePair<AnimationClip, List<AnimationPathRepair.Root>> use in uses)
             {
                 AnimationClip clip = use.Key;
-                if (InModel(clip))
+                string readOnly = ReadOnlyAsset.Reason(clip);
+                if (readOnly != null)
                 {
-                    result.ReadOnly.Add(clip);
+                    result.ReadOnly[clip] = readOnly;
                     continue;
                 }
                 result.Clips++;
@@ -229,12 +230,6 @@ namespace Riry.RiryTools.Editor
             foreach (AnimationPathRepair.Broken broken in result.Broken) Suggest(broken);
             result.Broken.Sort((a, b) => string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
             return result;
-        }
-
-        private static bool InModel(AnimationClip clip)
-        {
-            string path = AssetDatabase.GetAssetPath(clip);
-            return path.Length > 0 && AssetImporter.GetAtPath(path) is ModelImporter;
         }
 
         /// <summary>Whether the path reaches an object with the animated component, the way root's tool looks it up.</summary>
@@ -318,7 +313,7 @@ namespace Riry.RiryTools.Editor
 //                            Path Rewrite Rules in order (no "from": "to" in front; "from" or "from/...": replaced; Delete: null).
 //   AddMergeAnimators        Path Mode Absolute: the avatar; Relative: Relative Path Root (targetObject, else referencePath;
 //                            empty: the component's object; $$$AVATAR_ROOT$$$: the avatar).
-//   Find(uses)               Per clip (clips inside models are ReadOnly, not checked), the bindings none of its roots resolve;
+//   Find(uses)               Per clip (clips with a ReadOnlyAsset.Reason are ReadOnly, not checked), the bindings none of its roots resolve;
 //                            one Broken per first root and path; Suggest; sorted by path.
 //   Resolves(root, path, type) VRCFury: rewritten (deleted counts as resolved), "" with Root bindings → avatar, "/..." from the
 //                            avatar, else from Owner and each parent up to the avatar. Others: from Owner. The object must be

@@ -48,8 +48,8 @@ namespace Riry.RiryTools.Editor
         {
             internal readonly List<Broken> Broken = new List<Broken>();
             internal int Clips;
-            // Clips inside a model (read-only), not checked.
-            internal readonly List<AnimationClip> ReadOnly = new List<AnimationClip>();
+            // Clips that can't be changed, not checked, with the reason (ReadOnlyAsset.Reason).
+            internal readonly Dictionary<AnimationClip, string> ReadOnly = new Dictionary<AnimationClip, string>();
         }
     }
 }
@@ -64,5 +64,5 @@ namespace Riry.RiryTools.Editor
 //   Root                     Where a controller's paths start: Avatar, Owner, Vrcfury (search up from Owner to Avatar; "/"
 //                            starts at Avatar), RootBindingsApplyToAvatar, Rewrite (VRCFury's Path Rewrite Rules; null deletes).
 //   Broken                   Path, Root, Clips, Types (animated component types), Suggestions (best first), Chosen.
-//   Result                   Broken, Clips (checked), ReadOnly (clips inside models, not checked).
+//   Result                   Broken, Clips (checked), ReadOnly (clips that can't be changed and why, not checked).
 // ============================================================================

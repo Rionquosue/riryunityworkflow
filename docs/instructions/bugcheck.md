@@ -500,5 +500,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **288.** (D, U) `UI/AnimatorTools/AnimationPathRepairWindow.cs`: the hierarchy entry keeps clips chosen earlier in the Project window and checks those; a folder without clips leaves the window on the avatar's controllers. Recommended fix: empty the clip list in OpenForSelection, and say when the selection has no clips.
 
 **289.** (D, Z) `UI/AnimatorTools/AnimationPathRepairWindow.cs`, `AnimatorTools/AnimationPathRepairApply.cs`: after Ctrl+Z the file on disk stays repaired until the project is saved, if it was saved after Repair; Clear, Avatar and the choices in the rows can't be undone. Recommended fix: save the clips after Repair, undo and redo, and set the window's settings with RiryToolGUI.Set.
-
-**290.** (D) `AnimatorTools/AnimationPathRepairScan.cs`: write-protected clips are changed and their files become writable; clips in packages are offered for repair (from code only). Recommended fix: treat both as read-only, with the reason in the window.

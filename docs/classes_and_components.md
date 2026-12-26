@@ -85,6 +85,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Join` (method): Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly, except on Linux and macOS an apostrophe or backslash in an argument without spaces.
     - `Quote` (method)
 
+- `ReadOnlyAsset` (class, `ReadOnlyAsset.cs`): Whether an asset can be changed in place.
+    - `Reason` (method): Why the asset can't be changed, as the words after "is" ("inside an imported file", "in a package", "write-protected"), or null when it can.
+    - `InPackage` (method): Whether the path is in a package that isn't embedded in the project or taken from a local folder.
+
 - `ReferencedAssets` (class, `ReferencedAssets.cs`): The assets of one type a tool scans: those any component in the open scenes references, or every one in the project's Assets.
 
 - `RiryLog` (class, `RiryLog.cs`): The one way RiryTools writes to the Console: every line starts with "[RiryTools/<tool>]", so it can be traced to the tool that wrote it, and takes the object it is about (context), so clicking the line pings it.

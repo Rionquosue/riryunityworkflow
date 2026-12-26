@@ -139,6 +139,7 @@ com.riry.rirytools/
     │   ├── LockedConstraints.cs
     │   ├── MaterialShaderProperties.cs
     │   ├── ProcessArguments.cs
+    │   ├── ReadOnlyAsset.cs
     │   ├── ReferencedAssets.cs
     │   ├── RiryLog.cs
     │   ├── RiryToolsPaths.cs

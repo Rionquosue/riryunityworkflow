@@ -125,7 +125,8 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(4f);
             EditorGUILayout.LabelField(result.Clips + " clip(s) checked, " + result.Broken.Count + " path(s) reach nothing", EditorStyles.boldLabel);
             if (result.ReadOnly.Count > 0)
-                EditorGUILayout.HelpBox(result.ReadOnly.Count + " clip(s) inside models were not checked: they are read-only.", MessageType.None);
+                EditorGUILayout.HelpBox(result.ReadOnly.Count + " clip(s) were not checked because they can't be changed: " +
+                    ReadOnlyReasons() + ".", MessageType.None);
             scroll = EditorGUILayout.BeginScrollView(scroll);
             foreach (AnimationPathRepair.Broken row in result.Broken) DrawRow(row);
             EditorGUILayout.EndScrollView();
@@ -134,6 +135,12 @@ namespace Riry.RiryTools.Editor
             {
                 if (GUILayout.Button("Repair " + ready + " path(s)", GUILayout.Height(28f))) Repair();
             }
+        }
+
+        // "2 in a package, 1 write-protected".
+        private string ReadOnlyReasons()
+        {
+            return string.Join(", ", result.ReadOnly.GroupBy(c => c.Value).Select(g => g.Count() + " " + g.Key));
         }
 
         private void DrawRow(AnimationPathRepair.Broken row)
@@ -179,7 +186,7 @@ namespace Riry.RiryTools.Editor
             GUI.FocusControl(null);
             if (!logged) return;
             RiryLog.Info(RiryLog.AnimationPathRepair, "Scanned " + avatar.name + ": " + result.Clips + " clip(s) checked, " + result.Broken.Count +
-                " path(s) reach nothing" + (result.ReadOnly.Count > 0 ? ", " + result.ReadOnly.Count + " read-only clip(s) inside models not checked" : "") + ".", avatar);
+                " path(s) reach nothing" + (result.ReadOnly.Count > 0 ? ", " + result.ReadOnly.Count + " read-only clip(s) not checked (" + ReadOnlyReasons() + ")" : "") + ".", avatar);
         }
 
         private void Repair()
@@ -206,6 +213,7 @@ namespace Riry.RiryTools.Editor
 //   Scan(logged)             Scans, puts the rows Repair would move first, and logs the summary when the user asked for it.
 //   OnUndoRedo               Scans again after Undo or Redo when there was a result.
 //   OnHierarchyChange / OnProjectChange / Outdated  Redraw; a deleted object or clip in the list starts a new scan first.
+//   ReadOnlyReasons()        How many clips weren't checked, per reason.
 //   DrawRow                  Path and clip count (clip names in the tooltip), the root's label, Move to (Leave as is, the
 //                            suggestions, or the object picked in Or pick), a warning when the object is out of reach.
 //   Repair                   AnimationPathRepairApply.Repair, logs the changes, scans again.
