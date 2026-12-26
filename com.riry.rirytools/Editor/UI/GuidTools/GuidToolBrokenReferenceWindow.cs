@@ -18,9 +18,9 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed partial class GuidToolBrokenReferenceWindow : EditorWindow
     {
-        private List<string> files = new List<string>();
-        private string reason = "";
-        private GuidToolRepairPlan plan;
+        [SerializeField] private List<string> files = new List<string>();
+        [SerializeField] private string reason = "";
+        [NonSerialized] private GuidToolRepairPlan plan;
         // Missing GUID to the chosen candidate index; Other (the list's length) uses others.
         private readonly Dictionary<string, int> choices = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Dictionary<string, Object> others = new Dictionary<string, Object>(StringComparer.Ordinal);

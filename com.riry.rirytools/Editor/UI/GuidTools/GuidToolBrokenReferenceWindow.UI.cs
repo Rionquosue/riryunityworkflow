@@ -23,7 +23,7 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
-            EditorGUILayout.LabelField(reason, EditorStyles.wordWrappedLabel);
+            EditorGUILayout.LabelField(plan == null ? "Click Rescan to check for broken references." : reason, EditorStyles.wordWrappedLabel);
             // Capped, so a selected folder of thousands of files cannot push Apply off the window.
             const int ShownFiles = 10;
             EditorGUILayout.LabelField("Files (" + files.Count + "): " + string.Join(", ", files.GetRange(0, Math.Min(ShownFiles, files.Count))) +
