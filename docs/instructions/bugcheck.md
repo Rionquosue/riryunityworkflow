@@ -564,5 +564,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **332.** (D, U, L) `Utilities/FindUnusedAssetsApply.cs`, `UI/Utilities/FindUnusedAssetsWindow.cs`: Move to accepts names it can't use: nothing moves, but states are gone and stray folders stay; "Assets/..." gives Assets/Assets/...; files already under the target are logged as moved. Recommended fix: check the name fully first, take off "Assets/", create the target once, and count real moves.
 
 **333.** (U) `Utilities/FindUnusedAssetsApply.cs`: Move all freezes Unity without a progress bar, 39 s for 1000 small files. Recommended fix: AssetDatabase.StartAssetEditing and StopAssetEditing around the moves (200 files took 0.16 s instead of 7.8 s), and a progress bar.
-
-**334.** (Z) `Utilities/FindUnusedAssetsApply.cs`: Move all and Delete all leave an empty undo step when no states are removed, so the first Ctrl+Z does nothing. Recommended fix: return at once when there is nothing to remove.

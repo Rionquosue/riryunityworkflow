@@ -18,11 +18,12 @@ namespace Riry.RiryTools.Editor
         /// <summary>
         /// Removes the unreached states holding the clips about to go, then purges only what that removal left unused
         /// (Controller Cleaner, limited to those sub-assets). Controllers that are themselves going are skipped.
-        /// One Undo group. Returns the removed states as "controller: state".
+        /// One Undo group, or none when there is nothing to remove. Returns the removed states as "controller: state".
         /// </summary>
         internal static List<string> RemoveUnreachedStates(FindUnusedAssets.Result result)
         {
             var removed = new List<string>();
+            if (StatesToRemoveCount(result) == 0) return removed;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(FindUnusedAssets.UndoName);
