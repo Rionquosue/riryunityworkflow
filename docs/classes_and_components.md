@@ -144,6 +144,11 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Each` (method): Each object reference property, all depths, skipping those whose name is in skip.
     - `IsMissing` (method): A reference Unity can't load but still holds (the Inspector's "Missing"): it keeps an instance ID, no object.
 
+- `StackFrames` (class, `StackFrames.cs`): Reads the lines of a Console stack trace: "Name.Space.Type:Method (args) (at path:12)" from Unity's own log calls and "Name.Space.Type.Method (args) (at path:12)" or "at Type.Method (args) [0x0] in path:12" from exceptio
+    - `TypeOf` (method): The frame's type without generic arguments; a lambda's or iterator's is the type it is written in, a nested one is "Outer+Inner" or "Outer/Inner".
+    - `FileOf` (method): The frame's file, relative to the project when it is inside it, and line; false when it names none.
+    - `MethodOf` (method): The line without its file, "Type.Method (args)".
+
 - `StopAllToolScripts` (class, `StopAllToolScripts.cs`): Stop all tool scripts: an emergency switch that keeps every RiryTools script from running.
     - `DisplayName` (field)
     - `Active` (property): True while every RiryTools script is stopped.
@@ -320,8 +325,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 ### `Debug/`
 
-- `FindNullReferences` (class, `FindNullReferences.cs`): Find Null References: reads the Console's NullReferenceException entries, shows where each was thrown (the first frame in a project or package file), and scans the open scenes' components of the types that error's frames
-    - `Report` (class, `FindNullReferences.cs`)
+- `FindNullReferences` (class, `FindNullReferences.cs`): Find Null References: reads the Console's errors about an empty or missing reference, shows where each was thrown (the first frame in a project or package file), and looks for empty or missing references on the component
+    - `Hit` (class, `FindNullReferences.cs`): One line of a report: its text and the object it is about.
+    - `Report` (class, `FindNullReferences.cs`): One error, or the scan of the whole scene.
+    - `Entry` (struct, `FindNullReferences.cs`)
 
 - `MenuMockup` (class, `MenuMockup.cs`): Menu Mockup: lay out an example editor window from blocks.
 - `MenuMockupBlock` (class, `MenuMockup.cs`): One block.
@@ -524,7 +531,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 ### `UI/Debug/`
 
-- `FindNullReferencesWindow` (class, `FindNullReferencesWindow.cs`): The Find Null References popup: runs FindNullReferences once and lists its reports.
+- `FindNullReferencesWindow` (class, `FindNullReferencesWindow.cs`): The Find Null References popup: lists FindNullReferences' reports, each hit a link to its object.
 
 - `MenuMockupComponentsWindow` (class, `MenuMockupComponentsWindow.cs`): Components: a button per block type, clicked to add it at the bottom of Edit or dragged into place, with New, Save Mockup and Load.
 

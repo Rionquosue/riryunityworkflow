@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -45,11 +44,6 @@ namespace Riry.RiryTools.Editor
             public string StackTrace;
         }
 
-        // A stack frame's file: "(at path:line)", or "in path:line" in an exception's own trace.
-        private static readonly Regex FramePath = new Regex(@"(?:\(at | in )(?<path>[^()]+?):\d+\)?\s*$", RegexOptions.CultureInvariant);
-        // Generic arguments: "[System.Int32]", "`1", "<T>" after a name (not a lambda's "<Method>").
-        private static readonly Regex Generic = new Regex(@"\[[^\[\]]*\]|`\d+(?:<[^<>]*>)?", RegexOptions.CultureInvariant);
-        private static readonly Regex TypeName = new Regex(@"^[\w.+/]+$", RegexOptions.CultureInvariant);
         private static readonly string[] EngineNamespaces = { "UnityEngine.", "UnityEditor.", "Unity.", "System.", "Mono.", "Riry.RiryTools." };
         private static readonly List<LoggedError> recent = new List<LoggedError>();
         private static double openingStarted;
@@ -234,42 +228,12 @@ namespace Riry.RiryTools.Editor
             var suspects = new List<string>();
             foreach (string line in (stackTrace ?? "").Split('\n'))
             {
-                string type = FrameType(line);
+                string type = StackFrames.TypeOf(line);
                 if (type == null || Array.Exists(EngineNamespaces, prefix => type.StartsWith(prefix, StringComparison.Ordinal))) continue;
-                Match path = FramePath.Match(line);
-                suspects.Add(type + (path.Success ? " (" + path.Groups["path"].Value.TrimStart('.', '/') + ")" : ""));
+                suspects.Add(type + (StackFrames.FileOf(line, out string path, out int _) ? " (" + path + ")" : ""));
                 break;
             }
             return suspects;
-        }
-
-        // The type of a frame like "Name.Space.Type:Method (args)" or "at Name.Space.Type.Method (args)", without generic
-        // arguments; a lambda's or iterator's is the type it is written in. Null when the line is no frame.
-        private static string FrameType(string line)
-        {
-            string head = line.Trim();
-            if (head.StartsWith("at ", StringComparison.Ordinal)) head = head.Substring(3);
-            int arguments = head.IndexOf('(');
-            if (arguments <= 0) return null;
-            head = head.Substring(0, arguments).Trim();
-            for (string before = null; before != head;)
-            {
-                before = head;
-                head = Generic.Replace(head, "");
-            }
-            // Compiler-made parts start with "<": "Type+<>c:<Method>b__0", "Type.<Method>b__0", "Type/<Method>d__1:MoveNext".
-            int made = head.IndexOf('<');
-            if (made > 0 && "+/.:".IndexOf(head[made - 1]) >= 0) head = head.Substring(0, made - 1);
-            else
-            {
-                int split = head.IndexOf(':');
-                if (split < 0) split = head.LastIndexOf('.');
-                if (split <= 0) return null;
-                head = head.Substring(0, split);
-            }
-            // A constructor's name starts with a dot of its own: "Type..ctor".
-            head = head.TrimEnd('.', ':');
-            return TypeName.IsMatch(head) ? head : null;
         }
     }
 }
@@ -289,6 +253,5 @@ namespace Riry.RiryTools.Editor
 //   IsGuarded(path) / SetGuarded(path, guarded) / Override(path)
 //   LoadFailed(expected, loaded)  None, or fewer than half, of the objects loaded.
 //   CountSerializedObjects(path)  GameObjects and prefab instances in a scene or prefab file.
-//   Suspects(stackTrace)          First stack frame outside Unity, .NET and this package: its type (FrameType) and file (FramePath).
-//   FrameType(line)               A frame's type without generic arguments (Generic); for a lambda, the type it is written in.
+//   Suspects(stackTrace)          First stack frame outside Unity, .NET and this package: its type and file (StackFrames).
 //   CaptureSeconds / PrefabLoadSeconds  For a prefab, errors from 5 s before it opened are listed; those older than 1 s are marked.

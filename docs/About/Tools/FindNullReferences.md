@@ -17,10 +17,10 @@ Shows where the Console's NullReferenceExceptions come from and the empty or mis
 
 ## 4. How the tool behaves
 
-- Reads the Console entries that contain the word NullReferenceException, as far as the Console's filters show them, and gives the first project or package file and line in each. UnassignedReferenceException, MissingReferenceException and MissingComponentException are not read.
-- Lists empty or missing references on the scene components whose type is an argument of a method in the error's stack trace. The component that threw is not looked at.
-- If no error gives such a reference, it scans all open scenes for missing references, null fields and missing scripts. Empty references are not listed then. An open prefab (Prefab Mode) and DontDestroyOnLoad objects are not scanned.
-- Runs once and shows the results in a popup, as text to copy. They are lost when scripts reload.
+- Reads the Console's NullReferenceException, UnassignedReferenceException, MissingReferenceException and MissingComponentException errors, also those its Error button or search text hides, and gives the first project or package file and line in each, as a link that opens it. When the file changed since it was compiled, it says so.
+- Lists empty or missing references on the component that threw. When the Console doesn't know which one that was, it lists those of every component of that class in the scene. Components whose type is an argument of a method in the stack trace are looked at too.
+- If no error gives such a reference, it scans all open scenes, DontDestroyOnLoad and a prefab open in Prefab Mode for missing references and missing scripts, and names what it scanned. Empty references are not listed then. Null fields are only listed in Play Mode.
+- Shows the results in a popup, at most 200 per error; clicking one selects its object. **Run again** renews the list and **Copy** copies it as text. Nothing is changed.
 
 ## 5. Flow chart
 

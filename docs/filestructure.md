@@ -146,6 +146,7 @@ com.riry.rirytools/
     │   ├── RiryToolsTypes.cs
     │   ├── SceneObjectId.cs
     │   ├── SerializedReferences.cs
+    │   ├── StackFrames.cs
     │   ├── StopAllToolScripts.cs
     │   ├── VrcSdkNotFoundException.cs
     │   └── VrcfuryFeatures.cs

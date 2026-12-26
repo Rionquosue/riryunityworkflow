@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -12,115 +13,184 @@ using Object = UnityEngine.Object;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Find Null References: reads the Console's NullReferenceException entries, shows where each was thrown (the first
-    /// frame in a project or package file), and scans the open scenes' components of the types that error's frames were
-    /// handed for empty or missing references. If the log gives nothing, it scans every component in the open scenes
-    /// for missing references, null fields and missing scripts.
-    /// Runs once; its popup is Editor/UI/Debug/FindNullReferencesWindow.cs.
+    /// Find Null References: reads the Console's errors about an empty or missing reference, shows where each was thrown (the
+    /// first frame in a project or package file), and looks for empty or missing references on the component that threw, or
+    /// else on the scene's components of that class, and on those of the types its frames were handed. If the log gives
+    /// nothing, it scans every component in the open scenes for missing references and missing scripts.
+    /// Its popup is Editor/UI/Debug/FindNullReferencesWindow.cs.
     /// </summary>
     internal static class FindNullReferences
     {
-        internal sealed class Report
+        /// <summary>One line of a report: its text and the object it is about.</summary>
+        [Serializable]
+        internal sealed class Hit
         {
-            internal string Title = "";
-            internal string Location = "";
-            internal string Source = "";
-            internal readonly List<string> Hits = new List<string>();
+            public string Text = "";
+            public GameObject Owner;
         }
 
-        // "(at ./Packages/x/File.cs:27)" at the end of a stack frame.
-        private static readonly Regex FrameAt = new Regex(@"\(at (?<path>[^()]+?):(?<line>\d+)\)\s*$");
+        /// <summary>One error, or the scan of the whole scene.</summary>
+        [Serializable]
+        internal sealed class Report
+        {
+            public string Title = "";
+            public string Location = "";
+            // The file and line the location names; empty for none.
+            public string File = "";
+            public int Line;
+            public string Source = "";
+            public bool IsError;
+            public List<Hit> Hits = new List<Hit>();
+            // The hits left out after MostHits.
+            public int More;
+        }
+
+        private struct Entry
+        {
+            internal string Text;
+            internal int InstanceId;
+        }
+
+        private const int MostHits = 200;
+        // An exception's line, in Debug.LogException's and Debug.LogError(exception)'s texts and inside a wrapping exception's.
+        private static readonly Regex Thrown = new Regex(
+            @"^\s*(?:Rethrow as )?(?:[\w.]+\.)?(?:NullReferenceException|UnassignedReferenceException|MissingReferenceException|MissingComponentException)\s*(?::|$)",
+            RegexOptions.Multiline | RegexOptions.CultureInvariant);
+        // Frames that only log, whose arguments say nothing about the error.
+        private static readonly string[] LogTypes = { "UnityEngine.Debug", "UnityEngine.Logger", "UnityEngine.DebugLogHandler" };
+        // A method that takes one of these says nothing about which component it was.
+        private static readonly Type[] BaseTypes = { typeof(Object), typeof(Component), typeof(Behaviour), typeof(MonoBehaviour), typeof(Transform) };
 
         internal static List<Report> Find()
         {
             var reports = new List<Report>();
-            foreach (string message in NullReferenceEntries())
+            Component[] components = Roots().SelectMany(root => root.GetComponentsInChildren<Component>(true)).Where(each => each != null).ToArray();
+            var scanned = new Dictionary<Component, List<Hit>>();
+            foreach (Entry entry in Entries())
             {
-                var report = new Report();
+                var report = new Report { IsError = true };
                 var types = new HashSet<Type>();
-                string[] lines = message.Split('\n');
+                Type thrower = null;
+                string firstFrame = null;
+                string[] lines = entry.Text.Split('\n');
                 report.Title = lines[0].Trim();
                 foreach (string raw in lines.Skip(1))
                 {
                     string line = raw.Trim();
-                    if (line.Length == 0) continue;
+                    string frame = StackFrames.TypeOf(line);
+                    if (frame == null || LogTypes.Contains(frame)) continue;
                     foreach (Type type in ArgumentTypes(line)) types.Add(type);
-                    Match at = FrameAt.Match(line);
-                    if (report.Location.Length > 0 || !at.Success || !InProject(at.Groups["path"].Value)) continue;
-                    string path = at.Groups["path"].Value;
-                    int number = int.Parse(at.Groups["line"].Value);
-                    report.Location = Method(line) + "  (" + path + ":" + number + ")";
+                    if (firstFrame == null) firstFrame = line;
+                    if (report.File.Length > 0 || !StackFrames.FileOf(line, out string path, out int number) || !InProject(path)) continue;
+                    report.File = path;
+                    report.Line = number;
+                    report.Location = StackFrames.MethodOf(line) + "  (" + path + ":" + number + ")";
                     report.Source = SourceLine(path, number);
+                    thrower = RiryToolsTypes.Named(frame.Replace('/', '+'));
                 }
-                foreach (Type type in types)
+                if (report.File.Length == 0 && firstFrame != null)
+                    report.Location = StackFrames.MethodOf(firstFrame) + "  (no source file: a DLL or Unity itself)";
+
+                // The component that threw when the Console knows it, else every one of its class.
+                var suspects = new HashSet<Component>();
+                var source = EditorUtility.InstanceIDToObject(entry.InstanceId) as Component;
+                if (source != null) suspects.Add(source);
+                else if (thrower != null && typeof(Component).IsAssignableFrom(thrower)) suspects.UnionWith(components.Where(thrower.IsInstanceOfType));
+                foreach (Type type in types) suspects.UnionWith(components.Where(type.IsInstanceOfType));
+                foreach (Component component in suspects)
                 {
-                    foreach (Component component in SceneComponents().Where(c => c != null && type.IsInstanceOfType(c)))
-                        report.Hits.AddRange(Scan(component, true));
+                    if (!scanned.TryGetValue(component, out List<Hit> hits)) scanned[component] = hits = Scan(component, true);
+                    report.Hits.AddRange(hits);
                 }
-                report.Hits.Sort(StringComparer.Ordinal);
+                Shorten(report);
                 reports.Add(report);
             }
 
             if (reports.All(r => r.Hits.Count == 0))
             {
-                var scene = new Report { Title = reports.Count == 0
-                    ? "No NullReferenceException in the Console: whole scene scanned."
-                    : "Nothing found from the log: whole scene scanned." };
-                foreach (GameObject root in Roots())
+                var scene = new Report { Title = (reports.Count == 0
+                    ? "No error about an empty or missing reference in the Console."
+                    : "No empty or missing reference found for the error(s) above.") + " Scanned: " + ScannedNames() + "." };
+                foreach (Transform transform in Roots().SelectMany(root => root.GetComponentsInChildren<Transform>(true)))
                 {
-                    foreach (Transform transform in root.GetComponentsInChildren<Transform>(true))
+                    foreach (Component component in transform.GetComponents<Component>())
                     {
-                        foreach (Component component in transform.GetComponents<Component>())
-                        {
-                            if (component == null) scene.Hits.Add(HierarchyPath.Of(transform, " > ") + " > Missing script");
-                            else scene.Hits.AddRange(Scan(component, false));
-                        }
+                        if (component == null) scene.Hits.Add(new Hit { Text = HierarchyPath.Of(transform, " > ") + " > Missing script", Owner = transform.gameObject });
+                        else scene.Hits.AddRange(Scan(component, false));
                     }
                 }
+                Shorten(scene);
                 reports.Add(scene);
             }
-            int hits = reports.Sum(r => r.Hits.Count);
-            RiryLog.Info(RiryLog.FindNullReferences, reports.Count + " report(s), " + hits + " empty or missing reference(s).");
+            RiryLog.Info(RiryLog.FindNullReferences, reports.Count(r => r.IsError) + " error(s) read from the Console, " +
+                reports.Sum(r => r.Hits.Count + r.More) + " empty or missing reference(s) found.");
             return reports;
         }
 
-        // The Console's entries whose text holds a NullReferenceException, each once (UnityEditor.LogEntries is internal).
-        private static List<string> NullReferenceEntries()
+        private static void Shorten(Report report)
         {
-            var found = new List<string>();
+            report.Hits.Sort((left, right) => StringComparer.Ordinal.Compare(left.Text, right.Text));
+            report.More = Math.Max(0, report.Hits.Count - MostHits);
+            if (report.More > 0) report.Hits.RemoveRange(MostHits, report.More);
+        }
+
+        // The Console's errors about an empty or missing reference, each text once (UnityEditor.LogEntries is internal). The Console
+        // only gives what its Error button and search text show, so those are set while reading and put back.
+        private static List<Entry> Entries()
+        {
+            var found = new List<Entry>();
             Assembly editor = typeof(EditorWindow).Assembly;
             Type entries = editor.GetType("UnityEditor.LogEntries");
             Type entryType = editor.GetType("UnityEditor.LogEntry");
             if (entries == null || entryType == null) return found;
             const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            const BindingFlags instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             MethodInfo start = entries.GetMethod("StartGettingEntries", flags);
             MethodInfo end = entries.GetMethod("EndGettingEntries", flags);
             MethodInfo get = entries.GetMethod("GetEntryInternal", flags);
-            FieldInfo text = entryType.GetField("message", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            FieldInfo text = entryType.GetField("message", instance);
+            FieldInfo id = entryType.GetField("instanceID", instance);
             if (start == null || end == null || get == null || text == null) return found;
-            object entry = Activator.CreateInstance(entryType);
-            int count = (int)start.Invoke(null, null);
+            PropertyInfo shown = entries.GetProperty("consoleFlags", flags);
+            MethodInfo getFilter = entries.GetMethod("GetFilteringText", flags);
+            MethodInfo setFilter = entries.GetMethod("SetFilteringText", flags);
+            // UnityEditor.ConsoleWindow.ConsoleFlags.LogLevelError.
+            const int errors = 1 << 9;
+            object shownBefore = shown != null ? shown.GetValue(null) : null;
+            object filterBefore = getFilter != null && setFilter != null ? getFilter.Invoke(null, null) : null;
+            var seen = new HashSet<string>();
             try
             {
-                for (int i = 0; i < count; i++)
+                if (shownBefore != null) shown.SetValue(null, (int)shownBefore | errors);
+                if (filterBefore != null) setFilter.Invoke(null, new object[] { "" });
+                object entry = Activator.CreateInstance(entryType);
+                int count = (int)start.Invoke(null, null);
+                try
                 {
-                    get.Invoke(null, new[] { i, entry });
-                    var message = text.GetValue(entry) as string;
-                    if (message != null && message.Contains("NullReferenceException") && !found.Contains(message)) found.Add(message);
+                    for (int i = 0; i < count; i++)
+                    {
+                        get.Invoke(null, new[] { i, entry });
+                        var message = text.GetValue(entry) as string;
+                        if (message == null || !Thrown.IsMatch(message) || !seen.Add(message)) continue;
+                        found.Add(new Entry { Text = message, InstanceId = id != null ? (int)id.GetValue(entry) : 0 });
+                    }
+                }
+                finally
+                {
+                    end.Invoke(null, null);
                 }
             }
             finally
             {
-                end.Invoke(null, null);
+                if (shownBefore != null) shown.SetValue(null, shownBefore);
+                if (filterBefore != null) setFilter.Invoke(null, new[] { filterBefore });
             }
             return found;
         }
 
         private static bool InProject(string path)
         {
-            string p = path.Replace('\\', '/');
-            if (p.StartsWith("./")) p = p.Substring(2);
-            return p.StartsWith("Assets/") || p.StartsWith("Packages/") || p.StartsWith("Library/PackageCache/");
+            return path.StartsWith("Assets/") || path.StartsWith("Packages/") || path.StartsWith("Library/PackageCache/");
         }
 
         private static string SourceLine(string path, int number)
@@ -130,7 +200,8 @@ namespace Riry.RiryTools.Editor
                 string full = Path.GetFullPath(path);
                 if (!File.Exists(full)) return "";
                 string[] lines = File.ReadAllLines(full);
-                return number >= 1 && number <= lines.Length ? lines[number - 1].Trim() : "";
+                if (number < 1 || number > lines.Length) return "";
+                return lines[number - 1].Trim() + (ChangedSinceCompiled(path, full) ? "\n(The file changed since it was compiled, so this may be another line.)" : "");
             }
             catch (Exception)
             {
@@ -138,14 +209,15 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        // The frame's method, without its arguments and location.
-        private static string Method(string frame)
+        private static bool ChangedSinceCompiled(string path, string full)
         {
-            int paren = frame.IndexOf('(');
-            return (paren > 0 ? frame.Substring(0, paren) : frame).Trim();
+            string assembly = UnityEditor.Compilation.CompilationPipeline.GetAssemblyNameFromScriptPath(path);
+            if (string.IsNullOrEmpty(assembly)) return false;
+            string compiled = Path.Combine(RiryToolsPaths.ProjectRoot, "Library", "ScriptAssemblies", assembly);
+            return File.Exists(compiled) && File.GetLastWriteTimeUtc(full) > File.GetLastWriteTimeUtc(compiled);
         }
 
-        // The UnityEngine.Object types among a frame's arguments: "(Ns.Type name, ...)" or "(Ns.Type,...)".
+        // The component types among a frame's arguments, without BaseTypes: "(Ns.Type name, ...)" or "(Ns.Type,...)".
         private static IEnumerable<Type> ArgumentTypes(string frame)
         {
             int open = frame.IndexOf('(');
@@ -157,7 +229,7 @@ namespace Riry.RiryTools.Editor
                 string name = argument.Trim().Split(' ')[0];
                 if (name.Length == 0) continue;
                 Type type = Resolve(name);
-                if (type != null && typeof(Object).IsAssignableFrom(type)) yield return type;
+                if (type != null && typeof(Component).IsAssignableFrom(type) && !BaseTypes.Contains(type)) yield return type;
             }
         }
 
@@ -167,6 +239,7 @@ namespace Riry.RiryTools.Editor
             return RiryToolsTypes.Named(name.Replace('/', '+'));
         }
 
+        // The loaded scenes' root objects (Play Mode's DontDestroyOnLoad included) and the prefab open in Prefab Mode.
         private static IEnumerable<GameObject> Roots()
         {
             for (int i = 0; i < SceneManager.sceneCount; i++)
@@ -175,56 +248,67 @@ namespace Riry.RiryTools.Editor
                 if (!scene.isLoaded) continue;
                 foreach (GameObject root in scene.GetRootGameObjects()) yield return root;
             }
+            foreach (GameObject root in KeptRoots()) yield return root;
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            if (stage != null && stage.prefabContentsRoot != null) yield return stage.prefabContentsRoot;
         }
 
-        private static IEnumerable<Component> SceneComponents()
+        // The objects in DontDestroyOnLoad, whose scene Unity doesn't list.
+        private static List<GameObject> KeptRoots()
         {
-            return Roots().SelectMany(root => root.GetComponentsInChildren<Component>(true));
+            if (!Application.isPlaying) return new List<GameObject>();
+            return Resources.FindObjectsOfTypeAll<Transform>().Where(each => each.parent == null && !EditorUtility.IsPersistent(each) &&
+                each.gameObject.scene.IsValid() && each.gameObject.scene.name == "DontDestroyOnLoad").Select(each => each.gameObject).ToList();
         }
 
-        // Whether Unity serializes a plain (not [SerializeReference]) field of this type. System.Object, delegates, interfaces, abstract
-        // and non-[Serializable] classes are never saved, so they are null in every scene and are not broken references.
-        private static bool UnitySerializes(Type type)
+        private static string ScannedNames()
         {
-            if (type.IsArray) return UnitySerializes(type.GetElementType());
-            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>)) return UnitySerializes(type.GetGenericArguments()[0]);
-            if (type.IsValueType || type == typeof(string) || typeof(Object).IsAssignableFrom(type)) return true;
-            if (type == typeof(object) || typeof(Delegate).IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) return false;
-            // .NET's own generic collections other than List<T> (Dictionary, HashSet...) are [Serializable] but not saved.
-            if (type.IsGenericType && type.Namespace != null && type.Namespace.StartsWith("System", StringComparison.Ordinal)) return false;
-            return type.IsSerializable;
+            var names = new List<string>();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene.isLoaded) names.Add(scene.name.Length > 0 ? scene.name : "Untitled");
+            }
+            if (KeptRoots().Count > 0) names.Add("DontDestroyOnLoad");
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            if (stage != null && stage.prefabContentsRoot != null) names.Add("the prefab " + stage.prefabContentsRoot.name);
+            return string.Join(", ", names);
         }
 
-        // A component's broken references: missing ones (pointing at something deleted), null serialized fields, and,
-        // when empty is true, empty object fields (except under a layer marked as default, which has none by design).
-        private static IEnumerable<string> Scan(Component component, bool empty)
+        // A component's broken references: missing ones (pointing at something deleted), in Play Mode null fields that Unity saves
+        // (outside it, Unity fills them at the next load), and, when empty is true, empty object fields (except under a layer
+        // marked as default, which has none by design).
+        private static List<Hit> Scan(Component component, bool empty)
         {
             string owner = HierarchyPath.Of(component.transform, " > ") + " > " + ObjectNames.NicifyVariableName(component.GetType().Name);
-            var hits = new List<string>();
-
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            for (Type type = component.GetType(); type != null && type != typeof(MonoBehaviour); type = type.BaseType)
+            var hits = new List<Hit>();
+            using (var serializedObject = new SerializedObject(component))
             {
-                foreach (FieldInfo field in type.GetFields(flags | BindingFlags.DeclaredOnly))
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+                for (Type type = component.GetType(); Application.isPlaying && type != null && type != typeof(MonoBehaviour); type = type.BaseType)
                 {
-                    bool reference = field.IsDefined(typeof(SerializeReference), true);
-                    bool serialized = reference || (((field.IsPublic && !field.IsNotSerialized) || field.IsDefined(typeof(SerializeField), true))
-                        && UnitySerializes(field.FieldType));
-                    if (!serialized || field.FieldType.IsValueType || typeof(Object).IsAssignableFrom(field.FieldType)) continue;
-                    object value;
-                    try { value = field.GetValue(component); }
-                    catch (Exception) { continue; }
-                    if (value == null) hits.Add(owner + " > " + ObjectNames.NicifyVariableName(field.Name) + ": null");
+                    foreach (FieldInfo field in type.GetFields(flags))
+                    {
+                        // [SerializeReference] fields may be left empty on purpose.
+                        if (field.FieldType.IsValueType || typeof(Object).IsAssignableFrom(field.FieldType) || field.IsDefined(typeof(SerializeReference), true) ||
+                            serializedObject.FindProperty(field.Name) == null) continue;
+                        object value;
+                        try { value = field.GetValue(component); }
+                        catch (Exception) { continue; }
+                        if (value == null) hits.Add(new Hit { Text = owner + " > " + ObjectNames.NicifyVariableName(field.Name) + ": null", Owner = component.gameObject });
+                    }
                 }
-            }
 
-            var serializedObject = new SerializedObject(component);
-            foreach (SerializedProperty property in SerializedReferences.Each(serializedObject, SerializedReferences.ObjectLinks))
-            {
-                if (property.objectReferenceValue != null) continue;
-                bool missing = SerializedReferences.IsMissing(property);
-                if (!missing && (!empty || UnderDefault(serializedObject, property.propertyPath))) continue;
-                hits.Add(owner + " > " + Label(serializedObject, property.propertyPath) + (missing ? ": missing" : ": empty"));
+                foreach (SerializedProperty property in SerializedReferences.Each(serializedObject, SerializedReferences.ObjectLinks))
+                {
+                    if (property.objectReferenceValue != null) continue;
+                    bool missing = SerializedReferences.IsMissing(property);
+                    if (!missing && (!empty || UnderDefault(serializedObject, property.propertyPath))) continue;
+                    hits.Add(new Hit
+                    {
+                        Text = owner + " > " + Label(serializedObject, property.propertyPath) + (missing ? ": missing" : ": empty"), Owner = component.gameObject
+                    });
+                }
             }
             return hits;
         }
@@ -253,10 +337,11 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        // The property's display names from the component down, an array element named by its "type" enum when it has
-        // one ("FX layer"), else "Element n".
+        // The property's display names from the component down; an array element is "Element n", or on an avatar descriptor the
+        // playable layer's name ("FX layer").
         private static string Label(SerializedObject serializedObject, string path)
         {
+            bool descriptor = serializedObject.targetObject.GetType().FullName == AvatarRoot.DescriptorType;
             var parts = new List<string>();
             string[] pieces = path.Split('.');
             string at = "";
@@ -267,7 +352,7 @@ namespace Riry.RiryTools.Editor
                 {
                     at += ".Array." + pieces[i + 1];
                     i++;
-                    SerializedProperty kind = serializedObject.FindProperty(at + ".type");
+                    SerializedProperty kind = descriptor ? serializedObject.FindProperty(at + ".type") : null;
                     if (kind != null && kind.propertyType == SerializedPropertyType.Enum && kind.enumValueIndex >= 0
                         && kind.enumValueIndex < kind.enumDisplayNames.Length)
                         parts[parts.Count - 1] = kind.enumDisplayNames[kind.enumValueIndex] + " layer";
@@ -288,16 +373,19 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: Find Null References
 // ============================================================================
 //
-// FindNullReferences        Reads the Console and scans the open scenes; no UI (FindNullReferencesWindow.Run calls Find once).
-//   Report                  Title, Location (method, file and line), Source (that line's text) and Hits.
-//   FrameAt / InProject     A stack frame's "(at path:line)"; whether the path is in Assets, Packages or the package cache.
-//   Find                    One report per NullReferenceException entry (first project/package frame, its source line, hits on
-//                           the scene components of the frames' argument types); a whole-scene report when none has hits.
-//   NullReferenceEntries    The Console's NullReferenceException texts (UnityEditor.LogEntries by reflection), each once.
-//   Scan                    A component's null serialized fields, missing references and (log reports) empty references.
-//   UnitySerializes         Whether Unity saves a plain field of this type.
+// FindNullReferences        Reads the Console and scans the open scenes; no UI (FindNullReferencesWindow.Run calls Find).
+//   Report / Hit            Title, Location (method, file and line; File and Line for the link), Source (that line's text), IsError,
+//                           Hits (text and object) and More (those left out after MostHits, 200).
+//   Thrown / LogTypes / BaseTypes  An exception's line; frames that only log; argument types too general to look for.
+//   Find                    One report per error (StackFrames gives its first project or package frame), with the hits on the component
+//                           that threw (the entry's instanceID, else all of the frame's class) and on the frames' argument
+//                           types; a report of everything scanned when none has hits.
+//   Entries                 The Console's matching errors (UnityEditor.LogEntries by reflection), each text once, read with its Error
+//                           button on and its search text empty, both put back.
+//   InProject               Whether a path is in Assets, Packages or the package cache.
+//   Scan                    A component's missing references, null fields (Play Mode) and, for an error, empty references.
 //   UnderDefault / Elements Whether an array element above the property is a layer left default (isDefault); those elements.
 //   Label                   A property's display names, "FX layer > Animator Controller"; the object's path is HierarchyPath.Of.
-//   SourceLine / Method     The text of a file's line; a frame's method without its arguments.
-//   ArgumentTypes / Resolve The UnityEngine.Object types among a frame's arguments, found by name.
-//   Roots / SceneComponents The root objects of the loaded scenes, and every component under them.
+//   SourceLine / ChangedSinceCompiled  The text of a file's line, with a note when the file is newer than its assembly.
+//   ArgumentTypes / Resolve The component types among a frame's arguments, found by name.
+//   Roots / KeptRoots / ScannedNames  The roots of the loaded scenes, of DontDestroyOnLoad and of the open prefab; their names.

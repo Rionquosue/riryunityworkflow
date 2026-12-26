@@ -40,7 +40,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `RiryToolsMainMenu` | Tabs and toolbars (4, lines 29-43: ToolsTabs with `RiryLog.PhysBoneOverview`, AnimatorTabs with `AnimationPathRepair.Title`) |
 | `Open` | Window titles (1, line 101) |
 | `OnGUI` | Buttons (1, line 107) |
-| `DrawTab` | Toggles (3, lines 183-272), Help boxes (6, lines 185-240: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 234-260: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 251-252) |
+| `DrawTab` | Toggles (3, lines 183-273), Help boxes (6, lines 185-240: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 234-261: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 251-252) |
 | `DrawStopToggle` | Toggles (1, line 115) |
 | `DrawDocumentationLink` | Buttons (1, line 156) |
 
@@ -1282,15 +1282,15 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Find` | Text shown through a variable (3, lines 67-68: the whole-scene titles, line 75: Missing script), Console lines (1, line 83) |
-| `Scan` | Text shown through a variable (2, lines 217-227: null, missing, empty) |
+| `Find` | Text shown through a variable (3, lines 112-113: the whole-scene titles, line 119: Missing script), Console lines (1, line 126) |
+| `Scan` | Text shown through a variable (2, lines 310-311: null, missing, empty) |
 
 ### `UI/Debug/FindNullReferencesWindow.cs`
 
 | Method | Text |
 |---|---|
-| `Run` | Window titles (1, line 16) |
-| `OnGUI` | Labels (1, line 31) |
+| `Run` | Window titles (1, line 18) |
+| `OnGUI` | Labels (2, lines 46-54), Buttons (2, lines 29-30) |
 
 ## Debug Tools: Pipeline Manager Detach and Re-attach
 

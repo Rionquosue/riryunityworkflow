@@ -510,25 +510,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **301.** (L) `Utilities/RefreshScripts.cs`: no completion entry in the log when no RiryTools window was open. Recommended fix: save the mark also with an empty list.
 
 **303.** (D) `Components/SerializedReferences.cs`: Unity freezes for good and fills the memory when a component's [SerializeReference] data points back at itself: Each goes round in circles. Seen with Find Null References, with Find scripts that reference this and with plain File > Save, through GUID Tools' check on saving (the scene isn't written, so unsaved work is lost; not with Stop all tool scripts on). From code only, the same in Avatar Migration, `ReferencedAssets` and the rest of GUID Tools. Recommended fix: remember the managedReferenceIds visited and don't enter one twice.
-
-**304.** (R) `Debug/FindNullReferences.cs`: the component that threw is not looked at: an error in its Update gives "No empty or missing references found" although it has empty fields. Recommended fix: use the entry's instanceID and the class of the first project frame, and give the scene scan its own text.
-
-**305.** (D) `Debug/FindNullReferences.cs`: Debug.LogError with a context, or a method that takes a Component, lists hundreds of unrelated empty fields (517 on the demo avatar), some twice; 200 such errors with 2000 objects freeze Unity for 28 s. Recommended fix: skip Debug lines and base types, scan each component once, and limit the hits.
-
-**306.** (R) `Debug/FindNullReferences.cs`: a wrong file and line, or none, for scripts in folders with round brackets, for DLLs and for Debug.LogError(e). Recommended fix: a pattern that allows brackets, also read "in file:line", and say when there is no source.
-
-**307.** (R) `Debug/FindNullReferences.cs`: errors hidden by the Console's Error button or search text are reported as "No NullReferenceException in the Console". Recommended fix: set the flag and search text while reading, then put them back.
-
-**308.** (R) `Debug/FindNullReferences.cs`: UnassignedReferenceException, MissingReferenceException and MissingComponentException aren't read, while any log line, warning or compile error with the word NullReferenceException is. Recommended fix: match on the exception names.
-
-**309.** (R) `Debug/FindNullReferences.cs`: an open prefab (Prefab Mode) and DontDestroyOnLoad objects aren't scanned, though the title says "whole scene scanned". Recommended fix: scan them too, and name what was scanned.
-
-**310.** (D) `Debug/FindNullReferences.cs`: false "null" entries for public fields Unity never saves (readonly, nested arrays and lists, Version), components just added by a script, and [SerializeReference] fields left empty on purpose. Recommended fix: count a field only if FindProperty knows it.
-
-**312.** (U) `Debug/FindNullReferences.cs`: elements of any list with a "type" choice are named like VRChat layers ("Fire layer"), without the list's name or number. Recommended fix: do this only for VRCAvatarDescriptor.
-
-**313.** (U) `UI/Debug/FindNullReferencesWindow.cs`: hits and file lines can't be clicked, and long lines are cut without a tooltip, so different hits look the same. Recommended fix: links that select the object and open the file, and wrapped lines.
-
-**314.** (U) `UI/Debug/FindNullReferencesWindow.cs`: the window is blank after a script reload or theme switch; each run opens one more window on top of the last; the list goes out of date and can't be run again from the window. Recommended fix: one window, results that are kept, and a Run again button.
-
-**315.** (L, U) `Debug/FindNullReferences.cs`, `UI/RiryToolsMainMenu.cs`: the log says "1 report(s)" when there was no error; "Nothing found from the log" stands under a location that was found; the source line is wrong when the file changed since; the Main Menu button has no tooltip. Recommended fix: count errors and hits, reword the title, say when the file is newer than the error, and add a tooltip.

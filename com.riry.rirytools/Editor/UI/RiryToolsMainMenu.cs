@@ -253,7 +253,8 @@ namespace Riry.RiryTools.Editor
                 case "Debug Tools":
                     // Reloads scripts on the next frame (Unity 2022.3 has no button for it).
                     if (GUILayout.Button(RefreshScripts.DisplayName, GUILayout.Height(28f))) RefreshScripts.Run();
-                    if (GUILayout.Button("Find Null References", GUILayout.Height(28f))) EditorApplication.delayCall += FindNullReferencesWindow.Run;
+                    if (GUILayout.Button(new GUIContent("Find Null References",
+                        "Read the Console's null and missing reference errors, and look for the empty or missing references behind them."), GUILayout.Height(28f))) EditorApplication.delayCall += FindNullReferencesWindow.Run;
                     if (GUILayout.Button("Menu Mockup", GUILayout.Height(28f))) EditorApplication.delayCall += MenuMockup.Open;
                     if (GUILayout.Button("Delete GUID Reference Cache", GUILayout.Height(28f))) EditorApplication.delayCall += GuidToolClearReferenceCache.Run;
                     // Scenes can't be changed for good in Play Mode.
