@@ -11,7 +11,7 @@ namespace Riry.RiryTools.Editor
     internal static class BehaviourFindReplaceApply
     {
         // Play Audio paths take the repath object's path when one is set (not for a controller asset), Parameter Driver
-        // names map when it is given (the window gives it only once the user has chosen it); every other found string becomes replace, when it is not empty (the
+        // names map when it is given (the window gives it only once the user has chosen it); every other found string becomes replace (when it is empty, Partial and Regex remove the matched text and Whole changes nothing; the
         // whole string, or for Partial and Regex only the matched text).
         // One undo step. Returns what changed.
         internal static List<Change> Apply(List<Hit> hits, string replace, GameObject repath, string map, bool asset, bool log = true)
@@ -66,7 +66,7 @@ namespace Riry.RiryTools.Editor
                     return AnimationUtility.CalculateTransformPath(repath.transform, hit.Root);
             }
             else if (hit.Kind == Kind.Driver && !string.IsNullOrEmpty(map)) return map;
-            return string.IsNullOrEmpty(replace) ? null : Replaced(hit, value, replace);
+            return string.IsNullOrEmpty(replace) && hit.Match == BehaviourFindReplace.Match.Whole ? null : Replaced(hit, value, replace ?? "");
         }
     }
 }
@@ -83,4 +83,4 @@ namespace Riry.RiryTools.Editor
 //                            prefab makes no files when it is false).
 //   NewValue(hit, value, replace, repath, map)  Play Audio with repath (not for a controller asset): repath's path from the
 //                            hit's root, when it is under it. Parameter Driver with map: map. Otherwise Replaced(...) with
-//                            replace, or null (no change) when replace is empty.
+//                            replace; null (no change) when replace is empty with Whole.

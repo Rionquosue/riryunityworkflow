@@ -382,5 +382,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **211.** (D, L) `VRChat/AnimatorTools/BehaviourFindReplace.cs`, `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: a slow regular expression stops Apply halfway with a raw exception, and a search leaves out strings that take too long without a word. Recommended fix: work out all new values before writing any, log a failure, and report the strings left out.
 
 **212.** (U) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: a result inside a sub-state machine isn't opened in the Animator window, since `AddBreadCrumb` takes two parameters in this Unity version. Recommended fix: look for the version with (Object, Boolean).
-
-**213.** (U) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: with Partial or Regex and an empty Replace with, Apply does nothing and doesn't say why, so text can't be removed. Recommended fix: allow an empty replacement for these two, or switch Apply off with a hint.

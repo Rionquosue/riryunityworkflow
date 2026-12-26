@@ -112,6 +112,9 @@ namespace Riry.RiryTools.Editor
                 }
             }
 
+            if (searched && hits.Count > 0 && match == BehaviourFindReplace.Match.Whole && string.IsNullOrEmpty(replace) && repath == null && string.IsNullOrEmpty(ChosenMap))
+                EditorGUILayout.LabelField("Replace with is empty: Apply changes nothing. Partial or Regex removes the found text.", EditorStyles.wordWrappedMiniLabel);
+
             if (searched && source is GameObject && hits.Any(h => h.Kind == Kind.PlayAudio))
                 repath = (GameObject)EditorGUILayout.ObjectField("Repath to scene object:", repath, typeof(GameObject), true);
             if (searched && hits.Any(h => h.Kind == Kind.Driver)) DrawMap();
