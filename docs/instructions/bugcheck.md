@@ -175,8 +175,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **78.** (D) `AutoSync/AutoSync.cs`: a save whose commit fails (locked index, failing hook, no Git) is never tried again. Recommended fix: put it back in the queue, and create the job inside the error handling.
 
-**83.** (D) `Components/ProcessArguments.cs`: on Linux and macOS an apostrophe or backslash in an argument without spaces breaks the command, so `Assets/it's.unity` is never committed and nothing is logged. Recommended fix: quote anything beyond plain characters, and double backslashes there.
-
 **84.** (D) `AutoSync/AutoSyncGitTemplates.cs`: without internet, Sync can't be turned on the first time. Recommended fix: include a Unity `.gitignore`, save the built-in files first, and only log a failed download.
 
 **85.** (D) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`: switching branches with unsaved changes in Prefab Mode asks only after the switch; Save then writes the old branch's prefab over the new one's and commits it. Recommended fix: leave Prefab Mode before `git switch`, and stop on Cancel.

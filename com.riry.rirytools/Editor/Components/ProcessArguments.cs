@@ -6,7 +6,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>Command-line arguments for Process.Start: Better FBX, Git, AutoSync's Git LFS query and FTEmulator's ffmpeg.</summary>
     internal static class ProcessArguments
     {
-        /// <summary>Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly, except on Linux and macOS an apostrophe or backslash in an argument without spaces.</summary>
+        /// <summary>Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly.</summary>
         internal static string Join(IEnumerable<string> arguments)
         {
             var line = new StringBuilder();
@@ -20,7 +20,7 @@ namespace Riry.RiryTools.Editor
 
         internal static string Quote(string argument)
         {
-            if (argument.Length > 0 && argument.IndexOfAny(new[] { ' ', '\t', '\n', '\v', '"' }) < 0) return argument;
+            if (argument.Length > 0 && System.Text.RegularExpressions.Regex.IsMatch(argument, @"\A[a-zA-Z0-9_./:@+=,-]+\z")) return argument;
             var quoted = new StringBuilder("\"");
             int backslashes = 0;
             foreach (char character in argument)
@@ -31,7 +31,11 @@ namespace Riry.RiryTools.Editor
                     continue;
                 }
                 // Backslashes before a quote are doubled, then the quote is escaped.
+#if UNITY_EDITOR_WIN
                 quoted.Append('\\', character == '"' ? backslashes * 2 + 1 : backslashes);
+#else
+                quoted.Append('\\', backslashes * 2 + (character == '"' ? 1 : 0));
+#endif
                 backslashes = 0;
                 quoted.Append(character);
             }

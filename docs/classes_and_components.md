@@ -87,7 +87,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Has` (method): Whether the shader has a property of that name.
 
 - `ProcessArguments` (class, `ProcessArguments.cs`): Command-line arguments for Process.Start: Better FBX, Git, AutoSync's Git LFS query and FTEmulator's ffmpeg.
-    - `Join` (method): Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly, except on Linux and macOS an apostrophe or backslash in an argument without spaces.
+    - `Join` (method): Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly.
     - `Quote` (method)
 
 - `ReadOnlyAsset` (class, `ReadOnlyAsset.cs`): Whether an asset can be changed in place.
