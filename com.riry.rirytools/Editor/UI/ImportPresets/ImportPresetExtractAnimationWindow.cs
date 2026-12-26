@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -106,8 +107,14 @@ namespace Riry.RiryTools.Editor
             using (new EditorGUI.DisabledScope(path == null))
             {
                 EditorGUI.BeginChangeCheck();
-                settings.Destination = RiryToolGUI.Set(this, SettingsUndo, settings.Destination, EditorGUILayout.DelayedTextField(new GUIContent("Destination",
-                    "Folder the clips are written to. Default: Animations in the target's folder."), settings.Destination).Trim());
+                bool browse;
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    settings.Destination = RiryToolGUI.Set(this, SettingsUndo, settings.Destination, ImportPresetAnimations.Normalized(
+                        EditorGUILayout.DelayedTextField(new GUIContent("Destination",
+                        "Folder the clips are written to. Default: Animations in the target's folder.\n\n" + settings.Destination), settings.Destination)));
+                    browse = GUILayout.Button("Browse", GUILayout.Width(70.0f));
+                }
                 if (path != null && settings.Destination.Length == 0)
                     settings.Destination = ImportPresetAnimations.AnimationsFolder(path);
                 using (new EditorGUILayout.HorizontalScope())
@@ -122,12 +129,24 @@ namespace Riry.RiryTools.Editor
                         new GUIContent("Save animation extract settings",
                         "Keep the cleaning settings in the target's settings file, so automatic extraction cleans too."),
                         settings.SaveCleanSettings));
+                    if (!settings.SaveCleanSettings && settings.AutoExtract)
+                        EditorGUILayout.LabelField("Automatic extraction doesn't clean while this is off.", EditorStyles.wordWrappedMiniLabel);
                 }
                 settings.AutoExtract = RiryToolGUI.Set(this, SettingsUndo, settings.AutoExtract, EditorGUILayout.ToggleLeft(
                     new GUIContent("Automatically extract animations",
                     "Always extract the Generic clips before the Humanoid or other import preset set for the folder is applied."),
                     settings.AutoExtract));
                 if (EditorGUI.EndChangeCheck()) SettingsChanged();
+                if (browse)
+                {
+                    string folder = AssetFolderPanel.Choose("Folder for the extracted clips", "Extract Animation", settings.Destination);
+                    if (folder != null)
+                    {
+                        settings.Destination = RiryToolGUI.Set(this, SettingsUndo, settings.Destination, folder);
+                        SettingsChanged();
+                    }
+                    RiryToolGUI.ExitAfterModal();
+                }
 
                 string problem = path != null ? ImportPresetAnimations.DestinationProblem(settings.Destination) : null;
                 if (problem != null) EditorGUILayout.HelpBox(problem, MessageType.Error);
@@ -141,11 +160,13 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        // The Configure window lists the clips already extracted to Destination.
+        // The Configure window lists the clips already extracted to Destination, or before the first Extract the model's
+        // own (read-only: for the preview and the whitelist's suggestions).
         private void OpenConfigure(string path)
         {
             if (configure == null) configure = CleanAnimationKeysWindow.OpenFor(this, Path.GetFileName(path));
-            configure.Add(ImportPresetAnimations.ExtractedClips(path, ImportPresetAnimations.Destination(path, settings)));
+            List<AnimationClip> clips = ImportPresetAnimations.ExtractedClips(path, ImportPresetAnimations.Destination(path, settings));
+            configure.Add(clips.Count > 0 ? clips : ImportPresetAnimations.Clips(path));
             configure.Focus();
         }
 
@@ -193,9 +214,10 @@ namespace Riry.RiryTools.Editor
 //   Open()                   Opens the window with the selected model.
 //   ShowSelection()          The same for the Main Menu tab.
 //   UseSelection() / SetTarget(model)  Changes the target and loads its settings file, or the defaults.
-//   OnGUI()                  Target; Destination; Automatically clean keys with Configure; Save animation extract
+//   OnGUI()                  Target; Destination with Browse; Automatically clean keys with Configure; Save animation extract
 //                            settings (only while cleaning); Automatically extract animations; Extract.
-//   OpenConfigure(path)      Opens Clean Animation Keys for these settings, listing the clips already in Destination.
+//   OpenConfigure(path)      Opens Clean Animation Keys for these settings, listing the clips already in Destination,
+//                            or the model's own before the first Extract.
 //   SettingsChanged()        ImportPresetAnimationExtraction.Save: writes or removes the settings file.
 //   SettingsUndo             "Extract Animation settings": Destination and the three toggles are recorded (RiryToolGUI.Set), like
 //                            the Configure window's options on this window; OnUndoRedo saves the file again. keptTarget: the

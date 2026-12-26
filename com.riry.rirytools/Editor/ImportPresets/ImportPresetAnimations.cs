@@ -167,11 +167,18 @@ namespace Riry.RiryTools.Editor
             return settings != null && settings.AutoExtract;
         }
 
+        /// <summary>A Destination as typed, with forward slashes and none at the end.</summary>
+        internal static string Normalized(string folder)
+        {
+            return folder.Trim().Replace('\\', '/').TrimEnd('/');
+        }
+
         /// <summary>The settings' Destination when it is valid, else Animations/ next to the model.</summary>
         internal static string Destination(string modelPath, ImportPresetAnimationExtraction settings)
         {
             if (settings == null || settings.Destination.Length == 0) return AnimationsFolder(modelPath);
-            if (DestinationProblem(settings.Destination) == null) return settings.Destination;
+            string chosen = Normalized(settings.Destination);
+            if (DestinationProblem(chosen) == null) return chosen;
             // Reported once, by the extraction that uses it (ExtractClips).
             return AnimationsFolder(modelPath);
         }
@@ -190,7 +197,8 @@ namespace Riry.RiryTools.Editor
             return null;
         }
 
-        private static List<AnimationClip> Clips(string modelPath)
+        /// <summary>The clips inside the model.</summary>
+        internal static List<AnimationClip> Clips(string modelPath)
         {
             var clips = new List<AnimationClip>();
             foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetRepresentationsAtPath(modelPath))
@@ -242,7 +250,7 @@ namespace Riry.RiryTools.Editor
             List<AnimationClip> clips = Clips(modelPath);
             if (clips.Count == 0) return result;
 
-            if (settings != null && settings.Destination.Length > 0 && DestinationProblem(settings.Destination) != null)
+            if (settings != null && settings.Destination.Length > 0 && DestinationProblem(Normalized(settings.Destination)) != null)
                 RiryLog.Warn(RiryLog.ImportPresets, settings.Destination + " is not a folder in Assets; extracting " +
                     modelPath + " to " + folder + ".");
             AssetFolders.Ensure(folder);
@@ -411,7 +419,8 @@ namespace Riry.RiryTools.Editor
 //                            then puts them back (logs an error when that fails). Only the Extract button's run is undoable.
 //   Extraction               Written, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
 //                            a warning when cleaning failed.
-//   ShouldExtract / Destination / DestinationProblem  Automatically extract animations; the Destination when valid, else
+//   ShouldExtract / Normalized / Destination / DestinationProblem  Automatically extract animations; the Destination (Normalized: "/" only, none
+//                            at the end) when valid, else
 //                            Animations/; why a Destination can't be used.
 //   HasClips / Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
 //   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),

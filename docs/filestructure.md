@@ -229,6 +229,7 @@ com.riry.rirytools/
     │   │   └── BlendshapeSyncWindow.cs
     │   ├── Components/
     │   │   ├── AssetCleanupResults.cs
+    │   │   ├── AssetFolderPanel.cs
     │   │   ├── IRiryHostedTool.cs
     │   │   ├── PrefabReparentPrompt.cs
     │   │   ├── RiryToolGUI.cs

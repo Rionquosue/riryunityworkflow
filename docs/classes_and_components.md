@@ -170,6 +170,9 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `AssetCleanupResults` (class, `AssetCleanupResults.cs`): The shared layout of Controller Cleaner and Material Cleaner: an asset field with Scan, the scene and project scan buttons, then a summary, Clean all and one row per scanned asset (link, count, Clean).
 
+- `AssetFolderPanel` (class, `AssetFolderPanel.cs`): Asks for a folder inside Assets with the folder panel.
+    - `Choose` (method): The folder picked, as "Assets/...", or null when cancelled.
+
 - `IRiryHostedTool` (interface, `IRiryHostedTool.cs`): A tool window that draws parts of itself outside IMGUI (Menu Tools' radial preview): hosted in a tab, it is told the window it is actually drawn in.
 
 - `PrefabReparentPrompt` (class, `PrefabReparentPrompt.cs`): The "Move in hierarchy?" question and, on Yes, the "Unpack prefabs?" warning for objects inside a prefab instance.
