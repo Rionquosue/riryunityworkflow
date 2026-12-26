@@ -235,8 +235,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **134.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapFiles.cs`: work is lost without asking: closing the window drops captures and settings, Save job over a damaged `.iconcap.json` deletes the old jobs, and a Run that fails halfway leaves some icons replaced and unlogged. Recommended fix: `hasUnsavedChanges`; refuse when the file can't be read; write temporary files first, roll back and log.
 
-**138.** (D) `IconCap/IconCapFiles.cs`: on Linux names Windows can't use are written, and one starting with "." is ignored by Unity; a 4096 icon imports at 2048 with Alpha Is Transparency off. Recommended fix: a fixed list of forbidden characters, and set both import settings.
-
 **141.** (U) `UI/IconCap/IconCapWindow.cs`: the preview renders about four times a second while nothing changes, also when scrolled out of view; generator results stay old after a source is updated outside Unity, and a deleted source leaves the list as the window draws. Recommended fix: render only on change, and add `imageContentsHash` to the key.
 
 **142.** (L, U) IconCap, missing messages: Regenerate logs no count or undo note; a damaged preset stays chosen though not applied; a capture in a never-saved scene can't be found after a reload; Through generator shows effects that Capture doesn't save. Recommended fix: log or show each.

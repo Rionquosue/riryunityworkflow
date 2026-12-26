@@ -134,6 +134,7 @@ namespace Riry.RiryTools.Editor
                         }
                     }
                     RenderTexture image = Generate(source.Texture, i);
+                    int outputSize = image.width;
                     Texture2D read = null;
                     try
                     {
@@ -145,7 +146,7 @@ namespace Riry.RiryTools.Editor
                         RenderTexture.ReleaseTemporary(image);
                         if (read != null) DestroyImmediate(read);
                     }
-                    AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate);
+                    IconCapFiles.ImportPng(target, outputSize);
                     source.Output = AssetDatabase.AssetPathToGUID(target);
                     AssetImporter importer = AssetImporter.GetAtPath(target);
                     if (importer != null && importer.userData != mark)

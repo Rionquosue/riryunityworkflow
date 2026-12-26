@@ -51,13 +51,23 @@ namespace Riry.RiryTools.Editor
         /// Writes the image as a PNG. One inside Assets is imported and highlighted in the
         /// Project window; its .meta, and so its GUID, stays when it is overwritten.
         /// </summary>
+        internal static void ImportPng(string asset, int size)
+        {
+            AssetDatabase.ImportAsset(asset, ImportAssetOptions.ForceUpdate);
+            if (!(AssetImporter.GetAtPath(asset) is TextureImporter importer)) return;
+            if (importer.alphaIsTransparency && importer.maxTextureSize >= size) return;
+            importer.alphaIsTransparency = true;
+            importer.maxTextureSize = Mathf.Max(importer.maxTextureSize, Mathf.NextPowerOfTwo(size));
+            importer.SaveAndReimport();
+        }
+
         internal static void WritePng(Texture2D image, string fullPath)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
             File.WriteAllBytes(fullPath, image.EncodeToPNG());
             string asset = AssetPath(fullPath);
             if (asset == null) return;
-            AssetDatabase.ImportAsset(asset, ImportAssetOptions.ForceUpdate);
+            ImportPng(asset, Mathf.Max(image.width, image.height));
             EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<Texture2D>(asset));
         }
 
@@ -65,7 +75,7 @@ namespace Riry.RiryTools.Editor
         internal static string PngName(string name)
         {
             if (string.IsNullOrEmpty(name)) name = "Icon";
-            foreach (char invalid in Path.GetInvalidFileNameChars()) name = name.Replace(invalid, '_');
+            name = SafeName(name);
             return name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? name : name + ".png";
         }
 
@@ -188,7 +198,11 @@ namespace Riry.RiryTools.Editor
                     Directory.CreateDirectory(Path.GetDirectoryName(target));
                     File.WriteAllBytes(target, image.Value.EncodeToPNG());
                 }
-                if (AssetPath(folderFullPath) != null) AssetDatabase.Refresh();
+                foreach (var image in images)
+                {
+                    string asset = AssetPath(Path.Combine(folderFullPath, image.Key));
+                    if (asset != null) ImportPng(asset, image.Value.width);
+                }
                 RiryLog.Info(RiryLog.IconCap, "Ran job " + job.Name + ": wrote " + images.Count + " icon(s) to " + folderFullPath +
                     (moved > 0 ? "; moved the " + moved + " it replaced to " + oldFolder + " (the new icons keep their GUIDs)" : "") +
                     ". Ctrl+Z doesn't undo writing the files.");
@@ -259,7 +273,13 @@ namespace Riry.RiryTools.Editor
         private static string SafeName(string name)
         {
             foreach (char invalid in Path.GetInvalidFileNameChars()) name = name.Replace(invalid, '_');
-            return name.Trim();
+            foreach (char invalid in "<>:\"/\\|?*") name = name.Replace(invalid, '_');
+            for (int n = 0; n < 32; n++) name = name.Replace((char)n, '_');
+            name = name.Trim().Trim('.');
+            if (name.Length == 0) return "Icon";
+            if (System.Text.RegularExpressions.Regex.IsMatch(name, @"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase)) name = "_" + name;
+            return name;
         }
     }
 }
