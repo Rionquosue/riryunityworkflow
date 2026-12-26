@@ -137,8 +137,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **59.** (Z) `ConstraintTools/InsertableProp/InsertablePropAnimator.cs`: each Update or Remove leaves 5 unused blend trees in the controller file, and undoing Generate leaves 4 parameter drivers. Recommended fix: destroy them and register them with Undo.
 
-**61.** (L) `UI/ConstraintTools/ConstraintTrainWindow.cs`: Train's messages don't name the chains made or the clip's path. Recommended fix: name them.
-
 **62.** (U, D) Constraint Tools, small: Insertable prop writes to a write-protected controller, and its Write Defaults choice ignores sub-state machines; its text says "Generate again" where the button is Update pair; the axis detectors don't warn about objects outside the avatar or a very large Offset; cancelling the clip's file panel leaves an empty Assets/RiryTools folder; `ConstraintToolWindow.OpenFromTools` is never called. Recommended fix: check the file attribute, count sub-state machines, use the button's name, add the warnings, make the folder after the choice, and delete the unused method.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

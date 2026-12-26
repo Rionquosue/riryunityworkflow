@@ -282,7 +282,9 @@ namespace Riry.RiryTools.Editor
         // The UI's Generate button for one slot: the chain, with its status line.
         private Transform Generate(List<Transform> realBones, string prefix, bool endpoint)
         {
-            return ConstraintTrainApply.GenerateChain(realBones, prefix, endpoint, out status);
+            Transform made = ConstraintTrainApply.GenerateChain(realBones, prefix, endpoint, out status);
+            if (made != null) RiryLog.Info(RiryLog.ConstraintTool, "Generated chain " + HierarchyPath.Of(made), made);
+            return made;
         }
 
         private void SetUpConstraints()
@@ -345,7 +347,8 @@ namespace Riry.RiryTools.Editor
                     return;
                 ConstraintTrainApply.ReplaceClip(clip, plan);
             }
-            status = "Built '" + clip.name + "'. Drive it with Motion Time.";
+            status = "Built " + AssetDatabase.GetAssetPath(clip) + ". Drive it with Motion Time.";
+            RiryLog.Info(RiryLog.ConstraintTool, status, clip);
         }
     }
 }
