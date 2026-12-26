@@ -351,8 +351,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **193.** (U) `VRChat/MenuTool/GestureManager/GestureManagerRadial.cs`: the radial doesn't show that a Toggle is on, because RemoveRunning takes Gesture Manager's mark out with its animation. Recommended fix: keep a mark that doesn't move.
 
-**195.** (U) `VRChat/MenuTool/MenuToolScanner.Native.cs`: double-click and Select always choose the root menu asset, not the submenu's. Recommended fix: select `entry.OwnerMenu`.
-
 **196.** (D, U) `VRChat/UI/MenuTool/MenuToolManagerTree.cs`, `VRChat/UI/MenuTool/MenuToolBudgetTree.cs`: rows are remembered by number, so after a delete an open submenu folds and the selection moves to the next row, which a second Delete then deletes. Recommended fix: remember rows by path and source.
 
 **199.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: "Rename with Move Menu Item (VRCFury)" is cut at the minimum width; the list covers the lower edge of the buttons; Quick Actions is covered with 7 or 8 controls; a reorder reads "B → B" and a move to <NULL> nothing after the arrow; the Apply question can name the wrong menu; Rename then Move and Destructive Move of a Toggle give false warnings. Recommended fix: size the column by its text, leave the buttons their height, say "reordered" and "removed", list the menus really changed, and compare with the plan's final paths.

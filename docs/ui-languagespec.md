@@ -1246,7 +1246,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `AddMenuAsset` | Text shown through a variable (2, lines 63-84) |
+| `AddMenuAsset` | Text shown through a variable (2, lines 63-85) |
 
 ### `VRChat/MenuTool/MenuToolScanner.VRCFury.cs`
 
