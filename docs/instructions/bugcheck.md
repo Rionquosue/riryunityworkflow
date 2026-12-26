@@ -596,5 +596,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **349.** (R, D) `Debug/PipelineManagerAttach.cs`: nothing says that an open prefab or a scene that isn't loaded was left out. Recommended fix: a line for each in the dialog.
 
 **350.** (Z) `Debug/PipelineManagerAttach.cs`: Detach and Re-attach leave an empty undo step when nothing was changed. Recommended fix: start the group only when there is something to change.
-
-**351.** (U) `UI/Debug/PipelineManagerAttachPrompts.cs`: with many failed IDs the dialog is taller than the screen and OK can't be reached; "Ctrl+Z undoes it" also shows when nothing changed; a scene without a name gives ": not saved yet". Recommended fix: the first ten in the dialog and the rest in the log, the sentence only after a change, and "Untitled".

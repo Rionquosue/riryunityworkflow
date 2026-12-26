@@ -128,6 +128,9 @@ namespace Riry.RiryTools.Editor
             File.WriteAllText(file, JsonUtility.ToJson(saved, true));
         }
 
+        // Whether the last Detach cleared any ID, so there is something for Ctrl+Z to undo.
+        internal static bool Changed { get; private set; }
+
         /// <summary>
         /// Saves every attached Pipeline Manager's ID in each open scene's file, then clears the IDs (one Undo step). An ID
         /// is cleared only after its file is written. All other entries saved by an earlier Detach are kept, also when
@@ -137,6 +140,7 @@ namespace Riry.RiryTools.Editor
         internal static List<string> Detach()
         {
             var lines = new List<string>();
+            Changed = false;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(DetachTitle);
@@ -149,7 +153,7 @@ namespace Riry.RiryTools.Editor
                 string file = FileFor(scene);
                 if (file == null)
                 {
-                    lines.Add(scene.name + ": not saved yet, so its " + attached.Count + " Pipeline Manager(s) were left attached. Save the scene first.");
+                    lines.Add((scene.name.Length > 0 ? scene.name : "Untitled") + ": not saved yet, so its " + attached.Count + " Pipeline Manager(s) were left attached. Save the scene first.");
                     continue;
                 }
                 SavedScene saved = Read(file);
@@ -161,6 +165,7 @@ namespace Riry.RiryTools.Editor
                 }
                 Write(file, saved);
                 foreach (Component manager in attached) SetId(manager, "", DetachTitle);
+                Changed = true;
                 lines.Add(scene.name + ": detached " + attached.Count + " Pipeline Manager(s); their IDs are saved in " +
                     file.Substring(RiryToolsPaths.ProjectRoot.Length).Replace('\\', '/').TrimStart('/') + ".");
             }
@@ -299,6 +304,7 @@ namespace Riry.RiryTools.Editor
 //   SdkPresent               VRC.Core.PipelineManager is in the project.
 //   HasIdField()             False when an open scene's Pipeline Manager has no blueprintId field (another SDK version).
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
+//   Changed                  Whether the last Detach cleared any ID.
 //   CheckSaved()             Each saved entry checked (object present and detached; VRCApi.GetAvatar finds the avatar and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
 //   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of

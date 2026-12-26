@@ -24,7 +24,7 @@ namespace Riry.RiryTools.Editor
             List<string> lines = PipelineManagerAttach.Detach();
             string message = lines.Count == 0 ? "No attached Pipeline Manager in the open scenes." : string.Join("\n\n", lines);
             RiryLog.Info(RiryLog.PipelineManager, message);
-            EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (lines.Count == 0 ? "" : "\n\nCtrl+Z undoes it.\n\nThe saved IDs stay in this project's UserSettings folder. " +
+            EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (!PipelineManagerAttach.Changed ? "" : "\n\nCtrl+Z undoes it.\n\nThe saved IDs stay in this project's UserSettings folder. " +
                 "Leave it out when you share the project folder; Re-attach offers to forget them."), "OK");
         }
 
@@ -81,9 +81,10 @@ namespace Riry.RiryTools.Editor
             {
                 logged += " Not re-attached: " + string.Join("; ", invalid.Select(check => check.Entry.Path + " (" + check.Problem + ")")) + ".";
                 message += "\n\nThese avatar IDs were not re-attached; change them by hand in each Pipeline Manager:\n\n" +
-                    string.Join("\n", invalid.Select(check => check.Entry.Path + ": " + check.Entry.BlueprintId + " (" + check.Problem +
+                    PrefabReparentPrompt.Names(invalid.Select(check => check.Entry.Path + ": " + check.Entry.BlueprintId + " (" + check.Problem +
                         (string.IsNullOrEmpty(check.Detail) ? "" : ": " + check.Detail) + ")")) +
-                    "\n\nEvery ID stays saved, so Re-attach can try again; Ctrl+Z undoes it.";
+                    "\n\nEvery ID stays saved, so Re-attach can try again." + (invalid.Count > PrefabReparentPrompt.DialogNames ? " The log lists all of them." : "") +
+                    (done > 0 ? " Ctrl+Z undoes it." : "");
             }
             RiryLog.Info(RiryLog.PipelineManager, logged);
             if (invalid.Count > 0)
