@@ -46,8 +46,10 @@ namespace Riry.RiryTools.Editor
                 if (component == null || component is Transform) continue;
                 using (var serialized = new SerializedObject(component))
                 {
-                    foreach (SerializedProperty property in SerializedReferences.Each(serialized, new[] { "m_GameObject" }))
+                    foreach (SerializedProperty property in SerializedReferences.Each(serialized))
                     {
+                        // The component's own link to its object; a script may use the same name deeper down.
+                        if (property.propertyPath == "m_GameObject") continue;
                         Object value = property.objectReferenceValue;
                         if (value == null || !targets.Contains(value)) continue;
                         results.Add(new Result { Source = component, SourceName = NameOf(component, serialized), Field = FieldName(property.propertyPath), Target = value });
@@ -88,6 +90,6 @@ namespace Riry.RiryTools.Editor
 //   NameOf(component, serialized)  The type, VRCFury's feature names, and "#2" when the object has several of the type.
 //   FieldName(path)          "Sources.Array.data[0].SourceTransform" as "Sources [0] > Source Transform".
 //   Find(target)             Walks every serialized object reference of every component under the avatar root (or the top of
-//                            the hierarchy), skipping Transforms and any field named m_GameObject. Never returns when
+//                            the hierarchy), skipping Transforms and each component's own m_GameObject. Never returns when
 //                            [SerializeReference] data loops (bug 303).
 // ============================================================================
