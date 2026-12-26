@@ -189,8 +189,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **92.** (D) `AvatarMigrator/AvatarMigratorCopyRun.Prefabs.cs`: child prefabs inside the avatar's own prefab lose their changes (name, material, switched off) and get the avatar root's instead, without a report line: GetPropertyModifications returns the outermost prefab's. Recommended fix: take only the changes whose object belongs to the child prefab, and set the name after them.
 
-**98.** (D) `AvatarMigrator/AvatarMigratorMatchObjects.cs`: an object can be matched by position to one that belongs to another (Hat's collider lands on Glasses), without being listed. Recommended fix: skip targets already taken or with a namesake on the source, as the mesh match does.
-
 **99.** (D) `AvatarMigrator/AvatarMigratorMatchObjects.cs`: two siblings with the same name both go to the first one. Recommended fix: pair same-named siblings in order.
 
 **106.** (U) `UI/AvatarMigrator/AvatarMigratorMatchWindow.cs`: "Matched by" says "None" for rows filled in automatically, a horizontal scroll bar always shows, and the heading isn't above its column; in the main window at 420 px two labels are cut off. Recommended fix: show the row's automatic method, subtract the scroll bar and spacing from the widths, and widen the labels.

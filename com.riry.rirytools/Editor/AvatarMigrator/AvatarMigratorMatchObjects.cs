@@ -125,7 +125,8 @@ namespace Riry.RiryTools.Editor
                     return found;
                 }
             }
-            found = ByStructure(source, SourceRoot, parentTarget, TargetRoot, Tolerance);
+            found = ByStructure(source, SourceRoot, parentTarget, TargetRoot, Tolerance,
+                takenByOther ?? (child => Matches.Exists(match => match.Target == child && match.Source != source)));
             if (found != null) method = AvatarMigratorMatchMethod.Structure;
             return found;
         }
@@ -307,7 +308,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // The child of the parent's match nearest the object's place in avatar-root space.
-        private static Transform ByStructure(Transform source, Transform sourceRoot, Transform targetParent, Transform targetRoot, float tolerance)
+        private static Transform ByStructure(Transform source, Transform sourceRoot, Transform targetParent, Transform targetRoot, float tolerance, Func<Transform, bool> takenByOther)
         {
             Vector3 wanted = sourceRoot.InverseTransformPoint(source.position);
             Transform best = null;
@@ -315,6 +316,9 @@ namespace Riry.RiryTools.Editor
             bool tie = false;
             foreach (Transform child in targetParent)
             {
+                if (takenByOther(child)) continue;
+                Transform namesake = sourceRoot.Find(AnimationUtility.CalculateTransformPath(child, targetRoot));
+                if (namesake != null && namesake != source) continue;
                 float distance = Vector3.Distance(targetRoot.InverseTransformPoint(child.position), wanted);
                 if (distance > tolerance) continue;
                 if (Mathf.Abs(distance - bestDistance) <= TieEpsilon)
