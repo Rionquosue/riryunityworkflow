@@ -102,6 +102,27 @@ namespace Riry.RiryTools.Editor
             return socket != null ? Child(socket, RootPrefix + id + " " + what) : null;
         }
 
+        private static Transform PairHandle(Rig rig, Transform socket, string role, string undoName)
+        {
+            Transform existing = FindOnSocket(socket, rig.Id, role);
+            if (existing != null) return existing;
+            string name = RootPrefix + rig.Id + " " + role;
+            foreach (Transform handle in rig.AvatarRoot.GetComponentsInChildren<Transform>(true))
+            {
+                if (handle.name != name || socket.IsChildOf(handle)) continue;
+                Vector3 local = handle.localPosition;
+                Quaternion rotation = handle.localRotation;
+                Vector3 scale = handle.localScale;
+                Undo.SetTransformParent(handle, socket, undoName);
+                Undo.RecordObject(handle, undoName);
+                handle.localPosition = local;
+                handle.localRotation = rotation;
+                handle.localScale = scale;
+                return handle;
+            }
+            return null;
+        }
+
         private static Transform Child(Transform parent, string name)
         {
             for (int i = 0; i < parent.childCount; i++)
@@ -155,15 +176,15 @@ namespace Riry.RiryTools.Editor
             }
 
             // The socket's handles and targets.
-            rig.Seat = FindOnSocket(inputs.Socket, rig.Id, "Seat") ?? Create(RootPrefix + rig.Id + " Seat", inputs.Socket, layer, undoName);
-            rig.Opening = FindOnSocket(inputs.Socket, rig.Id, "Opening");
+            rig.Seat = PairHandle(rig, inputs.Socket, "Seat", undoName) ?? Create(RootPrefix + rig.Id + " Seat", inputs.Socket, layer, undoName);
+            rig.Opening = PairHandle(rig, inputs.Socket, "Opening", undoName);
             if (rig.Opening == null)
             {
                 // Made just outside the socket, against its forward (insertion) axis, so its handle is not on the Seat's.
                 rig.Opening = Create(RootPrefix + rig.Id + " Opening", inputs.Socket, layer, undoName);
                 rig.Opening.localPosition = new Vector3(0f, 0f, -2f * Mathf.Max(settings.captureRadius, 0.01f));
             }
-            rig.Entry = FindOnSocket(inputs.Socket, rig.Id, "Entry") ?? Create(RootPrefix + rig.Id + " Entry", inputs.Socket, layer, undoName);
+            rig.Entry = PairHandle(rig, inputs.Socket, "Entry", undoName) ?? Create(RootPrefix + rig.Id + " Entry", inputs.Socket, layer, undoName);
 
             // The grip and tip in the prop's own space; every target below uses them.
             Vector3 gripPosition = rig.Prop.InverseTransformPoint(rig.Grip.position);
