@@ -13,6 +13,9 @@ namespace Riry.RiryTools.Editor
         /// <summary>The material's shader, or null when it is missing (Unity's error shader stands in for it).</summary>
         internal static Shader ShaderOf(Material material)
         {
+#if UNITY_2022_1_OR_NEWER
+            while (material != null && material.parent != null) material = material.parent;
+#endif
             if (material == null || material.shader == null) return null;
             Shader shader = material.shader;
             if (string.IsNullOrEmpty(shader.name) || shader.name == ErrorShader) return null;

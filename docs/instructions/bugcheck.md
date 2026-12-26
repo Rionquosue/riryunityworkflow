@@ -261,8 +261,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **142.** (L, U) IconCap, missing messages: Regenerate logs no count or undo note; a damaged preset stays chosen though not applied; a capture in a never-saved scene can't be found after a reload; Through generator shows effects that Capture doesn't save. Recommended fix: log or show each.
 
-**144.** (D) `Components/MaterialShaderProperties.cs`: a material variant is judged by the old copy of its parent's shader until it is drawn, so Clean can remove an override in use. Recommended fix: go up `material.parent` to the root and use its shader.
-
 **145.** (D) `Utilities/MaterialCleaner.cs`: Clean broken overrides removes references to textures that exist but failed to import. Recommended fix: call a slot broken only when its GUID has no file; show the others as "failed to import".
 
 **146.** (D) `UI/Components/AssetCleanupResults.cs`: Clean all after a project scan changes every material on one click, without asking or saying that settings kept for other shaders are lost. Recommended fix: ask first, and say it in a tooltip on Clean and Clean all; the text comes from the window, since Controller Cleaner shares the button.
