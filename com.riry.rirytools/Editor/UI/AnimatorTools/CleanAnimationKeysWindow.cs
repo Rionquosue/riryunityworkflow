@@ -177,7 +177,7 @@ namespace Riry.RiryTools.Editor
             DrawPreview();
             EditorGUILayout.EndScrollView();
 
-            if (summary != null) EditorGUILayout.HelpBox(summary, MessageType.Info);
+            if (!string.IsNullOrEmpty(summary)) EditorGUILayout.HelpBox(summary, MessageType.Info);
             using (new EditorGUI.DisabledScope(animations.Count == 0))
             {
                 if (GUILayout.Button("Clean", GUILayout.Height(28.0f))) { Clean(); RiryToolGUI.ExitAfterModal(); }

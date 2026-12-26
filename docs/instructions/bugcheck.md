@@ -424,5 +424,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **238.** (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: with Preview open the whitelist shrinks to one and a half rows, the lists stay 150 px high in a large window, and long names are cut without a tooltip. Recommended fix: a smallest height for the whitelist, and lists that grow.
 
 **239.** (U) `UI/AnimatorTools/CleanAnimationKeysButton.cs`: Clean Keys covers Dopesheet and Curves at the Animation window's default pane width (300 px). Recommended fix: place it at the bar's left edge.
-
-**240.** (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: after a script reload an empty message box stands above Clean, since the saved text turns from null into "". Recommended fix: use string.IsNullOrEmpty.
