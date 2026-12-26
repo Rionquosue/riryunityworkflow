@@ -364,5 +364,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **200.** (U) `VRChat/MenuTool/MenuToolIconPreset.cs`: Apply menu_icon leaves an Android override above 256 px. Recommended fix: lower the platform overrides too.
 
 **202.** (L) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Cancel in its questions, Discard plan, and Set and Reset entry state aren't logged. Recommended fix: one RiryLog.Info each.
-
-**203.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: an empty Search finds every string, also empty ones, and Apply overwrites them all without asking. Recommended fix: refuse an empty search in Search() and say why.

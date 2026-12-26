@@ -24,7 +24,7 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private string search = "";
         [SerializeField] private string replace = "";
         [SerializeField] private BehaviourFindReplace.Match match = BehaviourFindReplace.Match.Whole;
-        // Why the Regex search is not a valid pattern, shown until the next Search.
+        // Why the search can't run (empty, or not a valid Regex pattern), shown until the next Search.
         [NonSerialized] private string patternError;
         [SerializeField] private GameObject repath;
         [SerializeField] private string map = "";
@@ -125,7 +125,7 @@ namespace Riry.RiryTools.Editor
                 hits.Clear();
                 patternError = null;
             }
-            if (patternError != null) EditorGUILayout.HelpBox("Not a valid regular expression: " + patternError, MessageType.Warning);
+            if (patternError != null) EditorGUILayout.HelpBox(patternError, MessageType.Warning);
             using (new EditorGUILayout.HorizontalScope())
             {
                 replace = EditorGUILayout.TextField("Replace with", replace);
@@ -213,6 +213,8 @@ namespace Riry.RiryTools.Editor
         private void Search(bool logged = false)
         {
             patternError = match == BehaviourFindReplace.Match.Regex ? BehaviourFindReplace.PatternError(search) : null;
+            if (string.IsNullOrEmpty(search)) patternError = "Search is empty; type the text to find.";
+            else if (patternError != null) patternError = "Not a valid regular expression: " + patternError;
             if (patternError != null)
             {
                 searched = false;
@@ -410,7 +412,8 @@ namespace Riry.RiryTools.Editor
 //   DrawMap() / Ranked(typed)  The Map field, a hint while it is still filled in from the search, and up to 6
 //                       FuzzyMatch-ranked parameter suggestions while it names none.
 //   Search(logged)      Finds hits (BehaviourFindReplace.Find), driverParameters, and fills map; logged when the user
-//                       clicked Search; a bad Regex logs "Search not run".
+//                       clicked Search; an empty Search or a bad Regex
+//                       logs "Search not run" and shows why (patternError).
 //   TryApply()          Apply; a regular expression that takes too long is logged and nothing is written.
 //   Apply()             Prefab controllers: Apply to main prefab / Cancel / Apply to child prefab; shared or packaged
 //                       controllers warn first; then BehaviourFindReplaceApply.Apply, one undo step.
