@@ -470,5 +470,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **264.** (D) `ImportPresets/ImportPresetAnimations.cs`: when automatic extraction fails, or the model is renamed right after the import, the model stays Generic without its preset, and nothing says so or tries again. Recommended fix: apply the preset in a finally block, log it, and keep the model's GUID in the marker.
 
 **267.** (D, L) `ImportPresets/ImportPresetFolderRules.cs`: Apply extracts again without logging it, and one failing model stops the rest. Recommended fix: catch per model, log each result, and name the ones that failed.
-
-**268.** (D, L) `ImportPresets/ImportPresetAnimations.cs`: a Destination that is a file, starts with a dot or ends with "~", and very long clip names, are found too late: stray folders, clips Unity ignores, or Unity's own error; clips written before a failure then count as edited. Recommended fix: refuse them in DestinationProblem, use the error of AssetFolders.Ensure, shorten file names, and record each clip when it is written.

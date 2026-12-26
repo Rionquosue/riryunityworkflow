@@ -169,13 +169,15 @@ settings keys, file contents and other strings the user never sees as UI.
 | `OnGUI` | Field labels (2, lines 103-127), Toggles (1, line 135), Buttons (3, lines 129-170), Labels (1, line 146), Help boxes (1, line 117) |
 | `SettingsChanged` | Dialogs (1, line 198) |
 | `AskReplace` | Dialogs (1, line 210) |
+| `Extract` | Dialogs (1, line 226) |
 
 ### `ImportPresets/ImportPresetAnimations.cs`
 
 | Method | Text |
 |---|---|
 | `Extraction.Log` | Console lines (1, lines 124-125: Extracted, with the cleaning, not undoable) |
-| `Extract` | Dialogs (1, line 405) |
+| `Extract` | Dialogs (1, line 415) |
+| `ExtractClips` | Text shown through a variable (1, line 282) |
 
 ## Prefab reparent prompt (Attach To and Invert Global Position)
 

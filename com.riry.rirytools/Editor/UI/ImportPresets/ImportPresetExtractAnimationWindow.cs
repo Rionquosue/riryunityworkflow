@@ -216,7 +216,15 @@ namespace Riry.RiryTools.Editor
         {
             var importer = AssetImporter.GetAtPath(path) as ModelImporter;
             if (importer == null) return;
-            ImportPresetAnimations.Extract(importer, settings, AskReplace);
+            try
+            {
+                ImportPresetAnimations.Extract(importer, settings, AskReplace);
+            }
+            catch (Exception exception)
+            {
+                RiryLog.Exception(RiryLog.ImportPresets, "Animation extraction failed for " + path, exception, target);
+                EditorUtility.DisplayDialog("Extract Animation", "Extraction failed:\n" + exception.Message, "OK");
+            }
             if (configure != null)
             {
                 configure.Add(ImportPresetAnimations.ExtractedClips(path, ImportPresetAnimations.Destination(path, settings)));

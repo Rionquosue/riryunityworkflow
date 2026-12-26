@@ -200,11 +200,17 @@ namespace Riry.RiryTools.Editor
         {
             if (folder != "Assets" && !folder.StartsWith("Assets/", StringComparison.Ordinal))
                 return "Destination must be a folder in Assets.";
+            string soFar = "";
             foreach (string part in folder.Split('/'))
             {
+                soFar += (soFar.Length > 0 ? "/" : "") + part;
                 if (part.Length == 0 || part == "." || part == ".." || part.Trim() != part ||
                     part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || part.IndexOfAny("/\\:*?\"<>|".ToCharArray()) >= 0)
                     return "Destination is not a valid folder path.";
+                if (part.StartsWith(".", StringComparison.Ordinal) || part.EndsWith("~", StringComparison.Ordinal) ||
+                    part.Equals("cvs", StringComparison.OrdinalIgnoreCase))
+                    return "Unity ignores folders named like \"" + part + "\" (a dot in front, \"~\" at the end, or \"cvs\").";
+                if (File.Exists(soFar)) return soFar + " is a file, not a folder.";
             }
             return null;
         }
@@ -257,8 +263,8 @@ namespace Riry.RiryTools.Editor
             if (clips.Count == 0) return result;
 
             if (settings != null && settings.Destination.Length > 0 && DestinationProblem(Normalized(settings.Destination)) != null)
-                RiryLog.Warn(RiryLog.ImportPresets, settings.Destination + " is not a folder in Assets; extracting " +
-                    modelPath + " to " + folder + ".");
+                RiryLog.Warn(RiryLog.ImportPresets, DestinationProblem(Normalized(settings.Destination)) + " (" + settings.Destination +
+                    ") Extracting " + modelPath + " to " + folder + ".");
             string modelName = Path.GetFileNameWithoutExtension(modelPath);
             string modelGuid = AssetDatabase.AssetPathToGUID(modelPath);
             bool replaceAll = false;
@@ -272,7 +278,8 @@ namespace Riry.RiryTools.Editor
                 if (result.Cancelled) return result;
                 replaceAll = answer.Value;
             }
-            AssetFolders.Ensure(folder);
+            string error = AssetFolders.Ensure(folder);
+            if (error != null) throw new IOException("Extract Animation " + error + ".");
 
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var written = new List<string>();
@@ -315,14 +322,16 @@ namespace Riry.RiryTools.Editor
                         EditorUtility.CopySerialized(copy, existing);
                         UnityEngine.Object.DestroyImmediate(copy);
                         EditorUtility.SetDirty(existing);
+                        AssetDatabase.SaveAssetIfDirty(existing);
                     }
                     else
                     {
                         AssetDatabase.CreateAsset(copy, path);
                     }
                     written.Add(path);
+                    // Recorded at once, so it still counts as this tool's when a later clip fails.
+                    ImportPresetOwnedFiles.Record(path, modelGuid);
                 }
-                AssetDatabase.SaveAssets();
                 if (settings != null && settings.AutoClean && (undoable || settings.SaveCleanSettings) && written.Count > 0) Clean(written, settings, result);
             }
             finally
@@ -339,7 +348,7 @@ namespace Riry.RiryTools.Editor
                     }
                 }
             }
-            // Recorded after cleaning, so a cleaned clip still counts as unchanged.
+            // Recorded again after cleaning, so a cleaned clip still counts as unchanged.
             foreach (string path in written) ImportPresetOwnedFiles.Record(path, modelGuid);
             result.Written = written.Count;
             return result;
@@ -357,7 +366,6 @@ namespace Riry.RiryTools.Editor
             try
             {
                 result.Cleaned = CleanAnimationKeys.Clean(clips, settings.CleanOptions, settings.Whitelist, false);
-                AssetDatabase.SaveAssets();
             }
             catch (InvalidOperationException exception)
             {
@@ -370,6 +378,8 @@ namespace Riry.RiryTools.Editor
         internal static string ClipFileName(string modelName, string clipName, HashSet<string> used)
         {
             string stem = Sanitize(modelName) + "_" + Sanitize(clipName);
+            // File systems take 255 bytes; ".anim.meta" and a number need 15 of them.
+            while (Encoding.UTF8.GetByteCount(stem) > 240) stem = stem.Substring(0, stem.Length - (char.IsLowSurrogate(stem[stem.Length - 1]) ? 2 : 1));
             string name = stem + ".anim";
             for (int i = 2; !used.Add(name); i++) name = stem + "_" + i + ".anim";
             return name;
@@ -446,13 +456,14 @@ namespace Riry.RiryTools.Editor
 //                            a warning when cleaning failed or no clip was written; its end says what Ctrl+Z does.
 //   ShouldExtract / Normalized / Destination / DestinationProblem  Automatically extract animations; the Destination (Normalized: "/" only, none
 //                            at the end) when valid, else
-//                            Animations/; why a Destination can't be used.
+//                            Animations/; why a Destination can't be used
+//                            (outside Assets, not valid, ignored by Unity, or a file).
 //   Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
 //   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),
 //                            asking about edited and foreign files (ask), skipping those it may not replace and read-only ones; cleans them (Clean) when the settings
 //                            say so (automatic runs only with Save animation extract settings); records
 //                            them as owned (ImportPresetOwnedFiles).
-//   ClipFileName / Sanitize  "Model_Clip.anim", unsafe characters replaced, numbered when used twice.
+//   ClipFileName / Sanitize  "Model_Clip.anim", unsafe characters replaced, cut to 240 bytes, numbered when used twice.
 //   ReportSkipped(modelPath, skipped)  A warning listing the clips that were kept.
 //   Extract(importer, settings, ask)  The Extract Animation window's Extract: ask is called once, after the Generic import,
 //                            with the edited or foreign files
