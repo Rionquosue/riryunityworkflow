@@ -173,8 +173,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **71.** (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: every Ctrl+Z scans, also while another Main Menu tab is shown (up to 0.26 s on a very large avatar). Recommended fix: mark the list as old and scan when it is next drawn.
 
-**84.** (D) `AutoSync/AutoSyncGitTemplates.cs`: without internet, Sync can't be turned on the first time. Recommended fix: include a Unity `.gitignore`, save the built-in files first, and only log a failed download.
-
 **86.** (L) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`, `AutoSync/AutoSync.cs`: a password in the remote's address is written to the Console and Editor.log. Recommended fix: remove `user:password@` wherever the address is shown, logged or stored.
 
 **90.** (U, R) AutoSync, small: a repository owned by another user reads "not a Git repository"; a branch on two remotes can't be chosen; remotes can't be removed and "not a url" is accepted; a leading dash shows Git's help text; the warning says HTTPS for http too. Recommended fix: show Git's text, use `git switch --track <remote>/<name>`, add Remove and a check, put `--` before the address, and name the protocol used.

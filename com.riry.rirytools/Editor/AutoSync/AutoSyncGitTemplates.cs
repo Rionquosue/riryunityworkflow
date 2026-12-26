@@ -87,29 +87,43 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>
-        /// With no templates, saves GitHub's Unity.gitignore as "Unity", and the
-        /// gitattributes project's Unity.gitattributes as "Unity" beside the built-in
-        /// "UnityLFS", so there is always a choice. The built-in template is saved
-        /// even when its companion's download fails, but not when Unity.gitignore's, which comes first, does. Returns true when it saved any.
+        /// Installs usable defaults before attempting optional upstream updates.
         /// </summary>
         internal static bool EnsureDefaults()
         {
-            bool saved = false;
-            if (Names(IgnoreExtension).Count == 0)
+            bool ignore = Names(IgnoreExtension).Count == 0;
+            bool attributes = Names(AttributesExtension).Count == 0;
+            if (ignore) Save(DefaultName, IgnoreExtension,
+                "/[Ll]ibrary/\n/[Tt]emp/\n/[Oo]bj/\n/[Bb]uild/\n/[Bb]uilds/\n/[Ll]ogs/\n/[Uu]ser[Ss]ettings/\n" +
+                "/MemoryCaptures/\n/Recordings/\n.vs/\n.idea/\n*.csproj\n*.sln\n*.user\n*.unitypackage\n*.apk\n*.aab\n");
+            if (attributes)
             {
-                Save(DefaultName, IgnoreExtension, Download(UnityIgnoreUrl));
-                saved = true;
+                Save("UnityLFS", AttributesExtension, DefaultAttributes);
+                Save(DefaultName, AttributesExtension, "* text=auto\n*.cs diff=csharp text\n*.unity text\n*.prefab text\n*.meta text\n");
             }
-            if (Names(AttributesExtension).Count > 0) return saved;
-            Save("UnityLFS", AttributesExtension, DefaultAttributes);
-            Save(DefaultName, AttributesExtension, Download(UnityAttributesUrl));
-            return true;
+            if (ignore) UpdateDefault(IgnoreExtension, UnityIgnoreUrl);
+            if (attributes) UpdateDefault(AttributesExtension, UnityAttributesUrl);
+            return ignore || attributes;
+        }
+
+        private static void UpdateDefault(string extension, string url)
+        {
+            try
+            {
+                string text = Download(url);
+                if (!string.IsNullOrWhiteSpace(text)) Save(DefaultName, extension, text);
+            }
+            catch (Exception error)
+            {
+                RiryLog.Warn(RiryLog.AutoSync, "Keeping built-in " + extension + ". Download failed: " + error.Message);
+            }
         }
 
         private static string Download(string url)
         {
             using (UnityWebRequest request = UnityWebRequest.Get(url))
             {
+                request.timeout = 10;
                 UnityWebRequestAsyncOperation operation = request.SendWebRequest();
                 try
                 {
