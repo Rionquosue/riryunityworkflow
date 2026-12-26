@@ -215,8 +215,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **112.** (L, U) Avatar Migration, small: Dry run marks the scene as unsaved and its tooltip promises a list of what was copied; the report window leaves out "Unpacked prefabs placed"; the last result stays after other avatars are chosen. Recommended fix: mark the scene only after a real run, use the About page's wording, add the line, and clear the result.
 
-**113.** (U) `UI/RiryToolsMenuBar.cs`: on Linux the menu shows the "&" meant for menu keys ("Avatar Migratio&n Assistant", "Ic&onCap"). Recommended fix: add it on Windows only.
-
 **115.** (D) `UI/Utilities/AttachToWindow.cs`, `Utilities/AttachToAvatarTracker.cs`: in Prefab Mode an object can be moved out of the prefab under a scene avatar's bone, and Auto Save writes the prefab without it. Recommended fix: only use an avatar from the same stage as the objects, and refuse others.
 
 **116.** (Z) `Utilities/AttachTo.cs`: Ctrl+Z doesn't bring a UI object back to its x and y after a snap, since RecordObject misses the anchored position. Recommended fix: `Undo.RegisterCompleteObjectUndo` for a RectTransform.
