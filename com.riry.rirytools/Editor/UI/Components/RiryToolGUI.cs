@@ -14,8 +14,8 @@ namespace Riry.RiryTools.Editor
         internal static bool Stopped()
         {
             if (!StopAllToolScripts.Active) return false;
-            EditorGUILayout.HelpBox("RiryTools is stopped (" + StopAllToolScripts.DisplayName + "). Turn it off in Tools > RiryTools > Debug Tools.",
-                MessageType.Warning);
+            EditorGUILayout.LabelField("RiryTools is stopped (" + StopAllToolScripts.DisplayName +
+                "). Turn it off in Tools > RiryTools > Debug Tools.", new GUIStyle(EditorStyles.helpBox) { wordWrap = true });
             return true;
         }
 

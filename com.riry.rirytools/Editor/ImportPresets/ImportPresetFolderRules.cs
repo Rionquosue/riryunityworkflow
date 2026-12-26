@@ -309,8 +309,11 @@ namespace Riry.RiryTools.Editor
             bool changed;
             WriteMarker(folder, after.IsEmpty ? null : ImportPresetMarker.Generate(after), out changed);
 
-            foreach (KeyValuePair<AssetImporter, ImportPresetMarker.Target> change in Changes(folder, before, after))
+            var changes = Changes(folder, before, after);
+            int index = 0;
+            foreach (KeyValuePair<AssetImporter, ImportPresetMarker.Target> change in changes)
             {
+                EditorUtility.DisplayProgressBar("Applying import presets", change.Key.assetPath, (float)index++ / changes.Count);
                 AssetImporter listed = change.Key;
                 ImportPresetMarker.Target now = change.Value;
                 string path = listed.assetPath;

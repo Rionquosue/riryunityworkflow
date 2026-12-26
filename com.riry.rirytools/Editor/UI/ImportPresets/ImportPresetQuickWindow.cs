@@ -164,6 +164,17 @@ namespace Riry.RiryTools.Editor
         /// <summary>Writes each folder's presets for the file types in it, then applies the changed ones.</summary>
         private void Apply()
         {
+            try { ApplyChanges(); }
+            catch (System.Exception error) when (!(error is UnityEngine.ExitGUIException))
+            {
+                RiryLog.Exception(RiryLog.ImportPresets, "Could not apply folder presets", error);
+                EditorUtility.DisplayDialog("Import Presets", "Could not apply all presets. Check write access to ImportPreset.md.\n" + error.Message, "OK");
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+        }
+
+        private void ApplyChanges()
+        {
             var picksByFolder = new List<List<ImportPresetFolderRules.Pick>>();
             int changing = 0;
             for (int i = 0; i < folders.Count; i++)

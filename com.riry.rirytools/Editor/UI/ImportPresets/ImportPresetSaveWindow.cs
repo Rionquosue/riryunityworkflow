@@ -37,6 +37,7 @@ namespace Riry.RiryTools.Editor
                     "Replace " + presetName + ImportPresetLibrary.PresetExtension + " in '" + configuration + "'?",
                     "Replace", "Cancel"))
             {
+                message = "Replacement cancelled. Nothing saved.";
                 RiryLog.Info(RiryLog.ImportPresets, "Not saved: " + presetName + ImportPresetLibrary.PresetExtension + " in '" + configuration +
                     "' was not replaced.");
                 return;

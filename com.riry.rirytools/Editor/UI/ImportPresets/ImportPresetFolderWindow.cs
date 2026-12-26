@@ -137,6 +137,17 @@ namespace Riry.RiryTools.Editor
 
         private void Apply()
         {
+            try { ApplyChanges(); }
+            catch (System.Exception error) when (!(error is UnityEngine.ExitGUIException))
+            {
+                RiryLog.Exception(RiryLog.ImportPresets, "Could not apply folder presets", error);
+                EditorUtility.DisplayDialog("Import Presets", "Could not apply all presets. Check write access to ImportPreset.md.\n" + error.Message, "OK");
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+        }
+
+        private void ApplyChanges()
+        {
             var chosen = new List<ImportPresetFolderRules.Pick>();
             foreach (ImportPresetFolderRules.FileType type in types) chosen.Add(PickFor(type.Label));
             bool? fbx = hasBlend ? betterFbx : (bool?)null;

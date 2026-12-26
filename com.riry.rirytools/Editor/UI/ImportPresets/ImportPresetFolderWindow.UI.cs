@@ -110,7 +110,7 @@ namespace Riry.RiryTools.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.FlexibleSpace();
-                using (new EditorGUI.DisabledScope(!Usable(folder) || handEdited ||
+                using (new EditorGUI.DisabledScope(!Usable(folder) || search.Trim().TrimEnd('/') != folder || handEdited ||
                     (hasBlend && betterFbx && ImportPresetBetterFBX.OptionsError(ImportPresetBetterFBX.Options) != null)))
                 {
                     if (GUILayout.Button("Apply", GUILayout.Width(80))) { Apply(); RiryToolGUI.ExitAfterModal(); }
