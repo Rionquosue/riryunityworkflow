@@ -299,8 +299,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **165.** (D, L) `GuidTools/GuidToolUnusedOverrides.cs`: Prefab Cleaner says "No unused overrides were found" when the last top object of a scene has none, skips a closed scene without a word, logs a prefab with a missing script as cleaned though Unity refused to save it, and counts nested prefabs twice. Recommended fix: `any |=` in Find, name the closed scenes, check SaveAsPrefabAsset's result, and count each instance once.
 
-**167.** (U) `GuidTools/GuidToolBrokenReferenceMonitor.cs`: Do Not Show Again can't be turned back on. Recommended fix: a reset in the Broken References window or Debug Tools.
-
 **169.** (U) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`: with Prefab Mode's Auto Save on, the three-click warning comes back at every edit. Recommended fix: ask once per opened prefab.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

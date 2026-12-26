@@ -116,6 +116,14 @@ namespace Riry.RiryTools.Editor
             RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": the prompt is off for " + path + " (Do Not Show Again).");
         }
 
+        internal static bool HasDisabledPrompts => !string.IsNullOrEmpty(EditorUserSettings.GetConfigValue(OffKey));
+
+        internal static void ResetPrompts()
+        {
+            EditorUserSettings.SetConfigValue(OffKey, "");
+            RiryLog.Info(RiryLog.GuidTools, "Re-enabled broken reference prompts for all scenes and prefabs.");
+        }
+
         private static List<string> TurnedOff()
         {
             return new List<string>((EditorUserSettings.GetConfigValue(OffKey) ?? "").Split(new[] { '\n' },

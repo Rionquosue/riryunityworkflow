@@ -881,10 +881,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Labels (4, lines 29-86), Buttons (5, lines 33-117, with tooltips), Help boxes (1, line 51), Foldouts (1, line 94) |
-| `Header` | Buttons (1, line 128) |
+| `OnGUI` | Labels (4, lines 29-91), Buttons (6, lines 33-122, with tooltips), Help boxes (1, line 56), Foldouts (1, line 99) |
+| `Header` | Buttons (1, line 133) |
 | `DrawLocations` | Foldouts (1, lines 146-147: "n places (n redundant)", from 5 places), Tooltips (1, line 158), Buttons (1, lines 168-170, with tooltips: Material Cleaner on a redundant texture slot) |
-| `DrawCandidate` | Labels (1, line 199) |
+| `DrawCandidate` | Labels (1, line 204) |
 
 ### `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`
 
@@ -945,8 +945,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `PromptOnOpen` | Dialogs (1, line 104), Console lines (2, lines 108-112: not checked now, prompt turned off) |
-| `Prompt` | Dialogs (1, line 127), Console lines (1, line 130: not checked now) |
+| `PromptOnOpen` | Dialogs (1, line 108), Console lines (2, lines 112-116: not checked now, prompt turned off) |
+| `Prompt` | Dialogs (1, line 139), Console lines (1, line 142: not checked now) |
 
 ### `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`
 
@@ -959,9 +959,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `DepthOf` | Text shown through a variable (1, line 141) |
-| `Scan` | Progress bars (1, line 204) |
-| `Restore` | Text shown through a variable (1, line 689) |
-| `FindInHistory` | Progress bars (1, line 979) |
+| `Scan` | Progress bars (1, line 211) |
+| `Restore` | Text shown through a variable (1, line 694) |
+| `FindInHistory` | Progress bars (1, line 984) |
 
 ### `GuidTools/GuidToolRegenerate.Patch.cs`
 

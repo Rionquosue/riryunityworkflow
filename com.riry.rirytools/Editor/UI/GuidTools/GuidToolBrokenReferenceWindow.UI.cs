@@ -42,6 +42,11 @@ namespace Riry.RiryTools.Editor
                     RiryToolGUI.ExitAfterModal();
                 }
             }
+            if (GuidToolBrokenReferenceMonitor.HasDisabledPrompts && GUILayout.Button("Re-enable broken reference prompts for all scenes and prefabs"))
+            {
+                GuidToolBrokenReferenceMonitor.ResetPrompts();
+                RiryToolGUI.ExitAfterModal();
+            }
             if (plan == null) return;
             HashSet<string> ignored = GuidToolIgnoredReferences.All();
             List<string> shownMissing = plan.Missing.Keys.Where(m => !ignored.Contains(m)).ToList();
