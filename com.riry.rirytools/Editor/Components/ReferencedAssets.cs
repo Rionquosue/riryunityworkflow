@@ -63,7 +63,7 @@ namespace Riry.RiryTools.Editor
         private static List<T> Editable<T>(IEnumerable<T> assets, string extension) where T : Object
         {
             return assets.Where(a => a != null && AssetDatabase.GetAssetPath(a).StartsWith("Assets/", StringComparison.Ordinal) &&
-                    (extension == null || AssetDatabase.GetAssetPath(a).EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+                    (extension == null || extension.Split(';').Any(suffix => AssetDatabase.GetAssetPath(a).EndsWith(suffix, StringComparison.OrdinalIgnoreCase))))
                 .Distinct().OrderBy(a => AssetDatabase.GetAssetPath(a), StringComparer.OrdinalIgnoreCase).ToList();
         }
     }

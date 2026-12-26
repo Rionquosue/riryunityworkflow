@@ -12,13 +12,13 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         internal static List<Material> InOpenScenes()
         {
-            return ReferencedAssets.InOpenScenes<Material>(value => value as Material, ".mat");
+            return ReferencedAssets.InOpenScenes<Material>(value => value as Material, ".mat;.asset");
         }
 
         /// <summary>Every material in Assets.</summary>
         internal static List<Material> InProject()
         {
-            return ReferencedAssets.InProject<Material>("t:Material", ".mat");
+            return ReferencedAssets.InProject<Material>("t:Material", ".mat;.asset");
         }
     }
 }
@@ -28,5 +28,5 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // MaterialCleanerSources (this file)
-//   InOpenScenes()           Materials any component in the open scenes references, .mat files in Assets only.
-//   InProject()              Every .mat in Assets.
+//   InOpenScenes()           Materials any component in the open scenes references, .mat and .asset files in Assets.
+//   InProject()              Every material in .mat and .asset files in Assets.

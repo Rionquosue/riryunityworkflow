@@ -363,7 +363,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `SavedScene` (class, `PipelineManagerAttach.cs`)
     - `Check` (class, `PipelineManagerAttach.cs`): A saved entry and what Re-attach found for it: null Problem means it can be put back (or already is).
 
-- `ScriptLoadGuard` (class, `ScriptLoadGuard.cs`): Detects a scene or prefab that loaded with far fewer objects than its file holds (for example a package script that makes a scene load empty), names the script that logged errors during the load, blocks saving it so the 
+- `ScriptLoadGuard` (class, `ScriptLoadGuard.cs`): Detects a scene or prefab that loaded with far fewer objects than its file holds (for example a package script that makes a scene load empty), names the script that logged errors during the load, blocks saving it so the
     - `Failure` (class, `ScriptLoadGuard.cs`)
     - `LoggedError` (struct, `ScriptLoadGuard.cs`)
 
@@ -627,7 +627,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `InvertGlobalPositionPrompts` (class, `InvertGlobalPositionPrompts.cs`): GameObject/RiryTools/Invert Global Position: mirrors the selected objects to the other side of their avatar (InvertGlobalPosition), then asks each time whether to move them under the mirrored bone, unpacking prefabs only
 
-- `MaterialCleanerWindow` (class, `MaterialCleanerWindow.cs`): Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture, float and color entries their shader does not have 
+- `MaterialCleanerWindow` (class, `MaterialCleanerWindow.cs`): Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, materials in open scenes, or every material in the project for texture, float, integer and color entries their shader does not have
 
 ### `Utilities/`
 
@@ -650,7 +650,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `InvertGlobalPosition` (class, `InvertGlobalPosition.cs`): Invert Global Position (Hierarchy right-click): moves objects to the other side of their avatar, mirrored across the avatar root's left/right axis through its position, with their rotation mirrored the same way, so a pen
 
-- `MaterialCleaner` (class, `MaterialCleaner.cs`): Material Cleaner's scan and clean: a material's texture, float and color entries (m_SavedProperties m_TexEnvs, m_Floats, m_Colors) its current shader does not have, left from a shader it used before, with the references 
+- `MaterialCleaner` (class, `MaterialCleaner.cs`): Material Cleaner's scan and clean: a material's texture, float and color entries (m_SavedProperties m_TexEnvs, m_Floats, m_Colors) its current shader does not have, left from a shader it used before, with the references
     - `Result` (class, `MaterialCleaner.cs`)
 
 - `MaterialCleanerSources` (class, `MaterialCleanerSources.cs`): Material Cleaner's materials to scan: those the open scenes use, or every one in the project's Assets.

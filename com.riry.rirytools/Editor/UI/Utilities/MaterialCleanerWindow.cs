@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, the materials the open scenes use, or every material in the project
-    /// for texture, float and color entries their shader does not have (MaterialCleaner), and removes them on Clean (one Ctrl+Z per click).
+    /// Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, materials in open scenes, or every material in the project
+    /// for texture, float, integer and color entries their shader does not have (MaterialCleaner), and removes them on Clean (one Ctrl+Z per click).
     /// </summary>
     internal sealed class MaterialCleanerWindow : EditorWindow
     {
@@ -125,7 +125,7 @@ namespace Riry.RiryTools.Editor
             {
                 Undo.CollapseUndoOperations(group);
             }
-            RiryLog.Info(RiryLog.MaterialCleaner, "Removed " + count + " texture, float and color entr(ies) their shader doesn't have from " + lines.Count + " material(s):\n" +
+            RiryLog.Info(RiryLog.MaterialCleaner, "Removed " + count + " texture, float, integer and color entr(ies) their shader doesn't have from " + lines.Count + " material(s):\n" +
                 string.Join("\n", lines));
         }
     }

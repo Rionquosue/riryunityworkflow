@@ -24,8 +24,8 @@ namespace Riry.RiryTools.Editor
         }
 
         // The saved property lists cleaned, with the word shown after each name.
-        private static readonly string[] Lists = { "m_SavedProperties.m_TexEnvs", "m_SavedProperties.m_Floats", "m_SavedProperties.m_Colors" };
-        private static readonly string[] Kinds = { "texture", "float", "color" };
+        private static readonly string[] Lists = { "m_SavedProperties.m_TexEnvs", "m_SavedProperties.m_Floats", "m_SavedProperties.m_Colors", "m_SavedProperties.m_Ints" };
+        private static readonly string[] Kinds = { "texture", "float", "color", "integer" };
 
         internal static Result Scan(Material material)
         {
