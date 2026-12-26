@@ -41,7 +41,7 @@ namespace Riry.RiryTools.Editor
         /// scroll position.
         /// </summary>
         internal static Vector2 Results<R>(List<R> results, Func<R, Object> asset, Func<R, int> count, Func<R, string> tooltip,
-            Func<int, string> summary, Action<List<R>> clean, Vector2 scroll)
+            Func<int, string> summary, Action<List<R>> clean, Vector2 scroll, string warning = null)
         {
             List<R> dirty = results.Where(r => asset(r) != null && count(r) > 0).ToList();
             EditorGUILayout.Space(6f);
@@ -50,7 +50,9 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.LabelField(summary(dirty.Count), summaryStyle);
             using (new EditorGUI.DisabledScope(dirty.Count == 0))
             {
-                if (GUILayout.Button("Clean all")) clean(dirty);
+                if (GUILayout.Button(new GUIContent("Clean all", warning)) &&
+                    (warning == null || EditorUtility.DisplayDialog("Clean " + dirty.Count + " materials?", warning, "Clean all", "Cancel")))
+                    clean(dirty);
             }
             scroll = EditorGUILayout.BeginScrollView(scroll);
             foreach (R result in results)
@@ -70,7 +72,7 @@ namespace Riry.RiryTools.Editor
                     EditorGUILayout.LabelField(n == 0 ? "Clean" : n + " unused", GUILayout.Width(90f));
                     using (new EditorGUI.DisabledScope(n == 0))
                     {
-                        if (GUILayout.Button("Clean", GUILayout.Width(60f))) clean(new List<R> { result });
+                        if (GUILayout.Button(new GUIContent("Clean", warning), GUILayout.Width(60f))) clean(new List<R> { result });
                     }
                 }
             }
