@@ -418,5 +418,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **235.** (D) `AnimatorTools/CleanAnimationKeys.cs`: Clean saves at once but Ctrl+Z doesn't, so the file on disk stays cleaned until the project is saved. Recommended fix: save the animations again after undo and redo, or say that the project must be saved.
 
 **236.** (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: dragging several animations onto the list adds one. Recommended fix: accept every dragged animation on the whole list.
-
-**237.** (Z) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`, `AnimatorTools/CleanAnimationKeys.cs`: an animation added by a menu entry isn't an undo step and is lost with another action's Ctrl+Z; a Clean that removes nothing leaves an empty step. Recommended fix: record Add, and start no group when there is nothing to remove.

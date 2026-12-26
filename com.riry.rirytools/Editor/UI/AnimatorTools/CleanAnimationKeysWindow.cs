@@ -94,6 +94,7 @@ namespace Riry.RiryTools.Editor
         private void Add(AnimationClip clip)
         {
             if (clip == null || animations.Contains(clip) || animations.Count >= MaxAnimations) return;
+            Undo.RecordObject(this, SettingsUndo);
             animations.Add(clip);
             keyedNames = null;
             preview = null;
@@ -390,7 +391,7 @@ namespace Riry.RiryTools.Editor
 //   Open(clips)              Opens the window and adds clips (Project selection or Animation window clip).
 //   OpenFor(owner, name)     Opens a separate window for Extract Animation's Configure.
 //   HardLeft(window)         Places a new window against the left edge of Unity's main window.
-//   Add(clips)               Adds clips not listed yet, up to MaxAnimations.
+//   Add(clips)               Adds clips not listed yet, up to MaxAnimations (recorded for Undo).
 //   Changed()                Clears the summary; in Configure, saves the Extract Animation settings.
 //   DrawAnimations()         One row per animation with Whitelist, plus an empty row while under 64.
 //   DrawPreview() / BuildPreview()  Per animation, what Clean would remove and which are skipped.
