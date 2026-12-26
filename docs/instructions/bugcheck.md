@@ -157,8 +157,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **65.** (R, D) `PhysBoneOverviewScan.cs`, `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: colliders and contacts are marked wrongly: an EditorOnly collider used by a counted PhysBone reads "not counted"; Local Only contacts and unused colliders aren't marked; colliders outside the avatar are counted but not listed. Recommended fix: count a collider when a counted PhysBone uses it, or when it is global and not EditorOnly, and a contact when it is neither EditorOnly nor Local Only; give the reason on the others.
 
-**66.** (D) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: the Avatar field takes any object and shows its part as the avatar's result, such as all Excellent for an armature; a prefab asset empties it without a message. Recommended fix: use `AvatarOf` on what is dropped, and say when there is no avatar.
-
 **67.** (U) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`: the right-click entry or Use selection outside any avatar keeps the previous avatar's numbers without a message. Recommended fix: say so and clear them.
 
 **70.** (U, L) `VRChat/UI/AvatarComponents/PhysBoneOverviewWindow.cs`, `PhysBoneOverviewApply.cs`: changes made elsewhere aren't noticed, so the remove button works from an old list and can log "Removed 0". Recommended fix: scan just before removing, and don't log a removal of 0.

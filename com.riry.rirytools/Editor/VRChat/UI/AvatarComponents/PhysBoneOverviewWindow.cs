@@ -71,13 +71,14 @@ namespace Riry.RiryTools.Editor
                 }
                 if (picked != avatar)
                 {
-                    avatar = picked != null && !EditorUtility.IsPersistent(picked) ? picked : null;
+                    Transform root = picked != null && !EditorUtility.IsPersistent(picked) ? PhysBoneOverviewScan.AvatarOf(picked) : null;
+                    avatar = root != null ? root.gameObject : null;
                     result = null;
                 }
             }
             if (avatar == null)
             {
-                EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
+                EditorGUILayout.HelpBox("No scene avatar found. Pick an avatar or one of its children in the Hierarchy, not a prefab asset.", MessageType.Info);
                 return;
             }
             if (scanPending && result != null) Scan(false);
