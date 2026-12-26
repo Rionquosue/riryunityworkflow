@@ -12,6 +12,8 @@ namespace Riry.RiryTools.Editor
 
         internal static void Draw()
         {
+            string paused = BlendshapeSyncJob.GetPauseReason();
+            if (paused != null) EditorGUILayout.HelpBox("Paused: " + paused, MessageType.Info);
             List<BlendshapeSyncJob> jobs = BlendshapeSyncJobs.All();
             if (jobs.Count == 0)
                 EditorGUILayout.HelpBox("No Blendshape Sync jobs. Add Job sets a master mesh and the meshes that follow it.",
@@ -39,9 +41,10 @@ namespace Riry.RiryTools.Editor
                         job.Auto = auto;
                         BlendshapeSyncJobs.SaveAll();
                     }
-                    if (GUILayout.Button("Sync Now", GUILayout.Width(80f))) job.RunSync();
+                    using (new EditorGUI.DisabledScope(paused != null))
+                        if (GUILayout.Button("Sync Now", GUILayout.Width(80f))) job.RunSync();
                     if (GUILayout.Button("Edit", GUILayout.Width(50f))) BlendshapeSyncJobWindow.Open(job);
-                    using (new EditorGUI.DisabledScope(!job.HasOriginals))
+                    using (new EditorGUI.DisabledScope(paused != null || !job.HasOriginals))
                     {
                         if (GUILayout.Button("Set All to Original", GUILayout.Width(130f))) job.RunRestore();
                     }
