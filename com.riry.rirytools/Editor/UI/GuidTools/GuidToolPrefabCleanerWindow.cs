@@ -24,15 +24,17 @@ namespace Riry.RiryTools.Editor
             var window = CreateInstance<GuidToolPrefabCleanerWindow>();
             window.titleContent = new GUIContent(GuidToolUnusedOverrides.Title);
             var selected = Selection.activeObject as GameObject;
-            if (selected != null && EditorUtility.IsPersistent(selected) && PrefabUtility.IsPartOfPrefabAsset(selected))
+            if (Selection.objects.Length == 1 && selected != null && EditorUtility.IsPersistent(selected) && PrefabUtility.IsPartOfPrefabAsset(selected))
             {
                 window.target = Target.Prefab;
                 window.prefab = selected;
             }
             else window.target = GuidToolRegenerate.HasValidSelection() ? Target.Project : Target.Scene;
-            window.minSize = new Vector2(360f, 130f);
+            window.minSize = new Vector2(360f, 200f);
             window.ShowUtility();
         }
+
+        private Vector2 scroll;
 
         private void OnSelectionChange() { Repaint(); }
 
@@ -48,8 +50,10 @@ namespace Riry.RiryTools.Editor
             if (target == Target.Prefab)
                 prefab = (GameObject)EditorGUILayout.ObjectField("Prefab", prefab, typeof(GameObject), false);
             List<string> files = Files();
-            EditorGUILayout.LabelField(files.Count + " file(s): " + string.Join(", ", files.GetRange(0, Mathf.Min(5, files.Count))) +
-                (files.Count > 5 ? " and " + (files.Count - 5) + " more" : ""), EditorStyles.wordWrappedMiniLabel);
+            scroll = EditorGUILayout.BeginScrollView(scroll);
+            EditorGUILayout.LabelField(files.Count + " file(s)", EditorStyles.miniBoldLabel);
+            foreach (string path in files) EditorGUILayout.LabelField(path, EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.EndScrollView();
             using (new EditorGUI.DisabledScope(files.Count == 0))
             {
                 if (GUILayout.Button("Clean", GUILayout.Height(28f)))

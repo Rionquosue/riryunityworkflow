@@ -212,12 +212,15 @@ internal static class GuidToolRegeneratePrompts
         }
         catch (Exception exception)
         {
+            string outcome = committed ? "The changes were already committed." : "No GUID writes were recorded.";
             if (!committed && written != null && written.Count > 0)
             {
                 try
                 {
                     log.Write("Attempting rollback of " + written.Count + " written GUID occurrence(s).");
+                    outcome = "Rollback may be incomplete. Check the affected files before saving.";
                     RollBack(written, log);
+                    outcome = "All written GUID changes were rolled back.";
                     AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
                     ReloadScenes(sceneSetup, log);
                 }
@@ -232,7 +235,7 @@ internal static class GuidToolRegeneratePrompts
             RiryLog.Exception(RiryLog.GuidTools, "GUID regeneration failed", exception);
             EditorUtility.DisplayDialog(
                 "GUID Regeneration Failed",
-                exception.Message + "\n\nCheck the Console for details.",
+                exception.Message + "\n\n" + outcome + "\n\nCheck the Console for details.",
                 "OK");
         }
         finally

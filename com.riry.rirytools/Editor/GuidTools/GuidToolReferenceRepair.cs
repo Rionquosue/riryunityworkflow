@@ -95,6 +95,7 @@ namespace Riry.RiryTools.Editor
         public readonly List<string> Sources = new List<string>();
 
         // Restore only.
+        public string RestoreGuid;
         public string Commit;
         public string RepoPath;
         /// <summary>GUIDs the restored file uses that have no asset now.</summary>
@@ -357,7 +358,11 @@ namespace Riry.RiryTools.Editor
                 cache.Candidates[guid] = found;
                 names[guid] = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 string path;
-                if (ledgerPaths.TryGetValue(guid, out path)) names[guid].Add(path);
+                if (ledgerPaths.TryGetValue(guid, out path))
+                {
+                    names[guid].Add(path);
+                    cache.LastKnownPaths[guid] = path;
+                }
                 if (logPaths.TryGetValue(guid, out path)) names[guid].Add(path);
             }
 
@@ -451,6 +456,7 @@ namespace Riry.RiryTools.Editor
             }
             var candidate = new GuidToolRepairCandidate
             {
+                RestoreGuid = guid,
                 Path = hit.Path,
                 Commit = hit.Commit,
                 RepoPath = repoPath
@@ -537,6 +543,13 @@ namespace Riry.RiryTools.Editor
         /// failure. Returns the number of files rewritten by redirects; <paramref name="restoredFiles"/>
         /// receives the asset paths restored.
         /// </summary>
+        internal static void ValidateRestore(GuidToolRepairCandidate candidate)
+        {
+            if (string.IsNullOrEmpty(candidate.RestoreGuid) || !IsMissing(candidate.RestoreGuid))
+                throw new InvalidOperationException("The restore list is out of date for " + candidate.Path +
+                    ". Rescan before applying repairs to avoid duplicate GUIDs.");
+        }
+
         internal static int Apply(GuidToolRepairPlan plan, Dictionary<string, string> redirects, List<GuidToolRepairCandidate> restores,
             List<string> restoredFiles, GuidToolLog log)
         {
@@ -550,6 +563,7 @@ namespace Riry.RiryTools.Editor
                 var files = new List<string>(plan.Files);
                 foreach (GuidToolRepairCandidate restore in restores)
                 {
+                    ValidateRestore(restore);
                     string destination = restore.Destination;
                     Restore(restore, destination, restored, log);
                     restoredFiles.Add(destination);

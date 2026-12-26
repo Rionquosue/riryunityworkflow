@@ -82,17 +82,14 @@ namespace Riry.RiryTools.Editor
                 others.Clear();
                 expanded.Clear();
                 PreselectSingles();
-                UpdateExitPrompt();
             }
             catch (OperationCanceledException)
             {
                 plan = null;
-                UpdateExitPrompt();
             }
             catch (Exception exception)
             {
                 plan = null;
-                UpdateExitPrompt();
                 RiryLog.Exception(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": the scan failed", exception);
                 EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, exception.Message, "OK");
             }
@@ -104,16 +101,39 @@ namespace Riry.RiryTools.Editor
 
         private const string ExitMessage = "Exit without repairing all broken GUID references?";
 
-        // Closing the window while references are still broken asks first (Unity's close prompt).
-        private void UpdateExitPrompt()
-        {
-            saveChangesMessage = ExitMessage;
-            hasUnsavedChanges = plan != null && plan.Missing.Keys.Any(missing => !GuidToolIgnoredReferences.Contains(missing));
-        }
+        private bool quitting;
+        private void OnEnable() { EditorApplication.quitting += Quitting; }
+        private void Quitting() { quitting = true; }
 
-        // Save in Unity's close prompt keeps the window open, like Cancel; Discard closes it.
-        public override void SaveChanges()
+        // Unity's native unsaved-changes dialog cannot rename Save. Reopen with
+        // the same choices if the user declines to close the utility window.
+        private void OnDestroy()
         {
+            EditorApplication.quitting -= Quitting;
+            if (quitting || plan == null) return;
+            var ignored = GuidToolIgnoredReferences.All();
+            if (!plan.Missing.Keys.Concat(plan.MissingObjects.Keys).Any(key => !ignored.Contains(key))) return;
+            if (!EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, ExitMessage, "Keep Open", "Close")) return;
+            var bounds = position;
+            EditorApplication.delayCall += () =>
+            {
+                var copy = CreateInstance<GuidToolBrokenReferenceWindow>();
+                copy.titleContent = new GUIContent(GuidToolReferenceRepair.Title);
+                copy.minSize = new Vector2(520f, 360f);
+                copy.position = bounds;
+                copy.files = files;
+                copy.plan = plan;
+                copy.reason = reason;
+                copy.cache = cache;
+                copy.intoControllers = intoControllers;
+                copy.scroll = scroll;
+                copy.showIgnored = showIgnored;
+                foreach (var pair in choices) copy.choices.Add(pair.Key, pair.Value);
+                foreach (var pair in others) copy.others.Add(pair.Key, pair.Value);
+                copy.expanded.UnionWith(expanded);
+                copy.openPlaces.UnionWith(openPlaces);
+                copy.ShowUtility();
+            };
         }
 
         // A missing GUID with exactly one candidate starts with it chosen.
@@ -303,6 +323,7 @@ namespace Riry.RiryTools.Editor
             {
                 int inStage = 0;
                 var unresolved = new List<string>();
+                foreach (var candidate in restores) GuidToolReferenceRepair.ValidateRestore(candidate);
                 if (stage != null && plan.References.ContainsKey(stagePath))
                 {
                     inStage = GuidToolPrefabStageRepair.Apply(stage, Redirects(), unresolved);
@@ -371,5 +392,3 @@ namespace Riry.RiryTools.Editor
 //                         confirms, restores, rewrites, reloads, then starts the next pass with the
 //                         restored files added, until nothing is broken.
 //
-// UpdateExitPrompt() / SaveChanges(): closing with broken references
-//   listed asks ExitMessage; Save keeps the window open like Cancel.

@@ -160,7 +160,6 @@ namespace Riry.RiryTools.Editor
                             if (GUILayout.Button("Unignore", GUILayout.Width(80f)))
                             {
                                 GuidToolIgnoredReferences.Remove(reference);
-                                UpdateExitPrompt();
                                 GUIUtility.ExitGUI();
                             }
                         }
@@ -187,7 +186,6 @@ namespace Riry.RiryTools.Editor
                     return false;
             }
             GuidToolIgnoredReferences.Add(reference);
-            UpdateExitPrompt();
             return true;
         }
 
