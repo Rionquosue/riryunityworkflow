@@ -102,6 +102,7 @@ namespace Riry.RiryTools.Editor
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
             EditorApplication.projectChanged += InvalidatePlan;
             Undo.undoRedoEvent += OnUndoRedo;
+            Undo.postprocessModifications += TrackMaster;
         }
 
         private void OnDisable()
@@ -117,6 +118,7 @@ namespace Riry.RiryTools.Editor
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;
             EditorApplication.projectChanged -= InvalidatePlan;
             Undo.undoRedoEvent -= OnUndoRedo;
+            Undo.postprocessModifications -= TrackMaster;
             EditorApplication.delayCall -= ShowAmbiguityDialog;
             dialogPending = false;
         }
@@ -132,6 +134,7 @@ namespace Riry.RiryTools.Editor
         private void OnUndoRedo(in UndoRedoInfo undo)
         {
             if (StopAllToolScripts.Active) return;
+            masterEditGroup = -1;
             if (keptOriginals != null) originals = keptOriginals;
             InvalidatePlan();
             // A job edit put back by Undo or Redo is saved like the edit was.
@@ -173,6 +176,22 @@ namespace Riry.RiryTools.Editor
             child.Links.RemoveAll(link => link == null);
             if (child.Links.Count == 0 || !BlendshapeNameMatch.IsBlank(child.Links[child.Links.Count - 1]))
                 child.Links.Add(new BlendshapeNameMatch.ManualLink());
+        }
+
+        [NonSerialized] private int masterEditGroup = -1;
+
+        private UndoPropertyModification[] TrackMaster(UndoPropertyModification[] edits)
+        {
+            if (busy || !runAutomatically || master == null) return edits;
+            foreach (var edit in edits)
+            {
+                var change = edit.currentValue;
+                masterEditGroup = change != null && change.target == master &&
+                    change.propertyPath.StartsWith("m_BlendShapeWeights", StringComparison.Ordinal)
+                    ? Undo.GetCurrentGroup() : -1;
+                if (masterEditGroup < 0) break;
+            }
+            return edits;
         }
 
         private void EditorTick()

@@ -78,7 +78,11 @@ namespace Riry.RiryTools.Editor
                     }
                 }
                 int count = changes.Count;
-                ApplyChanges(SyncUndoName);
+                int drag = masterEditGroup;
+                masterEditGroup = -1;
+                int current = Undo.GetCurrentGroup();
+                bool join = !logged && GUIUtility.hotControl == 0 && drag >= 0 && current >= drag && current <= drag + 1;
+                ApplyChanges(SyncUndoName, join ? drag : -1);
                 result = "Synced " + Counted(linkCount, "link", "links") + " across " + Counted(plans.Count, "child", "children") + "; " +
                     Counted(count, "weight", "weights") + " changed.";
                 if (invalid > 0)
@@ -110,7 +114,7 @@ namespace Riry.RiryTools.Editor
             });
         }
 
-        private void ApplyChanges(string undoName)
+        private void ApplyChanges(string undoName, int drag = -1)
         {
             if (changes.Count == 0) return;
             HashSet<SkinnedMeshRenderer> renderers = new HashSet<SkinnedMeshRenderer>();
@@ -141,7 +145,7 @@ namespace Riry.RiryTools.Editor
                     EditorSceneManager.MarkSceneDirty(renderer.gameObject.scene);
                 }
                 Undo.FlushUndoRecordObjects();
-                if (!joinHeld) Undo.CollapseUndoOperations(group);
+                if (!joinHeld) Undo.CollapseUndoOperations(drag >= 0 ? drag : group);
             }
             catch
             {

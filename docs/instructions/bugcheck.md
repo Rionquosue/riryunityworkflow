@@ -89,8 +89,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **11.** (U3) Menu Mockup, small: previews turn `\n` into a line break and read rich text tags; Edit Text joins pasted lines into one and cuts off "(comma separated)"; Return doesn't confirm Save Mockup's name; an unknown block type in a file becomes a Block without a message. Recommended fix: turn off rich text and escape parsing on preview labels, use text areas and wider labels in Edit Text, confirm on Return, and log unknown types.
 
-**16.** (Z1) `BlendshapeSyncJob.Sync.cs`: dragging a master slider with Auto on often needs two Ctrl+Z. Recommended fix: let the first pass after the slider is released join the drag's undo group.
-
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
 
 **174.** (D, U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`, `GuidTools/GuidToolRemapLedger.cs`, `UI/GuidTools/GuidToolPrefabCleanerWindow.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs`: an out-of-date list restores a file whose GUID is back already, as a second copy; Save in the close question only keeps the window open; an asset regenerated and later deleted is listed without its old name; the Prefab Cleaner popup takes one of several selected prefabs; a failed Regenerate doesn't say that everything was put back. Recommended fix: check each GUID again before restoring, call the button Keep Open, look names up through the ledger's chain, list all selected prefabs, and say so in the dialog.
