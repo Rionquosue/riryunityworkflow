@@ -265,6 +265,9 @@ namespace Riry.RiryTools.Editor
             {
                 EditorUtility.ClearProgressBar();
             }
+            string summary = "Scan completed: " + plan.Missing.Count + " missing GUID(s), " + plan.MissingObjects.Count + " missing object(s).";
+            log.Write(summary);
+            RiryLog.Info(RiryLog.GuidTools, Title + ": " + summary);
             return plan;
         }
 
@@ -530,7 +533,7 @@ namespace Riry.RiryTools.Editor
         /// Restores the chosen assets from Git, then rewrites each missing GUID that
         /// has a redirect (in the scanned files and the restored ones), then reloads the
         /// open scenes from disk (discarding unsaved changes). Rolls everything back on
-        /// failure. Returns the number of files changed; <paramref name="restoredFiles"/>
+        /// failure. Returns the number of files rewritten by redirects; <paramref name="restoredFiles"/>
         /// receives the asset paths restored.
         /// </summary>
         internal static int Apply(GuidToolRepairPlan plan, Dictionary<string, string> redirects, List<GuidToolRepairCandidate> restores,
@@ -596,15 +599,15 @@ namespace Riry.RiryTools.Editor
 
                 GuidToolRegenerate.ApplyPatches(patches, written, log, (message, done) =>
                 {
-                    EditorUtility.DisplayProgressBar("Regenerating GUIDs", message, done);
+                    EditorUtility.DisplayProgressBar(Title, message, done);
                     return false;
                 });
                 AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
                 committed = true;
                 GuidToolRegenerate.ReloadScenes(sceneSetup, log);
                 log.Write("Completed. Restored assets: " + restores.Count + "; redirected GUIDs: " + redirects.Count +
-                    "; files changed: " + (patches.Count + restored.Count));
-                return patches.Count + restored.Count;
+                    "; files rewritten: " + patches.Count);
+                return patches.Count;
             }
             catch (Exception)
             {

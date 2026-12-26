@@ -250,6 +250,8 @@ namespace Riry.RiryTools.Editor
         {
             if (EditorSettings.serializationMode != SerializationMode.ForceText)
             {
+                using (var stopped = GuidToolLog.Open("Apply Broken Reference Repairs"))
+                    stopped.Write("Stopped: Asset Serialization is not Force Text.");
                 EditorUtility.DisplayDialog("Force Text Required",
                     "Set Edit > Project Settings > Editor > Asset Serialization to Force Text first.", "OK");
                 RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": nothing repaired: Asset Serialization is not Force Text.");
@@ -301,8 +303,8 @@ namespace Riry.RiryTools.Editor
                     plan.Files.Remove(stage.assetPath);
                 }
                 int changed = GuidToolReferenceRepair.Apply(plan, Redirects(), restores, restoredFiles, log);
-                RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": repaired references in " + changed + " file(s)" +
-                    (restoredFiles.Count > 0 ? ", restoring " + string.Join(", ", restoredFiles) : "") +
+                RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": rewrote " + changed + " file(s), restored " + restoredFiles.Count + " asset(s)" +
+                    (restoredFiles.Count > 0 ? ", restored paths: " + string.Join(", ", restoredFiles) : "") +
                     (stage != null ? "; set " + inStage + " reference(s) in " + stage.assetPath + " in Prefab Mode (not saved yet)" : "") +
                     (unresolved.Count > 0 ? "; no matching object for " + string.Join(", ", unresolved) : "") + ".");
                 applied = true;

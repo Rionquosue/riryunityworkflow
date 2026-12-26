@@ -960,8 +960,8 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `DepthOf` | Text shown through a variable (1, line 141) |
 | `Scan` | Progress bars (1, line 204) |
-| `Restore` | Text shown through a variable (1, line 676) |
-| `FindInHistory` | Progress bars (1, line 966) |
+| `Restore` | Text shown through a variable (1, line 689) |
+| `FindInHistory` | Progress bars (1, line 979) |
 
 ### `GuidTools/GuidToolRegenerate.Patch.cs`
 
