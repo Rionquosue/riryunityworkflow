@@ -90,7 +90,8 @@ namespace Riry.RiryTools.Editor
 
         // ---- Search -------------------------------------------------------------------------------
 
-        internal static List<Hit> Find(Object from, string text, Match match = Match.Whole)
+        /// <summary>The found strings; slow gets the label of each string the regular expression took too long on.</summary>
+        internal static List<Hit> Find(Object from, string text, Match match, List<string> slow)
         {
             var found = new List<Hit>();
             foreach (KeyValuePair<AnimatorController, Usage> usage in Controllers(from))
@@ -107,7 +108,11 @@ namespace Riry.RiryTools.Editor
                         {
                             if (property.propertyType != SerializedPropertyType.String || property.name == "m_Name" || property.name == "m_EditorClassIdentifier") continue;
                             string value = property.stringValue ?? "";
-                            if (!Matches(value, text, match)) continue;
+                            if (!Matches(value, text, match, out bool timedOut))
+                            {
+                                if (timedOut) slow.Add(usage.Value.Label + " > " + layers[i].name + " > " + owner.name + " > " + property.displayName);
+                                continue;
+                            }
                             Kind kind = behaviour is VRCAnimatorPlayAudio && property.propertyPath == "SourcePath" ? Kind.PlayAudio
                                 : behaviour is VRCAvatarParameterDriver && property.propertyPath.StartsWith("parameters.Array.data[", StringComparison.Ordinal) ? Kind.Driver
                                 : Kind.Other;
@@ -141,14 +146,19 @@ namespace Riry.RiryTools.Editor
             }
         }
 
-        private static bool Matches(string value, string text, Match match)
+        private static bool Matches(string value, string text, Match match, out bool timedOut)
         {
+            timedOut = false;
             switch (match)
             {
                 case Match.Regex:
                     if (string.IsNullOrEmpty(text)) return false;
                     try { return System.Text.RegularExpressions.Regex.IsMatch(value, text, System.Text.RegularExpressions.RegexOptions.IgnoreCase, RegexTimeout); }
-                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { return false; }
+                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
+                    {
+                        timedOut = true;
+                        return false;
+                    }
                 default:
                     return FuzzyMatch.Score(value, text) >= 2;
             }
@@ -327,9 +337,10 @@ namespace Riry.RiryTools.Editor
 //   Change                   Hit, Before, After: what Apply changed.
 //   Place                    Where a behaviour sits in its controller: Layer, Owner, Machines, Behaviour.
 //   Usage                    A controller's Label, Root and Source.
-//   Find(from, text, match)  Every matching string property of every behaviour in the source's controllers.
+//   Find(from, text, match, slow)  Every matching string property of every behaviour in the source's controllers; slow gets
+//                            the strings a regular expression took too long on.
 //   PatternError(pattern)    Null for a valid regular expression, otherwise why it is not.
-//   Matches(value, text, match)  Whether a string is found; a regular expression that times out finds nothing.
+//   Matches(value, text, match)  Whether a string is found; a regular expression that times out finds nothing and says so.
 //   Replaced(hit, value, replace)  The string after Apply: whole, each occurrence, or each regex match.
 //   Walk(layers, index, visit)  Each behaviour of a layer: a synced layer's own ones, then those under its state machine in
 //                            AnimatorGraph order.

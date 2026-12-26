@@ -378,5 +378,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **209.** (D, L) `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: when the child prefab can't be saved (for example a missing script), the controller copies stay behind and aren't named; each try adds another. Recommended fix: delete the files made in this run, or name them with the error.
 
 **210.** (D) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: repathing to an object outside the avatar writes the Replace with text into Source Path. Recommended fix: refuse, and say the object isn't under the avatar or the Full Controller's root object.
-
-**211.** (D, L) `VRChat/AnimatorTools/BehaviourFindReplace.cs`, `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: a slow regular expression stops Apply halfway with a raw exception, and a search leaves out strings that take too long without a word. Recommended fix: work out all new values before writing any, log a failure, and report the strings left out.

@@ -35,6 +35,8 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private Vector2 changedScroll;
         [NonSerialized] private List<Hit> hits = new List<Hit>();
         [NonSerialized] private List<Change> changes = new List<Change>();
+        // Strings the regular expression took too long on in the last search.
+        [NonSerialized] private readonly List<string> slow = new List<string>();
         [NonSerialized] private bool searched;
         [NonSerialized] private List<string> driverParameters = new List<string>();
 
@@ -108,7 +110,7 @@ namespace Riry.RiryTools.Editor
                 replace = EditorGUILayout.TextField("Replace with", replace);
                 using (new EditorGUI.DisabledScope(!searched || hits.Count == 0))
                 {
-                    if (GUILayout.Button(new GUIContent("Apply", "Replaces each found string (the whole string, or only the matched text for Partial and Regex), as one undo step."), GUILayout.Width(70f))) Apply();
+                    if (GUILayout.Button(new GUIContent("Apply", "Replaces each found string (the whole string, or only the matched text for Partial and Regex), as one undo step."), GUILayout.Width(70f))) TryApply();
                 }
             }
 
@@ -122,6 +124,8 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(6f);
             EditorGUILayout.LabelField("Found components" + (searched ? " (" + hits.Count + ")" : ""), EditorStyles.boldLabel);
             foundScroll = EditorGUILayout.BeginScrollView(foundScroll, EditorStyles.helpBox, GUILayout.MinHeight(120f), GUILayout.ExpandHeight(true));
+            if (searched && slow.Count > 0)
+                EditorGUILayout.HelpBox(slow.Count + " string(s) are left out: the regular expression took too long on them (named in the Console).", MessageType.Warning);
             if (searched && hits.Count == 0) EditorGUILayout.LabelField("Nothing found.", EditorStyles.miniLabel);
             foreach (Hit hit in hits)
             {
@@ -191,7 +195,10 @@ namespace Riry.RiryTools.Editor
                 return;
             }
             searched = true;
-            hits = BehaviourFindReplace.Find(source, search ?? "", match);
+            slow.Clear();
+            hits = BehaviourFindReplace.Find(source, search ?? "", match, slow);
+            if (logged && slow.Count > 0)
+                RiryLog.Warn(RiryLog.FindReplace, "The regular expression took too long on " + slow.Count + " string(s), which are left out:\n" + string.Join("\n", slow));
             driverParameters = hits.Where(h => h.Kind == Kind.Driver).Select(h => h.Controller).Distinct()
                 .SelectMany(c => c.parameters.Select(p => p.name)).Distinct().ToList();
             if (driverParameters.Count > 0 && !driverParameters.Contains(map))
@@ -202,6 +209,19 @@ namespace Riry.RiryTools.Editor
             GUI.FocusControl(null);
             if (logged) RiryLog.Info(RiryLog.FindReplace, "Searched for \"" + (search ?? "") + "\" (" + match + "): " + hits.Count + " string(s) in " +
                 hits.Select(h => h.Controller).Distinct().Count() + " controller(s).");
+        }
+
+        private void TryApply()
+        {
+            try
+            {
+                Apply();
+            }
+            catch (System.Text.RegularExpressions.RegexMatchTimeoutException exception)
+            {
+                RiryLog.Exception(RiryLog.FindReplace, "Nothing was changed: the regular expression took too long on a string", exception);
+                EditorUtility.DisplayDialog("Find and Replace", "Nothing was changed: the regular expression took too long on a string.", "OK");
+            }
         }
 
         // Apply: a prefab's controllers offer Apply to main prefab (change them) or Apply to child prefab (change copies used
@@ -359,6 +379,7 @@ namespace Riry.RiryTools.Editor
 //                       FuzzyMatch-ranked parameter suggestions while it names none.
 //   Search(logged)      Finds hits (BehaviourFindReplace.Find), driverParameters, and fills map; logged when the user
 //                       clicked Search; a bad Regex logs "Search not run".
+//   TryApply()          Apply; a regular expression that takes too long is logged and nothing is written.
 //   Apply()             Prefab controllers: Apply to main prefab / Cancel / Apply to child prefab; shared or packaged
 //                       controllers warn first; then BehaviourFindReplaceApply.Apply, one undo step.
 //   Writable(hits)      Without the hits in write-protected controllers (logged).

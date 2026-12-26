@@ -16,21 +16,19 @@ namespace Riry.RiryTools.Editor
         // One undo step. Returns what changed.
         internal static List<Change> Apply(List<Hit> hits, string replace, GameObject repath, string map, bool asset, bool log = true)
         {
+            // All worked out first: a regular expression that is too slow throws before anything is written.
+            List<Change> planned = Plan(hits, replace, repath, map, asset);
             var made = new List<Change>();
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName("Find and Replace");
-            foreach (IGrouping<StateMachineBehaviour, Hit> behaviour in hits.Where(h => h.Behaviour != null).GroupBy(h => h.Behaviour))
+            foreach (IGrouping<StateMachineBehaviour, Change> behaviour in planned.GroupBy(c => c.Hit.Behaviour))
             {
                 var serialized = new SerializedObject(behaviour.Key);
-                foreach (Hit hit in behaviour)
+                foreach (Change change in behaviour)
                 {
-                    SerializedProperty property = serialized.FindProperty(hit.Property);
-                    if (property == null || property.propertyType != SerializedPropertyType.String) continue;
-                    string after = NewValue(hit, property.stringValue, replace, asset ? null : repath, map);
-                    if (after == null || property.stringValue == after) continue;
-                    made.Add(new Change { Hit = hit, Before = property.stringValue, After = after });
-                    property.stringValue = after;
+                    serialized.FindProperty(change.Hit.Property).stringValue = change.After;
+                    made.Add(change);
                 }
                 serialized.ApplyModifiedProperties();
             }
@@ -48,14 +46,21 @@ namespace Riry.RiryTools.Editor
         /// <summary>Whether Apply would change any of the hits (it writes nothing).</summary>
         internal static bool WouldChange(List<Hit> hits, string replace, GameObject repath, string map, bool asset)
         {
+            return Plan(hits, replace, repath, map, asset).Count > 0;
+        }
+
+        // What Apply writes, writing nothing. Throws a RegexMatchTimeoutException when a regular expression takes too long.
+        private static List<Change> Plan(List<Hit> hits, string replace, GameObject repath, string map, bool asset)
+        {
+            var planned = new List<Change>();
             foreach (Hit hit in hits.Where(h => h.Behaviour != null))
             {
                 SerializedProperty property = new SerializedObject(hit.Behaviour).FindProperty(hit.Property);
                 if (property == null || property.propertyType != SerializedPropertyType.String) continue;
                 string after = NewValue(hit, property.stringValue, replace, asset ? null : repath, map);
-                if (after != null && property.stringValue != after) return true;
+                if (after != null && property.stringValue != after) planned.Add(new Change { Hit = hit, Before = property.stringValue, After = after });
             }
-            return false;
+            return planned;
         }
 
         private static string NewValue(Hit hit, string value, string replace, GameObject repath, string map)
@@ -76,10 +81,12 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // BehaviourFindReplaceApply (this file)
-//   Apply(hits, replace, repath, map, asset, log)  Writes NewValue into each hit's string property, one undo step "Find and
+//   Plan(hits, replace, repath, map, asset)  The Changes Apply makes, writing nothing; throws when a regular expression
+//                            takes too long.
+//   Apply(hits, replace, repath, map, asset, log)  Writes the Plan into each hit's string property, one undo step "Find and
 //                            Replace"; saves the controllers; logs "Changed n behaviour string(s) in n controller(s)."
 //                            unless log is false. Returns the Changes made.
-//   WouldChange(hits, replace, repath, map, asset)  Whether Apply would change any hit; writes nothing (Apply to child
+//   WouldChange(hits, replace, repath, map, asset)  Whether the Plan has any change (Apply to child
 //                            prefab makes no files when it is false).
 //   NewValue(hit, value, replace, repath, map)  Play Audio with repath (not for a controller asset): repath's path from the
 //                            hit's root, when it is under it. Parameter Driver with map: map. Otherwise Replaced(...) with
