@@ -400,5 +400,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **220.** (D) `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: swapping an avatar for the child prefab loses its name in the scene. Recommended fix: keep the name and set it again after the swap.
 
 **221.** (Z) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`, `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`: updating the scene for two prefabs takes three Ctrl+Z. Recommended fix: one undo group for all swaps.
-
-**227.** (D, U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: the menu entries take over the Main Menu's copy: it opens as a narrow popup titled with its class name, and closing it empties the tab. Recommended fix: skip windows with hideFlags HideAndDontSave (as in bug 63).

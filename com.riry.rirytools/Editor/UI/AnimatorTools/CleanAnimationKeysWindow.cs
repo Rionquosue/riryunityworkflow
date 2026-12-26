@@ -54,11 +54,11 @@ namespace Riry.RiryTools.Editor
         /// <summary>Opens the window and adds the clips that are not listed yet.</summary>
         internal static void Open(IEnumerable<AnimationClip> clips)
         {
-            // A Configure window (Extract Animation) is never reused for this.
+            // A Configure window (Extract Animation) and the Main Menu's copy are never reused for this.
             CleanAnimationKeysWindow window = null;
             foreach (CleanAnimationKeysWindow open in Resources.FindObjectsOfTypeAll<CleanAnimationKeysWindow>())
             {
-                if (open.extract == null) window = open;
+                if (open.extract == null && (open.hideFlags & HideFlags.HideAndDontSave) != HideFlags.HideAndDontSave) window = open;
             }
             if (window == null)
             {
