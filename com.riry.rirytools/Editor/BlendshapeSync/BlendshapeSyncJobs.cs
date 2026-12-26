@@ -81,6 +81,7 @@ namespace Riry.RiryTools.Editor
             RiryLog.Info(RiryLog.BlendshapeSync, "Job " + job.JobNumber + " (" + job.DisplayName + ") removed" +
                 (job.HasOriginals ? "; its original weights went with it" : "") + ". The renderers' current weights stay.", job.Master);
             UnityEngine.Object.DestroyImmediate(job);
+            RefreshPlans();
             SaveAll();
         }
 
@@ -88,6 +89,11 @@ namespace Riry.RiryTools.Editor
         private static double saveAt = -1.0;
 
         /// <summary>Saves once no edit has come for SaveDelay seconds: a drag or typing makes one write, not one per event.</summary>
+        internal static void RefreshPlans()
+        {
+            foreach (var job in All()) job.InvalidatePlan();
+        }
+
         internal static void SaveSoon()
         {
             if (saveAt < 0.0) EditorApplication.update += SaveWhenDue;

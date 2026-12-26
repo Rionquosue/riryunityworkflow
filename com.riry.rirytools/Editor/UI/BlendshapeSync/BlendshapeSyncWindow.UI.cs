@@ -77,7 +77,7 @@ namespace Riry.RiryTools.Editor
                     children.RemoveAt(removeChild);
                 }
                 job.EnsureChildRow();
-                if (EditorGUI.EndChangeCheck() || removeChild >= 0) job.InvalidatePlan();
+                if (EditorGUI.EndChangeCheck() || removeChild >= 0) BlendshapeSyncJobs.RefreshPlans();
                 EditorGUILayout.EndScrollView();
 
                 using (new EditorGUILayout.HorizontalScope())

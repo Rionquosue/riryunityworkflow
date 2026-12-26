@@ -91,8 +91,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **16.** (Z1) `BlendshapeSyncJob.Sync.cs`: dragging a master slider with Auto on often needs two Ctrl+Z. Recommended fix: let the first pass after the slider is released join the drag's undo group.
 
-**20.** (U) `BlendshapeSyncJob.Checks.cs`: a child chosen before the master skips the check for a renderer in two jobs; both jobs then pause, and one stays paused after the other is removed. An old refusal also stays in the info box after a correct choice. Recommended fix: always check the child, refresh every job's plan when jobs change, and clear the message on success.
-
 **22.** (U, L2) `UI/BlendshapeSync/BlendshapeSyncJobList.cs`: Sync Now and Set All to Original do nothing and say nothing while syncing is paused. Recommended fix: show the pause notice and grey the buttons, as the popup does.
 
 **23.** (D) `BlendshapeSyncJob.cs`: the Case-sensitive dialog's answer, and Auto turned off by Set All to Original in the list, are only saved with a later save. Recommended fix: call `SaveSoon` after each.

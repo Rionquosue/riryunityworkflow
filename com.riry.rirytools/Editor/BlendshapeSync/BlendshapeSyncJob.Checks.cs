@@ -25,14 +25,19 @@ namespace Riry.RiryTools.Editor
                     if (i != childIndex && children[i].Renderer == renderer)
                         error = "This renderer is already assigned as a child.";
                 }
-                if (error == null && childIndex >= 0 && master != null) error = CrossJobError(master, renderer);
+                if (error == null && childIndex >= 0) error = CrossJobError(master, renderer);
                 for (int i = 0; i < children.Count && error == null && childIndex < 0; i++)
                 {
                     if (children[i].Renderer != null && Reaches(children[i].Renderer, renderer))
                         error = LoopError(renderer, children[i].Renderer);
                 }
             }
-            if (error == null) return true;
+            if (error == null)
+            {
+                LastRefusal = null;
+                result = null;
+                return true;
+            }
             // The drawing shows it as a notification.
             LastRefusal = error;
             result = error;
@@ -50,7 +55,7 @@ namespace Riry.RiryTools.Editor
                 if (other != this && other.children.Exists(child => child.Renderer == to))
                     return to.name + " is already a child in job " + other.JobNumber + "; two jobs would overwrite each other.";
             }
-            return Reaches(to, from) ? LoopError(from, to) : null;
+            return from != null && Reaches(to, from) ? LoopError(from, to) : null;
         }
 
         private static string LoopError(SkinnedMeshRenderer from, SkinnedMeshRenderer to)
