@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -95,10 +96,14 @@ namespace Riry.RiryTools.Editor
         private void MoveAll()
         {
             int states = FindUnusedAssetsApply.StatesToRemoveCount(result);
-            if (states > 0 && !EditorUtility.DisplayDialog(FindUnusedAssets.Title,
-                    "Move all also removes " + states + " unreached state(s) holding the listed clips from their controllers " +
-                    "(one Ctrl+Z restores them). Continue?", "Move all", "Cancel"))
+            if (!EditorUtility.DisplayDialog(FindUnusedAssets.Title,
+                    "Move " + result.Unused.Count + " asset(s) to " + FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/') + "? Unity can't undo this." +
+                    (states > 0 ? "\n\nThis also removes " + states + " unreached state(s) holding the listed clips from their controllers " +
+                        "(one Ctrl+Z restores them)." : ""), "Move all", "Cancel"))
+            {
+                Cancelled("Move all");
                 return;
+            }
             List<string> removed = FindUnusedAssetsApply.RemoveUnreachedStates(result);
             List<string> errors = FindUnusedAssetsApply.Move(result, moveTo);
             Report("Moved", FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/'), removed, errors);
@@ -109,21 +114,30 @@ namespace Riry.RiryTools.Editor
             if (!EditorUtility.DisplayDialog(FindUnusedAssets.Title,
                     "Move " + result.Unused.Count + " asset(s) to the system trash? Unity can't undo this; they can be restored " +
                     "from the trash.", "Delete all", "Cancel"))
+            {
+                Cancelled("Delete all");
                 return;
+            }
             List<string> states = FindUnusedAssetsApply.RemoveUnreachedStates(result);
             List<string> errors = FindUnusedAssetsApply.Trash(result);
             Report("Moved to the trash", null, states, errors);
         }
 
+        private void Cancelled(string action)
+        {
+            RiryLog.Info(RiryLog.FindUnusedAssets, action + " for " + result.Folder + " cancelled; nothing was changed.");
+        }
+
         private void Report(string verb, string target, List<string> states, List<string> errors)
         {
             int done = result.Unused.Count - errors.Count;
-            string message = verb + " " + done + " asset(s) from " + result.Folder + (target != null ? " to " + target : "") + ".";
-            if (states.Count > 0) message += " Removed unreached states: " + string.Join(", ", states) + ".";
+            string message = verb + " " + done + " asset(s) from " + result.Folder + (target != null ? " to " + target : "") +
+                ". Ctrl+Z doesn't undo this.\n" + string.Join("\n", result.Unused.Where(path => !errors.Exists(error => error == path || error.StartsWith(path + ": "))));
+            if (states.Count > 0) message += "\n\nRemoved unreached states (Ctrl+Z restores them):\n" + string.Join("\n", states);
             RiryLog.Info(RiryLog.FindUnusedAssets, message);
             if (errors.Count > 0)
             {
-                RiryLog.Warn(RiryLog.FindUnusedAssets, "Not done: " + string.Join("; ", errors));
+                RiryLog.Warn(RiryLog.FindUnusedAssets, "Not done:\n" + string.Join("\n", errors));
                 EditorUtility.DisplayDialog(FindUnusedAssets.Title, errors.Count + " asset(s) could not be handled. See the Console.", "OK");
             }
             Close();
@@ -140,7 +154,7 @@ namespace Riry.RiryTools.Editor
 //   Open(folder)             Scans with a cancellable progress bar, then shows the popup (ShowUtility).
 //   OnGUI()                  The list (links that select and ping each asset; clips only in unreached states name their
 //                            controllers), Move to with its warning, then Cancel, Move all and Delete all.
-//   MoveAll() / DeleteAll()  Remove the unreached states holding listed clips, then move the assets (after a confirmation
-//                            when states will be removed) / trash them after a confirmation.
-//   Report(...)              Console lines, a dialog when something failed, then closes.
+//   MoveAll() / DeleteAll()  Remove the unreached states holding listed clips, then move / trash the assets; both ask first.
+//   Cancelled(action)        The log line when that question is answered with Cancel.
+//   Report(...)              One log entry with a line per file and state, a warning with what failed, a dialog when something failed, then closes.
 // ============================================================================

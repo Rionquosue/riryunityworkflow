@@ -572,5 +572,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **336.** (R) `UI/Utilities/FindUnusedAssetsWindow.cs`, `Utilities/FindUnusedAssetsScan.cs`: "Every file in this folder is referenced by something in the project." also shows for empty folders, folders with only scripts and files that only use each other, and nothing says that a second run can find more. Recommended fix: reword, and repeat the scan with the unused files left out.
 
 **338.** (D) `Utilities/FindUnusedAssetsScan.cs`: folders in Packages can be scanned, and Move all or Delete all would change the package (moving from code only). Recommended fix: accept only folders in Assets.
-
-**339.** (L) `UI/Utilities/FindUnusedAssetsWindow.cs`: the files moved or trashed aren't listed in the log, though it can't be undone; Cancel isn't logged; states and errors stand on one line; Move all asks nothing when no states are affected. Recommended fix: one entry with a line per file, and a question with the number of files.
