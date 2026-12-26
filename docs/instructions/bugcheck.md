@@ -249,8 +249,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **138.** (D) `IconCap/IconCapFiles.cs`: on Linux names Windows can't use are written, and one starting with "." is ignored by Unity; a 4096 icon imports at 2048 with Alpha Is Transparency off. Recommended fix: a fixed list of forbidden characters, and set both import settings.
 
-**139.** (U) `UI/IconCap/IconCapWindow.cs`: Restore camera is wrong in 2D mode or after the field of view changed. Recommended fix: turn 2D off and restore the saved field of view.
-
 **141.** (U) `UI/IconCap/IconCapWindow.cs`: the preview renders about four times a second while nothing changes, also when scrolled out of view; generator results stay old after a source is updated outside Unity, and a deleted source leaves the list as the window draws. Recommended fix: render only on change, and add `imageContentsHash` to the key.
 
 **142.** (L, U) IconCap, missing messages: Regenerate logs no count or undo note; a damaged preset stays chosen though not applied; a capture in a never-saved scene can't be found after a reload; Through generator shows effects that Capture doesn't save. Recommended fix: log or show each.

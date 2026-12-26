@@ -699,6 +699,10 @@ namespace Riry.RiryTools.Editor
             SceneView view = SceneView.lastActiveSceneView;
             if (view == null || entry == null) return;
             IconCapCamera camera = entry.Settings.Camera;
+            view.in2DMode = false;
+            var lens = view.cameraSettings;
+            lens.fieldOfView = camera.SceneFov;
+            view.cameraSettings = lens;
             view.orthographic = camera.Orthographic;
             Vector3 forward = camera.Rotation * Vector3.forward;
             if (camera.Orthographic)
@@ -708,7 +712,7 @@ namespace Riry.RiryTools.Editor
             else
             {
                 float size = Mathf.Max(0.01f, view.size);
-                float distance = size / Mathf.Sin(view.camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                float distance = size / Mathf.Sin(camera.SceneFov * 0.5f * Mathf.Deg2Rad);
                 view.LookAtDirect(camera.Position + forward * distance, camera.Rotation, size);
             }
             view.Repaint();
