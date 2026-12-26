@@ -165,8 +165,8 @@ namespace Riry.RiryTools.Editor
                         continue;
                     }
                     RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, entry.HasTextureIndex ? entry.TextureIndex : i);
-                    images.Add(new KeyValuePair<string, Texture2D>(entry.FileName, IconCapEffects.Read(image)));
-                    RenderTexture.ReleaseTemporary(image);
+                    try { images.Add(new KeyValuePair<string, Texture2D>(entry.FileName, IconCapEffects.Read(image))); }
+                    finally { RenderTexture.ReleaseTemporary(image); }
                 }
 
                 string oldFolder = null;

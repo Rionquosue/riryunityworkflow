@@ -164,6 +164,11 @@ namespace Riry.RiryTools.Editor
             base.OnDisable();
             EditorApplication.update -= Watch;
             ReleasePreviews();
+            foreach (var entry in session)
+            {
+                if (entry.Image != null) DestroyImmediate(entry.Image);
+                entry.Image = null;
+            }
         }
 
         private void OnSelectionChange()
@@ -435,8 +440,8 @@ namespace Riry.RiryTools.Editor
             }
             var entry = new IconCapEntry { TextureIndex = session.Count, HasTextureIndex = true, FileName = NewName(), Settings = Snapshot(view), Objects = CurrentObjects() };
             RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, session.Count);
-            entry.Image = IconCapEffects.Read(image);
-            RenderTexture.ReleaseTemporary(image);
+            try { entry.Image = IconCapEffects.Read(image); }
+            finally { RenderTexture.ReleaseTemporary(image); }
             entry.CaptureKey = System.Guid.NewGuid().ToString("N");
             try
             {

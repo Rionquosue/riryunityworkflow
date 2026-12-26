@@ -134,10 +134,17 @@ namespace Riry.RiryTools.Editor
                         }
                     }
                     RenderTexture image = Generate(source.Texture, i);
-                    Texture2D read = IconCapEffects.Read(image);
-                    RenderTexture.ReleaseTemporary(image);
-                    File.WriteAllBytes(target, read.EncodeToPNG());
-                    DestroyImmediate(read);
+                    Texture2D read = null;
+                    try
+                    {
+                        read = IconCapEffects.Read(image);
+                        File.WriteAllBytes(target, read.EncodeToPNG());
+                    }
+                    finally
+                    {
+                        RenderTexture.ReleaseTemporary(image);
+                        if (read != null) DestroyImmediate(read);
+                    }
                     AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate);
                     source.Output = AssetDatabase.AssetPathToGUID(target);
                     AssetImporter importer = AssetImporter.GetAtPath(target);

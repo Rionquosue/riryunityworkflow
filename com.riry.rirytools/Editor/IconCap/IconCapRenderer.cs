@@ -126,65 +126,83 @@ namespace Riry.RiryTools.Editor
             var hidden = new List<Renderer>();
             var state = new SceneState();
             var created = new List<Material>();
-            RenderTexture colour = RenderTexture.GetTemporary(size, size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            RenderTexture alpha = opaque ? null : RenderTexture.GetTemporary(size, size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
-            RenderTexture result = IconCapEffects.Temporary(size, size);
+            RenderTexture colour = null, alpha = null, result = null;
+            bool complete = false;
             try
             {
-                var keep = new HashSet<Renderer>(live);
-                foreach (Renderer renderer in StageUtility.GetCurrentStageHandle().FindComponentsOfType<Renderer>())
+                colour = RenderTexture.GetTemporary(size, size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                alpha = opaque ? null : RenderTexture.GetTemporary(size, size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+                result = IconCapEffects.Temporary(size, size);
+                try
                 {
-                    if (keep.Contains(renderer) || renderer.forceRenderingOff) continue;
-                    renderer.forceRenderingOff = true;
-                    hidden.Add(renderer);
-                }
-                state.Apply(settings.Options);
+                    var keep = new HashSet<Renderer>(live);
+                    foreach (Renderer renderer in StageUtility.GetCurrentStageHandle().FindComponentsOfType<Renderer>())
+                    {
+                        if (keep.Contains(renderer) || renderer.forceRenderingOff) continue;
+                        renderer.forceRenderingOff = true;
+                        hidden.Add(renderer);
+                    }
+                    state.Apply(settings.Options);
 
-                // Colour pass.
-                camera.targetTexture = colour;
-                camera.clearFlags = opaque && background.Skybox ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
-                Color clear = background.Mode == IconCapBackground.Transparent ? Color.clear : background.Colour;
-                clear.a = background.Mode == IconCapBackground.Transparent ? 0f : 1f;
-                camera.backgroundColor = clear;
-                if (settings.Options.Lighting == IconCapLighting.Flat)
-                {
-                    camera.cullingMask = 0;
-                    RenderWith(camera, Draws(live, FlatPass, settings.Options.AlphaCutout, created));
+                    // Colour pass.
+                    camera.targetTexture = colour;
+                    camera.clearFlags = opaque && background.Skybox ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+                    Color clear = background.Mode == IconCapBackground.Transparent ? Color.clear : background.Colour;
+                    clear.a = background.Mode == IconCapBackground.Transparent ? 0f : 1f;
+                    camera.backgroundColor = clear;
+                    if (settings.Options.Lighting == IconCapLighting.Flat)
+                    {
+                        camera.cullingMask = 0;
+                        RenderWith(camera, Draws(live, FlatPass, settings.Options.AlphaCutout, created));
+                    }
+                    else
+                    {
+                        camera.cullingMask = ~0;
+                        camera.Render();
+                    }
+
+                    // Alpha pass.
+                    if (alpha != null)
+                    {
+                        camera.targetTexture = alpha;
+                        camera.clearFlags = CameraClearFlags.SolidColor;
+                        camera.backgroundColor = Color.clear;
+                        camera.cullingMask = 0;
+                        RenderWith(camera, Draws(live, AlphaPass, settings.Options.AlphaCutout, created));
+                    }
                 }
-                else
+                finally
                 {
-                    camera.cullingMask = ~0;
-                    camera.Render();
+                    camera.targetTexture = null;
+                    state.Restore();
+                    foreach (Renderer renderer in hidden)
+                    {
+                        if (renderer != null) renderer.forceRenderingOff = false;
+                    }
+                    foreach (Material material in created) UnityEngine.Object.DestroyImmediate(material);
                 }
 
-                // Alpha pass.
-                if (alpha != null)
-                {
-                    camera.targetTexture = alpha;
-                    camera.clearFlags = CameraClearFlags.SolidColor;
-                    camera.backgroundColor = Color.clear;
-                    camera.cullingMask = 0;
-                    RenderWith(camera, Draws(live, AlphaPass, settings.Options.AlphaCutout, created));
-                }
+                Material composite = IconCapEffects.Material;
+                composite.SetTexture("_MaskTex", alpha != null ? (Texture)alpha : Texture2D.whiteTexture);
+                composite.SetFloat("_Opaque", opaque ? 1f : 0f);
+                Graphics.Blit(colour, result, composite, IconCapEffects.CompositePass);
+                complete = true;
+                return result;
             }
             finally
             {
-                camera.targetTexture = null;
-                state.Restore();
-                foreach (Renderer renderer in hidden)
-                {
-                    if (renderer != null) renderer.forceRenderingOff = false;
-                }
-                foreach (Material material in created) UnityEngine.Object.DestroyImmediate(material);
+                if (colour != null) RenderTexture.ReleaseTemporary(colour);
+                if (alpha != null) RenderTexture.ReleaseTemporary(alpha);
+                if (!complete && result != null) RenderTexture.ReleaseTemporary(result);
             }
+        }
 
-            Material composite = IconCapEffects.Material;
-            composite.SetTexture("_MaskTex", alpha != null ? (Texture)alpha : Texture2D.whiteTexture);
-            composite.SetFloat("_Opaque", opaque ? 1f : 0f);
-            Graphics.Blit(colour, result, composite, IconCapEffects.CompositePass);
-            RenderTexture.ReleaseTemporary(colour);
-            if (alpha != null) RenderTexture.ReleaseTemporary(alpha);
-            return result;
+        static IconCapRenderer()
+        {
+            AssemblyReloadEvents.beforeAssemblyReload += () =>
+            {
+                if (captureCamera != null) UnityEngine.Object.DestroyImmediate(captureCamera.gameObject);
+            };
         }
 
         private static Camera CaptureCamera()

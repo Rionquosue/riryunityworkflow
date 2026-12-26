@@ -235,8 +235,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **134.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapFiles.cs`: work is lost without asking: closing the window drops captures and settings, Save job over a damaged `.iconcap.json` deletes the old jobs, and a Run that fails halfway leaves some icons replaced and unlogged. Recommended fix: `hasUnsavedChanges`; refuse when the file can't be read; write temporary files first, roll back and log.
 
-**135.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapRenderer.cs`: memory is never given back: 128 MB per 4096 capture until Unity restarts, a hidden camera per reload, three RenderTextures per failed render. Recommended fix: destroy images and camera, and release textures in `finally`.
-
 **137.** (U, L) `UI/IconCap/IconCapWindow.cs`: Save job stays grey when the export folder ends in "/"; a cancelled Save as PNG still creates the folder; a read-only folder or very long name gives only a raw exception; cancelling "Replace it?" isn't logged. Recommended fix: remove the slash in `FullPath`, create the folder on writing, and log each.
 
 **138.** (D) `IconCap/IconCapFiles.cs`: on Linux names Windows can't use are written, and one starting with "." is ignored by Unity; a 4096 icon imports at 2048 with Alpha Is Transparency off. Recommended fix: a fixed list of forbidden characters, and set both import settings.
