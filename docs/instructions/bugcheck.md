@@ -235,8 +235,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **125.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapData.cs`: after a script reload an exported icon isn't the one captured: the image is gone, so the scene as it is now is rendered, without a message. Recommended fix: keep the image in a Temp file or serialized bytes.
 
-**126.** (D) `IconCap/IconGenerator.cs`: a duplicated Icon Generator overwrites, renames or moves the original's icons, without reporting a problem. Recommended fix: accept an Output only if its import mark names this generator.
-
 **127.** (Z) `UI/IconCap/IconCapEffectStackGUI.cs`: + Add effect can't be undone in a capture's stack; Ctrl+Z undoes the action before it. Recommended fix: record the window in the menu's callback.
 
 **131.** (D) `UI/IconCap/IconCapWindow.cs`, `IconCap/IconCapRenderer.cs`: deleting the isolated item captures the whole avatar instead, without a message, and Clear is grey. Recommended fix: treat a missing item as a problem.

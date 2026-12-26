@@ -103,8 +103,10 @@ namespace Riry.RiryTools.Editor
                         continue;
                     }
                     string current = AssetDatabase.GUIDToAssetPath(source.Output);
-                    bool ownOutput = !string.IsNullOrEmpty(current) && File.Exists(current);
                     string mark = OutputMark(source.Texture);
+                    bool ownOutput = !string.IsNullOrEmpty(current) && File.Exists(current) &&
+                        AssetImporter.GetAtPath(current)?.userData == mark;
+                    if (!ownOutput) source.Output = "";
                     if (!ownOutput)
                     {
                         string marked = MarkedOutput(folder, mark);
