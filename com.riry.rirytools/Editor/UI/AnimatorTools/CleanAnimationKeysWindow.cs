@@ -276,7 +276,7 @@ namespace Riry.RiryTools.Editor
                 if (clip == null) continue;
                 if (!CleanAnimationKeys.TryValidateEditableClip(clip, out string error))
                 {
-                    preview.Add(clip.name + ": skipped (" + error + ")");
+                    preview.Add(clip.name + ": skipped. " + error);
                     continue;
                 }
                 List<CleanAnimationKeys.Group> groups = CleanAnimationKeys.Removable(clip, options, whitelist);
@@ -432,10 +432,15 @@ namespace Riry.RiryTools.Editor
 
         private void Clean()
         {
-            int curves = 0, clips = 0;
+            int curves = 0, clips = 0, skipped = 0;
             foreach (AnimationClip clip in animations)
             {
                 if (clip == null) continue;
+                if (!CleanAnimationKeys.TryValidateEditableClip(clip, out _))
+                {
+                    skipped++;
+                    continue;
+                }
                 int count = 0;
                 foreach (CleanAnimationKeys.Group group in CleanAnimationKeys.Removable(clip, options, whitelist)) count += group.Bindings.Count;
                 curves += count;
@@ -443,15 +448,15 @@ namespace Riry.RiryTools.Editor
             }
             if (curves == 0)
             {
-                summary = "Nothing to remove.";
-                RiryLog.Info(RiryLog.CleanKeys, "Nothing to remove from " + animations.Count + " animation(s).");
+                summary = "Nothing to remove." + (skipped > 0 ? " " + skipped + " read-only animation(s) skipped." : "");
+                RiryLog.Info(RiryLog.CleanKeys, summary);
                 return;
             }
             List<string> packaged = animations.Where(clip => clip != null && CleanAnimationKeys.TryValidateEditableClip(clip, out _))
                 .Select(AssetDatabase.GetAssetPath).Where(path => path.StartsWith("Packages/", StringComparison.Ordinal)).ToList();
             // The clips are edited in place, and other controllers may share them.
             if (!EditorUtility.DisplayDialog(CleanAnimationKeys.DisplayName, "Remove " + curves + " curve(s) from " + clips +
-                    " animation(s)?\n\nThe animations are changed in place, so every controller that uses them changes too. " +
+                    " animation(s)?" + (skipped > 0 ? " " + skipped + " read-only animation(s) are skipped." : "") + "\n\nThe animations are changed in place, so every controller that uses them changes too. " +
                     "Ctrl+Z undoes it." + (packaged.Count > 0 ? "\n\nThese are in packages:\n" + string.Join("\n", packaged.Take(10)) +
                     (packaged.Count > 10 ? "\nand " + (packaged.Count - 10) + " more" : "") : ""), "Clean", "Cancel"))
             {

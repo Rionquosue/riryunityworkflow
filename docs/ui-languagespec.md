@@ -88,7 +88,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawPreview` | Labels (1, line 264) |
 | `DrawAnimations` | Buttons (1, line 318) |
 | `DrawWhitelist` | Buttons (1, line 375) |
-| `Clean` | Dialogs (2, lines 453-471), Text shown through a variable (1, line 446) |
+| `Clean` | Dialogs (2, lines 458-476), Text shown through a variable (1, line 451) |
 
 ### `AnimatorTools/CleanAnimationKeys.cs`
 
