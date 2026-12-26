@@ -72,6 +72,9 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.SetDirty(controller);
                 AssetDatabase.SaveAssetIfDirty(controller);
             }
+            changes.RemoveAll(change => change.Hit.Behaviour == null ||
+                new SerializedObject(change.Hit.Behaviour).FindProperty(change.Hit.Property)?.stringValue != change.After);
+            if (searched) Search();
             Repaint();
         }
 
@@ -101,7 +104,14 @@ namespace Riry.RiryTools.Editor
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                search = EditorGUILayout.TextField("Search", search);
+                string typed = EditorGUILayout.TextField("Search", search);
+                if (typed != search)
+                {
+                    // The list belongs to the last search.
+                    search = typed;
+                    searched = false;
+                    hits.Clear();
+                }
                 if (GUILayout.Button("Search", GUILayout.Width(70f))) Search(true);
             }
             EditorGUI.BeginChangeCheck();
@@ -390,7 +400,8 @@ namespace Riry.RiryTools.Editor
 //   map / mapChosen     Map to parameter. Search fills map with the best-ranked driver parameter for the search (often
 //                       the searched name) and clears mapChosen; typing or picking a suggestion sets it. ChosenMap is
 //                       map only while mapChosen, else null, so until then a Parameter Driver takes Replace with.
-//   written / Remember(made) / OnUndoRedo()  The controllers Apply changed; saved again after Undo and Redo.
+//   written / Remember(made) / OnUndoRedo()  The controllers Apply changed; saved again after Undo and Redo,
+//                       which also search again and drop the changes that were undone.
 //   OnHierarchyChange()  Redraws; OnGUI empties the list when the source is gone.
 //   OnGUI()             Source, Search / Replace with / Match, Search and Apply, the Play Audio repath field, Map
 //                       to parameter (DrawMap), then the Found and Changed lists (links reveal the behaviour).

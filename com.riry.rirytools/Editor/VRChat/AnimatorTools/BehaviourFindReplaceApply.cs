@@ -17,7 +17,10 @@ namespace Riry.RiryTools.Editor
         internal static List<Change> Apply(List<Hit> hits, string replace, GameObject repath, string map, bool asset, bool log = true)
         {
             // All worked out first: a regular expression that is too slow throws before anything is written.
-            List<Change> planned = Plan(hits, replace, repath, map, asset);
+            var stale = new List<string>();
+            List<Change> planned = Plan(hits, replace, repath, map, asset, stale);
+            if (stale.Count > 0)
+                RiryLog.Warn(RiryLog.FindReplace, "Left " + stale.Count + " string(s) that changed since the search:\n" + string.Join("\n", stale));
             var made = new List<Change>();
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
@@ -50,13 +53,19 @@ namespace Riry.RiryTools.Editor
         }
 
         // What Apply writes, writing nothing. Throws a RegexMatchTimeoutException when a regular expression takes too long.
-        private static List<Change> Plan(List<Hit> hits, string replace, GameObject repath, string map, bool asset)
+        private static List<Change> Plan(List<Hit> hits, string replace, GameObject repath, string map, bool asset, List<string> stale = null)
         {
             var planned = new List<Change>();
             foreach (Hit hit in hits.Where(h => h.Behaviour != null))
             {
                 SerializedProperty property = new SerializedObject(hit.Behaviour).FindProperty(hit.Property);
                 if (property == null || property.propertyType != SerializedPropertyType.String) continue;
+                // Changed since the search, or a driver row that took a removed one's place.
+                if (property.stringValue != hit.Value)
+                {
+                    stale?.Add(hit.Label);
+                    continue;
+                }
                 string after = NewValue(hit, property.stringValue, replace, asset ? null : repath, map);
                 if (after != null && property.stringValue != after) planned.Add(new Change { Hit = hit, Before = property.stringValue, After = after });
             }
@@ -85,7 +94,8 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // BehaviourFindReplaceApply (this file)
-//   Plan(hits, replace, repath, map, asset)  The Changes Apply makes, writing nothing; throws when a regular expression
+//   Plan(hits, replace, repath, map, asset, stale)  The Changes Apply makes, writing nothing; a string that no longer reads
+//                            what the search found is left (stale); throws when a regular expression
 //                            takes too long.
 //   Apply(hits, replace, repath, map, asset, log)  Writes the Plan into each hit's string property, one undo step "Find and
 //                            Replace"; saves the controllers; logs "Changed n behaviour string(s) in n controller(s)."

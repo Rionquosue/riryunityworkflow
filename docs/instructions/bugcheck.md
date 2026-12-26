@@ -368,5 +368,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **203.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: an empty Search finds every string, also empty ones, and Apply overwrites them all without asking. Recommended fix: refuse an empty search in Search() and say why.
 
 **204.** (D) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: a Map to parameter chosen for an earlier search beats Replace with in the next one, without its hint. Recommended fix: clear mapChosen on every search the user starts.
-
-**205.** (D) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`, `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: Apply works from an old list: it changes strings edited since the search, a driver row that moved into a removed one's place, and the last search's strings after Search was edited; after Ctrl+Z the lists stay as they were. Recommended fix: skip a string that no longer equals `hit.Value` and say so, clear the list when Search is edited, and search again after undo and redo.

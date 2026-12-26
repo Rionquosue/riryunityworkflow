@@ -124,12 +124,12 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `OpenPopup` | Window titles (1, line 51) |
-| `OnGUI` | Field labels (5, lines 93-133), Buttons (2, lines 105-124), Help boxes (3, lines 118-144), Labels (4, lines 129-152) |
-| `DrawMap` | Field labels (1, line 164), Labels (1, line 175: filled in from the search, drivers take Replace with until changed) |
-| `Apply` | Dialogs (2, lines 262-277), Console lines (2, lines 268-280: Apply cancelled) |
-| `Search` | Console lines (2, lines 210-226: Search not run (invalid pattern), Searched) |
-| `ApplyToChild` | Dialogs (2, lines 341-353), Console lines (6, lines 311-366: nothing to change so no child prefab, changed and files made, swapped, left on the main prefab) |
-| `TryApply` | Dialogs (1, line 239) |
+| `OnGUI` | Field labels (5, lines 96-143), Buttons (2, lines 115-134), Help boxes (3, lines 128-154), Labels (4, lines 139-162) |
+| `DrawMap` | Field labels (1, line 174), Labels (1, line 185: filled in from the search, drivers take Replace with until changed) |
+| `Apply` | Dialogs (2, lines 272-287), Console lines (2, lines 278-290: Apply cancelled) |
+| `Search` | Console lines (2, lines 220-236: Search not run (invalid pattern), Searched) |
+| `ApplyToChild` | Dialogs (2, lines 351-363), Console lines (6, lines 321-376: nothing to change so no child prefab, changed and files made, swapped, left on the main prefab) |
+| `TryApply` | Dialogs (1, line 249) |
 
 ### `VRChat/AnimatorTools/BehaviourFindReplaceChildPrefab.cs`
 
