@@ -90,7 +90,9 @@ namespace Riry.RiryTools.Editor
             if (invalid.Count > 0)
             {
                 logged += " Not re-attached: " + string.Join("; ", invalid.Select(check => check.Entry.Path + " (" + check.Problem + ")")) + ".";
-                message += "\n\nThese avatar IDs were not re-attached; change them by hand in each Pipeline Manager:\n\n" +
+                message += "\n\nThese IDs were not re-attached. " +
+                    (invalid.Exists(check => check.Unreachable) ? "Run Re-attach again for those that couldn't be checked. " : "") +
+                    (invalid.Exists(check => !check.Unreachable) ? "Change the others by hand in each Pipeline Manager." : "") + "\n\n" +
                     PrefabReparentPrompt.Names(invalid.Select(check => check.Entry.Path + ": " + check.Entry.BlueprintId + " (" + check.Problem +
                         (string.IsNullOrEmpty(check.Detail) ? "" : ": " + check.Detail) + ")")) +
                     "\n\nEvery ID stays saved, so Re-attach can try again." + (invalid.Count > PrefabReparentPrompt.DialogNames ? " The log lists all of them." : "") +

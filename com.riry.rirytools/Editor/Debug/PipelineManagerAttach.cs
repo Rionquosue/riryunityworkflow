@@ -55,6 +55,8 @@ namespace Riry.RiryTools.Editor
             internal bool AlreadyAttached;
             // An earlier ID of an object whose newer one is valid: it stays saved and isn't used.
             internal bool Superseded;
+            // VRChat gave no answer about it, so the ID may well be right.
+            internal bool Unreachable;
         }
 
         /// <summary>Whether the VRChat SDK's Pipeline Manager type is in the project.</summary>
@@ -216,7 +218,7 @@ namespace Riry.RiryTools.Editor
             string userId = user != null ? Member(user, "id") as string : null;
             var checks = new List<Check>();
             if (string.IsNullOrEmpty(userId)) return null;
-            MethodInfo getAvatar = RiryToolsTypes.Named(ApiType)?.GetMethod("GetAvatar", BindingFlags.Public | BindingFlags.Static);
+            bool cancelled = false;
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 Scene scene = SceneManager.GetSceneAt(i);
@@ -273,34 +275,41 @@ namespace Riry.RiryTools.Editor
                     check.Detail = IdOf(check.Manager);
                     continue;
                 }
-                if (getAvatar == null)
+                // A world's Pipeline Manager holds a world ID.
+                bool world = entry.BlueprintId.StartsWith("wrld_", StringComparison.Ordinal);
+                string kind = world ? "world" : "avatar";
+                MethodInfo lookup = RiryToolsTypes.Named(ApiType)?.GetMethod(world ? "GetWorld" : "GetAvatar", BindingFlags.Public | BindingFlags.Static);
+                if (lookup == null)
                 {
-                    check.Problem = "the VRChat SDK's avatar lookup was not found";
+                    check.Problem = "the VRChat SDK's " + kind + " lookup was not found";
                     continue;
                 }
                 try
                 {
-                    // GetAvatar(id, forceRefresh, cancellationToken): the ID, a fresh lookup, the rest left at their defaults.
-                    ParameterInfo[] parameters = getAvatar.GetParameters();
+                    // GetAvatar and GetWorld(id, forceRefresh, cancellationToken): the ID, a fresh lookup, the rest left at their defaults.
+                    ParameterInfo[] parameters = lookup.GetParameters();
                     var arguments = new object[parameters.Length];
                     for (int p = 0; p < parameters.Length; p++)
                         arguments[p] = p == 0 ? entry.BlueprintId : parameters[p].ParameterType == typeof(bool) ? (object)true : Type.Missing;
-                    var task = (Task)getAvatar.Invoke(null, BindingFlags.OptionalParamBinding, null, arguments, null);
+                    var task = (Task)lookup.Invoke(null, BindingFlags.OptionalParamBinding, null, arguments, null);
                     while (!task.IsCompleted)
                     {
                         await Task.Delay(100);
-                        if (!progress(i, checks.Count)) throw new OperationCanceledException();
+                        cancelled = !progress(i, checks.Count);
+                        if (cancelled) throw new OperationCanceledException();
                     }
                     await task;
-                    object avatar = task.GetType().GetProperty("Result")?.GetValue(task);
-                    string author = avatar != null ? Member(avatar, "AuthorId") as string : null;
-                    if (avatar == null) check.Problem = "VRChat did not find this avatar";
-                    else if (author != userId) check.Problem = "the avatar belongs to another account";
+                    object found = task.GetType().GetProperty("Result")?.GetValue(task);
+                    string author = found != null ? Member(found, "AuthorId") as string : null;
+                    if (found == null) check.Problem = "VRChat did not find this " + kind;
+                    else if (author != userId) check.Problem = "the " + kind + " belongs to another account";
                 }
-                catch (Exception exception) when (!(exception is OperationCanceledException && !progress(i, checks.Count)))
+                catch (Exception exception) when (!cancelled)
                 {
                     Exception inner = exception is TargetInvocationException && exception.InnerException != null ? exception.InnerException : exception;
-                    check.Problem = "VRChat did not find this avatar";
+                    // Only VRChat's 404 means that it is gone; no connection, too many requests or an expired login don't.
+                    check.Unreachable = !(Member(inner, "StatusCode") is System.Net.HttpStatusCode status && status == System.Net.HttpStatusCode.NotFound);
+                    check.Problem = check.Unreachable ? "it couldn't be checked, try again" : "VRChat did not find this " + kind;
                     check.Detail = inner.Message;
                 }
             }
@@ -391,13 +400,14 @@ namespace Riry.RiryTools.Editor
 //   DetachTitle / ReattachTitle  "Pipeline Manager Detach" / "Pipeline Manager Re-attach": menu entries, Undo groups, logs.
 //   SavedEntry / SavedScene  The saved file: the manager's GameObject (GlobalObjectId), its path and its blueprintId.
 //   Check                    A saved entry, its Pipeline Manager now, why it can't be re-attached (null when it can), and
-//                            AlreadyAttached when it already has that ID, Superseded when a newer ID of the same object is valid.
+//                            AlreadyAttached when it already has that ID, Superseded when a newer ID of the same object is valid, Unreachable
+//                            when VRChat gave no answer.
 //   SdkPresent               VRC.Core.PipelineManager is in the project.
 //   HasIdField()             False when an open scene's Pipeline Manager has no blueprintId field (another SDK version).
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
 //   LeftOut()                A line for each scene that isn't loaded and for the prefab open in Prefab Mode.
 //   Changed                  Whether the last Detach cleared any ID.
-//   CheckSaved(progress)     Each saved entry checked (object present, by id or else by its path, and detached; VRCApi.GetAvatar finds the avatar and
+//   CheckSaved(progress)     Each saved entry checked (object present, by id or else by its path, and detached; VRCApi.GetAvatar or GetWorld finds it and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
 //   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry.
 //   CanAttach / StartUndo    A check whose ID can be put back / a new, named undo group.

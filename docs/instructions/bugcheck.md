@@ -580,5 +580,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **341.** (D) `Debug/PipelineManagerAttach.cs`: prefab assets keep their IDs and go along with an exported scene, and the dialog doesn't say so. Recommended fix: list the prefabs that still hold an ID.
 
 **342.** (U, D) `UI/Debug/PipelineManagerAttachPrompts.cs`: a script reload while Re-attach asks VRChat leaves the progress bar standing, and Unity takes no clicks. Recommended fix: lock reloads during the check, clear the bar before a reload, or use no modal bar.
-
-**343.** (D, R) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: "VRChat did not find this avatar", with the advice to change the ID by hand, also shows for no connection, too many requests and an expired login; world IDs are detached but looked up as avatars. Recommended fix: only a 404 is "not found", otherwise "couldn't be checked, try again"; leave world IDs or look them up as worlds.
