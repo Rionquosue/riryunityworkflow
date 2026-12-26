@@ -263,8 +263,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **145.** (D) `Utilities/MaterialCleaner.cs`: Clean broken overrides removes references to textures that exist but failed to import. Recommended fix: call a slot broken only when its GUID has no file; show the others as "failed to import".
 
-**148.** (U) `UI/Utilities/MaterialCleanerWindow.cs`, `Utilities/MaterialCleaner.cs`: the list is out of date after Ctrl+Z, and the broken texture warning after Clean. Recommended fix: scan the listed materials again on undo and redo, and each cleaned one after Clean.
-
 **150.** (R) `Components/ReferencedAssets.cs`: Scan scene materials misses the skybox, materials in animation clips and a prefab open in Prefab Mode. Recommended fix: add each scene's skybox, the prefab stage's objects and the clips' dependencies.
 
 **152.** (D, L) `UI/Utilities/MaterialCleanerWindow.cs`: when the shader was changed after the scan, Clean removes something else than the list shows, or logs "Removed 0". Recommended fix: scan again before cleaning and show the new list if it differs; don't log materials with 0 removed.

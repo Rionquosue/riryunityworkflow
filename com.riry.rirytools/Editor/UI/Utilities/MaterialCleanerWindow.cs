@@ -53,6 +53,15 @@ namespace Riry.RiryTools.Editor
             window.single = true;
         }
 
+        private void OnEnable() => Undo.undoRedoPerformed += RefreshResults;
+        private void OnDisable() => Undo.undoRedoPerformed -= RefreshResults;
+
+        private void RefreshResults()
+        {
+            results = results.Where(row => row.Material != null).Select(row => MaterialCleaner.Scan(row.Material)).ToList();
+            Repaint();
+        }
+
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;

@@ -58,6 +58,15 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Removes the stale texture, float and color entries (recorded for Undo); returns them as "name (kind)".</summary>
+        private static void Refresh(Result result)
+        {
+            Result current = Scan(result.Material);
+            result.Stale.Clear();
+            result.Stale.AddRange(current.Stale);
+            result.Broken.Clear();
+            result.Broken.AddRange(current.Broken);
+        }
+
         internal static List<string> Clean(Result result)
         {
             var removed = new List<string>();
@@ -88,6 +97,7 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.SetDirty(result.Material);
                 AssetDatabase.SaveAssetIfDirty(result.Material);
             }
+            Refresh(result);
             return removed;
         }
 
@@ -115,6 +125,7 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.SetDirty(result.Material);
                 AssetDatabase.SaveAssetIfDirty(result.Material);
             }
+            Refresh(result);
             return cleared;
         }
 
