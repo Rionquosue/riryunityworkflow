@@ -104,7 +104,7 @@ namespace Riry.RiryTools.Editor
 
         private void SaveToPrefab()
         {
-            ConstraintTrainPrefabs.Changes changes = ConstraintTrainPrefabs.Collect(realStart, realEnd, component => component is VRCParentConstraint);
+            ConstraintTrainPrefabs.Changes changes = ConstraintTrainPrefabs.Collect(realStart, realEnd, new HashSet<Transform>(chainStarts.Take(chainCount)), component => component is VRCParentConstraint);
             if (changes == null) return;
             try
             {
