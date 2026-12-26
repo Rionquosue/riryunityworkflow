@@ -28,7 +28,6 @@ namespace Riry.RiryTools.Editor
         private static readonly PropertyInfo HasFocus =
             typeof(EditorWindow).GetProperty("hasFocus", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
         private static CancellationTokenSource cancel;
-        private static EditorWindow[] previouslyFocused;
 
         private static Type GameViewType
         {
@@ -72,14 +71,12 @@ namespace Riry.RiryTools.Editor
                     if (GameViewType != null && !SessionState.GetBool(GameViewWasOpenKey, true))
                     {
                         var gameViews = (EditorWindow[])Resources.FindObjectsOfTypeAll(GameViewType);
-                        EditorWindow[] focused = previouslyFocused ?? new EditorWindow[0];
-                        if (gameViews.Any() && !gameViews.Any(window => focused.Contains(window)))
+                        if (gameViews.Any())
                         {
                             foreach (EditorWindow window in gameViews) window.Close();
                             RiryLog.Info(RiryLog.StopAutoGame, "Closed the Game view that Play Mode opened (the layout had none).");
                         }
                     }
-                    previouslyFocused = null;
                     break;
             }
         }
@@ -122,10 +119,10 @@ namespace Riry.RiryTools.Editor
             {
                 string ids = SessionState.GetString(FocusedWindowsKey, string.Empty);
                 if (string.IsNullOrWhiteSpace(ids)) return;
-                previouslyFocused = ids.Split(',').Select(int.Parse)
+                EditorWindow[] focused = ids.Split(',').Select(int.Parse)
                     .Select(EditorUtility.InstanceIDToObject)
                     .OfType<EditorWindow>().Where(window => window != null).ToArray();
-                foreach (EditorWindow window in previouslyFocused) window.Focus();
+                foreach (EditorWindow window in focused) window.Focus();
             }
             catch (Exception exception)
             {

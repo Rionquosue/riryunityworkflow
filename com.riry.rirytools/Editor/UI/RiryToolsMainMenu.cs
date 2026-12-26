@@ -261,7 +261,7 @@ namespace Riry.RiryTools.Editor
                     EditorGUILayout.Space(4f);
                     // Set only when clicked: the setters log, so assigning them every draw spammed the Console.
                     bool stop = EditorGUILayout.ToggleLeft(new GUIContent("Stop Auto Game",
-                        "Keep focus off the Game view when Play Mode starts."), StopAutoGame.Enabled);
+                        "Keep focus off the Game view when Play Mode starts. If none was open, Game views are closed when Play Mode ends."), StopAutoGame.Enabled);
                     if (stop != StopAutoGame.Enabled) StopAutoGame.Enabled = stop;
                     bool guard = EditorGUILayout.ToggleLeft(new GUIContent("Script Load Guard",
                         "Block saving a scene or prefab that loaded with far fewer objects than its file holds."), ScriptLoadGuard.Enabled);
