@@ -149,9 +149,10 @@ namespace Riry.RiryTools.Editor
                             effect.Amount = EditorGUI.Slider(Next(ref line), "Darken", effect.Amount, 0f, 1f);
                         break;
                     case IconCapEffectType.CustomMaterial:
+                        EditorGUI.BeginChangeCheck();
                         var material = (Material)EditorGUI.ObjectField(Next(ref line), "Material",
                             IconCapAssets.Load<Material>(effect.Material), typeof(Material), false);
-                        effect.Material = IconCapAssets.Guid(material);
+                        if (EditorGUI.EndChangeCheck()) effect.Material = IconCapAssets.Guid(material);
                         break;
                     case IconCapEffectType.CropAndZoom:
                         effect.Zoom = EditorGUI.Slider(Next(ref line), "Zoom", effect.Zoom, 0.1f, 10f);

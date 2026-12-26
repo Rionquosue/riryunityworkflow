@@ -234,9 +234,10 @@ namespace Riry.RiryTools.Editor
                 "Scene: no lighting override. HDRI: lit by an HDR environment. Flat: base colour, unlit."), (int)options.Lighting, LightingNames);
             if (options.Lighting == IconCapLighting.Hdri)
             {
+                EditorGUI.BeginChangeCheck();
                 var cube = (Cubemap)EditorGUILayout.ObjectField(new GUIContent("HDRI", "An HDR image imported with Texture Shape: Cube."),
                     IconCapAssets.Load<Cubemap>(options.Hdri), typeof(Cubemap), false);
-                options.Hdri = IconCapAssets.Guid(cube);
+                if (EditorGUI.EndChangeCheck()) options.Hdri = IconCapAssets.Guid(cube);
             }
             using (new EditorGUI.DisabledScope(options.Lighting == IconCapLighting.Flat))
             {

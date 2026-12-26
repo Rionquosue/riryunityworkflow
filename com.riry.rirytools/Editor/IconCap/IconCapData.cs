@@ -269,13 +269,23 @@ namespace Riry.RiryTools.Editor
         {
             string guid;
             long localId;
-            return asset != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out guid, out localId) ? guid : "";
+            if (asset == null || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out guid, out localId)) return "";
+            return AssetDatabase.IsMainAsset(asset) ? guid : guid + ":" + localId;
         }
 
         internal static T Load<T>(string guid) where T : UnityEngine.Object
         {
             if (string.IsNullOrEmpty(guid)) return null;
-            string path = AssetDatabase.GUIDToAssetPath(guid);
+            string[] parts = guid.Split(':');
+            string path = AssetDatabase.GUIDToAssetPath(parts[0]);
+            if (parts.Length > 1)
+            {
+                if (string.IsNullOrEmpty(path) || !long.TryParse(parts[1], out long wanted)) return null;
+                foreach (var item in AssetDatabase.LoadAllAssetsAtPath(path))
+                    if (item is T typed && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(item, out string _, out long id) &&
+                        id == wanted) return typed;
+                return null;
+            }
             return string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<T>(path);
         }
     }
