@@ -22,6 +22,7 @@ namespace Riry.RiryTools.Editor
         {
             var lines = new List<string>();
             var failed = new List<string>();
+            var skipped = new List<string>();
             int count = 0;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
@@ -29,6 +30,12 @@ namespace Riry.RiryTools.Editor
             foreach (ControllerCleanerScan.Result result in results)
             {
                 string path = AssetDatabase.GetAssetPath(result.Controller);
+                string readOnly = ReadOnlyAsset.Reason(result.Controller);
+                if (readOnly != null)
+                {
+                    skipped.Add(path + " (" + readOnly + ")");
+                    continue;
+                }
                 try
                 {
                     List<string> removed = Clean(result);
@@ -45,6 +52,8 @@ namespace Riry.RiryTools.Editor
             if (lines.Count > 0)
                 RiryLog.Info(RiryLog.ControllerCleaner, "Removed " + count + " unused sub-asset(s) from " + lines.Count + " controller(s)" + after + ":\n" +
                     string.Join("\n", lines));
+            if (skipped.Count > 0)
+                RiryLog.Warn(RiryLog.ControllerCleaner, "Skipped " + skipped.Count + " controller(s) that can't be changed:\n" + string.Join("\n", skipped));
             if (failed.Count > 0)
                 RiryLog.Warn(RiryLog.ControllerCleaner, failed.Count + " controller(s) could not be cleaned:\n" + string.Join("\n", failed));
         }
@@ -129,7 +138,8 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // ControllerCleanerClean (this file)
-//   All(results, after)      Clean on each in one Undo group, with the log line; a failed one is logged and the rest go on.
+//   All(results, after)      Clean on each in one Undo group, with the log line; one that is read-only
+//                            (ReadOnlyAsset) or fails is logged and the rest go on.
 //                            Used by the window and GUID Tools' offer.
 //   Clean(result)            Adds copies made in the unused trees since the scan, copies blend trees other files play into
 //                            them (ControllerCleanerCopies), records the objects whose transition lists change (Losing) for Undo, removes the unused ones, drops the empty transition slots and

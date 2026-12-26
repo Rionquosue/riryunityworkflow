@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Riry.RiryTools.Editor
 {
-    /// <summary>Whether an asset can be changed in place. Used by Animation Path Repair and the Constraint Train.</summary>
+    /// <summary>Whether an asset can be changed in place. Used by Animation Path Repair, Controller Cleaner, Extract Animations and the Constraint Train.</summary>
     internal static class ReadOnlyAsset
     {
         /// <summary>

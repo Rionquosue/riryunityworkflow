@@ -25,7 +25,14 @@ namespace Riry.RiryTools.Editor
         {
             var lines = new List<string>();
             string source = AssetDatabase.GetAssetPath(result.Controller);
-            foreach (string file in Users(new[] { result }))
+            List<string> users = Users(new[] { result });
+            // Checked before anything is changed: without its copy, such a file would lose the blend tree.
+            foreach (string file in users)
+            {
+                string readOnly = ReadOnlyAsset.Reason(AssetDatabase.LoadMainAssetAtPath(file));
+                if (readOnly != null) throw new InvalidOperationException(file + " plays its blend trees, but is " + readOnly + ".");
+            }
+            foreach (string file in users)
             {
                 var copies = new Dictionary<BlendTree, BlendTree>();
                 Visit(file, new HashSet<Object>(result.Unused), (owner, tree) =>
@@ -183,7 +190,7 @@ namespace Riry.RiryTools.Editor
 //
 // ControllerCleanerCopies (this file)
 //   Make(result)             Copies each unused blend tree another file plays into that file, points it at the copy, saves it
-//                            and logs it. ControllerCleanerClean calls it before it removes anything.
+//                            and logs it; throws when such a file is read-only. ControllerCleanerClean calls it before it removes anything.
 //   Note(results)            The Clean question's lines naming the files that would get copies, or "".
 //   Users(results)           The other files in Assets whose controllers or blend trees play one of them.
 //   Visit(file, unused, replace)  Each place a file plays one: its blend trees, reached or not, and its controllers' layers.
