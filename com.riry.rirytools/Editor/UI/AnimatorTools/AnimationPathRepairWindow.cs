@@ -16,6 +16,8 @@ namespace Riry.RiryTools.Editor
         // From the Project window: the clips to check against the avatar; empty checks the avatar's controllers.
         [SerializeField] private List<AnimationClip> clips = new List<AnimationClip>();
         [SerializeField] private Vector2 scroll;
+        // The clips Repair changed, saved again after Undo and Redo.
+        [SerializeField] private List<AnimationClip> repaired = new List<AnimationClip>();
         [SerializeField] private List<Choice> choices = new List<Choice>();
         [NonSerialized] private AnimationPathRepair.Result result;
         // Something that isn't in a scene was dropped into Avatar.
@@ -68,7 +70,9 @@ namespace Riry.RiryTools.Editor
 
         protected override void OnUndoRedo()
         {
-            if (result != null && avatar != null) Scan(false);
+            foreach (AnimationClip clip in repaired.Where(c => c != null)) AssetDatabase.SaveAssetIfDirty(clip);
+            if (avatar == null) result = null;
+            if (result != null) Scan(false);
             Repaint();
         }
 
@@ -105,6 +109,7 @@ namespace Riry.RiryTools.Editor
                 }
                 if (picked != avatar)
                 {
+                    Undo.RecordObject(this, "Change Animation Path Repair avatar");
                     refused = picked != null && EditorUtility.IsPersistent(picked);
                     avatar = refused ? null : picked;
                     choices.Clear();
@@ -119,6 +124,7 @@ namespace Riry.RiryTools.Editor
                         string.Join("\n", clips.Where(c => c != null).Select(c => c.name))), GUILayout.MinWidth(0f));
                     if (GUILayout.Button(new GUIContent("Clear", "Check the avatar's controllers instead."), GUILayout.Width(60f)))
                     {
+                        Undo.RecordObject(this, "Clear Animation Path Repair clips");
                         clips.Clear();
                         result = null;
                     }
@@ -185,6 +191,7 @@ namespace Riry.RiryTools.Editor
 
         private void Choose(AnimationPathRepair.Broken row, Transform target)
         {
+            Undo.RecordObject(this, "Choose Animation Path Repair target");
             Choice choice = ChoiceOf(row);
             if (choice == null) choices.Add(choice = new Choice { Owner = row.Root.Owner, Path = row.Path });
             choice.Target = target;
@@ -226,8 +233,9 @@ namespace Riry.RiryTools.Editor
 
         private void Repair()
         {
-            List<string> changes = AnimationPathRepairApply.Repair(result.Broken, out int paths, out int inClips);
-            if (changes.Count > 0) RiryLog.Info(RiryLog.AnimationPathRepair, "Moved " + paths + " path(s) in " + inClips + " clip(s):\n" + string.Join("\n", changes));
+            List<string> changes = AnimationPathRepairApply.Repair(result.Broken, out int paths, out List<AnimationClip> changed);
+            repaired = repaired.Union(changed).ToList();
+            if (changes.Count > 0) RiryLog.Info(RiryLog.AnimationPathRepair, "Moved " + paths + " path(s) in " + changed.Count + " clip(s):\n" + string.Join("\n", changes));
             else RiryLog.Info(RiryLog.AnimationPathRepair, "Repair moved no paths: no chosen target could be reached.");
             Scan(false);
         }
@@ -246,11 +254,12 @@ namespace Riry.RiryTools.Editor
 //   ClipsOrFoldersSelected   The Project entry's validator.
 //   refused                  A prefab was dropped into Avatar: the window says so.
 //   Scan(logged)             Scans, puts the rows Repair would move first, and logs the summary when the user asked for it.
-//   OnUndoRedo               Scans again after Undo or Redo when there was a result.
+//   OnUndoRedo               Saves the repaired clips and scans again after Undo or Redo when there was a result.
 //   OnHierarchyChange / OnProjectChange / Outdated  Redraw; a deleted object or clip in the list starts a new scan first.
 //   ReadOnlyReasons()        How many clips weren't checked, per reason.
 //   DrawRow                  Path and clip count (clip names in the tooltip), the root's label, Move to (Leave as is, the
 //                            suggestions, or the object picked in Or pick), a warning when the object is out of reach.
+//   repaired                 The clips Repair changed, saved again by OnUndoRedo.
 //   Choice / choices         What was chosen per path and Owner (null Target: Leave as is); emptied with a new avatar.
 //   ChoiceOf / Choose / ApplyChoices  Finds a row's choice; stores one; puts them (or the best suggestion) in the rows.
 //   Repair                   AnimationPathRepairApply.Repair, logs the changes, scans again.

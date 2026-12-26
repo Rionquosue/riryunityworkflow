@@ -29,14 +29,15 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// Moves the bindings of every row with a chosen object that its tool can reach; one Undo group. Returns each change
-        /// as "clip: old -> new" for the log; paths is how many rows were moved, clips in how many clips.
+        /// as "clip: old -> new" for the log; paths is how many rows were moved, clips the clips changed, which are saved.
         /// </summary>
-        internal static List<string> Repair(IEnumerable<AnimationPathRepair.Broken> rows, out int paths, out int clips)
+        internal static List<string> Repair(IEnumerable<AnimationPathRepair.Broken> rows, out int paths, out List<AnimationClip> clips)
         {
             var changes = new List<string>();
             var movedRows = new HashSet<AnimationPathRepair.Broken>();
             var movedClips = new HashSet<AnimationClip>();
-            paths = clips = 0;
+            paths = 0;
+            clips = new List<AnimationClip>();
             List<AnimationPathRepair.Broken> chosen = rows.Where(r => PathTo(r.Root, r.Chosen) != null).ToList();
             if (chosen.Count == 0) return changes;
             Undo.IncrementCurrentGroup();
@@ -57,7 +58,8 @@ namespace Riry.RiryTools.Editor
             }
             Undo.CollapseUndoOperations(group);
             paths = movedRows.Count;
-            clips = movedClips.Count;
+            clips = movedClips.ToList();
+            foreach (AnimationClip clip in clips) AssetDatabase.SaveAssetIfDirty(clip);
             return changes;
         }
     }
@@ -73,5 +75,5 @@ namespace Riry.RiryTools.Editor
 //                            null outside it, or outside the avatar.
 //   Repair(rows, out paths, out clips)  Rows whose Chosen has a PathTo; one Undo group (Undo.RecordObjects on their clips); each clip's
 //                            bindings on the row's path moved (AnimationBindingPaths.Rewrite), also ones that resolve; a binding already
-//                            at the new path is replaced. Returns the changes for the log and how many paths and clips they are.
+//                            at the new path is replaced. Returns the changes for the log and how many paths and which clips (saved) they are.
 // ============================================================================
