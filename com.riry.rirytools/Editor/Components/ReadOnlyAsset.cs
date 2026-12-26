@@ -4,9 +4,11 @@ using UnityEngine;
 
 namespace Riry.RiryTools.Editor
 {
-    /// <summary>Whether an asset can be changed in place. Used by Animation Path Repair, Controller Cleaner, Extract Animations and the Constraint Train.</summary>
+    /// <summary>Whether an asset can be changed in place. Used by Animation Path Repair, Controller Cleaner, Extract Animations, Find and Replace and the Constraint Train.</summary>
     internal static class ReadOnlyAsset
     {
+        internal const string WriteProtected = "write-protected";
+
         /// <summary>
         /// Why the asset can't be changed, as the words after "is" ("inside an imported file", "in a package",
         /// "write-protected"), or null when it can. An object that isn't an asset can.
@@ -19,7 +21,7 @@ namespace Riry.RiryTools.Editor
             if (!AssetDatabase.IsNativeAsset(asset) || (asset.hideFlags & HideFlags.NotEditable) != 0) return "inside an imported file";
             string file = FileUtil.GetPhysicalPath(path);
             bool locked = File.Exists(file) && (File.GetAttributes(file) & FileAttributes.ReadOnly) != 0;
-            return locked || !AssetDatabase.IsOpenForEdit(asset) ? "write-protected" : null;
+            return locked || !AssetDatabase.IsOpenForEdit(asset) ? WriteProtected : null;
         }
 
         /// <summary>Whether the path is in a package that isn't embedded in the project or taken from a local folder.</summary>
@@ -37,7 +39,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // ReadOnlyAsset (this file)
-//   Reason(asset)            "in a package", "inside an imported file" (models, built-in assets), "write-protected" (the
+//   Reason(asset)            "in a package", "inside an imported file" (models, built-in assets), WriteProtected (the
 //                            file's attribute or version control), or null when the asset can be changed.
 //   InPackage(path)          In a package that is neither embedded nor from a local folder.
 // ============================================================================

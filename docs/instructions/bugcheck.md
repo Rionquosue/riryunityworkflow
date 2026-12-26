@@ -390,5 +390,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **215.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`, `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: Animator Override Controllers are left out without a note, and refused as Source without a message. Recommended fix: search the controller below them, or say they were left out.
 
 **216.** (D, L) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: the changed controllers aren't saved to disk, a child prefab's copies included, and nothing says so. Recommended fix: save them, or say in the log that the project must be saved.
-
-**217.** (D) `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: for a controller in a package the question names neither the package nor the controller, and a write-protected controller is overwritten at the next save. Recommended fix: name both, and check for write protection.

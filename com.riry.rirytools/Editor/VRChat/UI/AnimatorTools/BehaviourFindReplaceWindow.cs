@@ -197,8 +197,9 @@ namespace Riry.RiryTools.Editor
             var users = new List<string>();
             foreach (AnimatorController controller in controllers)
                 users.AddRange(BehaviourFindReplaceUsers.Of(controller).Select(user => controller.name + ": " + user));
-            bool packaged = controllers.Any(c => AssetDatabase.GetAssetPath(c).StartsWith("Packages/", StringComparison.Ordinal));
-            string usedBy = users.Count > 0 ? "\n\nUsed by:\n" + Listed(users) : "";
+            List<string> packaged = controllers.Select(AssetDatabase.GetAssetPath).Where(path => path.StartsWith("Packages/", StringComparison.Ordinal)).ToList();
+            string usedBy = (packaged.Count > 0 ? "\n\nIn packages, whose updates overwrite the change:\n" + Listed(packaged) : "") +
+                (users.Count > 0 ? "\n\nUsed by:\n" + Listed(users) : "");
             List<string> prefabs = hits.Select(BehaviourFindReplaceChildPrefab.MainPrefabOf).Where(p => p != null).Distinct().ToList();
 
             if (prefabs.Count > 0)
@@ -218,17 +219,27 @@ namespace Riry.RiryTools.Editor
                     return;
                 }
             }
-            else if ((users.Count > 1 || packaged) && !EditorUtility.DisplayDialog("Find and Replace",
+            else if ((users.Count > 1 || packaged.Count > 0) && !EditorUtility.DisplayDialog("Find and Replace",
                          "These controllers are shared; the change applies to everything that uses them." + usedBy, "Apply", "Cancel"))
             {
                 RiryLog.Info(RiryLog.FindReplace, "Apply cancelled; nothing was changed.");
                 return;
             }
 
-            List<Change> made = BehaviourFindReplaceApply.Apply(hits, replace, repath, ChosenMap, asset);
+            List<Change> made = BehaviourFindReplaceApply.Apply(Writable(hits), replace, repath, ChosenMap, asset);
             if (made.Count == 0) return;
             changes = made;
             Search();
+        }
+
+        // Without the hits in write-protected controllers, which are named in the log.
+        private static List<Hit> Writable(List<Hit> hits)
+        {
+            List<AnimatorController> locked = hits.Select(h => h.Controller).Distinct().Where(c => ReadOnlyAsset.Reason(c) == ReadOnlyAsset.WriteProtected).ToList();
+            if (locked.Count == 0) return hits;
+            RiryLog.Warn(RiryLog.FindReplace, "Left " + locked.Count + " write-protected controller(s) as they are: " +
+                string.Join(", ", locked.Select(AssetDatabase.GetAssetPath)) + ".");
+            return hits.Where(h => !locked.Contains(h.Controller)).ToList();
         }
 
         private void ApplyToChild(List<string> prefabs, bool asset)
@@ -255,7 +266,7 @@ namespace Riry.RiryTools.Editor
                     made.AddRange(BehaviourFindReplaceApply.Apply(BehaviourFindReplaceChildPrefab.Remap(inPrefab, result.Copies), replace, repath, ChosenMap, asset, false));
                 }
                 List<Hit> rest = hits.Where(h => BehaviourFindReplaceChildPrefab.MainPrefabOf(h) == null).ToList();
-                if (rest.Count > 0) made.AddRange(BehaviourFindReplaceApply.Apply(rest, replace, repath, ChosenMap, asset, false));
+                if (rest.Count > 0) made.AddRange(BehaviourFindReplaceApply.Apply(Writable(rest), replace, repath, ChosenMap, asset, false));
             }
             catch (Exception exception)
             {
@@ -321,6 +332,7 @@ namespace Riry.RiryTools.Editor
 //                       clicked Search; a bad Regex logs "Search not run".
 //   Apply()             Prefab controllers: Apply to main prefab / Cancel / Apply to child prefab; shared or packaged
 //                       controllers warn first; then BehaviourFindReplaceApply.Apply, one undo step.
+//   Writable(hits)      Without the hits in write-protected controllers (logged).
 //   ApplyToChild(prefabs, asset)  Nothing made when WouldChange is false; otherwise copies the controllers, makes the
 //                       Prefab Variants (BehaviourFindReplaceChildPrefab), applies to the copies in one undo group,
 //                       logs the files made, and offers to swap the active scene's instances.

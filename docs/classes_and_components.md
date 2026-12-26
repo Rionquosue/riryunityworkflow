@@ -91,6 +91,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Quote` (method)
 
 - `ReadOnlyAsset` (class, `ReadOnlyAsset.cs`): Whether an asset can be changed in place.
+    - `WriteProtected` (field)
     - `Reason` (method): Why the asset can't be changed, as the words after "is" ("inside an imported file", "in a package", "write-protected"), or null when it can.
     - `InPackage` (method): Whether the path is in a package that isn't embedded in the project or taken from a local folder.
 
