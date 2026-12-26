@@ -15,6 +15,7 @@ namespace Riry.RiryTools.Editor
     internal static class InvertGlobalPosition
     {
         internal const string UndoName = "Invert Global Position";
+
         /// <summary>
         /// The scene objects of a selection to mirror, top level only. The rest are named in leftOut with the reason: an avatar
         /// root (taken out first, so objects selected with it stay), an object outside an avatar, a skinned mesh, which

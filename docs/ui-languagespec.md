@@ -250,13 +250,13 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Run` | Dialogs (2, lines 22-31), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 53), Console lines (5, lines 21-73: nothing mirrored, mirrored but not moved, mirrored) |
+| `Run` | Dialogs (2, lines 21-30), Dialog text passed to `PrefabReparentPrompt.Ask` (1, line 52), Console lines (5, lines 20-72: nothing mirrored, mirrored but not moved, mirrored) |
 
 ### `Utilities/InvertGlobalPosition.cs`
 
 | Method | Text |
 |---|---|
-| `UndoName` | Text shown through a variable (1, line 16: the dialogs' title and the menu entry) |
+| `UndoName` | Text shown through a variable (1, line 17: the dialogs' title and the menu entry) |
 
 ## AutoSync
 

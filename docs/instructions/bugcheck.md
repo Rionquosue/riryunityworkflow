@@ -630,5 +630,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **382.** (S, L) `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsRightClickMenu.cs`: without the VRChat SDK, 15 entries that only say "VRCSDK not found" aren't greyed out while stopped. Recommended fix: validators that return `!StopAllToolScripts.Active`.
 
 **385.** (U) `UI/RiryToolsMenuBar.cs`, `UI/RiryToolsMainMenu.cs`: while stopped, Stop Auto Game and Script Load Guard lose their check mark, the Main Menu has no Documentation link, and nothing is logged when Unity starts with the switch on. Recommended fix: set the check mark before returning false, draw the link in the stopped view, and log one line at the start.
-
-**386.** (D, Z, L) `UI/RiryToolsRightClickMenu.cs`: Invert Global Position's right-click runs once per selected object. With two objects both end up where they started, or under the other bone but at the old place, while the log says "Mirrored" twice; three objects need three dialogs and three Ctrl+Z. Recommended fix: as in 316, run once through `EditorApplication.delayCall`.

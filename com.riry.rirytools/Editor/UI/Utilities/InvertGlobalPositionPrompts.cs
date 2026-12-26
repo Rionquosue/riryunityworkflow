@@ -8,8 +8,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// GameObject/RiryTools/Invert Global Position: mirrors the selected objects to the other side of their avatar
     /// (InvertGlobalPosition), then asks each time whether to move them under the mirrored bone, unpacking prefabs only
-    /// after the same warning as Attach To. One undo step per run; the Hierarchy's right-click runs it once per
-    /// selected object.
+    /// after the same warning as Attach To. One undo step for the whole selection.
     /// </summary>
     internal static class InvertGlobalPositionPrompts
     {

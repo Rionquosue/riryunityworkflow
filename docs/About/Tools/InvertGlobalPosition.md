@@ -23,7 +23,7 @@ Moves the selected objects to the other side of their avatar, with their rotatio
 - Objects held by a locked constraint jump back; the dialog and the log name them.
 - On an avatar whose root has the humanoid Animator, an object under a left or right bone (its nearest such parent) is then offered the bone on the other side: **Move in hierarchy?** asks each time, listing each object and its new bone, and says that the mirror uses the avatar root, not the bones. Yes moves them, keeping their global position, rotation and scale.
 - An object inside a prefab instance is only unpacked after the **Unpack prefabs?** warning, as in Attach To; Skip these leaves it mirrored where it is.
-- The whole action is one undo step. Right-clicking several objects runs the tool once per object; use the GameObject menu in the menu bar instead.
+- The whole action is one undo step.
 
 ## 5. Flow chart
 

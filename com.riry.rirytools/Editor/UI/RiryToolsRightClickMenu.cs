@@ -184,7 +184,12 @@ namespace Riry.RiryTools.Editor
         private static bool AttachToValid() { return !StopAllToolScripts.Active && (AttachTo.Selected().Count > 0); }
 
         [MenuItem(InvertGlobalPositionHierarchy, false, 31)]
-        private static void InvertGlobalPositionItem() { InvertGlobalPositionPrompts.Run(); }
+        private static void InvertGlobalPositionItem()
+        {
+            // The Hierarchy's right-click calls this once per selected object: run once, for all of them.
+            EditorApplication.delayCall -= InvertGlobalPositionPrompts.Run;
+            EditorApplication.delayCall += InvertGlobalPositionPrompts.Run;
+        }
 
         [MenuItem(InvertGlobalPositionHierarchy, true)]
         private static bool InvertGlobalPositionValid() { return !StopAllToolScripts.Active && (AttachTo.Selected().Count > 0); }
@@ -270,7 +275,8 @@ namespace Riry.RiryTools.Editor
 //                                                or its nearest parent with one (ControllerCleanerWindow.ControllerOf)
 //   Animator Tools/Animation Path Repair (21)   -> AnimationPathRepairWindow.OpenForSelection: the selection's avatar, scanned
 //   Attach To (30)                              -> AttachToWindow.Open (Editor/UI/Utilities/AttachToWindow.cs)
-//   Invert Global Position (31)                 -> InvertGlobalPositionPrompts.Run (Editor/UI/Utilities/InvertGlobalPositionPrompts.cs)
+//   Invert Global Position (31)                 -> InvertGlobalPositionPrompts.Run (Editor/UI/Utilities/InvertGlobalPositionPrompts.cs),
+//                                                once for the whole selection
 //   Find scripts that reference this (32)       -> FindReferencingScriptsWindow.Open (Editor/UI/Utilities/FindReferencingScriptsWindow.cs)
 //   Without the VRChat SDK, the VRChat entries show the "VRCSDK not found" popup (this file).
 //   SelectedRenderer      The Skinned Mesh Renderer on the active scene object.
