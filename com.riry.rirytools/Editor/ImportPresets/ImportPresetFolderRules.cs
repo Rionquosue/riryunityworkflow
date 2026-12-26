@@ -303,11 +303,15 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         internal static bool Apply(string folder, IEnumerable<Pick> picks, bool? betterFbx, ref int processed)
         {
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder) ||
+                !AssetDatabase.IsValidFolder(folder) || !ImportPresetActions.IsWritableFolder(folder))
+                throw new DirectoryNotFoundException("The preset folder is no longer available: " + folder);
             if (HandEdited(folder)) return false;
             ImportPresetMarker.Rules before = Read(folder);
             ImportPresetMarker.Rules after = After(folder, picks, betterFbx);
             bool changed;
-            WriteMarker(folder, after.IsEmpty ? null : ImportPresetMarker.Generate(after), out changed);
+            if (!WriteMarker(folder, after.IsEmpty ? null : ImportPresetMarker.Generate(after), out changed))
+                return false;
 
             var changes = Changes(folder, before, after);
             int index = 0;
@@ -413,7 +417,8 @@ namespace Riry.RiryTools.Editor
                 if (content == null || !ImportPresetMarker.IsGenerated(content)) return false;
                 if (generated == null)
                 {
-                    AssetDatabase.DeleteAsset(marker);
+                    if (!AssetDatabase.DeleteAsset(marker))
+                        throw new IOException("Could not remove " + marker);
                     changed = true;
                     return true;
                 }
