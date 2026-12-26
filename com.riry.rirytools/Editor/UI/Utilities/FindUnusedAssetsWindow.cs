@@ -128,7 +128,16 @@ namespace Riry.RiryTools.Editor
                 return;
             }
             List<string> removed = FindUnusedAssetsApply.RemoveUnreachedStates(result);
-            List<string> errors = FindUnusedAssetsApply.Move(result, moveTo);
+            List<string> errors;
+            EditorUtility.DisplayProgressBar(FindUnusedAssets.Title, "Moving " + result.Unused.Count + " asset(s)", 0.5f);
+            try
+            {
+                errors = FindUnusedAssetsApply.Move(result, moveTo);
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
             Report("Moved", FindUnusedAssets.AssetsRoot + moveTo.Trim().Trim('/'), removed, errors);
         }
 

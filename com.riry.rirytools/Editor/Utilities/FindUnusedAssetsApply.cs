@@ -96,6 +96,9 @@ namespace Riry.RiryTools.Editor
         {
             var errors = new List<string>();
             string target = FindUnusedAssets.AssetsRoot + relative.Trim().Trim('/');
+            // The folders and free names first: inside the batch below, Unity doesn't see what was just made or moved.
+            var moves = new List<KeyValuePair<string, string>>();
+            var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string path in result.Unused)
             {
                 if (path.StartsWith(target + "/", StringComparison.Ordinal)) continue;
@@ -103,12 +106,30 @@ namespace Riry.RiryTools.Editor
                 string destination = target + "/" + inside;
                 string folder = Path.GetDirectoryName(destination).Replace('\\', '/');
                 string error = AssetFolders.Ensure(folder);
-                if (error == null)
+                if (error != null)
                 {
-                    if (AssetDatabase.LoadMainAssetAtPath(destination) != null) destination = AssetDatabase.GenerateUniqueAssetPath(destination);
-                    error = AssetDatabase.MoveAsset(path, destination);
+                    errors.Add(path + ": " + error);
+                    continue;
                 }
-                if (!string.IsNullOrEmpty(error)) errors.Add(path + ": " + error);
+                string name = Path.GetFileNameWithoutExtension(destination);
+                for (int number = 1; taken.Contains(destination) || File.Exists(Path.Combine(RiryToolsPaths.ProjectRoot, destination)); number++)
+                    destination = folder + "/" + name + " " + number + Path.GetExtension(path);
+                taken.Add(destination);
+                moves.Add(new KeyValuePair<string, string>(path, destination));
+            }
+            // Imported once at the end, not after every file.
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (KeyValuePair<string, string> move in moves)
+                {
+                    string error = AssetDatabase.MoveAsset(move.Key, move.Value);
+                    if (!string.IsNullOrEmpty(error)) errors.Add(move.Key + ": " + error);
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
             }
             return errors;
         }
@@ -131,6 +152,7 @@ namespace Riry.RiryTools.Editor
 //   StatesToRemoveCount(result)  The states RemoveUnreachedStates would remove, for Move all's confirmation.
 //   TargetError(relative)    Why a Move to path can't be used, or null.
 //   Move(result, relative)   Moves each asset under Assets/relative, keeping its path inside the scanned folder (unique name
-//                            on a clash; files already under it are skipped but not reported). Asset moves can't be undone.
+//                            on a clash; files already under it are skipped but not reported), in one
+//                            StartAssetEditing batch. Asset moves can't be undone.
 //   Trash(result)            AssetDatabase.MoveAssetsToTrash. Can't be undone in Unity; recoverable from the system trash.
 // ============================================================================

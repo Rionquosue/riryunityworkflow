@@ -228,9 +228,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `Open` | Window titles (1, line 53, `FindUnusedAssets.Title`), Console lines (2, lines 48-51: scan cancelled, Scanned with the counts) |
 | `OnGUI` | Labels (2, lines 76-81), Links (1, lines 84-88: each asset, with a tooltip), Field labels (1, line 101), Tooltips (1, lines 101-102), Help boxes (1, line 61), Buttons (5, lines 64-114) |
-| `MoveAll` | Dialogs (1, line 122) |
-| `DeleteAll` | Dialogs (1, line 137) |
-| `Report` | Console lines (2, lines 160-163), Dialogs (1, line 164) |
+| `MoveAll` | Dialogs (1, line 122), Progress bars (1, line 132) |
+| `DeleteAll` | Dialogs (1, line 146) |
+| `Report` | Console lines (2, lines 169-172), Dialogs (1, line 173) |
 
 ### `Utilities/FindUnusedAssets.cs`
 
