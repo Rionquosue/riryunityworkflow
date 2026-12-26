@@ -109,6 +109,7 @@ namespace Riry.RiryTools.Editor
             var blocks = new List<MenuMockupBlock>();
             var root = new MenuMockupBlock { Id = 0, Type = MenuMockupTypes.Window };
             blocks.Add(root);
+            bool hasRoot = false;
             int position = 0;
             while (position < lines.Count)
             {
@@ -117,8 +118,13 @@ namespace Riry.RiryTools.Editor
                 position++;
                 if (key == "width") width = ParseFloat(value, 0);
                 else if (key == "height") height = ParseFloat(value, 0);
-                else if (key == "root") position = ReadBlock(lines, position, root, blocks, lines[position - 1].Key);
+                else if (key == "root" && lines[position - 1].Key == 0 && lines[position - 1].Value.Trim() == "root:")
+                {
+                    hasRoot = true;
+                    position = ReadBlock(lines, position, root, blocks, lines[position - 1].Key);
+                }
             }
+            if (!hasRoot) throw new InvalidDataException("This file has no mockup root: " + path);
             return blocks;
         }
 

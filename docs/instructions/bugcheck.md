@@ -75,8 +75,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **3.** (U) `UI/Debug/MenuMockupEditWindow.cs`: each dragged block leaves a half-transparent copy where it was dropped, also after New, until Edit is closed. The copies are not saved. Recommended fix: remove `dragged` from the overlay in `EndDrag`.
 
-**4.** (D1) `Debug/MenuMockupFile.cs`: Load accepts any `.yml` as an empty mockup, and Save Mockup then overwrites that file without asking. Recommended fix: throw in `MenuMockupFile.Load` when the file has no `root:` key; Load already reports exceptions.
-
 **5.** (D) `UI/Debug/MenuMockupEditWindow.cs`: closing Edit with unsaved work asks nothing, and the work is gone. Recommended fix: set `hasUnsavedChanges` on each change and implement `SaveChanges`.
 
 **6.** (U) `UI/Debug/MenuMockupEditWindow.cs`: the Tab key moves the keyboard into a preview, where typed text shows but isn't part of the mockup. Recommended fix: also set `focusable = false` in `IgnorePointer`.
