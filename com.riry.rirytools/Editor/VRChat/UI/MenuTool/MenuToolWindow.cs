@@ -862,6 +862,7 @@ namespace Riry.RiryTools.Editor
             if (!EditorUtility.DisplayDialog(Title, "Set the max size of " + scan.LargeIcons.Count + " icon(s) to " + MenuToolIconPreset.MaxSize + " with the " +
                     MenuToolIconPreset.PresetName + " import preset and reimport them?\n\nThis changes their import settings; Ctrl+Z can't undo it.", "Apply", "Cancel"))
             {
+                RiryLog.Info(RiryLog.MenuTool, "Apply " + MenuToolIconPreset.PresetName + ": cancelled.");
                 RiryToolGUI.ExitAfterModal();
                 return;
             }
@@ -1119,7 +1120,11 @@ namespace Riry.RiryTools.Editor
                 }
                 using (new EditorGUI.DisabledScope(!MenuToolEntryState.Saved))
                 {
-                    if (GUILayout.Button("Reset entry state")) MenuToolEntryState.Clear();
+                    if (GUILayout.Button("Reset entry state"))
+                    {
+                        MenuToolEntryState.Clear();
+                        RiryLog.Info(RiryLog.MenuTool, "Reset the entry state.");
+                    }
                 }
                 using (new EditorGUI.DisabledScope(radial == null))
                 {
@@ -1138,6 +1143,8 @@ namespace Riry.RiryTools.Editor
                 Writes = new List<MenuToolEntryState.Write>(writes)
             };
             state.Save();
+            RiryLog.Info(RiryLog.MenuTool, "Set the entry state of " + root.name + ": " + writes.Count + " write(s), submenu " +
+                (state.Menu.Length == 0 ? "Root" : MenuToolRichText.Plain(state.Menu)) + ".", root);
         }
 
         private static bool HasVrcfury(GameObject avatar)
@@ -1201,10 +1208,13 @@ namespace Riry.RiryTools.Editor
             if (!EditorUtility.DisplayDialog(Title, "Discard the " + plan.Moves.Count + " planned moves? Nothing has been applied yet; Ctrl+Z brings them back.",
                 "Discard", "Cancel"))
             {
+                RiryLog.Info(RiryLog.MenuTool, "Discard plan: cancelled.");
                 RiryToolGUI.ExitAfterModal();
                 return;
             }
+            int discarded = plan.Moves.Count;
             ChangePlan("Discard plan", moves => moves.Clear());
+            RiryLog.Info(RiryLog.MenuTool, "Discarded the plan of " + PlanRoot.name + " (" + discarded + " moves).", PlanRoot);
             RiryToolGUI.ExitAfterModal();
         }
 
@@ -1218,6 +1228,7 @@ namespace Riry.RiryTools.Editor
                     ". Every avatar and prefab that uses them changes." : "");
             if (!EditorUtility.DisplayDialog(Title, message, "Apply", "Cancel"))
             {
+                RiryLog.Info(RiryLog.MenuTool, "Apply: cancelled.");
                 RiryToolGUI.ExitAfterModal();
                 return;
             }

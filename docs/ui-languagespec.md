@@ -1194,15 +1194,15 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawBlocks` | Foldouts (1, line 787), Labels (1, line 798), Buttons (1, line 802) |
 | `DrawMenuChecks` | Foldouts (2, lines 819-847: the two warning boxes' titles), Labels (2, lines 824-850), Links (1, line 832: each asset's name, with a tooltip), Buttons (1, line 852) |
 | `ApplyIconPreset` | Dialogs (1, line 862) |
-| `DrawNotes` | Foldouts (1, line 885) |
-| `DrawManager` | Help boxes (1, line 911), Buttons (3, lines 917-922), Labels (1, line 927) |
-| `DrawPlan` | Labels (1, line 943) |
-| `ChangePlan` | Buttons (1, line 976) |
-| `DrawRadial` | Help boxes (1, line 1037), Labels (1, line 1059) |
-| `DrawBits` | Labels (2, lines 1086-1097), Foldouts (1, line 1099) |
-| `DrawEntryState` | Buttons (3, lines 1115-1126) |
-| `Discard` | Dialogs (1, line 1201) |
-| `ApplyPlan` | Text shown through a variable (1, line 1214), Dialogs (2, lines 1219-1234) |
+| `DrawNotes` | Foldouts (1, line 886) |
+| `DrawManager` | Help boxes (1, line 912), Buttons (3, lines 918-923), Labels (1, line 928) |
+| `DrawPlan` | Labels (1, line 944) |
+| `ChangePlan` | Buttons (1, line 977) |
+| `DrawRadial` | Help boxes (1, line 1038), Labels (1, line 1060) |
+| `DrawBits` | Labels (2, lines 1087-1098), Foldouts (1, line 1100) |
+| `DrawEntryState` | Buttons (3, lines 1116-1131) |
+| `Discard` | Dialogs (1, line 1208) |
+| `ApplyPlan` | Text shown through a variable (1, line 1224), Dialogs (2, lines 1229-1245) |
 
 ### `VRChat/MenuTool/MenuToolApply.cs`
 

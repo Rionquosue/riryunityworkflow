@@ -362,5 +362,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **199.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: "Rename with Move Menu Item (VRCFury)" is cut at the minimum width; the list covers the lower edge of the buttons; Quick Actions is covered with 7 or 8 controls; a reorder reads "B → B" and a move to <NULL> nothing after the arrow; the Apply question can name the wrong menu; Rename then Move and Destructive Move of a Toggle give false warnings. Recommended fix: size the column by its text, leave the buttons their height, say "reordered" and "removed", list the menus really changed, and compare with the plan's final paths.
 
 **200.** (U) `VRChat/MenuTool/MenuToolIconPreset.cs`: Apply menu_icon leaves an Android override above 256 px. Recommended fix: lower the platform overrides too.
-
-**202.** (L) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Cancel in its questions, Discard plan, and Set and Reset entry state aren't logged. Recommended fix: one RiryLog.Info each.
