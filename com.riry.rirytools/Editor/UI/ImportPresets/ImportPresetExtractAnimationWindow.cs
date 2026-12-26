@@ -73,6 +73,7 @@ namespace Riry.RiryTools.Editor
         protected override void OnEnable()
         {
             keptTarget = target;
+            Remember();
             base.OnEnable();
         }
 
@@ -81,18 +82,48 @@ namespace Riry.RiryTools.Editor
         protected override void OnUndoRedo()
         {
             if (target != keptTarget) SetTarget(keptTarget);
-            else SettingsChanged();
+            else if (target != null && !ReadAgain() && JsonUtility.ToJson(settings) != savedSettings) SettingsChanged();
             Repaint();
+        }
+
+        // The settings and the file as this window last read or wrote them.
+        [NonSerialized] private string savedSettings;
+        [NonSerialized] private string savedFile;
+
+        private void Remember()
+        {
+            string path = TargetPath;
+            savedSettings = JsonUtility.ToJson(settings);
+            savedFile = path != null ? ImportPresetAnimationExtraction.FileText(path) : null;
+        }
+
+        // Another window or Git changed the file: its settings are taken over. True when it did.
+        private bool ReadAgain()
+        {
+            string path = TargetPath;
+            if (path == null || savedSettings == null || ImportPresetAnimationExtraction.FileText(path) == savedFile) return false;
+            ReadSettings(path);
+            return true;
+        }
+
+        private void OnFocus()
+        {
+            if (!StopAllToolScripts.Active && ReadAgain()) Repaint();
+        }
+
+        private void ReadSettings(string path)
+        {
+            settings = (path != null ? ImportPresetAnimationExtraction.Load(path) : null) ?? new ImportPresetAnimationExtraction();
+            if (path != null && settings.Destination.Length == 0)
+                settings.Destination = ImportPresetAnimations.AnimationsFolder(path);
+            Remember();
         }
 
         private void SetTarget(GameObject model)
         {
             target = model;
             keptTarget = model;
-            string path = TargetPath;
-            settings = (path != null ? ImportPresetAnimationExtraction.Load(path) : null) ?? new ImportPresetAnimationExtraction();
-            if (path != null && settings.Destination.Length == 0)
-                settings.Destination = ImportPresetAnimations.AnimationsFolder(path);
+            ReadSettings(TargetPath);
             if (configure != null) configure.Close();
         }
 
@@ -191,6 +222,7 @@ namespace Riry.RiryTools.Editor
             try
             {
                 ImportPresetAnimationExtraction.Save(path, settings);
+                Remember();
             }
             catch (Exception exception)
             {
@@ -253,9 +285,12 @@ namespace Riry.RiryTools.Editor
 //                            or the model's own before the first Extract.
 //   SettingsChanged()        ImportPresetAnimationExtraction.Save: writes or removes the settings file.
 //   SettingsUndo             "Extract Animation settings": Destination and the three toggles are recorded (RiryToolGUI.Set), like
-//                            the Configure window's options on this window; OnUndoRedo saves the file again. keptTarget: the
+//                            the Configure window's options on this window; OnUndoRedo saves the file again when this window's settings
+//                            changed. keptTarget: the
 //                            model as last chosen; a step recorded for an earlier target does not switch it back.
 //   AskReplace(files)        Names up to 10 edited or foreign files: Replace, Keep, or Cancel (Escape).
+//   Remember / ReadAgain / ReadSettings  The settings and file text as last read or written; reads the file again when it
+//                            changed on disk (OnFocus, OnUndoRedo).
 //   Extract(path)            ImportPresetAnimations.Extract with these settings.
 //
 // ImportPresetAnimationExtraction (Editor/ImportPresets/ImportPresetAnimationExtraction.cs)

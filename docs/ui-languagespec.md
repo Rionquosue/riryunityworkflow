@@ -166,10 +166,10 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `OnGUI` | Field labels (2, lines 103-127), Toggles (1, line 135), Buttons (3, lines 129-170), Labels (1, line 146), Help boxes (1, line 117) |
-| `SettingsChanged` | Dialogs (1, line 198) |
-| `AskReplace` | Dialogs (1, line 210) |
-| `Extract` | Dialogs (1, line 226) |
+| `OnGUI` | Field labels (2, lines 134-158), Toggles (1, line 166), Buttons (3, lines 160-201), Labels (1, line 177), Help boxes (1, line 148) |
+| `SettingsChanged` | Dialogs (1, line 230) |
+| `AskReplace` | Dialogs (1, line 242) |
+| `Extract` | Dialogs (1, line 258) |
 
 ### `ImportPresets/ImportPresetAnimations.cs`
 

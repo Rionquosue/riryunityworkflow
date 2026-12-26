@@ -462,5 +462,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **258.** (D) `ImportPresets/ImportPresetOwnedFiles.cs`, `ImportPresets/ImportPresetAnimations.cs`: a clip with unsaved changes counts as unchanged, so an automatic run replaces it and clears its undo steps; the button does so without asking. Recommended fix: count a clip that is dirty as edited.
 
 **259.** (D) `ImportPresets/ImportPresetOwnedFiles.cs`, `ImportPresets/ImportPresetAnimations.cs`: a clip brought back with Ctrl+Z is replaced by the next Extract without a question, and its file stays the new one until the project is saved. Recommended fix: as in 258, and save the clips again after undo and redo.
-
-**261.** (D) `UI/ImportPresets/ImportPresetExtractAnimationWindow.cs`: after any undo or redo each open window writes its own settings to the settings file, which overwrites or deletes changes made by another window or by Git. Recommended fix: save only when this window's settings changed, and read the file again when it changed on disk.

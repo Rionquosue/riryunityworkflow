@@ -42,6 +42,20 @@ namespace Riry.RiryTools.Editor
             return ImportPresetMarker.ParentFolder(modelPath) + "/." + Path.GetFileNameWithoutExtension(modelPath) + Suffix;
         }
 
+        /// <summary>The settings file's text, or null when there is none or it can't be read.</summary>
+        internal static string FileText(string modelPath)
+        {
+            string path = PathFor(modelPath);
+            try
+            {
+                return File.Exists(path) ? File.ReadAllText(path) : null;
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
         /// <summary>The model's saved settings, or null when it has none or they cannot be read.</summary>
         internal static ImportPresetAnimationExtraction Load(string modelPath)
         {
