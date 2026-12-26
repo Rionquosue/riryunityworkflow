@@ -71,8 +71,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **1.** (U1, U2, U3) Overlapping rects, fixed-width boxes that don't reflow, and crowded long text can only be seen by resizing each window in Unity; reading the code finds none for certain. Recommended fix: open each Main Menu tab and popup at its minimum size and at the Main Menu's narrowest docked width, and list what overlaps.
 
-**9.** (U1) `UI/Debug/MenuMockupEditWindow.cs`: blocks inside a Scroll View or Foldout are drawn below the control, not in it. Recommended fix: add them to the control's own content container, as Tabs does with its content area.
-
 **11.** (U3) Menu Mockup, small: previews turn `\n` into a line break and read rich text tags; Edit Text joins pasted lines into one and cuts off "(comma separated)"; Return doesn't confirm Save Mockup's name; an unknown block type in a file becomes a Block without a message. Recommended fix: turn off rich text and escape parsing on preview labels, use text areas and wider labels in Edit Text, confirm on Return, and log unknown types.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

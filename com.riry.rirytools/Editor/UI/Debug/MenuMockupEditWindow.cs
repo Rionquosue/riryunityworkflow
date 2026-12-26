@@ -218,6 +218,15 @@ namespace Riry.RiryTools.Editor
                 StyleContent(holder, block);
                 element.Add(holder);
             }
+            else if (preview is ScrollView || preview is Foldout)
+            {
+                preview.style.flexGrow = 1;
+                preview.style.flexShrink = 1;
+                holder = preview.contentContainer;
+                holder.name = TabsContentName;
+                holder.userData = new TabsContent(block);
+                StyleContent(holder, block);
+            }
             foreach (MenuMockupBlock child in MenuMockupModel.Children(blocks, block.Id))
             {
                 // In a Tabs block, only the blocks on its shown tab.
@@ -517,7 +526,9 @@ namespace Riry.RiryTools.Editor
             if (along < 0.25f) return new Target(parent, index);
             if (along > 0.75f) return new Target(parent, index + 1);
             // The middle of a Tabs block: its content area.
-            VisualElement inside = ((MenuMockupBlock)element.userData).Type == MenuMockupTypes.Tabs ? element.Q<VisualElement>(TabsContentName) ?? element : element;
+            string kind = ((MenuMockupBlock)element.userData).Type;
+            VisualElement inside = kind == MenuMockupTypes.Tabs || kind == "Scroll View" || kind == "Foldout"
+                ? element.Q<VisualElement>(TabsContentName) ?? element : element;
             return new Target(inside, IndexAt(inside, at));
         }
 
