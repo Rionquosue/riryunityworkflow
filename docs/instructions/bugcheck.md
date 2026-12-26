@@ -331,6 +331,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **181.** (D, L) `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`: an Apply that fails halfway keeps the changes made so far and shows only Unity's exception, for example with an avatar name ending in a space or a dot, or a new menu named "con". Recommended fix: catch it, revert the undo group, log and show it; clean the names used for files.
 
-**182.** (D) `VRChat/UI/MenuTool/MenuToolWindow.cs`: Apply works in Play Mode, where the changes and the plan are lost afterwards. Recommended fix: switch Apply off in Play Mode.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

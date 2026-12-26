@@ -948,9 +948,9 @@ namespace Riry.RiryTools.Editor
                     if (GUILayout.Button("Discard plan", GUILayout.Width(90f))) Discard();
                 }
                 if (GUILayout.Button(new GUIContent("Add menu", "Plans a new, empty submenu: its name and the submenu it goes in."), GUILayout.Width(80f))) AddMenu();
-                using (new EditorGUI.DisabledScope(plan.Moves.Count == 0 || checks.Any(c => !c.Ok)))
+                using (new EditorGUI.DisabledScope(plan.Moves.Count == 0 || checks.Any(c => !c.Ok) || EditorApplication.isPlayingOrWillChangePlaymode))
                 {
-                    if (GUILayout.Button(new GUIContent("Apply", "Makes the planned moves in their sources, as one undo step."), GUILayout.Width(70f))) ApplyPlan();
+                    if (GUILayout.Button(new GUIContent("Apply", "Makes the planned moves in their sources, as one undo step. Not in Play Mode, where they would be lost."), GUILayout.Width(70f))) ApplyPlan();
                 }
             }
             float treeHeight = Mathf.Clamp(Shown.position.height * 0.28f, 140f, 420f);
@@ -1336,7 +1336,7 @@ namespace Riry.RiryTools.Editor
 //                            to Fail); a line pointing to a VRCFury test copy for exact numbers. MenuToolBudgetTree; Shared
 //                            parameters (types differ in red); Content blocks (each control's path, bindings, Select);
 //                            Notes.
-//   Menu manager tab         Search, Discard plan, Add menu, Apply (disabled until every move checks out); MenuToolManagerTree; then, in
+//   Menu manager tab         Search, Discard plan, Add menu, Apply (disabled until every move checks out, and in Play Mode); MenuToolManagerTree; then, in
 //                            a scroll view (managerScroll; managerView its screen rect), DrawPlan
 //                            (before -> after, "reordered" or "removed" (ShownAfter), edit (EditWidth), choice popup when several sources fit, errors, warnings, remove);
 //                            DrawBreadcrumbs; DrawRadial (Gesture Manager, or how to get it; only when it fits and is wholly in
