@@ -124,7 +124,7 @@ namespace Riry.RiryTools.Editor
         private void OnPlayModeChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.ExitingEditMode)
-                runAutomatically = false;
+                Auto = false;
             planDirty = true;
             nextTick = EditorApplication.timeSinceStartup + Interval;
         }
@@ -140,7 +140,8 @@ namespace Riry.RiryTools.Editor
             // resync. Undoing this tool's own pass must stay effective, so the
             // next automatic tick may not reapply it.
             if (!IsOwnUndo(undo)) return;
-            runAutomatically = false;
+            Auto = false;
+            BlendshapeSyncJobs.SaveSoon();
             result = "Automatic sync stopped after Undo/Redo.";
         }
 

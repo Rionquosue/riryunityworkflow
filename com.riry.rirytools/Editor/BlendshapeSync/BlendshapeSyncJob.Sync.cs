@@ -87,7 +87,7 @@ namespace Riry.RiryTools.Editor
             }
             catch (Exception exception)
             {
-                runAutomatically = false;
+                Auto = false;
                 planDirty = true;
                 result = "Sync stopped: " + exception.Message;
                 RiryLog.Exception(RiryLog.BlendshapeSync, "Job " + JobNumber + " sync stopped", exception, master);

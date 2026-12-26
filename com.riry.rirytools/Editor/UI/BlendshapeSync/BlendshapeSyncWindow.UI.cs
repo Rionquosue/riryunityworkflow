@@ -140,13 +140,13 @@ namespace Riry.RiryTools.Editor
                     {
                         EditorGUILayout.LabelField(new GUIContent("Source", "Name on the master."),
                             EditorStyles.miniLabel);
-                        link.Source = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Source, EditorGUILayout.TextField(link.Source));
+                        link.Source = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Source, EditorGUILayout.DelayedTextField(link.Source));
                     }
                     using (new EditorGUILayout.VerticalScope())
                     {
                         EditorGUILayout.LabelField(new GUIContent("Destination", "Name on this child."),
                             EditorStyles.miniLabel);
-                        link.Destination = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Destination, EditorGUILayout.TextField(link.Destination));
+                        link.Destination = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Destination, EditorGUILayout.DelayedTextField(link.Destination));
                     }
                     if (GUILayout.Button("X", GUILayout.Width(22))) remove = i;
                 }
