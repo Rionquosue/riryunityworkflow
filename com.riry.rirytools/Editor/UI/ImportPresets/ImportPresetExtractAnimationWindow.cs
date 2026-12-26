@@ -114,6 +114,12 @@ namespace Riry.RiryTools.Editor
             return true;
         }
 
+        // Configure edits this window's settings, so it closes with it.
+        private void OnDestroy()
+        {
+            if (configure != null) configure.Close();
+        }
+
         private void OnFocus()
         {
             if (!StopAllToolScripts.Active && ReadAgain()) Repaint();
@@ -317,6 +323,7 @@ namespace Riry.RiryTools.Editor
 //                            settings (only while cleaning); Automatically extract animations; Extract.
 //   OpenConfigure(path)      Opens Clean Animation Keys for these settings, listing the clips already in Destination,
 //                            or the model's own before the first Extract.
+//   OnDestroy()              Closes Configure.
 //   SettingsChanged()        ImportPresetAnimationExtraction.Save: writes or removes the settings file.
 //   SettingsUndo             "Extract Animation settings": Destination and the three toggles are recorded (RiryToolGUI.Set), like
 //                            the Configure window's options on this window; OnUndoRedo saves the file again when this window's settings

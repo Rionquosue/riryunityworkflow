@@ -426,5 +426,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **239.** (U) `UI/AnimatorTools/CleanAnimationKeysButton.cs`: Clean Keys covers Dopesheet and Curves at the Animation window's default pane width (300 px). Recommended fix: place it at the bar's left edge.
 
 **240.** (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: after a script reload an empty message box stands above Clean, since the saved text turns from null into "". Recommended fix: use string.IsNullOrEmpty.
-
-**241.** (D) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: Configure stays open when Extract Animation is closed; its changes are no longer saved, and the menu entries then add animations to it. Recommended fix: close it with its owner.
