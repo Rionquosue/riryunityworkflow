@@ -193,8 +193,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **93.** (D) `AvatarMigrator/AvatarMigratorCopyRun.UpgradeConstraints.cs`: "Upgrade to VRCConstraints" fails for ordinary constraints: the SDK converter's false is taken as failure, but it returns true when there were issues. Recommended fix: go on after false, and report true as a warning.
 
-**94.** (D) `AvatarMigrator/AvatarMigratorCopyRun.cs`: Copy works in Play Mode but ends in an exception after adding components, with no report and the undo steps not joined. Recommended fix: block Copy, Dry run and Retarget in Play Mode with a message.
-
 **96.** (D) `AvatarMigrator/AvatarMigratorCopyRun.CorrectScale.cs`: Parent constraint offsets are scaled although the constraint ignores the source's scale, for Unity and VRC. Recommended fix: leave the offsets as they are.
 
 **98.** (D) `AvatarMigrator/AvatarMigratorMatchObjects.cs`: an object can be matched by position to one that belongs to another (Hat's collider lands on Glasses), without being listed. Recommended fix: skip targets already taken or with a namesake on the source, as the mesh match does.
