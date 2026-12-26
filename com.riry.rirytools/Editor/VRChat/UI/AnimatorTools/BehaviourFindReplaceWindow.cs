@@ -17,7 +17,7 @@ namespace Riry.RiryTools.Editor
     /// VRC Animator Play Audio paths can be repathed to a scene object (relative to the avatar, or to a VRCFury Full
     /// Controller's root object), and VRC Avatar Parameter Driver names mapped to one of the controller's parameters.
     /// </summary>
-    internal sealed class BehaviourFindReplaceWindow : EditorWindow
+    internal sealed class BehaviourFindReplaceWindow : RiryToolUndoWindow
     {
 
         [SerializeField] private Object source;
@@ -57,6 +57,20 @@ namespace Riry.RiryTools.Editor
         private static bool Usable(Object value)
         {
             return value is GameObject || value is AnimatorController;
+        }
+
+        // The controllers Apply changed, saved again after Undo and Redo.
+        [SerializeField] private List<AnimatorController> written = new List<AnimatorController>();
+
+        protected override void OnUndoRedo()
+        {
+            foreach (AnimatorController controller in written.Where(c => c != null))
+            {
+                if (!AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller)).Any(item => item != null && EditorUtility.IsDirty(item))) continue;
+                EditorUtility.SetDirty(controller);
+                AssetDatabase.SaveAssetIfDirty(controller);
+            }
+            Repaint();
         }
 
         private void OnGUI()
@@ -228,8 +242,14 @@ namespace Riry.RiryTools.Editor
 
             List<Change> made = BehaviourFindReplaceApply.Apply(Writable(hits), replace, repath, ChosenMap, asset);
             if (made.Count == 0) return;
-            changes = made;
+            Remember(made);
             Search();
+        }
+
+        private void Remember(List<Change> made)
+        {
+            changes = made;
+            written = written.Union(made.Select(c => c.Hit.Controller)).ToList();
         }
 
         // Without the hits in write-protected controllers, which are named in the log.
@@ -282,7 +302,7 @@ namespace Riry.RiryTools.Editor
             // The files made are not removed by Ctrl+Z, so the log lists them.
             RiryLog.Info(RiryLog.FindReplace, "Changed " + made.Count + " behaviour string(s). Made " +
                 string.Join(", ", results.SelectMany(r => r.Created)) + " (Ctrl+Z does not remove these files).");
-            changes = made;
+            Remember(made);
 
             if (EditorUtility.DisplayDialog("Find and Replace", "Would you like to update the active scene with the new prefab?", "Yes", "No"))
             {
@@ -324,6 +344,7 @@ namespace Riry.RiryTools.Editor
 //   map / mapChosen     Map to parameter. Search fills map with the best-ranked driver parameter for the search (often
 //                       the searched name) and clears mapChosen; typing or picking a suggestion sets it. ChosenMap is
 //                       map only while mapChosen, else null, so until then a Parameter Driver takes Replace with.
+//   written / Remember(made) / OnUndoRedo()  The controllers Apply changed; saved again after Undo and Redo.
 //   OnGUI()             Source, Search / Replace with / Match, Search and Apply, the Play Audio repath field, Map
 //                       to parameter (DrawMap), then the Found and Changed lists (links reveal the behaviour).
 //   DrawMap() / Ranked(typed)  The Map field, a hint while it is still filled in from the search, and up to 6

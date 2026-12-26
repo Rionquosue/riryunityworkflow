@@ -35,7 +35,11 @@ namespace Riry.RiryTools.Editor
                 serialized.ApplyModifiedProperties();
             }
             Undo.CollapseUndoOperations(group);
-            foreach (AnimatorController controller in made.Select(c => c.Hit.Controller).Distinct()) EditorUtility.SetDirty(controller);
+            foreach (AnimatorController controller in made.Select(c => c.Hit.Controller).Distinct())
+            {
+                EditorUtility.SetDirty(controller);
+                AssetDatabase.SaveAssetIfDirty(controller);
+            }
             if (log) RiryLog.Info(RiryLog.FindReplace, "Changed " + made.Count + " behaviour string(s) in " +
                 made.Select(c => c.Hit.Controller).Distinct().Count() + " controller(s).");
             return made;
@@ -73,7 +77,7 @@ namespace Riry.RiryTools.Editor
 //
 // BehaviourFindReplaceApply (this file)
 //   Apply(hits, replace, repath, map, asset, log)  Writes NewValue into each hit's string property, one undo step "Find and
-//                            Replace"; dirties the controllers; logs "Changed n behaviour string(s) in n controller(s)."
+//                            Replace"; saves the controllers; logs "Changed n behaviour string(s) in n controller(s)."
 //                            unless log is false. Returns the Changes made.
 //   WouldChange(hits, replace, repath, map, asset)  Whether Apply would change any hit; writes nothing (Apply to child
 //                            prefab makes no files when it is false).

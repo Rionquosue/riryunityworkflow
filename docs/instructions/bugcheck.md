@@ -388,5 +388,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **214.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`: behaviours a synced layer puts in place of the original aren't found. Recommended fix: read them with GetOverrideBehaviours, as Controller Cleaner does.
 
 **215.** (D) `VRChat/AnimatorTools/BehaviourFindReplace.cs`, `VRChat/UI/AnimatorTools/BehaviourFindReplaceWindow.cs`: Animator Override Controllers are left out without a note, and refused as Source without a message. Recommended fix: search the controller below them, or say they were left out.
-
-**216.** (D, L) `VRChat/AnimatorTools/BehaviourFindReplaceApply.cs`: the changed controllers aren't saved to disk, a child prefab's copies included, and nothing says so. Recommended fix: save them, or say in the log that the project must be saved.
