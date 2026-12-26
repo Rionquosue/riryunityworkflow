@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEditor;
@@ -55,7 +56,7 @@ internal static partial class GuidToolRegenerate
                                     throw new IOException(
                                         "Rollback could not read the original GUID location.");
 
-                                if (GuidToolBytes.Matches(check, 0, operation.OldBytes))
+                                if (check.SequenceEqual(operation.OldBytes))
                                 {
                                     log.Write("Rollback found the original GUID already present at offset " +
                                               operation.Offset + " in " + file.Key);
