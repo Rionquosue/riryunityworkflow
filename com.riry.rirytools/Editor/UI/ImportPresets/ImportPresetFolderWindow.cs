@@ -70,6 +70,15 @@ namespace Riry.RiryTools.Editor
         /// <summary>Shows a folder with the choices in its ImportPreset.md.</summary>
         private void Load(string path)
         {
+            if (hasUnsavedChanges)
+            {
+                if (path == folder) return;
+                int answer = EditorUtility.DisplayDialogComplex("Import Presets", "Apply changes to " + folder + " before switching folders?",
+                    "Apply", "Cancel", "Discard");
+                if (answer == 0) Apply();
+                if (answer == 1 || (answer == 0 && hasUnsavedChanges)) { search = folder; return; }
+            }
+            hasUnsavedChanges = false;
             folder = path;
             message = null;
             ImportPresetMarker.Rules rules = ImportPresetFolderRules.Read(path);
@@ -120,6 +129,12 @@ namespace Riry.RiryTools.Editor
             foreach (string child in AssetDatabase.GetSubFolders(parent)) AddFolders(child);
         }
 
+        public override void SaveChanges()
+        {
+            Apply();
+            if (!hasUnsavedChanges) base.SaveChanges();
+        }
+
         private void Apply()
         {
             var chosen = new List<ImportPresetFolderRules.Pick>();
@@ -137,6 +152,7 @@ namespace Riry.RiryTools.Editor
                 RiryLog.Warn(RiryLog.ImportPresets, message);
                 return;
             }
+            hasUnsavedChanges = false;
             message = "Saved " + folder + ". Applied to " + processed + " file(s).";
             RiryLog.Info(RiryLog.ImportPresets, "Set the import presets of " + folder + "; applied to " + processed + " file(s). " +
                 "Ctrl+Z can't revert import settings.");

@@ -111,8 +111,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **32.** (U1, L) `UI/ImportPresets/ImportPresetDragOverlay.cs`: the drag box is drawn under the rows below it and can't be seen under the last visible row. Dragging over a folder without presets logs "Could not read". Recommended fix: draw it after all rows, above the folder when there is no room, and check that the file exists.
 
-**35.** (D) `UI/ImportPresets/ImportPresetFolderWindow.cs`: closing the window or choosing another folder drops unapplied choices without asking. Recommended fix: set `hasUnsavedChanges`, and ask in `Load`.
-
 **40.** (U3) `UI/ImportPresets/`: long folder names in the popup and long type names in the window are cut off so that they can't be told apart. Recommended fix: shorten paths from the start, widen the labels and add tooltips.
 
 **45.** (U) Import Presets, small: applying to 50 files freezes Unity for about 11 seconds without a progress bar; Apply acts on the previous folder while another is being typed; the Save sub-tab with nothing selected says "The selected asset is gone"; "Saved" stays after declining Replace; a write-protected ImportPreset.md throws a plain exception; the Stop all notice runs off the edge at 420 px. Recommended fix: a progress bar, and correct each message.

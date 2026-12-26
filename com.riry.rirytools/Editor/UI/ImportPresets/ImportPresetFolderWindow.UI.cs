@@ -47,7 +47,7 @@ namespace Riry.RiryTools.Editor
                 {
                     if (!GUILayout.Button(new GUIContent(suggestion, suggestion), EditorStyles.miniButton, GUILayout.MinWidth(0f))) continue;
                     Load(suggestion);
-                    search = suggestion;
+                    search = folder;
                     GUI.FocusControl(null);
                     GUIUtility.ExitGUI();
                 }
@@ -72,6 +72,7 @@ namespace Riry.RiryTools.Editor
                 }
                 if (types.Count == 0)
                     EditorGUILayout.HelpBox("No files directly in this folder take import presets.", MessageType.Info);
+                EditorGUI.BeginChangeCheck();
                 foreach (ImportPresetFolderRules.FileType type in types)
                 {
                     ImportPresetFolderRules.Pick pick = PickFor(type.Label);
@@ -85,6 +86,11 @@ namespace Riry.RiryTools.Editor
                     betterFbx = EditorGUILayout.ToggleLeft(new GUIContent("Export .blend with Better FBX",
                         "Writes <name>.fbx beside each .blend; the FBX then gets the Model files preset."), betterFbx);
                     if (betterFbx) DrawBlenderSettings();
+                }
+                if (EditorGUI.EndChangeCheck())
+                {
+                    saveChangesMessage = "Apply import preset changes to " + folder + "?";
+                    hasUnsavedChanges = true;
                 }
             }
             DrawTags();
