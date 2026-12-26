@@ -301,8 +301,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **165.** (D, L) `GuidTools/GuidToolUnusedOverrides.cs`: Prefab Cleaner says "No unused overrides were found" when the last top object of a scene has none, skips a closed scene without a word, logs a prefab with a missing script as cleaned though Unity refused to save it, and counts nested prefabs twice. Recommended fix: `any |=` in Find, name the closed scenes, check SaveAsPrefabAsset's result, and count each instance once.
 
-**166.** (U) `GuidTools/GuidToolBrokenReferenceMonitor.cs`: some scenes ask at every opening although the checker then finds nothing, because the prompt counts GUIDs the checker leaves out. Recommended fix: use the checker's filter.
-
 **167.** (U) `GuidTools/GuidToolBrokenReferenceMonitor.cs`: Do Not Show Again can't be turned back on. Recommended fix: a reset in the Broken References window or Debug Tools.
 
 **168.** (D) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`: Save As, and saving by script to a new path, is not guarded, because the scene is looked up under its new path. Recommended fix: when no open scene has the path, check the scene being saved (the active one, or the changed ones).

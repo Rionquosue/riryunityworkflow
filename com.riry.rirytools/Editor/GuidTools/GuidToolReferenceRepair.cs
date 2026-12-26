@@ -725,7 +725,7 @@ namespace Riry.RiryTools.Editor
 
         // A reference that changes nothing: an empty slot (file ID 0), prefab bookkeeping (the source prefab itself is kept,
         // a missing one is real), or one inside a sub-asset of the controller that nothing uses.
-        private static bool Nonsense(byte[] bytes, KeyValuePair<long, string> reference, HashSet<long> unused)
+        internal static bool Nonsense(byte[] bytes, KeyValuePair<long, string> reference, HashSet<long> unused)
         {
             if (FileIdBefore(bytes, (int)reference.Key, out long fileId) && fileId == 0) return true;
             if (PrefabBookkeeping(bytes, (int)reference.Key, false)) return true;
