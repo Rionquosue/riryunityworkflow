@@ -636,5 +636,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **388.** (Z) `UI/Utilities/InvertGlobalPositionPrompts.cs`: a refused run leaves an empty undo step and drops the redo history. Recommended fix: check that there is something to mirror before opening the undo group.
 
 **389.** (D) `UI/Utilities/InvertGlobalPositionPrompts.cs`: a selected bone is moved like a prop without a warning (Hand.R is offered LowerArm.L), which breaks the skeleton. Recommended fix: leave out objects that are a humanoid bone or have one below them, and say so.
-
-**391.** (Z) `Utilities/InvertGlobalPosition.cs`: after No, Ctrl+Z doesn't bring a UI object back to its x and y. Recommended fix: as in 116.

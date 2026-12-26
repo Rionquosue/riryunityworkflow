@@ -54,7 +54,9 @@ namespace Riry.RiryTools.Editor
             {
                 Transform root = target != null ? AvatarRoot.Of(target) : null;
                 if (root == null || root == target) continue;
-                Undo.RecordObject(target, UndoName);
+                // RecordObject misses a RectTransform's anchored position.
+                if (target is RectTransform) Undo.RegisterCompleteObjectUndo(target, UndoName);
+                else Undo.RecordObject(target, UndoName);
                 // Reflected in the plane through the root with the normal root.right, so an uneven scale above the root doesn't matter.
                 Vector3 normal = root.right;
                 Vector3 position = target.position - 2f * Vector3.Dot(target.position - root.position, normal) * normal;
