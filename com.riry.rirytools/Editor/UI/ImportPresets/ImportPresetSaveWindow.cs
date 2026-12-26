@@ -10,7 +10,8 @@ namespace Riry.RiryTools.Editor
     internal sealed partial class ImportPresetSaveWindow : EditorWindow
     {
         [SerializeField] private string assetPath;
-        [SerializeField] private int choice;
+        [SerializeField] private string chosenConfiguration;
+        [NonSerialized] private int choice;
         [SerializeField] private string newConfiguration = "";
         [SerializeField] private string presetName = "";
         [NonSerialized] private bool saveTried;
@@ -20,6 +21,12 @@ namespace Riry.RiryTools.Editor
         private void OnEnable()
         {
             configurations = ImportPresetFolderWindow.LoadConfigurations(out message);
+            choice = configurations.FindIndex(name => string.Equals(name, chosenConfiguration, StringComparison.OrdinalIgnoreCase)) + 1;
+            if (choice == 0 && !string.IsNullOrEmpty(chosenConfiguration))
+            {
+                newConfiguration = "";
+                message = "The selected configuration is no longer available. Choose another one.";
+            }
         }
 
         private void Save(AssetImporter importer, string configuration)
@@ -40,6 +47,7 @@ namespace Riry.RiryTools.Editor
                 configurations = ImportPresetFolderWindow.LoadConfigurations(out message);
                 choice = configurations.FindIndex(name =>
                     string.Equals(name, configuration, StringComparison.OrdinalIgnoreCase)) + 1;
+                chosenConfiguration = configuration;
                 message = "Saved " + saved;
                 RiryLog.Info(RiryLog.ImportPresets, "Saved the import preset " + saved + " from " + assetPath +
                     ". Ctrl+Z doesn't undo writing the file.");

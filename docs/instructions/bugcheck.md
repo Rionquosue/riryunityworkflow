@@ -125,8 +125,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **40.** (U3) `UI/ImportPresets/`: long folder names in the popup and long type names in the window are cut off so that they can't be told apart. Recommended fix: shorten paths from the start, widen the labels and add tooltips.
 
-**43.** (D) `UI/ImportPresets/ImportPresetSaveWindow.cs`: the chosen configuration is kept by number, so it can become another one when the library changes and scripts reload. Recommended fix: keep its name.
-
 **45.** (U) Import Presets, small: applying to 50 files freezes Unity for about 11 seconds without a progress bar; Apply acts on the previous folder while another is being typed; the Save sub-tab with nothing selected says "The selected asset is gone"; "Saved" stays after declining Replace; a write-protected ImportPreset.md throws a plain exception; the Stop all notice runs off the edge at 420 px. Recommended fix: a progress bar, and correct each message.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.

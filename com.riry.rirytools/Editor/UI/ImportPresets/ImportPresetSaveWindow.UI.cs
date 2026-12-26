@@ -60,6 +60,7 @@ namespace Riry.RiryTools.Editor
             options.AddRange(configurations);
             choice = Mathf.Clamp(choice, 0, options.Count - 1);
             choice = EditorGUILayout.Popup("Configuration", choice, options.ToArray());
+            chosenConfiguration = choice == 0 ? "" : configurations[choice - 1];
             if (choice == 0) newConfiguration = EditorGUILayout.TextField("New name", newConfiguration);
             presetName = EditorGUILayout.TextField("Preset name", presetName);
 
