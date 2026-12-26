@@ -313,20 +313,38 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ConstraintTrainTools, false, 2020)]
         private static void ConstraintTrainToolsItem() { VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(ConstraintTrainTools, true)]
+        private static bool ConstraintTrainToolsValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(ConstraintBezierTools, false, 2021)]
         private static void ConstraintBezierToolsItem() { VrcSdkMissing("Constraint Tools"); }
+
+        [MenuItem(ConstraintBezierTools, true)]
+        private static bool ConstraintBezierToolsValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(InsertablePropTools, false, 2022)]
         private static void InsertablePropToolsItem() { VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(InsertablePropTools, true)]
+        private static bool InsertablePropToolsValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(DualAxisTools, false, 2023)]
         private static void DualAxisToolsItem() { VrcSdkMissing("Constraint Tools"); }
+
+        [MenuItem(DualAxisTools, true)]
+        private static bool DualAxisToolsValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(ThreeAxisTools, false, 2024)]
         private static void ThreeAxisToolsItem() { VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(ThreeAxisTools, true)]
+        private static bool ThreeAxisToolsValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(PhysBoneOverviewTools, false, 2025)]
         private static void PhysBoneOverviewToolsItem() { VrcSdkMissing(RiryLog.PhysBoneOverview); }
+
+        [MenuItem(PhysBoneOverviewTools, true)]
+        private static bool PhysBoneOverviewToolsValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(MenuTool, false, 2060)]
         private static void MenuToolItem() { VrcSdkMissing("Menu Tools"); }

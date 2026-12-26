@@ -50,8 +50,8 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `attributes and constants` | Menu entries (45, lines 25-80: paths built from `GeneralTools`, `PopUpTools`, `ConstraintTool`, `PipelineManagerAttach`'s titles, `AnimationPathRepair.Title` and `RiryLog.PhysBoneOverview`) |
 | `VrcSdkMissing` | Dialogs (1, line 303) |
-| `FTEmulatorUnavailable` | Text shown through a variable (1, line 350), Dialogs (1, line 358) |
-| `FTEmulatorToolsItem` | Dialogs (1, line 358) |
+| `FTEmulatorUnavailable` | Text shown through a variable (1, line 368), Dialogs (1, line 376) |
+| `FTEmulatorToolsItem` | Dialogs (1, line 376) |
 
 ### `UI/RiryToolsRightClickMenu.cs`
 

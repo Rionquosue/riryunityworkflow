@@ -217,29 +217,56 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ConstraintTrainHierarchy, false, 11)]
         private static void ConstraintTrainHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(ConstraintTrainHierarchy, true)]
+        private static bool ConstraintTrainHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(ConstraintBezierHierarchy, false, 12)]
         private static void ConstraintBezierHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
+
+        [MenuItem(ConstraintBezierHierarchy, true)]
+        private static bool ConstraintBezierHierarchyValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(InsertablePropHierarchy, false, 13)]
         private static void InsertablePropHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(InsertablePropHierarchy, true)]
+        private static bool InsertablePropHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(DualAxisHierarchy, false, 14)]
         private static void DualAxisHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
+
+        [MenuItem(DualAxisHierarchy, true)]
+        private static bool DualAxisHierarchyValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(ThreeAxisHierarchy, false, 15)]
         private static void ThreeAxisHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(ThreeAxisHierarchy, true)]
+        private static bool ThreeAxisHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(PhysBoneOverviewHierarchy, false, 16)]
         private static void PhysBoneOverviewHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing(RiryLog.PhysBoneOverview); }
+
+        [MenuItem(PhysBoneOverviewHierarchy, true)]
+        private static bool PhysBoneOverviewHierarchyValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(MenuToolHierarchy, false, 18)]
         private static void MenuToolHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Menu Tools"); }
 
+        [MenuItem(MenuToolHierarchy, true)]
+        private static bool MenuToolHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(FindReplaceHierarchy, false, 19)]
         private static void FindReplaceHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Find and Replace"); }
 
+        [MenuItem(FindReplaceHierarchy, true)]
+        private static bool FindReplaceHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(FindReplaceAssets, false, 2010)]
         private static void FindReplaceAssetsItem() { RiryToolsMenuBar.VrcSdkMissing("Find and Replace"); }
+
+        [MenuItem(FindReplaceAssets, true)]
+        private static bool FindReplaceAssetsValid() { return !StopAllToolScripts.Active; }
 #endif
     }
 }
