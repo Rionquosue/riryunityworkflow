@@ -66,6 +66,8 @@ namespace Riry.RiryTools.Editor
                 return "Use objects in a scene or in Prefab Mode, not a prefab asset.";
             if (settings.Source.gameObject.scene != settings.RelativeTo.gameObject.scene) return "Source and Relative to must be in the same scene.";
             if (settings.RelativeTo.IsChildOf(settings.Source)) return "Relative to can't be inside Source: it would move with it.";
+            Vector3 scale = settings.RelativeTo.lossyScale;
+            if (Mathf.Approximately(scale.x * scale.y * scale.z, 0f)) return "Relative to must have nonzero scale.";
             if (!(settings.Offset > 0f) || float.IsInfinity(settings.Offset)) return "Offset must be above 0.";
             return null;
         }
@@ -117,6 +119,8 @@ namespace Riry.RiryTools.Editor
             root.position = settings.Source.position;
             if (settings.Space == Space.World) root.rotation = Quaternion.identity;
             else root.localRotation = Quaternion.identity;
+            Vector3 world = root.lossyScale;
+            root.localScale = new Vector3(1f / Mathf.Abs(world.x), 1f / Mathf.Abs(world.y), 1f / Mathf.Abs(world.z));
             result.Receivers = root.gameObject;
 
             string parameters = ParameterBase(settings);

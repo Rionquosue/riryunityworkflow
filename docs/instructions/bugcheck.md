@@ -139,8 +139,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **49.** (D) `ConstraintTools/ConstraintTrain/ConstraintTrainPrefabs.cs`: Save as Prefab Overrides also saves other added objects beside the start named `Rest_` or `Phys1_`. Recommended fix: save only the chains in the slots.
 
-**55.** (D) `ConstraintTools/TiltDetector/TiltDetectorBuilder.cs`: Offset is multiplied by Relative to's scale (0.05 becomes 5 m at scale 100), and with an uneven scale the parameters don't rest at 0.5. Recommended fix: divide by the world scale, and warn when it is uneven.
-
 **59.** (Z) `ConstraintTools/InsertableProp/InsertablePropAnimator.cs`: each Update or Remove leaves 5 unused blend trees in the controller file, and undoing Generate leaves 4 parameter drivers. Recommended fix: destroy them and register them with Undo.
 
 **60.** (D) `UI/ConstraintTools/ConstraintTrainWindow.UI.cs`: choosing another Start in the field keeps the earlier chains' slots, and Set up accepts them. Recommended fix: clear them, as the Hierarchy entry does.
