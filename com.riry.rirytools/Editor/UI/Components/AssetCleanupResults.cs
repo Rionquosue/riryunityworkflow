@@ -41,7 +41,7 @@ namespace Riry.RiryTools.Editor
         /// scroll position.
         /// </summary>
         internal static Vector2 Results<R>(List<R> results, Func<R, Object> asset, Func<R, int> count, Func<R, string> tooltip,
-            Func<int, string> summary, Action<List<R>> clean, Vector2 scroll, string warning = null)
+            Func<int, string> summary, Action<List<R>> clean, Vector2 scroll, string warning = null, Func<R, string> empty = null)
         {
             List<R> dirty = results.Where(r => asset(r) != null && count(r) > 0).ToList();
             EditorGUILayout.Space(6f);
@@ -69,7 +69,7 @@ namespace Riry.RiryTools.Editor
                     string shown = Event.current.type == EventType.Layout ? path : RiryToolGUI.FitFromStart(path, rect.width, EditorStyles.linkLabel);
                     if (GUI.Button(rect, new GUIContent(shown, tooltip != null ? tooltip(result) : path), EditorStyles.linkLabel))
                         EditorGUIUtility.PingObject(item);
-                    EditorGUILayout.LabelField(n == 0 ? "Clean" : n + " unused", GUILayout.Width(90f));
+                    EditorGUILayout.LabelField(n == 0 ? (empty == null ? "Nothing unused" : empty(result)) : n + " unused", GUILayout.Width(90f));
                     using (new EditorGUI.DisabledScope(n == 0))
                     {
                         if (GUILayout.Button(new GUIContent("Clean", warning), GUILayout.Width(60f))) clean(new List<R> { result });

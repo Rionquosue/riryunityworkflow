@@ -265,8 +265,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **148.** (U) `UI/Utilities/MaterialCleanerWindow.cs`, `Utilities/MaterialCleaner.cs`: the list is out of date after Ctrl+Z, and the broken texture warning after Clean. Recommended fix: scan the listed materials again on undo and redo, and each cleaned one after Clean.
 
-**149.** (U) `UI/Components/AssetCleanupResults.cs`: a skipped material reads "Clean", next to a button of that name. Recommended fix: show "shader missing" and "nothing unused".
-
 **150.** (R) `Components/ReferencedAssets.cs`: Scan scene materials misses the skybox, materials in animation clips and a prefab open in Prefab Mode. Recommended fix: add each scene's skybox, the prefab stage's objects and the clips' dependencies.
 
 **151.** (D) `Utilities/MaterialCleaner.cs`: unused integer properties (m_Ints) are never found; further materials inside a `.mat` or `.asset` file are left out of the project scan, and the scene scan shows them with the main material's path. Recommended fix: add m_Ints, list all materials of a file, and add the name when it isn't the main asset.

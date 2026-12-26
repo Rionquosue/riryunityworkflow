@@ -58,7 +58,8 @@ namespace Riry.RiryTools.Editor
 
             scroll = AssetCleanupResults.Results(results, r => r.Material, r => r.Stale.Count, r => StaleTooltip(r.Stale),
                 dirty => results.Count + " material(s) in " + scanned + ", " + dirty + " with entries their shader doesn't have", Clean, scroll,
-                "Unused properties will be removed, including settings saved for other shaders.");
+                "Unused properties will be removed, including settings saved for other shaders.",
+                r => MaterialShaderProperties.ShaderOf(r.Material) == null ? "Shader missing" : "Nothing unused");
 
             // Per material only, so a scan of many materials can't clear references by accident.
             MaterialCleaner.Result one = single && results.Count == 1 ? results[0] : null;
