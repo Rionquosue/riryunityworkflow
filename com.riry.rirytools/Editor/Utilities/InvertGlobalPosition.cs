@@ -17,8 +17,8 @@ namespace Riry.RiryTools.Editor
         internal const string UndoName = "Invert Global Position";
         /// <summary>
         /// The scene objects of a selection to mirror, top level only. The rest are named in leftOut with the reason: an avatar
-        /// root (taken out first, so objects selected with it stay), an object outside an avatar, and a skinned mesh, which
-        /// follows its bones.
+        /// root (taken out first, so objects selected with it stay), an object outside an avatar, a skinned mesh, which
+        /// follows its bones, and a humanoid bone or an object with one below it.
         /// </summary>
         internal static List<Transform> Targets(IEnumerable<Transform> selection, List<string> leftOut)
         {
@@ -30,11 +30,32 @@ namespace Riry.RiryTools.Editor
                 string reason = root == null ? "not inside an avatar"
                     : root == each ? "the avatar root"
                     : IsOnlySkinnedMesh(each) ? "a skinned mesh, which follows its bones"
+                    : HoldsBone(each, root) ? "a bone, or has one below it"
                     : null;
                 if (reason == null) kept.Add(each);
                 else leftOut.Add(each.name + " (" + reason + ")");
             }
             return kept.Where(each => !kept.Any(other => other != each && each.IsChildOf(other))).ToList();
+        }
+
+        // Moving a humanoid bone, or an object above one, would break the skeleton.
+        private static bool HoldsBone(Transform target, Transform root)
+        {
+            return Bones(root.GetComponent<Animator>()).Keys.Any(bone => bone.IsChildOf(target));
+        }
+
+        // Each humanoid bone's Transform; empty when the avatar is not humanoid.
+        private static Dictionary<Transform, HumanBodyBones> Bones(Animator animator)
+        {
+            var bones = new Dictionary<Transform, HumanBodyBones>();
+            if (animator == null || !animator.isHuman) return bones;
+            foreach (HumanBodyBones bone in Enum.GetValues(typeof(HumanBodyBones)))
+            {
+                if (bone == HumanBodyBones.LastBone) continue;
+                Transform found = animator.GetBoneTransform(bone);
+                if (found != null && !bones.ContainsKey(found)) bones[found] = bone;
+            }
+            return bones;
         }
 
         private static bool IsOnlySkinnedMesh(Transform target)
@@ -78,14 +99,7 @@ namespace Riry.RiryTools.Editor
         {
             Transform root = AvatarRoot.Of(target);
             Animator animator = root != null ? root.GetComponent<Animator>() : null;
-            if (animator == null || !animator.isHuman) return null;
-            var bones = new Dictionary<Transform, HumanBodyBones>();
-            foreach (HumanBodyBones bone in Enum.GetValues(typeof(HumanBodyBones)))
-            {
-                if (bone == HumanBodyBones.LastBone) continue;
-                Transform found = animator.GetBoneTransform(bone);
-                if (found != null && !bones.ContainsKey(found)) bones[found] = bone;
-            }
+            Dictionary<Transform, HumanBodyBones> bones = Bones(animator);
             for (Transform each = target.parent; each != null && each != root; each = each.parent)
             {
                 if (!bones.TryGetValue(each, out HumanBodyBones bone)) continue;
@@ -114,7 +128,9 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: InvertGlobalPosition
 //   UndoName                 "Invert Global Position": the undo step and the dialogs' title.
 //   Targets(selection, leftOut)  What to mirror: the selection's scene objects, top level only, without avatar roots, objects
-//                            outside an avatar and skinned meshes without children (IsOnlySkinnedMesh); leftOut names those.
+//                            outside an avatar, skinned meshes without children (IsOnlySkinnedMesh) and humanoid bones or
+//                            objects with one below them (HoldsBone); leftOut names those.
+//   Bones(animator)          Each humanoid bone's Transform; empty when not humanoid.
 //   Mirror(objects)          Position reflected in the plane through the avatar root with the normal root.right; rotation reflected the
 //                            same way (in the root's space, x kept, y and z negated). Objects without a root, or the root itself,
 //                            are skipped. Records undo; the caller groups it.

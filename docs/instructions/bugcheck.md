@@ -634,5 +634,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **386.** (D, Z, L) `UI/RiryToolsRightClickMenu.cs`: Invert Global Position's right-click runs once per selected object. With two objects both end up where they started, or under the other bone but at the old place, while the log says "Mirrored" twice; three objects need three dialogs and three Ctrl+Z. Recommended fix: as in 316, run once through `EditorApplication.delayCall`.
 
 **388.** (Z) `UI/Utilities/InvertGlobalPositionPrompts.cs`: a refused run leaves an empty undo step and drops the redo history. Recommended fix: check that there is something to mirror before opening the undo group.
-
-**389.** (D) `UI/Utilities/InvertGlobalPositionPrompts.cs`: a selected bone is moved like a prop without a warning (Hand.R is offered LowerArm.L), which breaks the skeleton. Recommended fix: leave out objects that are a humanoid bone or have one below them, and say so.
