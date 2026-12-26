@@ -114,7 +114,7 @@ namespace Riry.RiryTools.Editor
                 EditorGUILayout.HelpBox(job.Problem, MessageType.Warning);
             EditorGUILayout.HelpBox(job.Result ?? "Assign meshes to begin.", MessageType.Info);
             EditorGUILayout.LabelField(
-                "Original values are kept while this window remains open.", EditorStyles.miniLabel);
+                "Original values belong to the job and are lost when it is removed.", EditorStyles.wordWrappedMiniLabel);
         }
 
         // CanAssign, with its refusal shown as a notification in host.
@@ -131,22 +131,23 @@ namespace Riry.RiryTools.Editor
             if (child.Links == null) child.Links = new List<BlendshapeNameMatch.ManualLink>();
             BlendshapeSyncJob.EnsureLinkRow(child);
             int remove = -1;
+            float fieldWidth = Mathf.Max(40f, (EditorGUIUtility.currentViewWidth - 108f) / 2f);
             for (int i = 0; i < child.Links.Count; i++)
             {
                 BlendshapeNameMatch.ManualLink link = child.Links[i];
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    using (new EditorGUILayout.VerticalScope())
+                    using (new EditorGUILayout.VerticalScope(GUILayout.Width(fieldWidth)))
                     {
                         EditorGUILayout.LabelField(new GUIContent("Source", "Name on the master."),
-                            EditorStyles.miniLabel);
-                        link.Source = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Source, EditorGUILayout.DelayedTextField(link.Source));
+                            EditorStyles.miniLabel, GUILayout.MinWidth(0f));
+                        link.Source = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Source, EditorGUILayout.DelayedTextField(link.Source, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true)));
                     }
-                    using (new EditorGUILayout.VerticalScope())
+                    using (new EditorGUILayout.VerticalScope(GUILayout.Width(fieldWidth)))
                     {
                         EditorGUILayout.LabelField(new GUIContent("Destination", "Name on this child."),
-                            EditorStyles.miniLabel);
-                        link.Destination = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Destination, EditorGUILayout.DelayedTextField(link.Destination));
+                            EditorStyles.miniLabel, GUILayout.MinWidth(0f));
+                        link.Destination = RiryToolGUI.Set(job, BlendshapeSyncJob.SettingsUndo, link.Destination, EditorGUILayout.DelayedTextField(link.Destination, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true)));
                     }
                     if (GUILayout.Button("X", GUILayout.Width(22))) remove = i;
                 }

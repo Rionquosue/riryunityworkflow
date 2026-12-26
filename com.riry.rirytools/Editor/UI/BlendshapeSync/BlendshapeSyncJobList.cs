@@ -44,6 +44,12 @@ namespace Riry.RiryTools.Editor
                     using (new EditorGUI.DisabledScope(paused != null))
                         if (GUILayout.Button("Sync Now", GUILayout.Width(80f))) job.RunSync();
                     if (GUILayout.Button("Edit", GUILayout.Width(50f))) BlendshapeSyncJobWindow.Open(job);
+                    if (EditorGUIUtility.currentViewWidth < 450f)
+                    {
+                        EditorGUILayout.EndHorizontal();
+                        EditorGUILayout.BeginHorizontal();
+                        GUILayout.FlexibleSpace();
+                    }
                     using (new EditorGUI.DisabledScope(paused != null || !job.HasOriginals))
                     {
                         if (GUILayout.Button("Set All to Original", GUILayout.Width(130f))) job.RunRestore();
