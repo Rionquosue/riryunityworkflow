@@ -33,7 +33,7 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
-            using (var view = new EditorGUILayout.ScrollViewScope(scroll))
+            using (var view = new EditorGUILayout.ScrollViewScope(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUI.skin.scrollView))
             {
                 scroll = view.scrollPosition;
                 foreach (KeyValuePair<GameObject, List<FindReferencingScripts.Result>> entry in found)
@@ -52,7 +52,7 @@ namespace Riry.RiryTools.Editor
                         string target = result.Target is GameObject ? "" : " (" + result.Target.GetType().Name + ")";
                         var link = new GUIContent(result.Source.GetType().Name + " on " + result.Source.gameObject.name + ": " + result.Field + target,
                             "Select " + result.Source.gameObject.name + " in the Hierarchy.");
-                        if (EditorGUILayout.LinkButton(link))
+                        if (RiryToolGUI.LinkRow(link))
                         {
                             Selection.activeObject = result.Source.gameObject;
                             EditorGUIUtility.PingObject(result.Source.gameObject);
@@ -71,6 +71,6 @@ namespace Riry.RiryTools.Editor
 //   scroll                   The list's scroll position.
 //   LoggedNames              5: the objects the log line names before "and n more".
 //   Open()                   The popup (ShowUtility) for Selection.gameObjects in scenes or Prefab Mode.
-//   OnGUI()                  Per object: its name and count, then a link per result ("Type on Object: Field", and the
+//   OnGUI()                  Per object: its name and count, then a link per result (RiryToolGUI.LinkRow; "Type on Object: Field", and the
 //                            component pointed at when it is not the object itself) that selects and pings the component's object.
 // ============================================================================

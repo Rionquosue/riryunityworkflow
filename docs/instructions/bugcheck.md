@@ -541,8 +541,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **320.** (R) `Utilities/FindReferencingScripts.cs`: a component's own field named m_GameObject is skipped. Recommended fix: skip only the top-level m_GameObject.
 
-**321.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: the popup scrolls sideways at its normal width. Recommended fix: wrap or shorten the rows, with the full text in the tooltip.
-
 **322.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`, `Utilities/FindReferencingScripts.cs`: different hits look the same (several components of one type, objects of one name), field names are Unity's raw ones, and VRCFury rows don't name the feature. Recommended fix: the object's path in the tooltip, a number for several components, and the Inspector's names.
-
-**323.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: rows can't be reached by keyboard. Recommended fix: focusable buttons.

@@ -27,6 +27,45 @@ namespace Riry.RiryTools.Editor
             return true;
         }
 
+        private static GUIStyle linkRow;
+        private static readonly int LinkRowHash = "RiryToolGUI.LinkRow".GetHashCode();
+
+        /// <summary>
+        /// A link as wide as the layout: long text wraps, Tab reaches it, and Enter or Space clicks it. True when clicked.
+        /// </summary>
+        internal static bool LinkRow(GUIContent content)
+        {
+            if (linkRow == null) linkRow = new GUIStyle(EditorStyles.linkLabel) { wordWrap = true, stretchWidth = true };
+            Rect rect = GUILayoutUtility.GetRect(content, linkRow, GUILayout.ExpandWidth(true));
+            int id = GUIUtility.GetControlID(LinkRowHash, FocusType.Keyboard, rect);
+            EditorGUIUtility.AddCursorRect(rect, MouseCursor.Link);
+            Event current = Event.current;
+            bool focused = GUIUtility.keyboardControl == id;
+            switch (current.GetTypeForControl(id))
+            {
+                case EventType.MouseDown:
+                    if (current.button != 0 || !rect.Contains(current.mousePosition)) break;
+                    GUIUtility.hotControl = GUIUtility.keyboardControl = id;
+                    current.Use();
+                    break;
+                case EventType.MouseUp:
+                    if (GUIUtility.hotControl != id) break;
+                    GUIUtility.hotControl = 0;
+                    current.Use();
+                    return rect.Contains(current.mousePosition);
+                case EventType.KeyDown:
+                    if (!focused || current.keyCode != KeyCode.Return && current.keyCode != KeyCode.KeypadEnter && current.keyCode != KeyCode.Space) break;
+                    current.Use();
+                    return true;
+                case EventType.Repaint:
+                    // The row with the keyboard focus is shaded.
+                    if (focused) EditorGUI.DrawRect(rect, new Color(0.5f, 0.5f, 0.5f, 0.25f));
+                    linkRow.Draw(rect, content, id);
+                    break;
+            }
+            return false;
+        }
+
         /// <summary>
         /// Call after an action that can open a dialog or file panel from a window's OnGUI. A modal
         /// window repaints other windows while it is open, which leaves this window's layout groups
@@ -81,6 +120,8 @@ namespace Riry.RiryTools.Editor
 //
 // RiryToolGUI.Stopped()     Draws the Stop all tool scripts notice and returns true while it is on; the window then draws
 //                           nothing else. Stopped(root) does the same in a UI Toolkit window's CreateGUI.
+// RiryToolGUI.LinkRow(content)  A link that wraps over the width of its layout, with keyboard focus (Tab, then Enter or
+//                           Space); true when clicked.
 // RiryToolGUI.ProgressEach(title, items, label, each)  Runs each on every item behind a cancellable progress bar.
 // RiryToolGUI.Set(owner, name, current, edited)  A window setting's new value, after recording the owner for Undo when it
 //                           changed, so Ctrl+Z puts the setting back.
