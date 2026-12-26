@@ -215,8 +215,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **112.** (L, U) Avatar Migration, small: Dry run marks the scene as unsaved and its tooltip promises a list of what was copied; the report window leaves out "Unpacked prefabs placed"; the last result stays after other avatars are chosen. Recommended fix: mark the scene only after a real run, use the About page's wording, add the line, and clear the result.
 
-**115.** (D) `UI/Utilities/AttachToWindow.cs`, `Utilities/AttachToAvatarTracker.cs`: in Prefab Mode an object can be moved out of the prefab under a scene avatar's bone, and Auto Save writes the prefab without it. Recommended fix: only use an avatar from the same stage as the objects, and refuse others.
-
 **117.** (D, L) `UI/Components/PrefabReparentPrompt.cs`: an object already under the bone still unpacks its prefab, and the log says it was moved. Recommended fix: leave such objects out of the question and the unpack.
 
 **120.** (U) `Utilities/AttachToAvatarTracker.cs`: a selected outfit with its own humanoid Animator replaces the target avatar with itself. Recommended fix: when the last avatar is one of the selected objects, use the one before it.

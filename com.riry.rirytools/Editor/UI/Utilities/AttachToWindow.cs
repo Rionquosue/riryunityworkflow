@@ -25,6 +25,7 @@ namespace Riry.RiryTools.Editor
             var window = GetWindow<AttachToWindow>(true, AttachTo.UndoName);
             window.objects = AttachTo.Selected();
             window.avatar = AttachToAvatarTracker.LastAvatar;
+            if (!AttachToAvatarTracker.SameStage(window.avatar, window.objects)) window.avatar = null;
             window.bones = null;
             window.minSize = new Vector2(260f, 160f);
             window.Show();
@@ -52,6 +53,11 @@ namespace Riry.RiryTools.Editor
             if (avatar == null)
             {
                 EditorGUILayout.HelpBox("Choose a target avatar.", MessageType.Info);
+                return;
+            }
+            if (!AttachToAvatarTracker.SameStage(avatar, objects))
+            {
+                EditorGUILayout.HelpBox("Choose an avatar in the same stage as the selected objects.", MessageType.Warning);
                 return;
             }
             if (bones == null || bonesFor != avatar)

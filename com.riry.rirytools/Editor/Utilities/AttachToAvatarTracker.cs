@@ -32,6 +32,14 @@ namespace Riry.RiryTools.Editor
             }
         }
 
+        internal static bool SameStage(GameObject avatar, IEnumerable<Transform> objects)
+        {
+            if (avatar == null || EditorUtility.IsPersistent(avatar)) return false;
+            var stage = UnityEditor.SceneManagement.StageUtility.GetStageHandle(avatar);
+            return stage.Equals(UnityEditor.SceneManagement.StageUtility.GetCurrentStageHandle()) &&
+                objects.All(item => item != null && stage.Equals(UnityEditor.SceneManagement.StageUtility.GetStageHandle(item.gameObject)));
+        }
+
         private static void SelectionChanged()
         {
             GameObject selected = Selection.activeGameObject;

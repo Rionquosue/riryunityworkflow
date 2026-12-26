@@ -14,6 +14,11 @@ namespace Riry.RiryTools.Editor
         /// <summary>Snaps, asks, and on Yes reparents; an object that is the bone or one of its parents is left out.</summary>
         internal static void Attach(IList<Transform> objects, Transform bone, string boneLabel)
         {
+            if (bone == null || !AttachToAvatarTracker.SameStage(bone.gameObject, objects))
+            {
+                RiryLog.Warn(RiryLog.AttachTo, "Cannot attach objects across different stages.");
+                return;
+            }
             List<Transform> targets = AttachTo.Targets(objects, bone);
             if (targets.Count == 0)
             {
