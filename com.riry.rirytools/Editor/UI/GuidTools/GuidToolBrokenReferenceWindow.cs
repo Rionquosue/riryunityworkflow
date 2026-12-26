@@ -75,6 +75,7 @@ namespace Riry.RiryTools.Editor
             GuidToolLog log = GuidToolLog.Open("Check for Broken References");
             try
             {
+                rowHeights.Clear();
                 plan = GuidToolReferenceRepair.Scan(files, log, intoControllers);
                 GuidToolReferenceRepair.Suggest(plan, null, cache, log);
                 choices.Clear();
@@ -143,12 +144,13 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Missing GUID to the asset GUID it is redirected to.</summary>
-        private Dictionary<string, string> Redirects()
+        private Dictionary<string, string> Redirects(HashSet<string> ignored = null)
         {
+            ignored = ignored ?? GuidToolIgnoredReferences.All();
             var redirects = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (string missing in plan.Missing.Keys)
             {
-                if (GuidToolIgnoredReferences.Contains(missing)) continue;
+                if (ignored.Contains(missing)) continue;
                 GuidToolRepairCandidate chosen = Chosen(missing);
                 string guid = chosen != null && !chosen.IsRestore ? chosen.TargetGuid : null;
                 Object other;
@@ -160,12 +162,13 @@ namespace Riry.RiryTools.Editor
             return redirects;
         }
 
-        private List<GuidToolRepairCandidate> Restores()
+        private List<GuidToolRepairCandidate> Restores(HashSet<string> ignored = null)
         {
+            ignored = ignored ?? GuidToolIgnoredReferences.All();
             var restores = new List<GuidToolRepairCandidate>();
             foreach (string missing in plan.Missing.Keys)
             {
-                if (GuidToolIgnoredReferences.Contains(missing)) continue;
+                if (ignored.Contains(missing)) continue;
                 GuidToolRepairCandidate chosen = Chosen(missing);
                 if (chosen != null && chosen.IsRestore) restores.Add(chosen);
             }

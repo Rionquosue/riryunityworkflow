@@ -20,6 +20,44 @@ namespace Riry.RiryTools.Editor
         private const int RollOutRows = 5;
         private const string RecursiveNote = "* Broken references are inevitable. Please run tool again after applying.";
 
+        private GUIStyle wrappedChoice;
+        private readonly Dictionary<string, float> rowHeights = new Dictionary<string, float>();
+        private readonly HashSet<string> visibleRows = new HashSet<string>();
+        private float rowTop;
+
+        // Freeze visibility for the entire IMGUI pass. Measure expanded rows on repaint.
+        private bool Visible(string key)
+        {
+            if (!rowHeights.TryGetValue(key, out float height)) height = 120f;
+            if (Event.current.type == EventType.Layout)
+            {
+                if (rowTop + height >= scroll.y - 160 && rowTop <= scroll.y + position.height + 160)
+                    visibleRows.Add(key);
+                rowTop += height;
+            }
+            if (visibleRows.Contains(key)) return true;
+            GUILayout.Space(height);
+            return false;
+        }
+
+        private void Measure(string key)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float height = GUILayoutUtility.GetLastRect().height + EditorStyles.helpBox.margin.vertical;
+            if (!rowHeights.TryGetValue(key, out float old) || old != height) Repaint();
+            rowHeights[key] = height;
+        }
+
+        private void SelectGitRestores(IEnumerable<string> missing)
+        {
+            foreach (string key in missing)
+            {
+                if (!plan.Candidates.TryGetValue(key, out var options)) continue;
+                int index = options.FindIndex(option => option.IsRestore && option.GuidInUseBy == null);
+                if (index >= 0) choices[key] = index;
+            }
+        }
+
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
@@ -55,10 +93,22 @@ namespace Riry.RiryTools.Editor
             if (shownMissing.Count == 0 && shownObjects.Count == 0)
                 EditorGUILayout.HelpBox("No broken references were found.", MessageType.Info);
 
+            if (shownMissing.Count > 0 && GUILayout.Button("Select all Git restores"))
+            {
+                SelectGitRestores(shownMissing);
+                GUIUtility.ExitGUI();
+            }
+            var redirects = Redirects(ignored);
+            if (Event.current.type == EventType.Layout)
+            {
+                visibleRows.Clear();
+                rowTop = 0;
+            }
             scroll = EditorGUILayout.BeginScrollView(scroll);
             // Objects gone from assets that still exist: shown so they can be fixed by hand; a GUID redirect can't fix them.
             foreach (string gone in shownObjects)
             {
+                if (!Visible(gone)) continue;
                 Color before = GUI.backgroundColor;
                 GUI.backgroundColor = Unresolved;
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -69,12 +119,14 @@ namespace Riry.RiryTools.Editor
                     EditorGUILayout.LabelField("Used in " + string.Join(", ", plan.MissingObjects[gone]), EditorStyles.wordWrappedMiniLabel);
                     DrawLocations(gone);
                 }
+                Measure(gone);
             }
             foreach (string missing in shownMissing)
             {
+                if (!Visible(missing)) continue;
                 List<GuidToolRepairCandidate> candidates;
                 if (!plan.Candidates.TryGetValue(missing, out candidates)) candidates = new List<GuidToolRepairCandidate>();
-                bool resolved = Redirects().ContainsKey(missing) || Chosen(missing) != null && Chosen(missing).IsRestore;
+                bool resolved = redirects.ContainsKey(missing) || Chosen(missing) != null && Chosen(missing).IsRestore;
                 Color previous = GUI.backgroundColor;
                 if (!resolved) GUI.backgroundColor = Unresolved;
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -92,6 +144,7 @@ namespace Riry.RiryTools.Editor
                     for (int c = 0; c < candidates.Count; c++) DrawCandidate(missing, c, candidates[c]);
                     DrawOther(missing, candidates.Count);
                 }
+                Measure(missing);
             }
             // Ignored ones, apart and collapsed; Unignore puts one back in the list.
             if (ignoredHere.Count > 0)
@@ -116,7 +169,7 @@ namespace Riry.RiryTools.Editor
             }
             EditorGUILayout.EndScrollView();
 
-            int ready = Redirects().Count + Restores().Count;
+            int ready = redirects.Count + Restores(ignored).Count;
             using (new EditorGUI.DisabledScope(ready == 0))
             {
                 if (GUILayout.Button("Apply " + ready + " Repair(s)", GUILayout.Height(28f))) { ApplyRedirects(); RiryToolGUI.ExitAfterModal(); }
@@ -188,8 +241,9 @@ namespace Riry.RiryTools.Editor
             string label = candidate.IsRestore
                 ? "Restore " + candidate.Path + " from Git (" + candidate.Commit.Substring(0, Math.Min(8, candidate.Commit.Length)) + ")"
                 : candidate.Path;
-            // MinWidth 0: a long path is cut off (full in the tooltip) instead of widening the window.
-            if (GUILayout.Toggle(on, new GUIContent(label, label), EditorStyles.radioButton, GUILayout.MinWidth(0f)) && !on)
+            if (wrappedChoice == null)
+                wrappedChoice = new GUIStyle(EditorStyles.radioButton) { wordWrap = true, fixedHeight = 0, stretchWidth = true };
+            if (GUILayout.Toggle(on, new GUIContent(label, label), wrappedChoice, GUILayout.MinWidth(0f)) && !on)
             {
                 // A chosen restore draws its breaks, so start a fresh layout pass.
                 choices[missing] = index;
