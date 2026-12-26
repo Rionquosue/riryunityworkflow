@@ -248,10 +248,10 @@ namespace Riry.RiryTools.Editor
                 if (!preset.CanBeAppliedTo(importer))
                 {
                     if (candidate.FromRule)
-                        ReportOnce("type:" + path + candidate.File + importer.GetType().Name,
+                        ReportOnce("type:" + path + candidate.File + importer.GetType().Name + "@" + folder,
                             "Import preset '" + candidate.File + "' in '" + configuration + "' is listed for ." +
                             NormalizeExtension(extension) + " files but is a " + preset.GetPresetType().GetManagedTypeName() +
-                            " preset, not a " + importer.GetType().Name + " preset.");
+                            " preset, not a " + importer.GetType().Name + " preset" + askedBy + ".");
                     continue;
                 }
                 if (!preset.ApplyTo(importer))
@@ -342,6 +342,11 @@ namespace Riry.RiryTools.Editor
                 string.Equals(FindFile(new[] { file }, rule.preset ?? ""), file, StringComparison.Ordinal));
             if (removed > 0) WriteConfig(path, config);
             return Path.Combine(path, file);
+        }
+
+        internal static void EndImportBatch()
+        {
+            reported.RemoveWhere(key => key.StartsWith("type:", StringComparison.Ordinal));
         }
 
         internal static void ReportOnce(string key, string message)

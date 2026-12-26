@@ -55,6 +55,7 @@ namespace Riry.RiryTools.Editor
             string[] movedFrom)
         {
             if (StopAllToolScripts.Active) return;
+            ImportPresetLibrary.EndImportBatch();
             if (appliedThisBatch.Count > 0)
             {
                 RiryLog.Info(RiryLog.ImportPresets, "Applied folder import presets to " + appliedThisBatch.Count + " new file(s):\n" +
