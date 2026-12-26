@@ -330,11 +330,9 @@ namespace Riry.RiryTools.Editor
 
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var written = new List<string>();
-            // One Undo step: replacing a clip (and cleaning it) undoes back to the clip as it was.
-            // New clip files are not removed by Undo.
-            Undo.IncrementCurrentGroup();
-            int undoGroup = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(UndoName);
+            // One Undo step: replacing a clip (and cleaning it) undoes back to the clip as it was. New clip files are not
+            // removed by Undo. The group starts with the first replaced or cleaned clip, so there is never an empty step.
+            int groupBefore = Undo.GetCurrentGroup();
             try
             {
                 foreach (AnimationClip clip in clips)
@@ -362,10 +360,14 @@ namespace Riry.RiryTools.Editor
                     copy.name = Path.GetFileNameWithoutExtension(path);
                     if (existing != null)
                     {
-                        result.Replaced++;
                         // Copy into the existing asset so its GUID and references stay. Recorded first,
                         // so Ctrl+Z puts the replaced clip back instead of losing it.
-                        Undo.RegisterCompleteObjectUndo(existing, UndoName);
+                        if (undoable)
+                        {
+                            if (result.Replaced == 0) Undo.IncrementCurrentGroup();
+                            Undo.RegisterCompleteObjectUndo(existing, UndoName);
+                        }
+                        result.Replaced++;
                         EditorUtility.CopySerialized(copy, existing);
                         UnityEngine.Object.DestroyImmediate(copy);
                         EditorUtility.SetDirty(existing);
@@ -383,9 +385,12 @@ namespace Riry.RiryTools.Editor
             }
             finally
             {
-                Undo.SetCurrentGroupName(UndoName);
-                Undo.CollapseUndoOperations(undoGroup);
-                // An automatic run leaves nothing for Ctrl+Z: its records (the replaced clips and the clean) are cleared.
+                if (undoable && Undo.GetCurrentGroup() > groupBefore)
+                {
+                    Undo.SetCurrentGroupName(UndoName);
+                    Undo.CollapseUndoOperations(groupBefore + 1);
+                }
+                // An automatic run records nothing; the clips' older steps no longer fit them and are cleared.
                 if (!undoable)
                 {
                     foreach (string path in written)
@@ -412,7 +417,7 @@ namespace Riry.RiryTools.Editor
             }
             try
             {
-                result.Cleaned = CleanAnimationKeys.Clean(clips, settings.CleanOptions, settings.Whitelist, false);
+                result.Cleaned = CleanAnimationKeys.Clean(clips, settings.CleanOptions, settings.Whitelist, false, result.Undoable);
             }
             catch (InvalidOperationException exception)
             {
@@ -509,7 +514,8 @@ namespace Riry.RiryTools.Editor
 //                            Animations/; why a Destination can't be used
 //                            (outside Assets, not valid, ignored by Unity, or a file).
 //   Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
-//   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),
+//   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation") when a
+//                            clip is replaced or cleaned by the button's run,
 //                            asking about edited and foreign files (ask), skipping those it may not replace and read-only ones; cleans them (Clean) when the settings
 //                            say so (automatic runs only with Save animation extract settings); records
 //                            them as owned (ImportPresetOwnedFiles).

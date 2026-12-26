@@ -94,9 +94,9 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `CleanAnimationKeys` | Text shown through a variable (1, line 17) |
-| `Clean` | Text shown through a variable (1, line 140) |
-| `TryValidateEditableClip` | Text shown through a variable (2, lines 305-313) |
-| `TryRemoveBindings` | Text shown through a variable (1, line 410) |
+| `Clean` | Text shown through a variable (1, line 144) |
+| `TryValidateEditableClip` | Text shown through a variable (2, lines 309-317) |
+| `TryRemoveBindings` | Text shown through a variable (1, line 415) |
 
 ## Animator Tools: Controller Cleaner
 
@@ -176,7 +176,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Extraction.Log` | Console lines (1, lines 152-153: Extracted, with the cleaning, not undoable) |
-| `Extract` | Dialogs (1, line 462) |
+| `Extract` | Dialogs (1, line 467) |
 | `ExtractClips` | Text shown through a variable (1, line 329) |
 
 ## Prefab reparent prompt (Attach To and Invert Global Position)
