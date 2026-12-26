@@ -15,13 +15,15 @@ namespace Riry.RiryTools.Editor
         // Often used without a GUID reference, so never listed. Other such files (Resources, .compute, .lilblock) are.
         private static readonly string[] SkippedExtensions = { ".cs", ".shader", ".cginc", ".hlsl", ".asmdef", ".asmref", ".dll" };
 
-        /// <summary>The selected Project folder, or null when the selection is not exactly one folder.</summary>
+        /// <summary>The selected folder in Assets, or null when the selection is not exactly one such folder.</summary>
         internal static string SelectedFolder()
         {
             string[] guids = Selection.assetGUIDs;
             if (guids == null || guids.Length != 1) return null;
             string path = AssetDatabase.GUIDToAssetPath(guids[0]);
-            return AssetDatabase.IsValidFolder(path) ? path : null;
+            // A folder in Packages belongs to its package.
+            bool own = path == "Assets" || path.StartsWith(FindUnusedAssets.AssetsRoot, StringComparison.Ordinal);
+            return own && AssetDatabase.IsValidFolder(path) ? path : null;
         }
 
         /// <summary>
@@ -185,7 +187,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: FindUnusedAssetsScan
 //   SkippedExtensions        .cs, .shader, .cginc, .hlsl, .asmdef, .asmref, .dll: never listed (nor anything under an Editor folder).
-//   SelectedFolder()         The one selected Project folder, else null.
+//   SelectedFolder()         The one selected folder in Assets, else null.
 //   Scan(folder, progress)   Reads every project asset's direct dependencies (AssetDatabase.GetDependencies) and lists the
 //                            folder's files nothing else references, or only the folder's controllers through unreached states.
 //   UnreachedClips / Reach (AnimatorGraph) / Lead / Clips / Collect   A controller's states nothing leads to (not a default, no transition

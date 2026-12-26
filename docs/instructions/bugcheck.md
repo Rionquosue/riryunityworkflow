@@ -570,5 +570,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **335.** (U) `UI/Utilities/FindUnusedAssetsWindow.cs`: a script reload or theme switch closes the popup without a word. Recommended fix: keep the folder and offer a new scan.
 
 **336.** (R) `UI/Utilities/FindUnusedAssetsWindow.cs`, `Utilities/FindUnusedAssetsScan.cs`: "Every file in this folder is referenced by something in the project." also shows for empty folders, folders with only scripts and files that only use each other, and nothing says that a second run can find more. Recommended fix: reword, and repeat the scan with the unused files left out.
-
-**338.** (D) `Utilities/FindUnusedAssetsScan.cs`: folders in Packages can be scanned, and Move all or Delete all would change the package (moving from code only). Recommended fix: accept only folders in Assets.
