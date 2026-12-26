@@ -11,28 +11,42 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed class FindReferencingScriptsWindow : EditorWindow
     {
-        private readonly List<KeyValuePair<GameObject, List<FindReferencingScripts.Result>>> found =
-            new List<KeyValuePair<GameObject, List<FindReferencingScripts.Result>>>();
+        // The objects searched for, kept through script reloads; the results are searched again after one.
+        [SerializeField] private List<GameObject> targets = new List<GameObject>();
+        private List<KeyValuePair<GameObject, List<FindReferencingScripts.Result>>> found;
         private Vector2 scroll;
         // The objects the log line names.
         private const int LoggedNames = 5;
 
         internal static void Open()
         {
-            var window = CreateInstance<FindReferencingScriptsWindow>();
-            window.titleContent = new GUIContent(FindReferencingScripts.Title);
-            foreach (GameObject target in Selection.gameObjects.Where(each => each != null && !EditorUtility.IsPersistent(each)))
-                window.found.Add(new KeyValuePair<GameObject, List<FindReferencingScripts.Result>>(target, FindReferencingScripts.Find(target)));
+            var window = GetWindow<FindReferencingScriptsWindow>(true, FindReferencingScripts.Title);
+            window.targets = Selection.gameObjects.Where(each => each != null && !EditorUtility.IsPersistent(each)).ToList();
+            window.Search();
             RiryLog.Info(RiryLog.FindReferencingScripts, "Looked for components referencing " + window.found.Count + " object(s): " +
                 string.Join(", ", window.found.Take(LoggedNames).Select(entry => entry.Key.name + " (" + entry.Value.Count + ")")) +
                 (window.found.Count > LoggedNames ? " and " + (window.found.Count - LoggedNames) + " more" : "") + ".");
             window.minSize = new Vector2(380f, 200f);
-            window.ShowUtility();
+            window.Show();
+        }
+
+        private void Search()
+        {
+            targets.RemoveAll(target => target == null);
+            found = targets.Select(target => new KeyValuePair<GameObject, List<FindReferencingScripts.Result>>(target, FindReferencingScripts.Find(target))).ToList();
         }
 
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            if (found == null) Search();
+            if (!found.Exists(entry => entry.Key != null))
+            {
+                EditorGUILayout.HelpBox("The objects are gone (deleted, or their scene or prefab was closed). Select objects, then right-click > RiryTools > " +
+                    FindReferencingScripts.Title + ".", MessageType.Info);
+                return;
+            }
+            if (GUILayout.Button(new GUIContent("Search again", "Search the scene as it is now."))) Search();
             using (var view = new EditorGUILayout.ScrollViewScope(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUI.skin.scrollView))
             {
                 scroll = view.scrollPosition;
@@ -48,7 +62,7 @@ namespace Riry.RiryTools.Editor
                     }
                     foreach (FindReferencingScripts.Result result in entry.Value)
                     {
-                        if (result.Source == null) continue;
+                        if (result.Source == null || result.Target == null) continue;
                         string target = result.Target is GameObject ? "" : " (" + result.Target.GetType().Name + ")";
                         var link = new GUIContent(result.SourceName + " on " + result.Source.gameObject.name + ": " + result.Field + target,
                             "Select " + HierarchyPath.Of(result.Source.transform) + " in the Hierarchy.");
@@ -66,11 +80,12 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: FindReferencingScriptsWindow
-//   found                    Per selected scene object, FindReferencingScripts.Find's results, worked out when opened, lost on a
+//   targets                  The selected scene objects, kept through script reloads.
+//   found / Search()         Per target, FindReferencingScripts.Find's results: worked out when opened, by Search again and after a
 //                            script reload.
 //   scroll                   The list's scroll position.
 //   LoggedNames              5: the objects the log line names before "and n more".
-//   Open()                   The popup (ShowUtility) for Selection.gameObjects in scenes or Prefab Mode.
-//   OnGUI()                  Per object: its name and count, then a link per result (RiryToolGUI.LinkRow; "Type on Object: Field", and the
+//   Open()                   The one popup, for Selection.gameObjects in scenes or Prefab Mode.
+//   OnGUI()                  Search again, then per object: its name and count, then a link per result (RiryToolGUI.LinkRow; "Type on Object: Field", and the
 //                            component pointed at when it is not the object itself) that selects and pings the component's object.
 // ============================================================================

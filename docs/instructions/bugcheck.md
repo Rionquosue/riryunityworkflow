@@ -536,5 +536,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **316.** (U, L) `UI/RiryToolsRightClickMenu.cs`: the Hierarchy's right-click with several objects opens one identical popup, with one log line, per selected top-level object, and each searches everything again. Recommended fix: run once through `EditorApplication.delayCall`.
 
 **317.** (R) `UI/Utilities/FindReferencingScriptsWindow.cs`: "No component in its avatar references it." can read as safe to delete: other scene objects, other avatars and animation paths aren't searched, and objects in no avatar get the same text. Recommended fix: name what was searched and that animation paths aren't.
-
-**319.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: the popup is blank without a word after a script reload, a scene change, Play Mode, leaving Prefab Mode or deleting the object; it lists references removed since; popups pile up. Recommended fix: one window that keeps its objects, a line when they are gone, and a Search again button.
