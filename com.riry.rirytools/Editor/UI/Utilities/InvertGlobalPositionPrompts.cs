@@ -15,6 +15,13 @@ namespace Riry.RiryTools.Editor
     {
         internal static void Run()
         {
+            if (AnimationMode.InAnimationMode())
+            {
+                const string animating = "Turn off Record and Preview in the Animation window first.";
+                RiryLog.Warn(RiryLog.InvertGlobalPosition, "Nothing mirrored: " + animating);
+                EditorUtility.DisplayDialog(InvertGlobalPosition.UndoName, animating, "OK");
+                return;
+            }
             var leftOut = new List<string>();
             List<Transform> selected = InvertGlobalPosition.Targets(Selection.transforms, leftOut);
             Undo.IncrementCurrentGroup();
@@ -73,7 +80,7 @@ namespace Riry.RiryTools.Editor
 //   Run()                    The Hierarchy entry: InvertGlobalPosition.Mirror on InvertGlobalPosition.Targets of the selection,
 //                            then, for objects under a left or right humanoid bone, "Move in hierarchy?" (Yes / No), the
 //                            "Unpack prefabs?" warning for objects inside a prefab instance (Unpack / Skip these), and
-//                            InvertGlobalPosition.MoveUnder. One undo step. Nothing to mirror: a dialog says what to select,
+//                            InvertGlobalPosition.MoveUnder. One undo step. Refused while the Animation window records or previews. Nothing to mirror: a dialog says what to select,
 //                            and an empty undo step is left. One log line: mirrored, moved under a bone, stayed, left out.
 //   LeftOut(names)           The log line's " Left out: ..." part, or nothing.
 // ============================================================================

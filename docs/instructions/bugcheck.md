@@ -642,5 +642,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **392.** (U, S) `UI/Utilities/InvertGlobalPositionPrompts.cs`: with about 53 objects or more the dialog is taller than a 1080 screen, and Yes and No can't be reached. Recommended fix: Attach To's list of at most 10 names.
 
 **393.** (D, L) `Utilities/InvertGlobalPosition.cs`: objects held by a locked, active constraint jump back, while the log says "Mirrored". Recommended fix: as in 121.
-
-**394.** (D) `Utilities/InvertGlobalPosition.cs`: while recording in the Animation window, Yes leaves keys on the old path, and the object is misplaced after recording. Recommended fix: refuse while `AnimationMode.InAnimationMode()`, with a message.
