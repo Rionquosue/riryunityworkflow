@@ -24,6 +24,10 @@ namespace Riry.RiryTools.Editor
             List<string> lines = PipelineManagerAttach.Detach();
             if (lines.Count == 0) lines.Add("No attached Pipeline Manager in the open scenes.");
             string message = string.Join("\n\n", lines.Concat(PipelineManagerAttach.LeftOut()));
+            List<string> prefabs = PipelineManagerAttach.PrefabsWithIds();
+            if (prefabs.Count > 0)
+                message += "\n\nThese prefabs hold an ID of their own, which goes along when the scene or the prefab is exported:\n" +
+                    PrefabReparentPrompt.Names(prefabs);
             RiryLog.Info(RiryLog.PipelineManager, message);
             EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (!PipelineManagerAttach.Changed ? "" : "\n\nCtrl+Z undoes it.\n\nThe saved IDs stay in this project's UserSettings folder. " +
                 "Leave it out when you share the project folder; Re-attach offers to forget them."), "OK");

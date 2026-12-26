@@ -147,6 +147,25 @@ namespace Riry.RiryTools.Editor
             return lines;
         }
 
+        /// <summary>The prefab files behind the open scenes' Pipeline Managers that hold an ID of their own: they keep it.</summary>
+        internal static List<string> PrefabsWithIds()
+        {
+            var paths = new List<string>();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                foreach (Component manager in Managers(SceneManager.GetSceneAt(i)))
+                {
+                    for (Component source = PrefabUtility.GetCorrespondingObjectFromSource(manager); source != null;
+                        source = PrefabUtility.GetCorrespondingObjectFromSource(source))
+                    {
+                        string path = AssetDatabase.GetAssetPath(source);
+                        if (IdOf(source).Length > 0 && !paths.Contains(path)) paths.Add(path);
+                    }
+                }
+            }
+            return paths;
+        }
+
         // Whether the last Detach cleared any ID, so there is something for Ctrl+Z to undo.
         internal static bool Changed { get; private set; }
 
@@ -406,6 +425,7 @@ namespace Riry.RiryTools.Editor
 //   HasIdField()             False when an open scene's Pipeline Manager has no blueprintId field (another SDK version).
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
 //   LeftOut()                A line for each scene that isn't loaded and for the prefab open in Prefab Mode.
+//   PrefabsWithIds()         The prefab files behind the open scenes' Pipeline Managers that hold an ID.
 //   Changed                  Whether the last Detach cleared any ID.
 //   CheckSaved(progress)     Each saved entry checked (object present, by id or else by its path, and detached; VRCApi.GetAvatar or GetWorld finds it and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.

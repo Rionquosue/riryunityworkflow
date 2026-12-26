@@ -576,5 +576,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **339.** (L) `UI/Utilities/FindUnusedAssetsWindow.cs`: the files moved or trashed aren't listed in the log, though it can't be undone; Cancel isn't logged; states and errors stand on one line; Move all asks nothing when no states are affected. Recommended fix: one entry with a line per file, and a question with the number of files.
 
 **340.** (D) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: after Detach the scene file still holds the avatar IDs until the scene is saved, and the dialog doesn't say so; a package exported right away holds them. Recommended fix: say it in the dialog, or offer to save.
-
-**341.** (D) `Debug/PipelineManagerAttach.cs`: prefab assets keep their IDs and go along with an exported scene, and the dialog doesn't say so. Recommended fix: list the prefabs that still hold an ID.
