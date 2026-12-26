@@ -416,5 +416,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **234.** (U) `UI/AnimatorTools/CleanAnimationKeysWhitelistWindow.cs`: opened for a second animation, the window keeps the first one's title, and its list doesn't follow a changed rule. Recommended fix: set titleContent on every Open, and refresh when the owner changes.
 
 **235.** (D) `AnimatorTools/CleanAnimationKeys.cs`: Clean saves at once but Ctrl+Z doesn't, so the file on disk stays cleaned until the project is saved. Recommended fix: save the animations again after undo and redo, or say that the project must be saved.
-
-**236.** (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: dragging several animations onto the list adds one. Recommended fix: accept every dragged animation on the whole list.

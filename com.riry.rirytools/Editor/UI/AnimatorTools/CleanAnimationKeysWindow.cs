@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -29,6 +30,8 @@ namespace Riry.RiryTools.Editor
         // Set when opened by Configure in Extract Animation: the options and whitelist are that window's settings.
         [SerializeField] private ImportPresetExtractAnimationWindow extract;
         private Vector2 animationScroll;
+        // Where the Animations list was last drawn, for DropSeveral.
+        private Rect animationsRect;
         private const string SettingsUndo = "Clean Animation Keys settings";
         // What the options and whitelist belong to, for Undo: Extract Animation's settings in Configure, else this window.
         private UnityEngine.Object SettingsOwner
@@ -231,6 +234,7 @@ namespace Riry.RiryTools.Editor
         // One row per animation plus one empty row to add the next, up to 64; the list scrolls.
         private void DrawAnimations()
         {
+            DropSeveral();
             animationScroll = EditorGUILayout.BeginScrollView(animationScroll, EditorStyles.helpBox,
                 GUILayout.Height(ListHeight));
             int rows = Math.Min(animations.Count + 1, MaxAnimations);
@@ -262,6 +266,24 @@ namespace Riry.RiryTools.Editor
                 }
             }
             EditorGUILayout.EndScrollView();
+            if (Event.current.type == EventType.Repaint) animationsRect = GUILayoutUtility.GetLastRect();
+        }
+
+        // Several animations dropped anywhere on the list are all added; a single one is left to the row it is dropped on.
+        private void DropSeveral()
+        {
+            Event current = Event.current;
+            if (current.type != EventType.DragUpdated && current.type != EventType.DragPerform || !animationsRect.Contains(current.mousePosition)) return;
+            List<AnimationClip> dragged = DragAndDrop.objectReferences.OfType<AnimationClip>().ToList();
+            if (dragged.Count < 2) return;
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+            if (current.type == EventType.DragPerform)
+            {
+                DragAndDrop.AcceptDrag();
+                Add(dragged);
+                summary = null;
+            }
+            current.Use();
         }
 
         // A search field with fuzzy suggestions from the listed animations, then the entries.
@@ -394,6 +416,7 @@ namespace Riry.RiryTools.Editor
 //   Add(clips)               Adds clips not listed yet, up to MaxAnimations (recorded for Undo).
 //   Changed()                Clears the summary; in Configure, saves the Extract Animation settings.
 //   DrawAnimations()         One row per animation with Whitelist, plus an empty row while under 64.
+//   DropSeveral()            Adds every animation of a drag of two or more on the list (animationsRect).
 //   DrawPreview() / BuildPreview()  Per animation, what Clean would remove and which are skipped.
 //   KeyedNames()             Every shapekey and bone name keyed in the listed animations.
 //   DrawWhitelist()          Search field with Add, fuzzy suggestions, entries with x.
