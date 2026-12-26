@@ -328,7 +328,7 @@ namespace Riry.RiryTools.Editor
             if (clip == null)
             {
                 string path = EditorUtility.SaveFilePanelInProject("Save Constraint Train Clip",
-                    ConstraintTrainApply.ClipFileName(plan), "anim", "Choose where to save the clip.", RiryToolsProjectFolder.Ensure());
+                    ConstraintTrainApply.ClipFileName(plan), "anim", "Choose where to save the clip.", AssetDatabase.IsValidFolder(RiryToolsProjectFolder.AssetPath) ? RiryToolsProjectFolder.AssetPath : "Assets");
                 if (string.IsNullOrEmpty(path)) return;
                 AnimationClip created = ConstraintTrainApply.CreateClip(plan, path);
                 Undo.RecordObject(this, SettingsUndo);

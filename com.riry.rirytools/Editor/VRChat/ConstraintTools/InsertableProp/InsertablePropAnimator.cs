@@ -235,12 +235,19 @@ namespace Riry.RiryTools.Editor
         }
 
         // Matches the avatar's existing Write Defaults setting: what most of its states use.
+        private static IEnumerable<ChildAnimatorState> NestedStates(AnimatorStateMachine machine)
+        {
+            foreach (var state in machine.states) yield return state;
+            foreach (var child in machine.stateMachines)
+                foreach (var state in NestedStates(child.stateMachine)) yield return state;
+        }
+
         private static bool WritesDefaults(AnimatorController controller)
         {
             int on = 0, off = 0;
             foreach (AnimatorControllerLayer layer in controller.layers)
             {
-                foreach (ChildAnimatorState child in layer.stateMachine.states)
+                foreach (ChildAnimatorState child in NestedStates(layer.stateMachine))
                 {
                     if (child.state.writeDefaultValues) on++;
                     else off++;

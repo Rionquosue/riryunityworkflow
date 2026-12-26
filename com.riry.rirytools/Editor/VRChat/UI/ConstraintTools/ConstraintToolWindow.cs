@@ -80,9 +80,6 @@ namespace Riry.RiryTools.Editor
             return Selection.GetTransforms(SelectionMode.Editable | SelectionMode.ExcludePrefab);
         }
 
-        // The tab used last. No menu entry calls this: each opens its own tab.
-        internal static void OpenFromTools() { Open(-1); }
-
         // The active object becomes the chain start, a selected descendant the end.
         internal static void OpenTrainFromHierarchy()
         {
@@ -250,7 +247,7 @@ namespace Riry.RiryTools.Editor
 //   tab                       [SerializeField] The open tab.
 //   train / bezier / insertable  [SerializeField] The subtool windows, made on first use (Hidden) and never shown;
 //                             drawn by calling their OnGUI (RiryToolsMainMenu.Call). Destroyed with this window.
-//   Open(tab)                 Opens the window on that tab (below 0 keeps the last one). OpenFromTools: the tab used last
+//   Open(tab)                 Opens the window on that tab (below 0 keeps the last one).
 //                             (no menu entry calls it). OpenTrainFromHierarchy / OpenBezierFromHierarchy:
 //                             the Hierarchy entries, which open that tab and pass the selection to its UseSelection.
 //                             OpenInsertableFromHierarchy / OpenDualAxisFromHierarchy / OpenThreeAxisFromHierarchy: the same,
