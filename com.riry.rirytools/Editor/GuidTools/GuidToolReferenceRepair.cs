@@ -553,7 +553,7 @@ namespace Riry.RiryTools.Editor
                     string destination = restore.Destination;
                     Restore(restore, destination, restored, log);
                     restoredFiles.Add(destination);
-                    if (GuidToolRegenerate.UnitySerializedExtensions.Contains(Path.GetExtension(destination))) files.Add(destination);
+                    if (GuidToolRegenerate.IsSerializedFile(destination)) files.Add(destination);
                 }
                 if (restores.Count > 0) AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
 
@@ -733,7 +733,7 @@ namespace Riry.RiryTools.Editor
                     : new[] { path };
                 foreach (string candidate in paths)
                 {
-                    if (GuidToolRegenerate.UnitySerializedExtensions.Contains(Path.GetExtension(candidate)))
+                    if (GuidToolRegenerate.IsSerializedFile(candidate) || AssetImporter.GetAtPath(candidate) is ModelImporter)
                         files.Add(GuidToolRegenerate.NormalizeAssetPath(candidate));
                 }
             }

@@ -53,7 +53,7 @@ internal static partial class GuidToolRegenerate
 
             foreach (string fullPath in Directory.GetFiles(directory))
             {
-                if (!TextExtensions.Contains(Path.GetExtension(fullPath)))
+                if (!TextExtensions.Contains(Path.GetExtension(fullPath)) && !IsSerializedFile(fullPath))
                     continue;
 
                 var info = new FileInfo(fullPath);

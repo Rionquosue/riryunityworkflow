@@ -33,13 +33,13 @@ internal static partial class GuidToolRegenerate
     private static readonly HashSet<string> TextExtensions =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            ".meta", ".unity", ".prefab", ".mat", ".asset", ".controller",
+            ".meta", ".scenetemplate", ".brush", ".mesh", ".unity", ".prefab", ".mat", ".asset", ".controller",
             ".overridecontroller", ".anim", ".mask", ".playable", ".preset",
             ".rendertexture", ".cubemap", ".flare", ".fontsettings", ".guiskin",
             ".physicmaterial", ".physicsmaterial2d", ".terrainlayer", ".spriteatlas",
             ".spriteatlasv2", ".shadergraph", ".shadersubgraph", ".vfx", ".asmdef",
             ".asmref", ".json", ".txt", ".yaml", ".yml", ".xml", ".uxml",
-            ".uss", ".shader", ".compute", ".cginc", ".hlsl", ".glslinc",
+            ".tss", ".uss", ".shader", ".compute", ".cginc", ".hlsl", ".glslinc",
             ".raytrace", ".cs", ".rsp", ".link", ".config", ".props", ".targets",
             ".plist", ".gradle", ".mixer", ".lighting", ".signal", ".timeline",
             ".shadervariants", ".inputactions", ".inputsettings", ".fnt"
@@ -48,13 +48,27 @@ internal static partial class GuidToolRegenerate
     internal static readonly HashSet<string> UnitySerializedExtensions =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            ".unity", ".prefab", ".mat", ".asset", ".controller",
+            ".scenetemplate", ".brush", ".mesh", ".unity", ".prefab", ".mat", ".asset", ".controller",
             ".overridecontroller", ".anim", ".mask", ".playable", ".preset",
             ".rendertexture", ".cubemap", ".flare", ".fontsettings", ".guiskin",
             ".physicmaterial", ".physicsmaterial2d", ".terrainlayer", ".spriteatlas",
             ".spriteatlasv2", ".mixer", ".lighting", ".signal", ".timeline",
             ".shadervariants", ".inputsettings"
         };
+
+    internal static bool IsSerializedFile(string path)
+    {
+        if (UnitySerializedExtensions.Contains(Path.GetExtension(path)) ||
+            path.EndsWith(".tss", StringComparison.OrdinalIgnoreCase)) return true;
+        if (!File.Exists(path)) return false;
+        using (var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            int first = input.ReadByte();
+            if (first == 0xef && input.ReadByte() == 0xbb && input.ReadByte() == 0xbf) first = input.ReadByte();
+            return first == '%' && input.ReadByte() == 'Y' && input.ReadByte() == 'A' &&
+                input.ReadByte() == 'M' && input.ReadByte() == 'L';
+        }
+    }
 
     internal sealed class Target
     {

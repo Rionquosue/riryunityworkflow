@@ -332,7 +332,7 @@ namespace Riry.RiryTools.Editor
             // The next pass: the same files plus the restored ones, with what was already found.
             foreach (string restored in restoredFiles)
             {
-                if (GuidToolRegenerate.UnitySerializedExtensions.Contains(System.IO.Path.GetExtension(restored)) && !files.Contains(restored))
+                if (GuidToolRegenerate.IsSerializedFile(restored) && !files.Contains(restored))
                     files.Add(restored);
             }
             reason = "Next pass: what is still broken after the last Apply.";
