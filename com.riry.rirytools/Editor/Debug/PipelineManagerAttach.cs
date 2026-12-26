@@ -257,6 +257,20 @@ namespace Riry.RiryTools.Editor
             return done;
         }
 
+        /// <summary>Deletes the open scenes' saved IDs from disk; returns how many there were. Can't be undone.</summary>
+        internal static int Forget()
+        {
+            int count = 0;
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                string file = FileFor(SceneManager.GetSceneAt(i));
+                if (file == null || !File.Exists(file)) continue;
+                count += Read(file).Entries.Count;
+                File.Delete(file);
+            }
+            return count;
+        }
+
         // The VRChat SDK's logged-in user (VRC.Core.APIUser.CurrentUser), or null.
         private static object CurrentUser()
         {
@@ -289,6 +303,7 @@ namespace Riry.RiryTools.Editor
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
 //   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of
 //                            objects that have an ID then).
+//   Forget()                 Deletes the open scenes' saved files (not undoable); returns the number of IDs.
 //   FileFor / Read / Write   A scene's saved file (null for a scene never saved), read and written as JSON.
 //   Managers / IdOf / SetId  A scene's Pipeline Managers (inactive too); one's blueprintId, read and set with Undo (no override
 //                            left where the prefab has the same ID).

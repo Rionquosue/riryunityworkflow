@@ -24,7 +24,8 @@ namespace Riry.RiryTools.Editor
             List<string> lines = PipelineManagerAttach.Detach();
             string message = lines.Count == 0 ? "No attached Pipeline Manager in the open scenes." : string.Join("\n\n", lines);
             RiryLog.Info(RiryLog.PipelineManager, message);
-            EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (lines.Count == 0 ? "" : "\n\nCtrl+Z undoes it."), "OK");
+            EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (lines.Count == 0 ? "" : "\n\nCtrl+Z undoes it.\n\nThe saved IDs stay in this project's UserSettings folder. " +
+                "Leave it out when you share the project folder; Re-attach offers to forget them."), "OK");
         }
 
         // An SDK version that keeps the ID elsewhere: said, instead of finding nothing.
@@ -85,7 +86,19 @@ namespace Riry.RiryTools.Editor
                     "\n\nEvery ID stays saved, so Re-attach can try again; Ctrl+Z undoes it.";
             }
             RiryLog.Info(RiryLog.PipelineManager, logged);
-            EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, message, "OK");
+            if (invalid.Count > 0)
+            {
+                EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, message, "OK");
+                return;
+            }
+            // Escape and closing the dialog count as its second button, so forgetting is asked once more.
+            if (EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, message +
+                    "\n\nThe IDs also stay saved in this project's UserSettings folder.", "OK", "Forget Saved IDs") ||
+                !EditorUtility.DisplayDialog("Forget the saved avatar IDs?", "This deletes the saved IDs of the open scenes from this project's " +
+                    "UserSettings folder. The Pipeline Managers keep their IDs.\n\nCtrl+Z doesn't undo it.", "Forget", "Keep"))
+                return;
+            RiryLog.Info(RiryLog.PipelineManager, "Deleted " + PipelineManagerAttach.Forget() + " saved avatar ID(s) of the open scenes from UserSettings. " +
+                "Ctrl+Z doesn't undo this.");
         }
     }
 }
@@ -97,5 +110,6 @@ namespace Riry.RiryTools.Editor
 //   FieldMissing(title)      Says so when the SDK's Pipeline Manager has no blueprintId field.
 //   Reattach()               A progress bar while PipelineManagerAttach.CheckSaved asks VRChat, the log-in message when
 //                            nobody is logged in, Reattach, then the IDs to change by hand (path, ID, reason).
-//                            The log has the paths and reasons, not the IDs.
+//                            The log has the paths and reasons, not the IDs. With nothing left to fix, it offers to forget the saved
+//                            IDs (asked twice, PipelineManagerAttach.Forget).
 // ============================================================================
