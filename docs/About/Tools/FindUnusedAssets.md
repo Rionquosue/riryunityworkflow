@@ -25,7 +25,7 @@ Lists the files in a folder that no saved file in the project references, and mo
 - The popup lists the results in a scroll box; each entry selects and pings the file. Below is **Move to**, a folder inside Assets (the `Assets/` part is not shown), starting at `unused/`.
 - **Move all** keeps each file's path inside the scanned folder under the Move to folder, creates missing folders and picks a unique name on a clash. It asks first, with the number of files and of unreached states to remove. **Delete all** asks first, then moves the files to the system trash. Its question doesn't name the states. Ctrl+Z brings the states back, but their clips stay in the trash.
 - Before either, the unreached states holding the listed clips are removed from their controllers, then Controller Cleaner purges only the sub-assets that removal left unused, so no states without their clips stay. Synced layers keep an empty entry for each removed state. States are removed before the files, also when a file then can't be moved. Those controller edits are one Undo step; Unity can't undo moving or trashing files.
-- Results are worked out when the popup opens; nothing changes until Move all or Delete all. They aren't checked again then, and a script reload closes the popup.
+- Results are worked out when the popup opens; nothing changes until Move all or Delete all. They aren't checked again then. After a script reload the popup offers **Scan again**.
 
 - The log lists every file moved or trashed and every state removed.
 

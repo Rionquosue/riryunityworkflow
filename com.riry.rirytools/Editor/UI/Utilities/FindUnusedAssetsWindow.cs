@@ -13,10 +13,25 @@ namespace Riry.RiryTools.Editor
     {
         private const float ListHeight = 240f;
         private FindUnusedAssets.Result result;
-        private string moveTo = FindUnusedAssets.DefaultTarget;
+        // Kept through a script reload, which loses the result.
+        [SerializeField] private string folder = "";
+        [SerializeField] private string moveTo = FindUnusedAssets.DefaultTarget;
         private Vector2 scroll;
 
         internal static void Open(string folder)
+        {
+            FindUnusedAssets.Result scanned = Scan(folder);
+            if (scanned == null) return;
+            var window = CreateInstance<FindUnusedAssetsWindow>();
+            window.titleContent = new GUIContent(FindUnusedAssets.Title);
+            window.result = scanned;
+            window.folder = folder;
+            window.minSize = new Vector2(420f, 360f);
+            window.ShowUtility();
+        }
+
+        // Scans behind a progress bar and logs the outcome; null when cancelled.
+        private static FindUnusedAssets.Result Scan(string folder)
         {
             FindUnusedAssets.Result scanned;
             try
@@ -31,15 +46,11 @@ namespace Riry.RiryTools.Editor
             if (scanned == null)
             {
                 RiryLog.Info(RiryLog.FindUnusedAssets, "Scan of " + folder + " cancelled; nothing was changed.");
-                return;
+                return null;
             }
             RiryLog.Info(RiryLog.FindUnusedAssets, "Scanned " + folder + ": " + scanned.Unused.Count + " unused asset(s)" +
                 (scanned.UnreachedIn.Count > 0 ? ", " + scanned.UnreachedIn.Count + " clip(s) only in unreached states" : "") + ".");
-            var window = CreateInstance<FindUnusedAssetsWindow>();
-            window.titleContent = new GUIContent(FindUnusedAssets.Title);
-            window.result = scanned;
-            window.minSize = new Vector2(420f, 360f);
-            window.ShowUtility();
+            return scanned;
         }
 
         private void OnGUI()
@@ -47,7 +58,19 @@ namespace Riry.RiryTools.Editor
             if (RiryToolGUI.Stopped()) return;
             if (result == null)
             {
-                Close();
+                EditorGUILayout.HelpBox("The list was lost when the scripts reloaded.", MessageType.Info);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("Cancel")) Close();
+                    using (new EditorGUI.DisabledScope(!AssetDatabase.IsValidFolder(folder)))
+                    {
+                        if (GUILayout.Button("Scan again"))
+                        {
+                            result = Scan(folder);
+                            RiryToolGUI.ExitAfterModal();
+                        }
+                    }
+                }
                 return;
             }
             EditorGUILayout.LabelField("Unused in " + result.Folder + " (" + result.Unused.Count + ")", EditorStyles.boldLabel);
@@ -148,10 +171,10 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: FindUnusedAssetsWindow
 //   ListHeight               240: the scroll box of unused assets.
-//   result / moveTo          The scan of the right-clicked folder / the Move to field, relative to Assets/ ("unused/"). Lost
-//                            on a script reload, which closes the popup.
+//   result / moveTo          The scan of the right-clicked folder / the Move to field, relative to Assets/ ("unused/"). A script
+//                            reload loses the result; folder and moveTo stay, and the popup offers Scan again.
 //   scroll                   The list's scroll position.
-//   Open(folder)             Scans with a cancellable progress bar, then shows the popup (ShowUtility).
+//   Open(folder) / Scan(folder)  Scans with a cancellable progress bar, then shows the popup (ShowUtility).
 //   OnGUI()                  The list (links that select and ping each asset; clips only in unreached states name their
 //                            controllers), Move to with its warning, then Cancel, Move all and Delete all.
 //   MoveAll() / DeleteAll()  Remove the unreached states holding listed clips, then move / trash the assets; both ask first.
