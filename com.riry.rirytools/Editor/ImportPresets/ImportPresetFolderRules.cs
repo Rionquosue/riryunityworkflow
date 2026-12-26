@@ -318,7 +318,7 @@ namespace Riry.RiryTools.Editor
                 var model = listed as ModelImporter;
                 if (model != null && ImportPresetAnimations.ShouldExtract(path))
                 {
-                    ImportPresetAnimations.ExtractPreservingSettings(model, ImportPresetAnimationExtraction.Load(path));
+                    ImportPresetAnimations.ExtractAgain(model);
                 }
                 AssetImporter importer = AssetImporter.GetAtPath(path);
                 string applied;

@@ -157,6 +157,25 @@ namespace Riry.RiryTools.Editor
             }
         }
 
+        /// <summary>
+        /// An automatic run on a model already in the project, with its saved settings: logs the result or the failure,
+        /// so a caller with several models goes on with the next.
+        /// </summary>
+        internal static void ExtractAgain(ModelImporter importer)
+        {
+            string path = importer.assetPath;
+            try
+            {
+                Extraction result = ExtractPreservingSettings(importer, ImportPresetAnimationExtraction.Load(path));
+                ReportSkipped(path, result.Skipped);
+                result.Log(path, "Extracted " + result.Written + " clip(s) from " + path + " to " + result.Folder);
+            }
+            catch (Exception exception)
+            {
+                RiryLog.Exception(RiryLog.ImportPresets, "Animation extraction failed for " + path, exception, AssetDatabase.LoadMainAssetAtPath(path));
+            }
+        }
+
         private static bool EnsureGeneric(ModelImporter importer)
         {
             if (importer.animationType == ModelImporterAnimationType.Generic && importer.importAnimation)
@@ -452,6 +471,7 @@ namespace Riry.RiryTools.Editor
 //                            clips), then applies the folder's preset for the model and logs one line.
 //   ExtractPreservingSettings(importer, settings, ask)  Snapshots the import settings, extracts as Generic,
 //                            then puts them back (logs an error when that fails). Only the Extract button's run has ask and is undoable.
+//   ExtractAgain(importer)   Folder Presets' Apply: an automatic run with the saved settings that logs its result or failure.
 //   Extraction               Written, Replaced, Undoable, Cancelled, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
 //                            a warning when cleaning failed or no clip was written; its end says what Ctrl+Z does.
 //   ShouldExtract / Normalized / Destination / DestinationProblem  Automatically extract animations; the Destination (Normalized: "/" only, none

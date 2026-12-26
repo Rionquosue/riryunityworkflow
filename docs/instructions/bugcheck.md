@@ -468,5 +468,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **262.** (Z) `ImportPresets/ImportPresetAnimations.cs`: an automatic run leaves an empty undo step, so the user's next Ctrl+Z does nothing; so does the button when it only makes new clips. Recommended fix: no undo group in automatic runs, and one for the button only when a clip is replaced or cleaned.
 
 **264.** (D) `ImportPresets/ImportPresetAnimations.cs`: when automatic extraction fails, or the model is renamed right after the import, the model stays Generic without its preset, and nothing says so or tries again. Recommended fix: apply the preset in a finally block, log it, and keep the model's GUID in the marker.
-
-**267.** (D, L) `ImportPresets/ImportPresetFolderRules.cs`: Apply extracts again without logging it, and one failing model stops the rest. Recommended fix: catch per model, log each result, and name the ones that failed.
