@@ -434,7 +434,33 @@ namespace Riry.RiryTools.Editor
             // Set every draw: hosted windows outlive a script reload, this reference does not.
             if (window is IRiryHostedTool tool) tool.Surface = this;
             drawn = window;
-            Call(window, "OnGUI");
+            try { Call(window, "OnGUI"); }
+            finally { UpdatePendingChanges(); }
+        }
+
+        // Unity prompts only for the visible window, even when another tab
+        // owns the edits. Keep that prompt current across tab switches.
+        private void UpdatePendingChanges()
+        {
+            EditorWindow pending = hosted.Select(entry => entry.Window)
+                .FirstOrDefault(window => window != null && window.hasUnsavedChanges);
+            if (pending != null) saveChangesMessage = pending.saveChangesMessage;
+            hasUnsavedChanges = pending != null;
+        }
+
+        public override void SaveChanges()
+        {
+            foreach (var entry in hosted)
+                if (entry.Window != null && entry.Window.hasUnsavedChanges) entry.Window.SaveChanges();
+            UpdatePendingChanges();
+            if (!hasUnsavedChanges) base.SaveChanges();
+        }
+
+        public override void DiscardChanges()
+        {
+            foreach (var entry in hosted)
+                if (entry.Window != null && entry.Window.hasUnsavedChanges) entry.Window.DiscardChanges();
+            base.DiscardChanges();
         }
 
         // Calls one of the hosted window's own message methods, when it has it.
@@ -453,6 +479,7 @@ namespace Riry.RiryTools.Editor
             if (StopAllToolScripts.Active) return;
             EditorWindow window = ActiveIfMade();
             if (window != null) Call(window, "OnInspectorUpdate");
+            UpdatePendingChanges();
             Repaint();
         }
 
