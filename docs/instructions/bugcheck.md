@@ -73,8 +73,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **2.** (Z1) `UI/Debug/MenuMockupEditWindow.cs`: Ctrl+Z doesn't undo a resize. It usually takes back the previous action instead (after adding a component and resizing it, the component disappears), and Ctrl+Y never brings the new size back. Recommended fix: record before each change in `Resize`, not only when the handle is pressed, and collapse the undo group when the handle is released.
 
-**3.** (U) `UI/Debug/MenuMockupEditWindow.cs`: each dragged block leaves a half-transparent copy where it was dropped, also after New, until Edit is closed. The copies are not saved. Recommended fix: remove `dragged` from the overlay in `EndDrag`.
-
 **5.** (D) `UI/Debug/MenuMockupEditWindow.cs`: closing Edit with unsaved work asks nothing, and the work is gone. Recommended fix: set `hasUnsavedChanges` on each change and implement `SaveChanges`.
 
 **6.** (U) `UI/Debug/MenuMockupEditWindow.cs`: the Tab key moves the keyboard into a preview, where typed text shows but isn't part of the mockup. Recommended fix: also set `focusable = false` in `IgnorePointer`.

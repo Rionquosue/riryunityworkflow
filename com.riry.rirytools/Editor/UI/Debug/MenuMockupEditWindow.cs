@@ -440,6 +440,7 @@ namespace Riry.RiryTools.Editor
         {
             if (placeholder != null) placeholder.RemoveFromHierarchy();
             placeholder = null;
+            dragged?.RemoveFromHierarchy();
             dragged = null;
             draggedBlock = null;
             newType = null;
