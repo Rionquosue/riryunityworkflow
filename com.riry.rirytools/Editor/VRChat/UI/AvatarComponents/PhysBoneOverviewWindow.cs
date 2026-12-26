@@ -45,6 +45,12 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                result = null;
+                EditorGUILayout.HelpBox("Exit Play Mode to scan without changing the PhysBone rest pose.", MessageType.Info);
+                return;
+            }
             EditorGUILayout.Space(4f);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -167,7 +173,8 @@ namespace Riry.RiryTools.Editor
         private void Scan(bool logged)
         {
             result = PhysBoneOverviewScan.Scan(avatar.transform);
-            GUI.FocusControl(null);
+            if (result == null) return;
+            if (Event.current != null) GUI.FocusControl(null);
             if (!logged) return;
             RiryLog.Info(RiryLog.PhysBoneOverview, "Scanned " + avatar.name + ": " + result.Bones.Count + " PhysBone(s), " + result.Colliders.Count + " collider(s), " +
                 result.Contacts.Count + " contact(s), " + result.Flagged + " empty or duplicate collider entr" + (result.Flagged == 1 ? "y" : "ies") + ".", avatar);

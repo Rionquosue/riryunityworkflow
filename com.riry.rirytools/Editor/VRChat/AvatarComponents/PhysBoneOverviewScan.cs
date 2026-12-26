@@ -37,6 +37,7 @@ namespace Riry.RiryTools.Editor
 
         internal static PhysBoneOverview.Result Scan(Transform avatar)
         {
+            if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return null;
             var result = new PhysBoneOverview.Result { Avatar = avatar };
             // The SDK loads its rank tables on entering Play Mode; load them here too (Resources.Load, nothing else).
             AvatarPerformanceStats.Initialize();
