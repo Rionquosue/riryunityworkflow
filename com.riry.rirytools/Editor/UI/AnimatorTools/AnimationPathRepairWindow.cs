@@ -63,7 +63,7 @@ namespace Riry.RiryTools.Editor
 
         private static AnimationPathRepairWindow Show(GameObject avatar, List<AnimationClip> chosen)
         {
-            var window = GetWindow<AnimationPathRepairWindow>();
+            var window = ToolWindow.Open<AnimationPathRepairWindow>(AnimationPathRepair.Title);
             window.titleContent = new GUIContent(AnimationPathRepair.Title);
             window.minSize = new Vector2(380f, 300f);
             if (avatar != null) window.avatar = avatar;

@@ -25,7 +25,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>The window with the selection's avatar (scanned at once), or empty when selected is null.</summary>
         internal static void Open(GameObject selected)
         {
-            var window = GetWindow<PhysBoneOverviewWindow>();
+            var window = ToolWindow.Open<PhysBoneOverviewWindow>(PhysBoneOverview.Title);
             window.titleContent = new GUIContent(PhysBoneOverview.Title);
             Transform root = PhysBoneOverviewScan.AvatarOf(selected);
             if (root != null)

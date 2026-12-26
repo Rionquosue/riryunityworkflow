@@ -9,7 +9,7 @@ namespace Riry.RiryTools.Editor
     {
         internal static void Open()
         {
-            AutoSyncGitConfigureWindow window = GetWindow<AutoSyncGitConfigureWindow>(true, "Configuration");
+            AutoSyncGitConfigureWindow window = ToolWindow.Open<AutoSyncGitConfigureWindow>("Configuration", true);
             window.minSize = new Vector2(460f, 300f);
             window.Reload();
             window.Show();

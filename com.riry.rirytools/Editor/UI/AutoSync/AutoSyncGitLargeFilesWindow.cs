@@ -43,7 +43,7 @@ namespace Riry.RiryTools.Editor
             }
             else RiryLog.Info(RiryLog.AutoSync, "Large Files closed; no file was marked, so nothing was changed.");
             Close();
-            if (HasOpenInstances<AutoSyncGitConfigureWindow>()) GetWindow<AutoSyncGitConfigureWindow>().Reload();
+            foreach (var window in UnityEngine.Resources.FindObjectsOfTypeAll<AutoSyncGitConfigureWindow>()) window.Reload();
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>Opens the window on the folder shown in the Project window.</summary>
         internal static void Open()
         {
-            ImportPresetFolderWindow window = GetWindow<ImportPresetFolderWindow>(true, "Set Folder Import Presets");
+            ImportPresetFolderWindow window = ToolWindow.Open<ImportPresetFolderWindow>("Set Folder Import Presets", true);
             window.minSize = new Vector2(420, 240);
             string active = ImportPresetActions.ActiveFolder();
             window.Load(Usable(active) ? active : "Assets");
