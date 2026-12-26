@@ -14,6 +14,8 @@ namespace Riry.RiryTools.Editor
         private readonly List<KeyValuePair<GameObject, List<FindReferencingScripts.Result>>> found =
             new List<KeyValuePair<GameObject, List<FindReferencingScripts.Result>>>();
         private Vector2 scroll;
+        // The objects the log line names.
+        private const int LoggedNames = 5;
 
         internal static void Open()
         {
@@ -22,7 +24,8 @@ namespace Riry.RiryTools.Editor
             foreach (GameObject target in Selection.gameObjects.Where(each => each != null && !EditorUtility.IsPersistent(each)))
                 window.found.Add(new KeyValuePair<GameObject, List<FindReferencingScripts.Result>>(target, FindReferencingScripts.Find(target)));
             RiryLog.Info(RiryLog.FindReferencingScripts, "Looked for components referencing " + window.found.Count + " object(s): " +
-                string.Join(", ", window.found.Select(entry => entry.Key.name + " (" + entry.Value.Count + ")")) + ".");
+                string.Join(", ", window.found.Take(LoggedNames).Select(entry => entry.Key.name + " (" + entry.Value.Count + ")")) +
+                (window.found.Count > LoggedNames ? " and " + (window.found.Count - LoggedNames) + " more" : "") + ".");
             window.minSize = new Vector2(380f, 200f);
             window.ShowUtility();
         }
@@ -66,6 +69,7 @@ namespace Riry.RiryTools.Editor
 //   found                    Per selected scene object, FindReferencingScripts.Find's results, worked out when opened, lost on a
 //                            script reload.
 //   scroll                   The list's scroll position.
+//   LoggedNames              5: the objects the log line names before "and n more".
 //   Open()                   The popup (ShowUtility) for Selection.gameObjects in scenes or Prefab Mode.
 //   OnGUI()                  Per object: its name and count, then a link per result ("Type on Object: Field", and the
 //                            component pointed at when it is not the object itself) that selects and pings the component's object.

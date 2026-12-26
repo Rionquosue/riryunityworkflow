@@ -211,8 +211,8 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Open` | Window titles (1, line 21, `FindReferencingScripts.Title`), Console lines (1, line 24: what was looked for, with each object's count) |
-| `OnGUI` | Labels (2, lines 40-43), Links (1, lines 50-52: each result, with a tooltip) |
+| `Open` | Window titles (1, line 23, `FindReferencingScripts.Title`), Console lines (1, line 26: what was looked for, with each object's count) |
+| `OnGUI` | Labels (2, lines 43-46), Links (1, lines 53-55: each result, with a tooltip) |
 
 ### `Utilities/FindReferencingScripts.cs`
 

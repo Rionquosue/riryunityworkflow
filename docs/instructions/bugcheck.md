@@ -546,5 +546,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **322.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`, `Utilities/FindReferencingScripts.cs`: different hits look the same (several components of one type, objects of one name), field names are Unity's raw ones, and VRCFury rows don't name the feature. Recommended fix: the object's path in the tooltip, a number for several components, and the Inspector's names.
 
 **323.** (U) `UI/Utilities/FindReferencingScriptsWindow.cs`: rows can't be reached by keyboard. Recommended fix: focusable buttons.
-
-**324.** (L) `UI/Utilities/FindReferencingScriptsWindow.cs`: the log line names every selected object, however many there are. Recommended fix: the first few names and the count.
