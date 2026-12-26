@@ -351,6 +351,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **193.** (U) `VRChat/MenuTool/GestureManager/GestureManagerRadial.cs`: the radial doesn't show that a Toggle is on, because RemoveRunning takes Gesture Manager's mark out with its animation. Recommended fix: keep a mark that doesn't move.
 
-**196.** (D, U) `VRChat/UI/MenuTool/MenuToolManagerTree.cs`, `VRChat/UI/MenuTool/MenuToolBudgetTree.cs`: rows are remembered by number, so after a delete an open submenu folds and the selection moves to the next row, which a second Delete then deletes. Recommended fix: remember rows by path and source.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

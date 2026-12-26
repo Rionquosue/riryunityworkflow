@@ -80,19 +80,19 @@ namespace Riry.RiryTools.Editor
             idOf.Clear();
             var top = new Row { id = 0, depth = -1, displayName = "root" };
             var items = new List<TreeViewItem>();
-            int id = 1;
-            if (root != null) Add(items, root, 0, ref id);
+            if (root != null) Add(items, root, 0, new MenuToolRowIds());
             SetupParentsAndChildrenFromDepths(top, items);
             return top;
         }
 
-        private void Add(List<TreeViewItem> items, MenuToolEntry menu, int depth, ref int id)
+        private void Add(List<TreeViewItem> items, MenuToolEntry menu, int depth, MenuToolRowIds ids)
         {
             foreach (MenuToolEntry entry in menu.Children)
             {
+                int id = ids.Of(entry);
                 idOf[entry] = id;
-                items.Add(new Row { id = id++, depth = depth, displayName = entry.Name, Entry = entry });
-                if (entry.IsSubMenu) Add(items, entry, depth + 1, ref id);
+                items.Add(new Row { id = id, depth = depth, displayName = entry.Name, Entry = entry });
+                if (entry.IsSubMenu) Add(items, entry, depth + 1, ids);
             }
         }
 
@@ -168,6 +168,8 @@ namespace Riry.RiryTools.Editor
             MenuToolEntry entry = Selected;
             if (entry == null || entry.Generated) return;
             current.Use();
+            // Nothing stays selected, so a second Delete can't take another entry.
+            SetSelection(new int[0]);
             Delete(entry.Path);
         }
 
@@ -245,4 +247,4 @@ namespace Riry.RiryTools.Editor
 // MenuToolManagerTree (this file)               Menu manager tab: the planned layout. Rows: drag handle (≡, only it starts a drag; none while
 //                            searching), the source's component icon, the control's icon, name, and the folder (submenu) it is
 //                            in (left out, and put in the tooltip, when the row is narrow). Search matches path and parameters. Drag onto a submenu (into it), onto a control (before it)
-//                            or between rows: Move(from, to, index). Right-click: ContextMove (Move to...). Selection: Clicked.
+//                            or between rows: Move(from, to, index). Rows are remembered by path and source (MenuToolRowIds). Right-click: ContextMove (Move to...). Selection: Clicked.

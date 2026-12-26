@@ -372,6 +372,7 @@ com.riry.rirytools/
     │   │   │   ├── MenuToolChangeOrderWindow.cs
     │   │   │   ├── MenuToolIcons.cs
     │   │   │   ├── MenuToolManagerTree.cs
+    │   │   │   ├── MenuToolRowIds.cs
     │   │   │   └── MenuToolWindow.cs
     │   │   └── RiryToolsVRChatMenus.cs
     │   ├── AssemblyInfo.cs

@@ -864,6 +864,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `MenuToolManagerTree` (class, `MenuToolManagerTree.cs`): The Menu manager list: the planned layout, searchable, each row with a drag handle, its source system's icon, its name and the submenu it is in.
     - `Row` (class, `MenuToolManagerTree.cs`)
 
+- `MenuToolRowIds` (class, `MenuToolRowIds.cs`): Row ids for Menu Tools' trees, made from what a row shows instead of its number, so rows stay open and selected when others are added or removed.
+
 - `MenuToolWindow` (class, `MenuToolWindow.cs`): Menu Tools: traces expression menu controls to their sources (descriptor, Modular Avatar, VRCFury), compares the parameter budget with and without VRCFury's Parameter Compressor (Parameter budget tab), previews the assem
 
 ## com.riry.ftemulator: Shared code
