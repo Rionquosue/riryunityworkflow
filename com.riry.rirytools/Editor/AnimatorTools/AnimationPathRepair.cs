@@ -38,6 +38,8 @@ namespace Riry.RiryTools.Editor
             internal string Path = "";
             internal Root Root;
             internal readonly List<AnimationClip> Clips = new List<AnimationClip>();
+            // Every root of each of those clips, to look the path up again before it is moved.
+            internal readonly Dictionary<AnimationClip, List<Root>> Roots = new Dictionary<AnimationClip, List<Root>>();
             // The component types its bindings animate (GameObject for m_IsActive).
             internal readonly HashSet<Type> Types = new HashSet<Type>();
             // Closest existing objects, best first.
@@ -65,6 +67,6 @@ namespace Riry.RiryTools.Editor
 //   Title / UndoName         "Animation Path Repair" (menus, window, log) / "Repair animation paths" (the Undo entry).
 //   Root                     Where a controller's paths start: Avatar, Owner, Vrcfury (search up from Owner to Avatar; "/"
 //                            starts at Avatar), Source (the VRCFury component), RootBindingsApplyToAvatar, Rewrite (VRCFury's Path Rewrite Rules; null deletes).
-//   Broken                   Path, Root, Clips, Types (animated component types), Suggestions (best first), Chosen.
+//   Broken                   Path, Root, Clips, Roots (all roots per clip), Types (animated component types), Suggestions (best first), Chosen.
 //   Result                   Broken, Clips (checked), ReadOnly (clips that can't be changed and why, not checked).
 // ============================================================================

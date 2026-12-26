@@ -55,6 +55,8 @@ namespace Riry.RiryTools.Editor
                 string path = PathTo(row.Root, row.Chosen);
                 foreach (AnimationClip clip in row.Clips)
                 {
+                    // Right by now (an object was renamed or added since the scan).
+                    if (!AnimationBindingPaths.Bindings(clip).Any(b => b.path == row.Path && AnimationPathRepairScan.IsBroken(row.Roots[clip], b))) continue;
                     int moved = AnimationBindingPaths.Rewrite(clip, binding => binding.path == row.Path ? path : null);
                     if (moved == 0) continue;
                     movedRows.Add(row);
@@ -81,6 +83,7 @@ namespace Riry.RiryTools.Editor
 //                            null outside it, outside the avatar, or when
 //                            AnimationPathRepairScan.Reach doesn't get from that path to the target.
 //   Repair(rows, out paths, out clips)  Rows whose Chosen has a PathTo; one Undo group (Undo.RecordObjects on their clips); each clip's
+//                            (skipped when its path is right by now, IsBroken)
 //                            bindings on the row's path moved (AnimationBindingPaths.Rewrite), also ones that resolve; a binding already
 //                            at the new path is replaced. Returns the changes for the log and how many paths and which clips (saved) they are.
 // ============================================================================

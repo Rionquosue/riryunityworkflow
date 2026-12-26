@@ -258,7 +258,7 @@ namespace Riry.RiryTools.Editor
                 foreach (EditorCurveBinding binding in AnimationBindingPaths.Bindings(clip))
                 {
                     // A path any of the clip's roots reaches is not broken: moving it would break that use.
-                    if (use.Value.Any(root => Resolves(root, binding.path, binding.type))) continue;
+                    if (!IsBroken(use.Value, binding)) continue;
                     AnimationPathRepair.Root first = use.Value[0];
                     if (!rows.TryGetValue((first, binding.path), out AnimationPathRepair.Broken broken))
                     {
@@ -266,6 +266,7 @@ namespace Riry.RiryTools.Editor
                         result.Broken.Add(broken);
                     }
                     if (!broken.Clips.Contains(clip)) broken.Clips.Add(clip);
+                    broken.Roots[clip] = use.Value;
                     if (binding.type != null) broken.Types.Add(binding.type);
                 }
             }
@@ -274,6 +275,12 @@ namespace Riry.RiryTools.Editor
             foreach (AnimationPathRepair.Broken broken in result.Broken) Suggest(broken, candidates);
             result.Broken.Sort((a, b) => string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
             return result;
+        }
+
+        /// <summary>Whether none of the clip's roots reaches the binding's object.</summary>
+        internal static bool IsBroken(List<AnimationPathRepair.Root> roots, EditorCurveBinding binding)
+        {
+            return !roots.Any(root => Resolves(root, binding.path, binding.type));
         }
 
         /// <summary>
@@ -383,6 +390,7 @@ namespace Riry.RiryTools.Editor
 //                            empty: the component's object; $$$AVATAR_ROOT$$$: the avatar).
 //   Find(uses)               Per clip (clips with a ReadOnlyAsset.Reason are ReadOnly, not checked), the bindings none of its roots resolve;
 //                            one Broken per first root and path; Suggest; sorted by path.
+//   IsBroken(roots, binding) None of the roots resolves it; Repair asks again before moving.
 //   Resolves(root, path, type) / Reach  Whether it reaches an object / which one. VRCFury: rewritten (deleted counts as resolved), "" with Root bindings → avatar, "/..." from the
 //                            avatar, else from Owner and each parent up to the avatar. Others: from Owner. The object must be
 //                            in the avatar and have the animated component.

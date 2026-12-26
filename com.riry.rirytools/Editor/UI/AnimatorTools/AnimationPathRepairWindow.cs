@@ -248,7 +248,7 @@ namespace Riry.RiryTools.Editor
             List<string> changes = AnimationPathRepairApply.Repair(result.Broken, out int paths, out List<AnimationClip> changed);
             repaired = repaired.Union(changed).ToList();
             if (changes.Count > 0) RiryLog.Info(RiryLog.AnimationPathRepair, "Moved " + paths + " path(s) in " + changed.Count + " clip(s):\n" + string.Join("\n", changes));
-            else RiryLog.Info(RiryLog.AnimationPathRepair, "Repair moved no paths: no chosen target could be reached.");
+            else RiryLog.Info(RiryLog.AnimationPathRepair, "Repair moved no paths: the chosen paths are right by now, or their objects can't be reached.");
             Scan(false);
         }
     }
