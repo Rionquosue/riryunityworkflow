@@ -94,17 +94,47 @@ namespace Riry.RiryTools.Editor
         // when its array exists (the instance's own size override adds it); managed references are left alone.
         private static bool Unused(PropertyModification modification)
         {
-            if (modification.target == null) return true;
+            // Unity cannot tell a removed target from an unavailable script here.
+            if (modification.target == null) return false;
             string path = modification.propertyPath ?? "";
             if (path.StartsWith("managedReferences", StringComparison.Ordinal)) return false;
             using (var serialized = new SerializedObject(modification.target))
             {
                 if (serialized.FindProperty(path) != null) return false;
+                if (HasFormerName(modification.target.GetType(), path)) return false;
                 int array = path.IndexOf(".Array.", StringComparison.Ordinal);
                 if (array < 0) return true;
                 SerializedProperty list = serialized.FindProperty(path.Substring(0, array));
                 return list == null || !list.isArray;
             }
+        }
+
+        private static bool HasFormerName(Type type, string path)
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.DeclaredOnly;
+            foreach (string part in path.Split('.'))
+            {
+                if (type == null) break;
+                if (part == "Array" && (type.IsArray || type.IsGenericType)) continue;
+                if (part.StartsWith("data[", StringComparison.Ordinal))
+                {
+                    type = type.IsArray ? type.GetElementType() : type.IsGenericType ? type.GetGenericArguments()[0] : null;
+                    continue;
+                }
+                Type next = null;
+                for (Type current = type; current != null && next == null; current = current.BaseType)
+                    foreach (var field in current.GetFields(flags))
+                    {
+                        foreach (UnityEngine.Serialization.FormerlySerializedAsAttribute alias in
+                                 field.GetCustomAttributes(typeof(UnityEngine.Serialization.FormerlySerializedAsAttribute), false))
+                            if (alias.oldName == part) return true;
+                        if (field.Name == part) next = field.FieldType;
+                    }
+                type = next;
+            }
+            return false;
         }
 
         // Runs the action on the file's roots: a loaded scene's, the prefab open in Prefab Mode, or a prefab file's contents
