@@ -60,9 +60,7 @@ namespace Riry.RiryTools.Editor
 
         private static string FileFor(Scene scene)
         {
-            string guid = string.IsNullOrEmpty(scene.path) ? "" : AssetDatabase.AssetPathToGUID(scene.path);
-            return guid.Length == 0 ? null
-                : System.IO.Path.Combine(RiryToolsPaths.ProjectRoot, "UserSettings", "RiryTools", "PipelineManager", guid + ".json");
+            return RiryToolsPaths.SceneSettings("PipelineManager", scene.path);
         }
 
         private static List<Component> Managers(Scene scene)
@@ -73,6 +71,17 @@ namespace Riry.RiryTools.Editor
             foreach (GameObject root in scene.GetRootGameObjects())
                 found.AddRange(root.GetComponentsInChildren(type, true));
             return found;
+        }
+
+        /// <summary>False when this SDK's Pipeline Manager has no blueprintId field, so its IDs can't be read or set.</summary>
+        internal static bool HasIdField()
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                foreach (Component manager in Managers(SceneManager.GetSceneAt(i)))
+                    return new SerializedObject(manager).FindProperty(IdField) != null;
+            }
+            return true;
         }
 
         private static string IdOf(Component manager)
@@ -90,6 +99,13 @@ namespace Riry.RiryTools.Editor
             id.stringValue = value;
             serialized.ApplyModifiedProperties();
             PrefabUtility.RecordPrefabInstancePropertyModifications(manager);
+            // An instance that had its prefab's ID gets it back from the prefab, without an override.
+            var source = PrefabUtility.GetCorrespondingObjectFromSource(manager);
+            if (value.Length > 0 && source != null && IdOf(source) == value)
+            {
+                SerializedProperty own = new SerializedObject(manager).FindProperty(IdField);
+                if (own.prefabOverride) PrefabUtility.RevertPropertyOverride(own, InteractionMode.UserAction);
+            }
             EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
         }
 
@@ -262,12 +278,14 @@ namespace Riry.RiryTools.Editor
 //   Check                    A saved entry, its Pipeline Manager now, why it can't be re-attached (null when it can), and
 //                            AlreadyAttached when it already has that ID.
 //   SdkPresent               VRC.Core.PipelineManager is in the project.
+//   HasIdField()             False when an open scene's Pipeline Manager has no blueprintId field (another SDK version).
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
 //   CheckSaved()             Each saved entry checked (object present and detached; VRCApi.GetAvatar finds the avatar and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
 //   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of
 //                            objects that have an ID then).
 //   FileFor / Read / Write   A scene's saved file (null for a scene never saved), read and written as JSON.
-//   Managers / IdOf / SetId  A scene's Pipeline Managers (inactive too); one's blueprintId, read and set with Undo.
+//   Managers / IdOf / SetId  A scene's Pipeline Managers (inactive too); one's blueprintId, read and set with Undo (no override
+//                            left where the prefab has the same ID).
 //   CurrentUser / Member     The SDK's logged-in APIUser; a property or field read by name.
 // ============================================================================

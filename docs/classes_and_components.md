@@ -123,6 +123,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `RiryToolsPaths` (class, `RiryToolsPaths.cs`): The folders RiryTools keeps its files in, all named RiryTools: Library/RiryTools (caches and working files), Logs/RiryTools (logs) and Documents/RiryTools (libraries shared by every project).
     - `ProjectRoot` (property): The Unity project folder, the one that holds Assets.
+    - `SceneSettings` (method): UserSettings/RiryTools/<name>/<scene GUID>.json: what a tool keeps for a scene, for this user.
     - `Library` (method): Library/RiryTools/<name> in the project.
     - `Logs` (method): Logs/RiryTools/<name> in the project.
     - `Documents` (method): Documents/RiryTools/<name> in the user's Documents folder.

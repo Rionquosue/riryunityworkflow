@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using UnityEditor;
 using UnityEngine;
 
 namespace Riry.RiryTools.Editor
@@ -17,6 +18,16 @@ namespace Riry.RiryTools.Editor
         internal static string ProjectRoot
         {
             get { return Path.GetFullPath(Path.Combine(Application.dataPath, "..")); }
+        }
+
+        /// <summary>
+        /// UserSettings/RiryTools/&lt;name&gt;/&lt;scene GUID&gt;.json: what a tool keeps for a scene, for this user. Null for a
+        /// scene that was never saved.
+        /// </summary>
+        internal static string SceneSettings(string name, string scenePath)
+        {
+            string guid = string.IsNullOrEmpty(scenePath) ? "" : AssetDatabase.AssetPathToGUID(scenePath);
+            return guid.Length == 0 ? null : Path.Combine(ProjectRoot, "UserSettings", FolderName, name, guid + ".json");
         }
 
         /// <summary>Library/RiryTools/&lt;name&gt; in the project.</summary>

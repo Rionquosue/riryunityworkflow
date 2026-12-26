@@ -40,7 +40,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | `RiryToolsMainMenu` | Tabs and toolbars (4, lines 29-43: ToolsTabs with `RiryLog.PhysBoneOverview`, AnimatorTabs with `AnimationPathRepair.Title`) |
 | `Open` | Window titles (1, line 101) |
 | `OnGUI` | Buttons (1, line 107) |
-| `DrawTab` | Toggles (3, lines 183-266), Help boxes (6, lines 185-240: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 234-260: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 251-252) |
+| `DrawTab` | Toggles (3, lines 183-268), Help boxes (6, lines 185-240: PhysBone and Contact Overview's VRCSDK notice, line 198), Buttons (14, lines 234-260: PopUp Tools' labels passed to `PopUpButton`; Pipeline Manager Detach and Re-attach from `PipelineManagerAttach`'s titles, lines 251-252) |
 | `DrawStopToggle` | Toggles (1, line 115) |
 | `DrawDocumentationLink` | Buttons (1, line 156) |
 
@@ -1297,16 +1297,17 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `SdkMissing` | Text shown through a variable (1, line 13) |
-| `Detach` | Dialogs (2, lines 19-25: the SDK-missing and result dialogs), Console lines (1, line 24) |
-| `Reattach` | Dialogs (4, lines 32-66), Progress bars (1, line 36), Console lines (1, line 65) |
+| `Detach` | Dialogs (2, lines 19-26: the SDK-missing and result dialogs), Console lines (1, line 25) |
+| `Reattach` | Dialogs (4, lines 43-78), Progress bars (1, line 48), Console lines (1, line 77), Text shown through a variable (1, line 72) |
+| `FieldMissing` | Dialogs (1, line 35) |
 
 ### `Debug/PipelineManagerAttach.cs`
 
 | Method | Text |
 |---|---|
 | `DetachTitle` / `ReattachTitle` | Text shown through a variable (2, lines 22-23: menu entries, buttons, dialog titles) |
-| `Detach` | Text shown through a variable (2, lines 133-145: each scene's result line) |
-| `CheckSaved` | Text shown through a variable (6, lines 176-211: why an ID can't be re-attached) |
+| `Detach` | Text shown through a variable (2, lines 149-161: each scene's result line) |
+| `CheckSaved` | Text shown through a variable (6, lines 192-227: why an ID can't be re-attached) |
 
 ## Debug Tools: Menu Mockup
 

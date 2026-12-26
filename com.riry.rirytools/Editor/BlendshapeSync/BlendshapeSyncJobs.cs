@@ -110,9 +110,7 @@ namespace Riry.RiryTools.Editor
 
         private static string FileFor(Scene scene)
         {
-            string guid = string.IsNullOrEmpty(scene.path) ? "" : AssetDatabase.AssetPathToGUID(scene.path);
-            return guid.Length == 0 ? null
-                : Path.Combine(RiryToolsPaths.ProjectRoot, "UserSettings", "RiryTools", "BlendshapeSync", guid + ".json");
+            return RiryToolsPaths.SceneSettings("BlendshapeSync", scene.path);
         }
 
         private static void Save(Scene scene)

@@ -602,5 +602,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **352.** (R, D) `Debug/PipelineManagerAttach.cs`: saved IDs stay for ever and go along when the project folder is shared. Recommended fix: say it in the dialog, and offer to forget them.
 
 **353.** (L) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: the Console text holds the user's full path and the avatar IDs; the endings "Log in" and "No saved avatar IDs" aren't logged. Recommended fix: the path from the project folder, IDs only in the dialog, and one entry per ending.
-
-**354.** (D, U, S) `Debug/PipelineManagerAttach.cs`, `UI/RiryToolsMainMenu.cs`: an ID override stays on prefab instances that had none; a renamed SDK field would read as "No attached Pipeline Manager" (from code); the two Main Menu buttons have no tooltip; FileFor repeats the method in `BlendshapeSyncJobs`. Recommended fix: revert the override when the prefab has the same value, warn when the field is missing, add tooltips, and share the method.

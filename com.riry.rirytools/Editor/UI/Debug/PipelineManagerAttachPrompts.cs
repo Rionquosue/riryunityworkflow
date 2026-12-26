@@ -19,10 +19,21 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, SdkMissing, "OK");
                 return;
             }
+            if (FieldMissing(PipelineManagerAttach.DetachTitle)) return;
             List<string> lines = PipelineManagerAttach.Detach();
             string message = lines.Count == 0 ? "No attached Pipeline Manager in the open scenes." : string.Join("\n\n", lines);
             RiryLog.Info(RiryLog.PipelineManager, message);
             EditorUtility.DisplayDialog(PipelineManagerAttach.DetachTitle, message + (lines.Count == 0 ? "" : "\n\nCtrl+Z undoes it."), "OK");
+        }
+
+        // An SDK version that keeps the ID elsewhere: said, instead of finding nothing.
+        private static bool FieldMissing(string title)
+        {
+            if (PipelineManagerAttach.HasIdField()) return false;
+            const string missing = "This VRChat SDK's Pipeline Manager keeps its ID in a field RiryTools doesn't know. Nothing was changed.";
+            RiryLog.Warn(RiryLog.PipelineManager, missing);
+            EditorUtility.DisplayDialog(title, missing, "OK");
+            return true;
         }
 
         internal static async void Reattach()
@@ -32,6 +43,7 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, SdkMissing, "OK");
                 return;
             }
+            if (FieldMissing(PipelineManagerAttach.ReattachTitle)) return;
             List<PipelineManagerAttach.Check> checks;
             EditorUtility.DisplayProgressBar(PipelineManagerAttach.ReattachTitle, "Checking the saved avatar IDs with VRChat", 0.5f);
             try
@@ -72,6 +84,7 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: PipelineManagerAttachPrompts
 //   Detach()                 PipelineManagerAttach.Detach, then a dialog and a log line with what was detached. Without the
 //                            SDK only a dialog.
+//   FieldMissing(title)      Says so when the SDK's Pipeline Manager has no blueprintId field.
 //   Reattach()               A progress bar while PipelineManagerAttach.CheckSaved asks VRChat, the log-in message when
 //                            nobody is logged in, Reattach, then the IDs to change by hand (path, ID, reason).
 // ============================================================================
