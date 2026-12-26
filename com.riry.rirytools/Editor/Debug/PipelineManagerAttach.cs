@@ -296,6 +296,21 @@ namespace Riry.RiryTools.Editor
             return Undo.GetCurrentGroup();
         }
 
+        /// <summary>The scenes that have saved IDs: their paths, or the GUID of one that is no longer in the project.</summary>
+        internal static List<string> ScenesWithIds()
+        {
+            string folder = System.IO.Path.Combine(RiryToolsPaths.ProjectRoot, "UserSettings", "RiryTools", "PipelineManager");
+            var scenes = new List<string>();
+            if (!Directory.Exists(folder)) return scenes;
+            foreach (string file in Directory.GetFiles(folder, "*.json"))
+            {
+                string guid = System.IO.Path.GetFileNameWithoutExtension(file);
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                scenes.Add(path.Length > 0 ? path : "a scene that is gone (" + guid + ")");
+            }
+            return scenes;
+        }
+
         /// <summary>Deletes the open scenes' saved IDs from disk; returns how many there were. Can't be undone.</summary>
         internal static int Forget()
         {
@@ -345,6 +360,7 @@ namespace Riry.RiryTools.Editor
 //   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of
 //                            objects that have an ID then).
 //   CanAttach / StartUndo    A check whose ID can be put back / a new, named undo group.
+//   ScenesWithIds()          The scenes that have a saved file.
 //   Forget()                 Deletes the open scenes' saved files (not undoable); returns the number of IDs.
 //   FileFor / Read / Write   A scene's saved file (null for a scene never saved), read and written as JSON.
 //   Managers / IdOf / SetId  A scene's Pipeline Managers (inactive too); one's blueprintId, read and set with Undo (no override

@@ -73,7 +73,10 @@ namespace Riry.RiryTools.Editor
             }
             if (checks.Count == 0)
             {
-                const string none = "No saved avatar IDs for the open scenes.";
+                List<string> others = PipelineManagerAttach.ScenesWithIds();
+                string none = "No saved avatar IDs for the open scenes." + (others.Count == 0 ? "" :
+                    " IDs are saved per scene file, so a copy of a scene (Save As, duplicate) has none.\n\nIDs are saved for:\n" +
+                    PrefabReparentPrompt.Names(others));
                 RiryLog.Info(RiryLog.PipelineManager, "Nothing re-attached: " + none);
                 EditorUtility.DisplayDialog(PipelineManagerAttach.ReattachTitle, none, "OK");
                 return;
