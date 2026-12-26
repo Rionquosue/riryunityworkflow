@@ -11,7 +11,8 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// Find Unused Params' scan, on a Menu Tools scan (MenuToolScan): a name is used when a menu control uses it or a layer of
-    /// any controller the avatar uses reads or drives it (conditions, blend trees, state parameters, Parameter Drivers).
+    /// any controller the avatar uses reads or drives it (conditions, blend trees, state parameters, Parameter Drivers,
+    /// Animator Play Audio), or a VRCFury Toggle has it as its global parameter.
     /// Read-only.
     /// </summary>
     internal static class MenuToolUnusedParamsScan
@@ -24,6 +25,7 @@ namespace Riry.RiryTools.Editor
             var result = new MenuToolUnusedParams.Result();
             if (scan.Avatar == null) return result;
             var used = new HashSet<string>(scan.Params.Values.Where(p => p.UsedBy.Count > 0).Select(p => p.Name), StringComparer.Ordinal);
+            used.UnionWith(scan.ToggleGlobals);
             foreach (MenuToolControllerUsage usage in scan.Controllers)
             {
                 foreach (MenuToolLayerUsage layer in usage.Layers) used.UnionWith(layer.Parameters);
@@ -120,7 +122,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // MenuToolUnusedParamsScan (this file)
-//   Find(scan)               Used: parameters a menu control uses, and every layer parameter of scan.Controllers (names on the
+//   Find(scan)               Used: parameters a menu control uses, and every layer parameter of scan.Controllers, VRCFury Toggles' global parameters (names on the
 //                            avatar). Without RIRYTOOLS_MENUTOOL_MA, Modular Avatar Merge Animators' parameters also count as
 //                            used, with a note that its renames are not followed. Expressions: entries of the descriptor's
 //                            Expression Parameters (Customize Expressions on) whose name is not used; a note names the other

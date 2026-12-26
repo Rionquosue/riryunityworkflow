@@ -262,6 +262,8 @@ namespace Riry.RiryTools.Editor
         internal readonly Dictionary<string, MenuToolParamEntry> Params = new Dictionary<string, MenuToolParamEntry>();
         internal readonly List<string> Blocks = new List<string>();
         internal readonly List<MenuToolControllerUsage> Controllers = new List<MenuToolControllerUsage>();
+        // Global parameters VRCFury Toggles drive, also those without a menu item.
+        internal readonly HashSet<string> ToggleGlobals = new HashSet<string>();
         // Unsupported generators, missing references and other things worth knowing, each once.
         internal readonly List<string> Notes = new List<string>();
         // Submenus holding more than one control of the same name, with the assets the controls come from.
@@ -323,5 +325,5 @@ namespace Riry.RiryTools.Editor
 //                            parameters its Parameter Drivers change with Add; Rename, its names to the avatar's (null: kept).
 // MenuToolVrcfuryMenuRule            A VRCFury SetIcon / MoveMenuItem / ReorderMenuItem rule (Kind, Component, Path, To, Position,
 //                            Icon), applied by MenuToolVrcfuryMenu in VRCFury's order.
-// MenuToolScan                   The scan: Target, Avatar, Standalone, Root, Params, Blocks, Controllers, Notes, VrcfuryInstalled, VrcfuryPages,
+// MenuToolScan                   The scan: Target, Avatar, Standalone, Root, Params, Blocks, Controllers, ToggleGlobals, Notes, VrcfuryInstalled, VrcfuryPages,
 //                            ModularAvatarInstalled; InFilter(source).

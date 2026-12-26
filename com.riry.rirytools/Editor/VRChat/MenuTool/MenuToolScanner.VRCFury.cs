@@ -223,6 +223,8 @@ namespace Riry.RiryTools.Editor
         private static void AddVrcfuryToggle(Context context, Component component, SerializedProperty feature, string block)
         {
             string path = Str(feature, "name");
+            bool global = Bool(feature, "useGlobalParam") && !string.IsNullOrWhiteSpace(Str(feature, "globalParam"));
+            if (global) context.Scan.ToggleGlobals.Add(Str(feature, "globalParam"));
             if (string.IsNullOrEmpty(path))
             {
                 context.Scan.Note("VRCFury Toggle on " + component.gameObject.name + " has no menu path.");
@@ -232,7 +234,6 @@ namespace Riry.RiryTools.Editor
             MenuToolEntry parent = ParentOf(context, component, block, path, out string leaf);
             // VRCFury's parameter: the global one, else a unique one named after the whole menu path. A VRChat parameter
             // used as the global one is not synced.
-            bool global = Bool(feature, "useGlobalParam") && !string.IsNullOrWhiteSpace(Str(feature, "globalParam"));
             string parameter = global ? Str(feature, "globalParam") : Unique(path);
             bool synced = !(Bool(feature, "useGlobalParam") && VrcfuryGlobals.Contains(Str(feature, "globalParam")));
             var entry = new MenuToolEntry
@@ -338,7 +339,7 @@ namespace Riry.RiryTools.Editor
             if (controllers == null) return;
             for (int i = 0; i < controllers.arraySize; i++)
             {
-                var controller = Ref(controllers.GetArrayElementAtIndex(i), "controller") as AnimatorController;
+                var controller = ControllerCleanerSources.Base(Ref(controllers.GetArrayElementAtIndex(i), "controller"));
                 if (controller != null) context.Scan.Controllers.Add(Usage("VRCFury: " + controller.name, controller, component, rename));
             }
         }

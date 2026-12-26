@@ -335,6 +335,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **183.** (D) `VRChat/MenuTool/MenuToolApply.cs`: a VRCFury item dragged down in its own submenu lands one place too low. Recommended fix: in AddRule take one off the index when moving down within a menu.
 
-**184.** (D) `VRChat/MenuTool/MenuToolScanner.cs`, `VRChat/MenuTool/MenuToolScanner.VRCFury.cs`: Find Unused Params lists parameters in use by a synced layer's own motions and behaviours, Animator Override Controllers, Animator Play Audio, and VRCFury Toggles without a menu path or with a global parameter; Remove all deletes them without asking. Recommended fix: read those places, and ask before Remove all.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

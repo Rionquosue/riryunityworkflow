@@ -1187,22 +1187,23 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawHeader` | Buttons (2, lines 650-651) |
 | `DrawUnused` | Help boxes (4, lines 666-693: the avatar notice, what unused means, `Notes`, the type mismatch note), Labels (4, lines 675-696: the three headings, each mismatch), Buttons (1, line 703: Remove all unused) |
 | `UnusedRow` | Labels (1, line 712: each row's text, also its tooltip), Buttons (2, lines 713-714: Select, Remove) |
-| `RemoveUnused` | Console lines (1, line 722) |
-| `DrawBudget` | Help boxes (1, line 733), Labels (1, line 738) |
-| `DrawSummary` | Labels (2, lines 748-758), Help boxes (1, line 749), Foldouts (1, line 761) |
-| `DrawShared` | Foldouts (1, line 788), Tooltips (1, line 793), Buttons (1, line 800) |
-| `DrawBlocks` | Foldouts (1, line 807), Labels (1, line 818), Buttons (1, line 822) |
-| `DrawMenuChecks` | Foldouts (2, lines 839-867: the two warning boxes' titles), Labels (2, lines 844-870), Links (1, line 852: each asset's name, with a tooltip), Buttons (1, line 872) |
-| `ApplyIconPreset` | Dialogs (1, line 882) |
-| `DrawNotes` | Foldouts (1, line 906) |
-| `DrawManager` | Help boxes (1, line 932), Buttons (3, lines 939-944), Labels (1, line 949) |
-| `DrawPlan` | Labels (1, line 965) |
-| `ChangePlan` | Buttons (1, line 999) |
-| `DrawRadial` | Help boxes (1, line 1083), Labels (1, line 1105) |
-| `DrawBits` | Labels (2, lines 1132-1143), Foldouts (1, line 1145) |
-| `DrawEntryState` | Buttons (3, lines 1161-1176) |
-| `Discard` | Dialogs (1, line 1253) |
-| `ApplyPlan` | Text shown through a variable (1, line 1269), Dialogs (2, lines 1274-1290) |
+| `RemoveUnused` | Console lines (1, line 731) |
+| `DrawBudget` | Help boxes (1, line 742), Labels (1, line 747) |
+| `DrawSummary` | Labels (2, lines 757-767), Help boxes (1, line 758), Foldouts (1, line 770) |
+| `DrawShared` | Foldouts (1, line 797), Tooltips (1, line 802), Buttons (1, line 809) |
+| `DrawBlocks` | Foldouts (1, line 816), Labels (1, line 827), Buttons (1, line 831) |
+| `DrawMenuChecks` | Foldouts (2, lines 848-876: the two warning boxes' titles), Labels (2, lines 853-879), Links (1, line 861: each asset's name, with a tooltip), Buttons (1, line 881) |
+| `ApplyIconPreset` | Dialogs (1, line 891) |
+| `DrawNotes` | Foldouts (1, line 915) |
+| `DrawManager` | Help boxes (1, line 941), Buttons (3, lines 948-953), Labels (1, line 958) |
+| `DrawPlan` | Labels (1, line 974) |
+| `ChangePlan` | Buttons (1, line 1008) |
+| `DrawRadial` | Help boxes (1, line 1092), Labels (1, line 1114) |
+| `DrawBits` | Labels (2, lines 1141-1152), Foldouts (1, line 1154) |
+| `DrawEntryState` | Buttons (3, lines 1170-1185) |
+| `Discard` | Dialogs (1, line 1262) |
+| `ApplyPlan` | Text shown through a variable (1, line 1278), Dialogs (2, lines 1283-1299) |
+| `RemoveAllUnused` | Dialogs (1, line 720) |
 
 ### `VRChat/MenuTool/MenuToolApply.cs`
 
@@ -1253,8 +1254,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `AddVrcfuryFeature` | Text shown through a variable (1, line 202) |
-| `AddVrcfuryToggle` | Text shown through a variable (1, line 228) |
-| `Declare` | Text shown through a variable (1, line 323) |
+| `AddVrcfuryToggle` | Text shown through a variable (1, line 230) |
+| `Declare` | Text shown through a variable (1, line 324) |
 
 ### `VRChat/MenuTool/MenuToolScanner.cs`
 
@@ -1279,7 +1280,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Find` | Text shown through a variable (1, line 41: the Modular Avatar note) |
+| `Find` | Text shown through a variable (1, line 43: the Modular Avatar note) |
 
 ## Debug Tools: Find Null References
 

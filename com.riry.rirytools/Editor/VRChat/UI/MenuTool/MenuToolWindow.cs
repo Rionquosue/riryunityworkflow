@@ -669,7 +669,7 @@ namespace Riry.RiryTools.Editor
             if (unused == null) unused = MenuToolUnusedParamsScan.Find(scan);
             unusedScroll = EditorGUILayout.BeginScrollView(unusedScroll);
             EditorGUILayout.HelpBox("Unused: no menu control uses it, and no layer of a controller this avatar uses reads or drives it (conditions, " +
-                "blend trees, state parameters, Parameter Drivers). Parameters VRCFury and Modular Avatar declare on their components are not listed.",
+                "blend trees, state parameters, Parameter Drivers, Animator Play Audio) and no VRCFury Toggle has it as its global parameter. Parameters VRCFury and Modular Avatar declare on their components are not listed.",
                 MessageType.None);
             foreach (string note in unused.Notes) EditorGUILayout.HelpBox(note, MessageType.Warning);
             EditorGUILayout.LabelField("Expression Parameters (" + unused.Expressions.Count + " unused)", EditorStyles.boldLabel);
@@ -700,7 +700,7 @@ namespace Riry.RiryTools.Editor
             int count = unused.Expressions.Count + unused.Animator.Count;
             using (new EditorGUI.DisabledScope(count == 0))
             {
-                if (GUILayout.Button("Remove all unused (" + count + ")", GUILayout.Height(28f))) RemoveUnused(unused.Expressions, unused.Animator);
+                if (GUILayout.Button("Remove all unused (" + count + ")", GUILayout.Height(28f))) RemoveAllUnused(count);
             }
         }
 
@@ -713,6 +713,15 @@ namespace Riry.RiryTools.Editor
                 if (GUILayout.Button("Select", GUILayout.Width(60f))) EditorGUIUtility.PingObject(where);
                 return GUILayout.Button("Remove", GUILayout.Width(70f));
             }
+        }
+
+        private void RemoveAllUnused(int count)
+        {
+            if (EditorUtility.DisplayDialog(MenuToolUnusedParams.Title, "Remove " + count + " unused parameter(s) from " + scan.Avatar.name +
+                    "'s Expression Parameters and animator controllers?\n\nEverything else that uses these assets loses them too. One Ctrl+Z brings them back.", "Remove", "Cancel"))
+                RemoveUnused(unused.Expressions, unused.Animator);
+            RiryLog.Info(RiryLog.MenuTool, "Remove all unused: cancelled.");
+            RiryToolGUI.ExitAfterModal();
         }
 
         // One Undo step; the scan is made again on the next Layout.
@@ -1321,7 +1330,7 @@ namespace Riry.RiryTools.Editor
 //                            kept and the radial is left as it is.
 //   Find Unused Params tab   DrawUnused: MenuToolUnusedParamsScan.Find on the scan (unused, made once per scan); Expression
 //                            Parameters and animator parameters with Select and Remove, type mismatches listed only, Remove all
-//                            unused. RemoveUnused: MenuToolUnusedParamsApply.Remove (one Undo step), logged, then a rescan.
+//                            unused (RemoveAllUnused asks first). RemoveUnused: MenuToolUnusedParamsApply.Remove (one Undo step), logged, then a rescan.
 //   Parameter budget tab     DrawSummary: compression off / on / change (custom parameters, synced, local, synced bits, bits
 //                            and parameters left), estimated; the estimate's Note (VRCFury cannot fit the avatar, or is set
 //                            to Fail); a line pointing to a VRCFury test copy for exact numbers. MenuToolBudgetTree; Shared
