@@ -92,7 +92,16 @@ namespace Riry.RiryTools.Editor
         {
             method = AvatarMigratorMatchMethod.None;
             if (source == null || parentTarget == null || TargetRoot == null) return null;
-            Transform found = TargetRoot.Find(AnimationUtility.CalculateTransformPath(source, SourceRoot));
+            int occurrence = 0;
+            for (int i = 0; i < source.GetSiblingIndex(); i++)
+                if (source.parent.GetChild(i).name == source.name) occurrence++;
+            Transform found = null;
+            foreach (Transform candidate in parentTarget)
+            {
+                if (candidate.name != source.name || occurrence-- > 0) continue;
+                found = candidate;
+                break;
+            }
             if (found != null)
             {
                 method = AvatarMigratorMatchMethod.NamePath;
