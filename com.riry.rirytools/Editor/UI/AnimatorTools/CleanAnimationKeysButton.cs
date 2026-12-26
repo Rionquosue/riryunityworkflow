@@ -19,7 +19,7 @@ namespace Riry.RiryTools.Editor
             "rirytools-clean-animation-keys";
         private const double ScanIntervalSeconds = 0.5;
         // Where the button sits in the hierarchy pane's bottom bar: from its left and its bottom.
-        private const float ButtonLeft = 170.0f;
+        private const float ButtonLeft = 2.0f;
         private const float ButtonBottom = 1.0f;
 
         private static readonly object ButtonOwner = new object();
@@ -87,8 +87,8 @@ namespace Riry.RiryTools.Editor
             // The AnimationWindow toolbar is IMGUI in Unity 2022.3, so the
             // public rootVisualElement is the accessible attachment point.
             // Absolute positioning keeps this button out of the window layout. It sits in the
-            // bottom bar of the hierarchy pane, left of the Dopesheet and Curves buttons when the pane
-            // is wide enough; the top right would cover the time ruler and events strip.
+            // bottom bar of the hierarchy pane, at its left edge, clear of the Dopesheet and Curves
+            // buttons at its right; the top right would cover the time ruler and events strip.
             button.style.position = Position.Absolute;
             button.style.bottom = ButtonBottom;
             button.style.left = ButtonLeft;
@@ -113,8 +113,8 @@ namespace Riry.RiryTools.Editor
 // CleanAnimationKeysButton (this file): the "Clean Keys" button
 //   ButtonElementName        const string    UI Toolkit name, used to find an installed button.
 //   ScanIntervalSeconds      const double    How often the focused window is checked (0.5 s).
-//   ButtonLeft / ButtonBottom  const float   170 / 1: the button's place in the hierarchy pane's bottom bar (not over the
-//                                            time ruler); clear of Dopesheet and Curves only in a wide pane.
+//   ButtonLeft / ButtonBottom  const float   2 / 1: the left edge of the hierarchy pane's bottom bar, clear of Dopesheet
+//                                            and Curves, and not over the time ruler.
 //   WatchForAnimationWindows()  Installs the button on a focused Animation window.
 //   InstallButton(window)    Adds the button, which opens the window with that window's clip.
 //

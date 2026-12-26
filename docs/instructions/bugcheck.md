@@ -422,5 +422,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **237.** (Z) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`, `AnimatorTools/CleanAnimationKeys.cs`: an animation added by a menu entry isn't an undo step and is lost with another action's Ctrl+Z; a Clean that removes nothing leaves an empty step. Recommended fix: record Add, and start no group when there is nothing to remove.
 
 **238.** (U) `UI/AnimatorTools/CleanAnimationKeysWindow.cs`: with Preview open the whitelist shrinks to one and a half rows, the lists stay 150 px high in a large window, and long names are cut without a tooltip. Recommended fix: a smallest height for the whitelist, and lists that grow.
-
-**239.** (U) `UI/AnimatorTools/CleanAnimationKeysButton.cs`: Clean Keys covers Dopesheet and Curves at the Animation window's default pane width (300 px). Recommended fix: place it at the bar's left edge.
