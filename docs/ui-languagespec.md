@@ -1202,16 +1202,16 @@ settings keys, file contents and other strings the user never sees as UI.
 | `DrawBits` | Labels (2, lines 1141-1152), Foldouts (1, line 1154) |
 | `DrawEntryState` | Buttons (3, lines 1170-1185) |
 | `Discard` | Dialogs (1, line 1262) |
-| `ApplyPlan` | Text shown through a variable (1, line 1278), Dialogs (2, lines 1283-1299) |
+| `ApplyPlan` | Text shown through a variable (1, line 1278), Dialogs (3, lines 1283-1306) |
 | `RemoveAllUnused` | Dialogs (1, line 720) |
 
 ### `VRChat/MenuTool/MenuToolApply.cs`
 
 | Method | Text |
 |---|---|
-| `Repath` | Text shown through a variable (1, line 349) |
-| `NewRule` | Text shown through a variable (1, line 493) |
-| `NewMaObject` | Text shown through a variable (1, line 524) |
+| `Repath` | Text shown through a variable (1, line 357) |
+| `NewRule` | Text shown through a variable (1, line 504) |
+| `NewMaObject` | Text shown through a variable (1, line 535) |
 
 ### `VRChat/MenuTool/MenuToolBudget.cs`
 

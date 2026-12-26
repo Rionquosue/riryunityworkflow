@@ -1292,6 +1292,13 @@ namespace Riry.RiryTools.Editor
                 Undo.RecordObject(this, "Apply menu layout");
                 plan.Moves.Clear();
             });
+            if (report.Failed != null)
+            {
+                MarkStale();
+                EditorUtility.DisplayDialog(Title, "Apply failed, and its changes were taken back:\n\n" + report.Failed + "\n\nThe plan is kept; see the Console.", "OK");
+                RiryToolGUI.ExitAfterModal();
+                return;
+            }
             plan.Save();
             savedPlan = plan.Json;
             MarkStale();

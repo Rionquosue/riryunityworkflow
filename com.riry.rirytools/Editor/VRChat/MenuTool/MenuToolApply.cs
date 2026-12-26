@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 using VRC.SDK3.Avatars.Components;
@@ -37,6 +38,8 @@ namespace Riry.RiryTools.Editor
         internal sealed class Report
         {
             internal int Applied;
+            // The error that stopped Apply; everything it had done was taken back.
+            internal string Failed;
             internal readonly List<string> Problems = new List<string>();
             internal readonly List<string> CreatedAssets = new List<string>();
         }
@@ -175,10 +178,15 @@ namespace Riry.RiryTools.Editor
                     Done(move);
                 }
                 if (insideUndoStep != null) insideUndoStep();
-            }
-            finally
-            {
                 Undo.CollapseUndoOperations(group);
+            }
+            catch (Exception exception)
+            {
+                Undo.RevertAllDownToGroup(group);
+                foreach (string made in report.CreatedAssets) AssetDatabase.DeleteAsset(made);
+                RiryLog.Exception(RiryLog.MenuTool, "Apply to " + target.name + " failed; its changes were taken back", exception, target);
+                report.Failed = exception.Message;
+                return report;
             }
 
             MenuToolScan after = MenuToolScanner.Scan(target);
@@ -445,10 +453,13 @@ namespace Riry.RiryTools.Editor
             return from.controls != null && from.controls.Any(c => c != null && c.subMenu != null && Reaches(c.subMenu, menu, seen));
         }
 
+        // A name for a file or folder that every system takes: Windows refuses more characters, a space or dot at the end, and
+        // device names.
         private static string Safe(string name)
         {
-            foreach (char invalid in Path.GetInvalidFileNameChars()) name = name.Replace(invalid, '_');
-            return name;
+            foreach (char invalid in Path.GetInvalidFileNameChars().Concat("<>:\"/\\|?*")) name = name.Replace(invalid, '_');
+            name = name.Trim().TrimEnd('.', ' ');
+            return name.Length == 0 || Regex.IsMatch(name, @"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", RegexOptions.IgnoreCase) ? "_" + name : name;
         }
 
         // ---- VRCFury -----------------------------------------------------------------
@@ -587,6 +598,7 @@ namespace Riry.RiryTools.Editor
 //                            changed or new entry against the whole plan's layout: path, type, icon and parameters (not
 //                            those VRCFury names after the path) (Report.Problems). Logged
 //                            under Menu Tools, with new menu assets (CreatedAssets).
+//                            An exception reverts the group, deletes the new menu assets and is logged (Report.Failed).
 //   MoveNative               Removes the control from its menu asset and inserts it in the destination's (RecordObject both).
 //   NewMenuAsset             Add menu: a new empty VRCExpressionsMenu at Assets/RiryTools/MenuTool/<avatar>/<name>.asset (unique
 //                            path; a file Ctrl+Z leaves), and a SubMenu control for it at the end of the parent's menu (Owned).

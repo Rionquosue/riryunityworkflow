@@ -329,6 +329,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **180.** (D) `VRChat/MenuTool/MenuToolApply.cs`: Ctrl+Z after an Apply that adds a VRCFury rule between two removals from one menu brings a control back damaged (a submenu without its type or menu). Recommended fix: `Undo.RegisterCompleteObjectUndo` in place of `Undo.RecordObject` on menu assets.
 
-**181.** (D, L) `VRChat/MenuTool/MenuToolApply.cs`, `VRChat/UI/MenuTool/MenuToolWindow.cs`: an Apply that fails halfway keeps the changes made so far and shows only Unity's exception, for example with an avatar name ending in a space or a dot, or a new menu named "con". Recommended fix: catch it, revert the undo group, log and show it; clean the names used for files.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.
