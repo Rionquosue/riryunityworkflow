@@ -465,17 +465,17 @@ namespace Riry.RiryTools.Editor
         {
             Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
             if (renderers.Length == 0) return new Bounds(Vector3.zero, Vector3.one * 0.1f);
-            Bounds local = new Bounds(container.InverseTransformPoint(renderers[0].bounds.center), Vector3.zero);
+            Bounds local = new Bounds(container.InverseTransformPoint(renderers[0].transform.TransformPoint(renderers[0].localBounds.center)), Vector3.zero);
             foreach (Renderer renderer in renderers)
             {
-                Bounds world = renderer.bounds;
+                Bounds box = renderer.localBounds;
                 for (int corner = 0; corner < 8; corner++)
                 {
                     var point = new Vector3(
-                        (corner & 1) == 0 ? world.min.x : world.max.x,
-                        (corner & 2) == 0 ? world.min.y : world.max.y,
-                        (corner & 4) == 0 ? world.min.z : world.max.z);
-                    local.Encapsulate(container.InverseTransformPoint(point));
+                        (corner & 1) == 0 ? box.min.x : box.max.x,
+                        (corner & 2) == 0 ? box.min.y : box.max.y,
+                        (corner & 4) == 0 ? box.min.z : box.max.z);
+                    local.Encapsulate(container.InverseTransformPoint(renderer.transform.TransformPoint(point)));
                 }
             }
             return local;
