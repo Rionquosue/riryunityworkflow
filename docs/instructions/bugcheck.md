@@ -582,5 +582,3 @@ Below the break line are the known bugs with small fixes that are still to be ma
 **342.** (U, D) `UI/Debug/PipelineManagerAttachPrompts.cs`: a script reload while Re-attach asks VRChat leaves the progress bar standing, and Unity takes no clicks. Recommended fix: lock reloads during the check, clear the bar before a reload, or use no modal bar.
 
 **343.** (D, R) `Debug/PipelineManagerAttach.cs`, `UI/Debug/PipelineManagerAttachPrompts.cs`: "VRChat did not find this avatar", with the advice to change the ID by hand, also shows for no connection, too many requests and an expired login; world IDs are detached but looked up as avatars. Recommended fix: only a 404 is "not found", otherwise "couldn't be checked, try again"; leave world IDs or look them up as worlds.
-
-**344.** (D) `Debug/PipelineManagerAttach.cs`: a second Detach replaces an object's saved ID without a word when it has another one by then, as after the SDK's Build & Test (from code). Recommended fix: keep both, or ask.

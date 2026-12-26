@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using UnityEditor;
@@ -52,6 +53,8 @@ namespace Riry.RiryTools.Editor
             internal string Problem;
             // Its Pipeline Manager already has this same ID (re-attached before): nothing to do, not a problem.
             internal bool AlreadyAttached;
+            // An earlier ID of an object whose newer one is valid: it stays saved and isn't used.
+            internal bool Superseded;
         }
 
         /// <summary>Whether the VRChat SDK's Pipeline Manager type is in the project.</summary>
@@ -147,8 +150,8 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// Saves every attached Pipeline Manager's ID in each open scene's file, then clears the IDs (one Undo step). An ID
-        /// is cleared only after its file is written. All other entries saved by an earlier Detach are kept, also when
-        /// their object is gone. Returns one line per scene that has attached managers; unsaved scenes are left as they are
+        /// is cleared only after its file is written. All entries saved by an earlier Detach are kept, also an
+        /// object's earlier ID and those whose object is gone. Returns one line per scene that has attached managers; unsaved scenes are left as they are
         /// (they have no GUID to save under).
         /// </summary>
         internal static List<string> Detach()
@@ -171,11 +174,15 @@ namespace Riry.RiryTools.Editor
                 try
                 {
                     SavedScene saved = Read(file);
+                    int both = 0;
                     foreach (Component manager in attached)
                     {
                         string id = SceneObjectId.Of(manager.gameObject);
-                        saved.Entries.RemoveAll(entry => entry.Object == id);
-                        saved.Entries.Add(new SavedEntry { Object = id, Path = HierarchyPath.Of(manager.transform), BlueprintId = IdOf(manager) });
+                        string blueprint = IdOf(manager);
+                        saved.Entries.RemoveAll(entry => entry.Object == id && entry.BlueprintId == blueprint);
+                        if (saved.Entries.Exists(entry => entry.Object == id)) both++;
+                        // The newest is last.
+                        saved.Entries.Add(new SavedEntry { Object = id, Path = HierarchyPath.Of(manager.transform), BlueprintId = blueprint });
                     }
                     Write(file, saved);
                     // The undo step starts with the first change, so none is left when there is nothing to detach.
@@ -183,7 +190,8 @@ namespace Riry.RiryTools.Editor
                     foreach (Component manager in attached) SetId(manager, "", DetachTitle);
                     Changed = true;
                     lines.Add(scene.name + ": detached " + attached.Count + " Pipeline Manager(s); their IDs are saved in " +
-                        file.Substring(RiryToolsPaths.ProjectRoot.Length).Replace('\\', '/').TrimStart('/') + ".");
+                        file.Substring(RiryToolsPaths.ProjectRoot.Length).Replace('\\', '/').TrimStart('/') + "." +
+                        (both > 0 ? " " + both + " had another ID saved before; both stay saved, and Re-attach uses the newest valid one." : ""));
                 }
                 catch (Exception exception)
                 {
@@ -216,7 +224,8 @@ namespace Riry.RiryTools.Editor
                 if (file == null || !File.Exists(file)) continue;
                 try
                 {
-                    foreach (SavedEntry entry in Read(file).Entries) checks.Add(new Check { ScenePath = scene.path, Entry = entry });
+                    // The newest first: an object's earlier ID is only used when the newer ones can't be.
+                    foreach (SavedEntry entry in Enumerable.Reverse(Read(file).Entries)) checks.Add(new Check { ScenePath = scene.path, Entry = entry });
                 }
                 catch (Exception exception)
                 {
@@ -246,6 +255,11 @@ namespace Riry.RiryTools.Editor
                 if (check.Manager == null)
                 {
                     check.Problem = "its object is no longer in the scene";
+                    continue;
+                }
+                if (checks.Take(i).Any(newer => newer.Manager == check.Manager && newer.Problem == null))
+                {
+                    check.Superseded = true;
                     continue;
                 }
                 if (IdOf(check.Manager) == entry.BlueprintId)
@@ -295,7 +309,7 @@ namespace Riry.RiryTools.Editor
 
         /// <summary>
         /// Puts the valid checks' IDs back (one Undo step). The saved files keep every entry, so a Ctrl+Z after Re-attach
-        /// loses nothing; a later Detach replaces only those of objects that have an ID then. Returns how many were re-attached.
+        /// loses nothing; a later Detach adds to them. Returns how many were re-attached.
         /// </summary>
         internal static int Reattach(List<Check> checks)
         {
@@ -314,7 +328,7 @@ namespace Riry.RiryTools.Editor
 
         private static bool CanAttach(Check check)
         {
-            return check.Problem == null && !check.AlreadyAttached && check.Manager != null;
+            return check.Problem == null && !check.AlreadyAttached && !check.Superseded && check.Manager != null;
         }
 
         private static int StartUndo(string name)
@@ -377,7 +391,7 @@ namespace Riry.RiryTools.Editor
 //   DetachTitle / ReattachTitle  "Pipeline Manager Detach" / "Pipeline Manager Re-attach": menu entries, Undo groups, logs.
 //   SavedEntry / SavedScene  The saved file: the manager's GameObject (GlobalObjectId), its path and its blueprintId.
 //   Check                    A saved entry, its Pipeline Manager now, why it can't be re-attached (null when it can), and
-//                            AlreadyAttached when it already has that ID.
+//                            AlreadyAttached when it already has that ID, Superseded when a newer ID of the same object is valid.
 //   SdkPresent               VRC.Core.PipelineManager is in the project.
 //   HasIdField()             False when an open scene's Pipeline Manager has no blueprintId field (another SDK version).
 //   Detach()                 Saves, then clears, every attached Pipeline Manager's ID in the open scenes; one Undo step.
@@ -385,8 +399,7 @@ namespace Riry.RiryTools.Editor
 //   Changed                  Whether the last Detach cleared any ID.
 //   CheckSaved(progress)     Each saved entry checked (object present, by id or else by its path, and detached; VRCApi.GetAvatar finds the avatar and
 //                            its AuthorId is the logged-in APIUser's id); null when nobody is logged in to the SDK.
-//   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry (a later Detach replaces only those of
-//                            objects that have an ID then).
+//   Reattach(checks)         Puts the valid IDs back (one Undo step); the files keep every entry.
 //   CanAttach / StartUndo    A check whose ID can be put back / a new, named undo group.
 //   ScenesWithIds()          The scenes that have a saved file.
 //   Forget()                 Deletes the open scenes' saved files (not undoable); returns the number of IDs.
