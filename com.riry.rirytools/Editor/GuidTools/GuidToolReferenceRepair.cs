@@ -13,6 +13,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>Missing GUIDs found in a set of files, with every candidate replacement found for each.</summary>
     internal sealed class GuidToolRepairPlan
     {
+        internal bool IntoControllers;
         public readonly List<string> Files = new List<string>();
         /// <summary>File to the byte offset and value of each missing GUID in it.</summary>
         public readonly Dictionary<string, List<KeyValuePair<long, string>>> References =
@@ -179,7 +180,7 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         internal static GuidToolRepairPlan Scan(IEnumerable<string> files, GuidToolLog log, bool intoControllers = false)
         {
-            var plan = new GuidToolRepairPlan();
+            var plan = new GuidToolRepairPlan { IntoControllers = intoControllers };
             plan.Files.AddRange(files);
             // What the files use is scanned too: a material's shader lives in the .mat, a nested prefab's references in its
             // own .prefab, not in the scene.
@@ -557,7 +558,7 @@ namespace Riry.RiryTools.Editor
                 if (restores.Count > 0) AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
 
                 // Offsets are read again, so the restored files are rewritten too.
-                GuidToolRepairPlan current = restores.Count > 0 ? Scan(files, log) : plan;
+                GuidToolRepairPlan current = restores.Count > 0 ? Scan(files, log, plan.IntoControllers) : plan;
                 var targets = new Dictionary<string, GuidToolRegenerate.Target>(StringComparer.Ordinal);
                 foreach (KeyValuePair<string, string> entry in redirects)
                 {
