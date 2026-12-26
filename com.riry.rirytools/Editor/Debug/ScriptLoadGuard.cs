@@ -24,6 +24,8 @@ namespace Riry.RiryTools.Editor
         private const string GuardedKey = "RiryTools.ScriptLoadGuard.Guarded";
         private const double CaptureSeconds = 5.0;
         private const int RecentLimit = 50;
+        // The guard's own Console lines are no errors of a load.
+        private static readonly string OwnPrefix = RiryLog.Format(RiryLog.ScriptLoadGuard, "");
 
         internal sealed class Failure
         {
@@ -46,10 +48,16 @@ namespace Riry.RiryTools.Editor
             RegexOptions.CultureInvariant);
         private static readonly string[] EngineNamespaces = { "UnityEngine.", "UnityEditor.", "Unity.", "System.", "Mono.", "Riry.RiryTools." };
         private static readonly List<LoggedError> recent = new List<LoggedError>();
-        private static readonly HashSet<string> overridden = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static double openingStarted;
 
-        internal static Failure Current;
+        // The failed loads by path, until the next script reload.
+        private static readonly Dictionary<string, Failure> failures = new Dictionary<string, Failure>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>What is known about a blocked file's failed load; null after a script reload.</summary>
+        internal static Failure FailureOf(string path)
+        {
+            return failures.TryGetValue(path, out Failure failure) ? failure : null;
+        }
 
         /// <summary>On by default; per user, shared by every project (EditorPrefs).</summary>
         internal static bool Enabled
@@ -88,7 +96,7 @@ namespace Riry.RiryTools.Editor
 
         private static void LogReceived(string message, string stackTrace, LogType type)
         {
-            if (type == LogType.Log || type == LogType.Warning) return;
+            if (type == LogType.Log || type == LogType.Warning || message.StartsWith(OwnPrefix, StringComparison.Ordinal)) return;
             recent.Add(new LoggedError { Time = EditorApplication.timeSinceStartup, Message = message, StackTrace = stackTrace });
             if (recent.Count > RecentLimit) recent.RemoveAt(0);
         }
@@ -97,7 +105,8 @@ namespace Riry.RiryTools.Editor
 
         private static void SceneOpened(Scene scene, OpenSceneMode mode)
         {
-            EditorApplication.delayCall += () => CheckScene(scene.path, openingStarted);
+            double since = openingStarted;
+            EditorApplication.delayCall += () => CheckScene(scene.path, since);
         }
 
         private static void PrefabOpened(PrefabStage stage)
@@ -128,9 +137,9 @@ namespace Riry.RiryTools.Editor
             SessionState.SetString(GuardedKey, string.Join("\n", paths));
         }
 
+        /// <summary>Allow Saving: lifts the block for this load only; opening the file again checks it again.</summary>
         internal static void Override(string path)
         {
-            overridden.Add(path);
             SetGuarded(path, false);
             // On record: a broken load may now be saved over the good file.
             RiryLog.Warn(RiryLog.ScriptLoadGuard, "Saving " + path + " was allowed by the user although it did not load correctly; " +
@@ -140,7 +149,7 @@ namespace Riry.RiryTools.Editor
         private static void CheckScene(string path, double since)
         {
             Scene scene = SceneManager.GetSceneByPath(path);
-            if (string.IsNullOrEmpty(path) || !scene.IsValid() || !scene.isLoaded || overridden.Contains(path)) return;
+            if (string.IsNullOrEmpty(path) || !scene.IsValid() || !scene.isLoaded) return;
             int loaded = 0;
             foreach (GameObject root in scene.GetRootGameObjects()) loaded += root.GetComponentsInChildren<Transform>(true).Length;
             Evaluate(path, loaded, since);
@@ -148,7 +157,7 @@ namespace Riry.RiryTools.Editor
 
         private static void CheckPrefab(PrefabStage stage, double since)
         {
-            if (stage == null || string.IsNullOrEmpty(stage.assetPath) || overridden.Contains(stage.assetPath)) return;
+            if (stage == null || string.IsNullOrEmpty(stage.assetPath)) return;
             Evaluate(stage.assetPath,
                 stage.prefabContentsRoot == null ? 0 : stage.prefabContentsRoot.GetComponentsInChildren<Transform>(true).Length, since);
         }
@@ -171,7 +180,7 @@ namespace Riry.RiryTools.Editor
                     if (!failure.Suspects.Contains(suspect)) failure.Suspects.Add(suspect);
                 }
             }
-            Current = failure;
+            failures[path] = failure;
             SetGuarded(path, true);
             RiryLog.Error(RiryLog.ScriptLoadGuard, "SCRIPT CAUSING FAILED LOAD: " + path + " has " + expected + " objects on disk but loaded " + loaded +
                 ". Saving it is blocked." + (failure.Suspects.Count > 0 ? " Suspected: " + string.Join(", ", failure.Suspects) : ""),
@@ -228,11 +237,11 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // ScriptLoadGuard (this file)
-//   Current           Failure  Path, Expected and Loaded object counts, Suspects, Errors.
+//   FailureOf(path) / failures  Failure of each blocked file: Path, Expected and Loaded object counts, Suspects, Errors.
 //   Guarded()         Paths whose saving is blocked (kept through script reloads, until the file is closed or Unity is).
 //   Enabled / RefreshHook()  The EditorPrefs switch; subscribes the load and log events, or takes them off.
 //   CheckScene / CheckPrefab / Evaluate  Count what loaded one editor update after opening, compare with the file, block and report.
-//   overridden / recent  Files the user allowed to be saved (until a script reload); the last RecentLimit logged errors.
+//   recent            The last RecentLimit logged errors, without the guard's own (OwnPrefix).
 //   IsGuarded(path) / SetGuarded(path, guarded) / Override(path)
 //   LoadFailed(expected, loaded)  None, or fewer than half, of the objects loaded.
 //   CountSerializedObjects(path)  GameObjects and prefab instances in a scene or prefab file.

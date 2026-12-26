@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -24,22 +25,28 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
-            ScriptLoadGuard.Failure failure = ScriptLoadGuard.Current;
             HashSet<string> guarded = ScriptLoadGuard.Guarded();
-            string path = failure != null && guarded.Contains(failure.Path) ? failure.Path : string.Join(", ", guarded);
+            string path = string.Join(", ", guarded);
+            List<ScriptLoadGuard.Failure> failures = guarded.Select(ScriptLoadGuard.FailureOf).Where(each => each != null).ToList();
+            List<string> suspects = failures.SelectMany(each => each.Suspects).Distinct().ToList();
+            List<string> errors = failures.SelectMany(each => each.Errors).Distinct().ToList();
             GUIStyle title = new GUIStyle(EditorStyles.boldLabel) { fontSize = 16, wordWrap = true };
             title.normal.textColor = new Color(1f, 0.3f, 0.3f);
             EditorGUILayout.LabelField("SCRIPT CAUSING FAILED LOAD", title, GUILayout.Height(24f));
             scroll = EditorGUILayout.BeginScrollView(scroll);
-            EditorGUILayout.LabelField(path + (failure != null && failure.Path == path
-                ? " has " + failure.Expected + " objects on disk, but only " + failure.Loaded + " loaded."
-                : " did not load correctly."), EditorStyles.wordWrappedLabel);
-            EditorGUILayout.HelpBox(failure != null && failure.Suspects.Count > 0
-                ? "Suspected script:\n" + string.Join("\n", failure.Suspects)
+            foreach (string each in guarded)
+            {
+                ScriptLoadGuard.Failure failure = ScriptLoadGuard.FailureOf(each);
+                EditorGUILayout.LabelField(each + (failure != null
+                    ? " has " + failure.Expected + " objects on disk, but only " + failure.Loaded + " loaded."
+                    : " did not load correctly."), EditorStyles.wordWrappedLabel);
+            }
+            EditorGUILayout.HelpBox(suspects.Count > 0
+                ? "Suspected script:\n" + string.Join("\n", suspects)
                 : "The script could not be identified. Check the Console for errors logged while the file opened.",
                 MessageType.Error);
-            if (failure != null && failure.Errors.Count > 0)
-                EditorGUILayout.LabelField("Errors during the load:\n" + string.Join("\n", failure.Errors.GetRange(0, Math.Min(6, failure.Errors.Count))),
+            if (errors.Count > 0)
+                EditorGUILayout.LabelField("Errors during the load:\n" + string.Join("\n", errors.Take(6)),
                     EditorStyles.wordWrappedMiniLabel);
             EditorGUILayout.HelpBox("Saving now would overwrite the good file with the broken result, so saving is blocked. " +
                 "Remove or update the script (or its package), then reload.", MessageType.Warning);
@@ -49,16 +56,23 @@ namespace Riry.RiryTools.Editor
             bool prefab = stage != null && guarded.Contains(stage.assetPath);
             // Read now: the stage is gone once Prefab Mode closes.
             string stagePath = stage != null ? stage.assetPath : null;
-            string scene = new List<string>(guarded).Find(candidate => candidate.EndsWith(".unity", StringComparison.OrdinalIgnoreCase));
+            List<string> scenes = guarded.Where(each => each.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)).ToList();
             if (GUILayout.Button(prefab ? "Close Prefab Mode" : "Reload From Disk", GUILayout.Height(26f)))
                 Finish(() =>
                 {
-                    if (prefab) LeavePrefabMode();
+                    if (prefab)
+                    {
+                        // Blocked scenes behind the prefab stay blocked: the window comes back for them.
+                        LeavePrefabMode();
+                        ScriptLoadGuard.SetGuarded(stagePath, false);
+                        RiryLog.Info(RiryLog.ScriptLoadGuard, "Closed Prefab Mode for " + stagePath + "; nothing broken was saved.");
+                        return;
+                    }
                     foreach (string guardedPath in guarded) ScriptLoadGuard.SetGuarded(guardedPath, false);
                     // Reopening runs the check again; a second failure blocks again, unless the script throws (then no check runs).
-                    if (!prefab && scene != null) EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
-                    RiryLog.Info(RiryLog.ScriptLoadGuard, (prefab ? "Closed Prefab Mode for " + stagePath : "Reloaded " + (scene ?? path) +
-                        " from disk") + "; nothing broken was saved.");
+                    for (int i = 0; i < scenes.Count; i++)
+                        EditorSceneManager.OpenScene(scenes[i], i == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
+                    RiryLog.Info(RiryLog.ScriptLoadGuard, "Reloaded " + path + " from disk; nothing broken was saved.");
                 });
             if (GUILayout.Button("Open Empty Scene"))
                 Finish(() =>
@@ -119,7 +133,7 @@ namespace Riry.RiryTools.Editor
 //
 // ScriptLoadGuardFailureWindow (this file)
 //   Open()            Shows the modal window while any file is blocked.
-//   OnGUI()           Title, counts, suspected script, errors, and the four buttons.
+//   OnGUI()           Title, each blocked file with its counts, suspected scripts, errors, and the four buttons.
 //   LeavePrefabMode() Clears the stage's changed mark, then goes back to the scenes.
 //   Finish(action)    Closes the window, then runs the chosen action.
 //   OnDestroy()       Runs the action, then reopens the window if a block remains.
