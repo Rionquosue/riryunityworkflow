@@ -56,7 +56,7 @@ namespace Riry.RiryTools.Editor
             HashSet<Transform> ignored, Action<string> progress = null)
         {
             var run = new AvatarMigratorCopyRun(map, settings, answers, ignored) { progress = progress };
-            run.Run();
+            run.Run(false);
             return run.report;
         }
 
@@ -72,7 +72,9 @@ namespace Riry.RiryTools.Editor
             AvatarMigratorRunReport report;
             try
             {
-                report = Execute(map, settings, answers, ignored, progress);
+                var simulation = new AvatarMigratorCopyRun(map, settings, answers, ignored) { progress = progress };
+                simulation.Run(true);
+                report = simulation.report;
             }
             finally
             {
@@ -83,7 +85,7 @@ namespace Riry.RiryTools.Editor
             return report;
         }
 
-        private void Run()
+        private void Run(bool dryRun)
         {
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
@@ -114,8 +116,11 @@ namespace Riry.RiryTools.Editor
             finally
             {
                 Step("Removing the temporary constraint copy", RemoveConstraintCopy);
-                EditorUtility.SetDirty(targetRoot.gameObject);
-                EditorSceneManager.MarkSceneDirty(targetRoot.gameObject.scene);
+                if (!dryRun)
+                {
+                    EditorUtility.SetDirty(targetRoot.gameObject);
+                    EditorSceneManager.MarkSceneDirty(targetRoot.gameObject.scene);
+                }
                 Undo.FlushUndoRecordObjects();
                 Undo.CollapseUndoOperations(group);
             }

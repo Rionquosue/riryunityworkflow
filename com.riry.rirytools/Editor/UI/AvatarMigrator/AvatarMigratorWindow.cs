@@ -129,8 +129,14 @@ namespace Riry.RiryTools.Editor
             if (RiryToolGUI.Stopped()) return;
             scroll = EditorGUILayout.BeginScrollView(scroll);
             GameObject before = target;
+            EditorGUI.BeginChangeCheck();
             source = SceneObject("Source (old avatar)", source);
             target = SceneObject("Target (new avatar)", target);
+            if (EditorGUI.EndChangeCheck())
+            {
+                lastRun = "";
+                DropLastMap();
+            }
             if (target != before) targetPrefabs = null;
 
             EditorGUI.BeginChangeCheck();
@@ -148,7 +154,7 @@ namespace Riry.RiryTools.Editor
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     if (GUILayout.Button("Copy", GUILayout.Height(28f))) EditorApplication.delayCall += () => Run(false);
-                    if (GUILayout.Button(new GUIContent("Dry run", "Runs Copy, lists what it copied, repointed and left out, then undoes it all. " +
+                    if (GUILayout.Button(new GUIContent("Dry run", "Simulates Copy and reports counts, omissions and possible issues before undoing the changes. " +
                             "The target is left as it was."), GUILayout.Height(28f), GUILayout.Width(90f)))
                         EditorApplication.delayCall += () => Run(true);
                 }
