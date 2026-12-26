@@ -59,13 +59,31 @@ namespace Riry.RiryTools.Editor
                     continue;
                 }
                 Undo.RegisterCreatedObjectUndo(instance, AvatarMigratorWindow.Title);
+                PropertyModification[] modifications = PrefabUtility.GetPropertyModifications(source.gameObject);
+                var childChanges = new List<PropertyModification>();
+                string assetPath = AssetDatabase.GetAssetPath(asset);
+                if (modifications != null)
+                {
+                    foreach (PropertyModification change in modifications)
+                    {
+                        if (change.target == null) continue;
+                        var target = PrefabUtility.GetCorrespondingObjectFromSourceAtPath(change.target, assetPath);
+                        if (AssetDatabase.GetAssetPath(change.target) == assetPath) target = change.target;
+                        Transform owner = target is GameObject go ? go.transform : (target as Component)?.transform;
+                        if (owner == null || !owner.IsChildOf(asset.transform)) continue;
+                        childChanges.Add(new PropertyModification { target = target, propertyPath = change.propertyPath,
+                            value = change.value, objectReference = change.objectReference });
+                    }
+                }
+                if (childChanges.Count > 0) PrefabUtility.SetPropertyModifications(instance, childChanges.ToArray());
                 instance.name = source.name;
+                instance.SetActive(source.gameObject.activeSelf);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
                 instance.transform.localPosition = source.localPosition;
                 instance.transform.localRotation = source.localRotation;
                 instance.transform.localScale = source.localScale;
                 instance.transform.SetSiblingIndex(Mathf.Min(source.GetSiblingIndex(), parent.childCount - 1));
-                PropertyModification[] modifications = PrefabUtility.GetPropertyModifications(source.gameObject);
-                if (modifications != null && modifications.Length > 0) PrefabUtility.SetPropertyModifications(instance, modifications);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
                 PairPrefab(source, instance.transform, true);
                 report.CopiedPrefabs++;
                 string issues = AvatarMigratorPrefabScope.Overrides(source, label);
