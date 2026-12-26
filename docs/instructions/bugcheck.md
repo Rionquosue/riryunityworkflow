@@ -325,6 +325,4 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **178.** (U) `GuidTools/GuidToolBrokenReferenceSaveGuard.cs`, `UI/GuidTools/GuidToolRegeneratePrompts.cs`: the abort message names a menu that doesn't exist (Tools > RiryTools > GUID Tools), and the dialog calls an `.asmdef` in its list "not Unity references". Recommended fix: "Tools > RiryTools > General Tools > PopUp Tools > GUID Broken Reference Checker", and "are text files or assembly definitions".
 
-**179.** (D) `VRChat/MenuTool/MenuToolApply.cs`: deleting, renaming, moving or giving an icon to a native control that a VRCFury Move rule shows in another submenu changes a different control: the menu is taken from where it is shown, the index from where it is stored. Recommended fix: use `entry.OwnerMenu` with `entry.OwnerIndex` everywhere.
-
 **399.** (U) `VRChat/UI/MenuTool/MenuToolWindow.cs`: in the radial preview, Quick Actions is covered when the root menu has 7 or 8 controls. Recommended fix: look at it in Unity first; the radial may need more than 300 px there.

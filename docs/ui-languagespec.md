@@ -1226,13 +1226,13 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Check` | Text shown through a variable (2, lines 100-105) |
 | `CheckIcon` | Text shown through a variable (1, line 153) |
 | `CheckRename` | Text shown through a variable (1, line 241) |
-| `Decide` | Text shown through a variable (1, line 322: the default "choose one" warning) |
-| `CheckAdd` | Text shown through a variable (3, lines 287-292: messages passed to Decide) |
-| `CheckAddControl` | Text shown through a variable (1, line 316: passed to Decide) |
-| `CheckNewItem` | Text shown through a variable (2, lines 400-401) |
-| `Ownership` | Text shown through a variable (1, line 452) |
-| `IsInstallRoot` | Text shown through a variable (2, lines 480-489) |
-| `Destructive` | Text shown through a variable (7, lines 530-571: Destructive Change order's two, then Destructive Move's) |
+| `Decide` | Text shown through a variable (1, line 325: the default "choose one" warning) |
+| `CheckAdd` | Text shown through a variable (3, lines 290-295: messages passed to Decide) |
+| `CheckAddControl` | Text shown through a variable (1, line 319: passed to Decide) |
+| `CheckNewItem` | Text shown through a variable (2, lines 403-404) |
+| `Ownership` | Text shown through a variable (1, line 455) |
+| `IsInstallRoot` | Text shown through a variable (2, lines 483-492) |
+| `Destructive` | Text shown through a variable (7, lines 533-574: Destructive Change order's two, then Destructive Move's) |
 
 ### `VRChat/MenuTool/MenuToolScanner.ModularAvatar.cs`
 

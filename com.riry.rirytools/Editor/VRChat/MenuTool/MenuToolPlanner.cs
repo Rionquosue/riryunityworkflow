@@ -241,7 +241,10 @@ namespace Riry.RiryTools.Editor
             if (name.Length == 0) check.Errors.Add("A name cannot be empty.");
             else if (entry.Parent.Children.Any(child => child != entry && child.Name == name)) check.Errors.Add((entry.Parent.Parent == null ? "The root menu" : entry.Parent.Path) + " already has an item named " + name + ".");
             if (check.Errors.Count > 0) return check;
-            bool asset = entry.Origin == MenuToolOrigin.Native && entry.OwnerMenu != null;
+            // A control a VRCFury rule shows in another submenu is renamed by that rule, which finds it by its name in the asset.
+            VRCExpressionsMenu shownIn = entry.Parent.Parent == null ? scan.Avatar != null ? scan.Avatar.expressionsMenu : null : entry.Parent.SubMenuAsset;
+            bool asset = entry.Origin == MenuToolOrigin.Native && entry.OwnerMenu != null &&
+                (shownIn == null || shownIn == entry.OwnerMenu || !scan.VrcfuryInstalled);
             if (asset) check.Candidates.Add(MenuToolMoveEdit.RenameAsset);
             if (scan.VrcfuryInstalled && scan.Avatar != null) check.Candidates.Add(MenuToolMoveEdit.RenameVrcfury);
             Decide(check, asset ? MenuToolMoveEdit.RenameAsset : entry.Origin == MenuToolOrigin.VRCFury ? MenuToolMoveEdit.RenameVrcfury : MenuToolMoveEdit.Ambiguous,

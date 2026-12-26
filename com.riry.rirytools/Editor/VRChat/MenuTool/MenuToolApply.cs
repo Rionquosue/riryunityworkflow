@@ -126,7 +126,7 @@ namespace Riry.RiryTools.Editor
                         string renamed = (parent.Length == 0 ? "" : parent + "/") + MenuToolVrcfuryMenu.Escape(move.Rename.Trim());
                         if (check.Edit == MenuToolMoveEdit.RenameAsset)
                         {
-                            VRCExpressionsMenu holder = Owned(scan, entry.Parent);
+                            VRCExpressionsMenu holder = entry.OwnerMenu;
                             Undo.RegisterCompleteObjectUndo(holder, UndoName);
                             holder.controls[entry.OwnerIndex].name = move.Rename.Trim();
                             EditorUtility.SetDirty(holder);
@@ -146,7 +146,7 @@ namespace Riry.RiryTools.Editor
                     switch (check.Edit)
                     {
                         case MenuToolMoveEdit.NativeAssets:
-                            if (entry.Parent == destination) ReorderIn(entry.OwnerMenu ?? Owned(scan, entry.Parent), entry, move.Index);
+                            if (entry.Parent == destination) ReorderIn(entry.OwnerMenu, entry, move.Index);
                             else
                             {
                                 MoveNative(scan, entry, destination, move.Index, report);
@@ -213,9 +213,9 @@ namespace Riry.RiryTools.Editor
 
         private static void MoveNative(MenuToolScan scan, MenuToolEntry entry, MenuToolEntry destination, int at, Report report)
         {
-            // Each menu through the slot on the moved entry's path (its submenu, or the root), edited in
-            // place: a menu asset used in two slots changes in both.
-            VRCExpressionsMenu from = Owned(scan, entry.Parent);
+            // Edited in place: a menu asset used in two slots changes in both. The entry leaves the menu asset holding it, which
+            // isn't the one of the submenu it is shown in when a VRCFury rule moved it.
+            VRCExpressionsMenu from = entry.OwnerMenu;
             VRCExpressionsMenu to = Owned(scan, destination);
             MoveControl(from, to, entry.OwnerIndex, at);
         }
@@ -400,10 +400,10 @@ namespace Riry.RiryTools.Editor
             EditorUtility.SetDirty(holder);
         }
 
-        // Remove Menu Item from a menu asset: the control leaves the menu its slot shows, edited in place.
+        // Remove Menu Item from a menu asset: the control leaves the menu holding it, edited in place.
         private static void RemoveNative(MenuToolScan scan, MenuToolEntry entry, Report report)
         {
-            VRCExpressionsMenu holder = Owned(scan, entry.Parent);
+            VRCExpressionsMenu holder = entry.OwnerMenu;
             Undo.RegisterCompleteObjectUndo(holder, UndoName);
             holder.controls.RemoveAt(entry.OwnerIndex);
             EditorUtility.SetDirty(holder);
@@ -415,7 +415,7 @@ namespace Riry.RiryTools.Editor
             switch (edit)
             {
                 case MenuToolMoveEdit.IconAsset:
-                    VRCExpressionsMenu holder = Owned(scan, entry.Parent);
+                    VRCExpressionsMenu holder = entry.OwnerMenu;
                     Undo.RegisterCompleteObjectUndo(holder, UndoName);
                     holder.controls[entry.OwnerIndex].icon = icon;
                     EditorUtility.SetDirty(holder);
@@ -602,7 +602,7 @@ namespace Riry.RiryTools.Editor
 //   MoveNative               Removes the control from its menu asset and inserts it in the destination's (RegisterCompleteObjectUndo both).
 //   NewMenuAsset             Add menu: a new empty VRCExpressionsMenu at Assets/RiryTools/MenuTool/<avatar>/<name>.asset (unique
 //                            path; a file Ctrl+Z leaves), and a SubMenu control for it at the end of the parent's menu (Owned).
-//   Owned(scan, slot)        The menu one slot shows (the moved entry's submenu or the destination; the root's is the
+//   Owned(scan, slot)        The menu a destination slot shows (an entry is changed in its own OwnerMenu; the root's is the
 //                            descriptor's), edited in place.
 //   AddRule / NewRule        VRCFury on the avatar object: updates a Move Menu Item whose toPath is the entry's path
 //                            (MenuToolVrcfuryMenu.SamePath), else adds one (content set through SerializedObject); a set index
@@ -617,5 +617,5 @@ namespace Riry.RiryTools.Editor
 //   NewControlAsset          Add New Control: the control at the end of the parent's menu asset (Owned).
 //   New VRCFury Toggle       NewRule ToggleType on the avatar: name (the menu path), enableIcon/icon, useGlobalParam/globalParam
 //                            for a named parameter (else VRCFury makes one); its parameters are not verified after Apply.
-//   SetIcon                  Assign Menu Icon: the control's icon in its menu asset (Owned), the MA item's Control.icon, or a
+//   SetIcon                  Assign Menu Icon: the control's icon in its menu asset (OwnerMenu), the MA item's Control.icon, or a
 //                            VRCFury Set Icon rule (SetIconType: path, icon.objRef).
