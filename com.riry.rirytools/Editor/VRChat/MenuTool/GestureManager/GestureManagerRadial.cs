@@ -33,6 +33,7 @@ namespace Riry.RiryTools.Editor
     internal sealed class GestureManagerRadial : IMenuToolRadial
     {
         private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private static readonly FieldInfo TextHolder = typeof(RadialMenu).GetField("_textHolder", Members);
         private static readonly FieldInfo PageMenu = typeof(RadialPage).GetField("_menu", Members);
         private static readonly FieldInfo CursorField = typeof(RadialMenu).GetField("_cursor", Members);
         // The radial's root menu (its main page has Quick Actions after Back) and the slice under the cursor.
@@ -161,6 +162,11 @@ namespace Riry.RiryTools.Editor
         // showing and hiding its own icon when the value changes, and the still one follows it.
         private void RemoveRunning()
         {
+            // Gesture Manager uses a fixed wheel diameter. Keep slice hit areas intact.
+            if (TextHolder?.GetValue(radial) is VisualElement labels && labels.childCount >= 9)
+                foreach (VisualElement label in labels.Children())
+                    label.style.scale = new Scale(new Vector3(.8f, .8f, 1f));
+
             foreach (VisualRunningElement running in radial.Query<VisualRunningElement>().ToList())
             {
                 var still = new VisualElement { pickingMode = PickingMode.Ignore };
