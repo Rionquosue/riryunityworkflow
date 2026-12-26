@@ -32,7 +32,7 @@ namespace Riry.RiryTools.Editor
                 if (broken.Count > 0 && !GuidToolBrokenSaveWindow.Confirm(path, Describe(broken)))
                 {
                     RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": saving " + path + " was aborted; it has " + broken.Count +
-                        " broken asset reference(s). Repair them with Tools > RiryTools > GUID Tools.", AssetDatabase.LoadMainAssetAtPath(path));
+                        " broken asset reference(s). Repair them with Tools > RiryTools > General Tools > PopUp Tools > GUID Broken Reference Checker.", AssetDatabase.LoadMainAssetAtPath(path));
                     continue;
                 }
                 if (broken.Count > 0)

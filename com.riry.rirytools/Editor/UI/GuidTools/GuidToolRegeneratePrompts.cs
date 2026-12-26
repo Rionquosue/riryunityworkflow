@@ -272,7 +272,7 @@ internal static class GuidToolRegeneratePrompts
             (unusual.Count > Shown ? "\n... and " + (unusual.Count - Shown) + " more (listed in the GUID Tools log)" : "");
         foreach (string path in unusual) log.Write("Unusual file to patch: " + path);
         bool proceed = EditorUtility.DisplayDialog("Regenerate GUID",
-            "The GUID text also appears in these files, which are not Unity references or are inside Packages/:\n\n" + list +
+            "The GUID text also appears in these files, which are text files, assembly definitions or files inside Packages/:\n\n" + list +
             "\n\nThey will be rewritten too. Files under Packages/ may be put back by the package manager or VCC, which " +
             "would break those references again.", "Rewrite Them Too", "Cancel");
         if (!proceed)
