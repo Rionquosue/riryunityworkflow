@@ -48,10 +48,12 @@ namespace Riry.RiryTools.Editor
                 attributeOptions = new string[0];
                 return;
             }
+            string chosenIgnore = ignoreOptions != null && ignoreChoice < ignoreOptions.Length ? ignoreOptions[ignoreChoice] : null;
+            string chosenAttributes = attributeOptions != null && attributeChoice < attributeOptions.Length ? attributeOptions[attributeChoice] : null;
             ignoreOptions = Options(AutoSyncGitTemplates.IgnoreExtension);
             attributeOptions = Options(AutoSyncGitTemplates.AttributesExtension);
-            ignoreChoice = Math.Max(0, Math.Min(ignoreChoice, ignoreOptions.Length - 1));
-            attributeChoice = Math.Max(0, Math.Min(attributeChoice, attributeOptions.Length - 1));
+            ignoreChoice = Math.Max(0, Array.IndexOf(ignoreOptions, chosenIgnore));
+            attributeChoice = Math.Max(0, Array.IndexOf(attributeOptions, chosenAttributes));
             GitState.Refresh(true);
             branches = new string[0];
             remotes = new List<string>();
@@ -198,6 +200,7 @@ namespace Riry.RiryTools.Editor
             if (attributeOptions.Length > 0 && attributeOptions[attributeChoice] != KeepCurrent)
                 AutoSyncGitActions.CopyTemplate(attributeOptions[attributeChoice], AutoSyncGitTemplates.AttributesExtension, true);
 
+            ignoreChoice = attributeChoice = 0;
             if (remoteUrl.Length > 0 && remoteUrl != currentRemoteUrl) SaveRemote();
             Reload();
         }

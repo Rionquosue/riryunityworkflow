@@ -177,8 +177,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **86.** (L) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`, `AutoSync/AutoSync.cs`: a password in the remote's address is written to the Console and Editor.log. Recommended fix: remove `user:password@` wherever the address is shown, logged or stored.
 
-**87.** (D) `UI/AutoSync/AutoSyncGitConfigureWindow.cs`: the chosen template is kept by number, so saving a new one changes which one Apply uses; replacing a hand-edited `.gitignore` keeps no copy. Recommended fix: keep the name, go back to "(keep current file)" after Apply, and save the old file as `.gitignore.bak`.
-
 **90.** (U, R) AutoSync, small: a repository owned by another user reads "not a Git repository"; a branch on two remotes can't be chosen; remotes can't be removed and "not a url" is accepted; a leading dash shows Git's help text; the warning says HTTPS for http too. Recommended fix: show Git's text, use `git switch --track <remote>/<name>`, add Remove and a check, put `--` before the address, and name the protocol used.
 
 **172.** (U) `UI/GuidTools/GuidToolBrokenReferenceWindow.cs`: 220 missing references need 220 clicks, each repaint takes 0.22 to 0.28 s, and long "Restore" lines are cut off. Recommended fix: a button that chooses all Git restores, draw only the rows in view, and wrap the line.
