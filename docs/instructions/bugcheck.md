@@ -113,8 +113,6 @@ Below the break line are the known bugs with small fixes that are still to be ma
 
 **32.** (U1, L) `UI/ImportPresets/ImportPresetDragOverlay.cs`: the drag box is drawn under the rows below it and can't be seen under the last visible row. Dragging over a folder without presets logs "Could not read". Recommended fix: draw it after all rows, above the folder when there is no room, and check that the file exists.
 
-**34.** (U) `UI/ImportPresets/ImportPresetFolderWindow.UI.cs`: the Filters switches don't update the list until something else changes. Recommended fix: call `Scan` after a change.
-
 **35.** (D) `UI/ImportPresets/ImportPresetFolderWindow.cs`: closing the window or choosing another folder drops unapplied choices without asking. Recommended fix: set `hasUnsavedChanges`, and ask in `Load`.
 
 **36.** (D, L2) `ImportPresets/ImportPresetPreferences.cs`: a damaged `preferences.yml` reads as no tags without a message, and the next change overwrites it. Recommended fix: warn, keep a copy and use the default tags.

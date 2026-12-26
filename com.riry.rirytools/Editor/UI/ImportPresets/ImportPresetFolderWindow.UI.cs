@@ -115,10 +115,20 @@ namespace Riry.RiryTools.Editor
             {
                 bool useTags = EditorGUILayout.ToggleLeft(new GUIContent("Tags in the file name", "A file whose name contains a tag below is its own file type."),
                     ImportPresetPreferences.UseTags);
-                if (useTags != ImportPresetPreferences.UseTags) ImportPresetPreferences.UseTags = useTags;
+                if (useTags != ImportPresetPreferences.UseTags)
+                {
+                    ImportPresetPreferences.UseTags = useTags;
+                    Scan();
+                    Repaint();
+                }
                 bool useEndings = EditorGUILayout.ToggleLeft(new GUIContent("_word name endings", "Body_normal.png is a \"_normal\" file type."),
                     ImportPresetPreferences.UseEndings);
-                if (useEndings != ImportPresetPreferences.UseEndings) ImportPresetPreferences.UseEndings = useEndings;
+                if (useEndings != ImportPresetPreferences.UseEndings)
+                {
+                    ImportPresetPreferences.UseEndings = useEndings;
+                    Scan();
+                    Repaint();
+                }
                 if (!useTags && !useEndings) EditorGUILayout.LabelField("File extensions only.", EditorStyles.miniLabel);
             }
             tagsExpanded = EditorGUILayout.Foldout(tagsExpanded, new GUIContent("Tags",
