@@ -30,7 +30,8 @@ namespace Riry.RiryTools.Editor
         internal static void MarkPending(string assetPath)
         {
             Directory.CreateDirectory(PendingFolder);
-            File.WriteAllText(PendingFile(assetPath), assetPath, new UTF8Encoding(false));
+            // The GUID finds the model when it is renamed before it is extracted.
+            File.WriteAllText(PendingFile(assetPath), assetPath + "\n" + AssetDatabase.AssetPathToGUID(assetPath), new UTF8Encoding(false));
         }
 
         internal static bool IsPending(string assetPath)
@@ -50,10 +51,20 @@ namespace Riry.RiryTools.Editor
             if (!Directory.Exists(PendingFolder)) return paths;
             foreach (string file in Directory.GetFiles(PendingFolder, "*.txt"))
             {
-                string path = File.ReadAllText(file).Trim();
+                string path = File.ReadAllText(file).Split('\n')[0].Trim();
                 if (path.Length > 0) paths.Add(path);
             }
             return paths;
+        }
+
+        // Where the marked model is now: its path, or the one its GUID has after a rename.
+        private static string Current(string assetPath)
+        {
+            string file = PendingFile(assetPath);
+            if (File.Exists(assetPath) || !File.Exists(file)) return assetPath;
+            string[] lines = File.ReadAllText(file).Split('\n');
+            string moved = lines.Length > 1 ? AssetDatabase.GUIDToAssetPath(lines[1].Trim()) : "";
+            return moved.Length > 0 ? moved : assetPath;
         }
 
         private static string PendingFile(string assetPath)
@@ -71,15 +82,32 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         internal static void ProcessFirstImport(string assetPath)
         {
+            string marked = assetPath;
+            assetPath = Current(marked);
             // Clear first, so the reimports below are not queued again.
-            ClearPending(assetPath);
+            ClearPending(marked);
             var importer = AssetImporter.GetAtPath(assetPath) as ModelImporter;
-            if (importer == null) return;
+            if (importer == null)
+            {
+                RiryLog.Warn(RiryLog.ImportPresets, "The animations of " + marked + " were not extracted: the model is gone.");
+                return;
+            }
 
-            EnsureGeneric(importer);
-            ImportPresetAnimationExtraction settings = ImportPresetAnimationExtraction.Load(assetPath);
-            Extraction result = ExtractClips(assetPath, settings);
-            ReportSkipped(assetPath, result.Skipped);
+            Extraction result = null;
+            try
+            {
+                EnsureGeneric(importer);
+                // The settings file keeps the name the model was imported with.
+                ImportPresetAnimationExtraction settings = ImportPresetAnimationExtraction.Load(assetPath) ?? ImportPresetAnimationExtraction.Load(marked);
+                result = ExtractClips(assetPath, settings);
+                ReportSkipped(assetPath, result.Skipped);
+            }
+            catch (Exception exception)
+            {
+                // The preset is still applied, so the model isn't left as Generic.
+                RiryLog.Exception(RiryLog.ImportPresets, "Animation extraction failed for " + assetPath +
+                    "; its folder's import preset is applied without it", exception, AssetDatabase.LoadMainAssetAtPath(assetPath));
+            }
 
             ImportPresetMarker.Rules rules = ImportPresetMarker.RulesFor(assetPath);
             string applied = null;
@@ -90,7 +118,7 @@ namespace Riry.RiryTools.Editor
                     ImportPresetLibrary.TryApply(importer, target.Configuration, target.Preset, out applied))
                     importer.SaveAndReimport();
             }
-            result.Log(assetPath, "Extracted " + result.Written + " clip(s) from " + assetPath + " to " + result.Folder +
+            result?.Log(assetPath, "Extracted " + result.Written + " clip(s) from " + assetPath + " to " + result.Folder +
                 (applied != null ? ", then applied " + applied : ""));
         }
 
@@ -465,10 +493,12 @@ namespace Riry.RiryTools.Editor
 // ImportPresetAnimations (this file)
 //   FolderName / AnimationsFolder(modelPath)  "Animations": the default folder next to the model.
 //   MarkPending / IsPending / ClearPending / PendingPaths / PendingFile  A model's first import waiting to be extracted: a
-//                            file named by the SHA-1 of its path in Library/RiryTools/ImportPresets/Pending (PendingFolder),
+//                            file with its path and GUID, named by the SHA-1 of the path, in Library/RiryTools/ImportPresets/Pending (PendingFolder),
 //                            since a first import can run in an import worker and must survive a domain reload.
+//   Current(assetPath)       A marked model's path now, by its GUID after a rename.
 //   ProcessFirstImport(assetPath)  Clears the marker, imports as Generic (EnsureGeneric), extracts (replacing only unchanged
-//                            clips), then applies the folder's preset for the model and logs one line.
+//                            clips), then applies the folder's preset for the model (also when extracting failed)
+//                            and logs one line.
 //   ExtractPreservingSettings(importer, settings, ask)  Snapshots the import settings, extracts as Generic,
 //                            then puts them back (logs an error when that fails). Only the Extract button's run has ask and is undoable.
 //   ExtractAgain(importer)   Folder Presets' Apply: an automatic run with the saved settings that logs its result or failure.

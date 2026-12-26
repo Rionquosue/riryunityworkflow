@@ -175,9 +175,9 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Extraction.Log` | Console lines (1, lines 124-125: Extracted, with the cleaning, not undoable) |
-| `Extract` | Dialogs (1, line 434) |
-| `ExtractClips` | Text shown through a variable (1, line 301) |
+| `Extraction.Log` | Console lines (1, lines 152-153: Extracted, with the cleaning, not undoable) |
+| `Extract` | Dialogs (1, line 462) |
+| `ExtractClips` | Text shown through a variable (1, line 329) |
 
 ## Prefab reparent prompt (Attach To and Invert Global Position)
 
