@@ -151,8 +151,12 @@ namespace Riry.RiryTools.Editor
                 }
                 using (new EditorGUILayout.HorizontalScope())
                 {
+                    GUI.SetNextControlName("RiryImportNewTag");
+                    bool enter = Event.current.type == EventType.KeyDown && GUI.GetNameOfFocusedControl() == "RiryImportNewTag" &&
+                        (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
+                    if (enter) Event.current.Use();
                     newTag = EditorGUILayout.TextField(newTag);
-                    if (GUILayout.Button("Add", GUILayout.Width(60)))
+                    if (GUILayout.Button("Add", GUILayout.Width(60)) || enter)
                     {
                         string tag = newTag.Trim().ToLowerInvariant();
                         tagProblem = ImportPresetPreferences.ValidateTag(tag);
@@ -165,6 +169,9 @@ namespace Riry.RiryTools.Editor
                         }
                     }
                 }
+                if (GUILayout.Button("Restore default tags") &&
+                    EditorUtility.DisplayDialog("Import Presets", "Replace the tag list for all projects? Undo cannot restore it.", "Restore", "Cancel"))
+                    SaveTags(new List<string>(ImportPresetPreferences.DefaultTags));
                 // A tag problem shows only after Add was clicked with it.
                 if (tagProblem != null) EditorGUILayout.HelpBox(tagProblem, MessageType.Warning);
             }
@@ -175,6 +182,9 @@ namespace Riry.RiryTools.Editor
             try
             {
                 ImportPresetPreferences.SaveTags(tags);
+                RiryLog.Info(RiryLog.ImportPresets, "Updated tags for all projects: " + string.Join(", ", tags) +
+                    ". Undo cannot revert " + ImportPresetPreferences.FilePath);
+                Scan();
             }
             catch (Exception exception)
             {
