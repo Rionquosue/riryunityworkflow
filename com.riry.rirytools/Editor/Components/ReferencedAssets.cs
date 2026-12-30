@@ -57,12 +57,12 @@ namespace Riry.RiryTools.Editor
             foreach (Component component in root.GetComponentsInChildren<Component>(true))
             {
                 if (component != null) found.UnionWith(Of(component, pick));
+            }
             if (typeof(T) != typeof(Material)) return;
             foreach (var clip in EditorUtility.CollectDependencies(new Object[] { root }).OfType<AnimationClip>())
                 foreach (var binding in AnimationUtility.GetObjectReferenceCurveBindings(clip))
                     foreach (var key in AnimationUtility.GetObjectReferenceCurve(clip, binding))
                         if (key.value is Material) found.Add(pick(key.value));
-            }
         }
 
         /// <summary>Every asset the component references, as pick returns them.</summary>

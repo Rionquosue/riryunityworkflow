@@ -36,6 +36,7 @@ namespace Riry.RiryTools.Editor
             scroll = EditorGUILayout.BeginScrollView(scroll);
             Section("Possible issues with:", report.PossibleIssues, MessageType.Warning);
             Section("Not copied:", report.NotCopied, MessageType.Info);
+            Section(AvatarMigratorRunReport.IdenticalTitle, report.Identical, MessageType.Info);
             Section("References set to none:", report.ReferencesCleared, MessageType.Info);
             Section("Unpacked prefabs placed:", report.Repacked, MessageType.None);
             Section("Failed steps:", report.Failures, MessageType.Error);

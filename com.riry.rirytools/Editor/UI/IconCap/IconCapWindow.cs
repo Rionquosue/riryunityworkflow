@@ -415,9 +415,15 @@ namespace Riry.RiryTools.Editor
             return problem == null ? view.camera : null;
         }
 
+        // The isolated item was set and is gone. Undo leaves an empty field as a null object with no instance ID.
+        private bool IsolatedDeleted
+        {
+            get { return !ReferenceEquals(isolated, null) && isolated == null && isolated.GetInstanceID() != 0; }
+        }
+
         private List<Renderer> CurrentTargets(out string problem)
         {
-            if (isolated == null && !ReferenceEquals(isolated, null))
+            if (IsolatedDeleted)
             {
                 problem = "The isolated item was deleted. Clear it or choose another object.";
                 return null;
@@ -865,6 +871,7 @@ namespace Riry.RiryTools.Editor
 //   [SerializeField]    settings, onlySelected, slots, isolated, exportFolder, session, latest, lastSavedPath,
 //                       lastCapture, lastSave, throughGenerator, generator, largePreviews, jobChoice, presetName,
 //                       the fold states, scroll.
+//   IsolatedDeleted     The isolated item was set and is gone (blocks Capture until cleared); false for an empty field.
 //   Watch() / RenderPreview(side) / ReleasePreviews()  The live preview.
 //   Capture / SaveAsPng / SaveAgain / Export / RemoveAt  Captures and saves (IconCapRenderer, IconCapFiles).
 //   Jobs / SavedHere / AddToJob / SaveJob / Run          Jobs in a folder's .iconcap.json (IconCapFiles).

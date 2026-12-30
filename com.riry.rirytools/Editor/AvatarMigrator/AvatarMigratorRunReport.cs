@@ -8,14 +8,17 @@ namespace Riry.RiryTools.Editor
     /// <summary>What a run did, and what needs a look; shown after the run and logged.</summary>
     internal sealed class AvatarMigratorRunReport
     {
+        internal const string IdenticalTitle = "Already on the target with the same values, not copied:";
+
         internal int Copied;
         internal int CreatedObjects;
         internal int CopiedPrefabs;
         internal int PrefabsAlreadyThere;
-        internal int SkippedIdentical;
         // "Possible issues with": things the user should investigate (prefab overrides, missing meshes, the upgrade).
         internal readonly List<string> PossibleIssues = new List<string>();
         internal readonly List<string> NotCopied = new List<string>();
+        // Components not copied because the target already has one with every value the same.
+        internal readonly List<string> Identical = new List<string>();
         internal readonly List<string> ReferencesCleared = new List<string>();
         internal readonly List<string> Failures = new List<string>();
         // Unpacked prefabs placed again as child prefabs (AvatarMigratorCopyRun.RepackPrefabs.cs).
@@ -36,7 +39,7 @@ namespace Riry.RiryTools.Editor
                 if (Retarget) return "Animations retargeted: " + FilesCreated.Count + " file" + (FilesCreated.Count == 1 ? "" : "s") + " created.";
                 return (DryRun ? "Dry run, nothing was changed. Copy would do: " : "") + Copied + " component" + (Copied == 1 ? "" : "s") + " copied, " + CopiedPrefabs + " prefab" + (CopiedPrefabs == 1 ? "" : "s") +
                     " copied (" + PrefabsAlreadyThere + " already on the target), " + CreatedObjects + " object" + (CreatedObjects == 1 ? "" : "s") +
-                    " created, " + SkippedIdentical + " identical component" + (SkippedIdentical == 1 ? "" : "s") + " skipped, " +
+                    " created, " + Identical.Count + " identical component" + (Identical.Count == 1 ? "" : "s") + " skipped, " +
                     FilesCreated.Count + " file" + (FilesCreated.Count == 1 ? "" : "s") + " created.";
             }
         }
@@ -47,6 +50,7 @@ namespace Riry.RiryTools.Editor
             Section(text, "Unpacked prefabs placed as child prefabs (changes kept as overrides):", Repacked);
             Section(text, "Possible issues with:", PossibleIssues);
             Section(text, "Not copied:", NotCopied);
+            Section(text, IdenticalTitle, Identical);
             Section(text, "References set to none:", ReferencesCleared);
             Section(text, "Failed steps:", Failures);
             Section(text, "Files created (not covered by Undo):", FilesCreated);
@@ -66,8 +70,9 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: Avatar Migration Assistant report (AvatarMigratorRunReport.cs, window: Editor/UI/AvatarMigrator/AvatarMigratorWindow.cs)
 // ============================================================================
 //
-// AvatarMigratorRunReport            Counts (Copied, CreatedObjects, CopiedPrefabs, PrefabsAlreadyThere, SkippedIdentical) and lines:
-//                            PossibleIssues ("Possible issues with:", to investigate), NotCopied, ReferencesCleared,
+// AvatarMigratorRunReport            Counts (Copied, CreatedObjects, CopiedPrefabs, PrefabsAlreadyThere) and lines:
+//                            PossibleIssues ("Possible issues with:", to investigate), NotCopied, Identical (IdenticalTitle:
+//                            the target already has it with every value the same), ReferencesCleared,
 //                            Failures, Repacked (unpacked prefabs placed again as child prefabs) with RepackedRoots (their
 //                            instance roots, ticked for Retarget animations), FilesCreated (feature 15: files on disk are
 //                            not covered by Undo).

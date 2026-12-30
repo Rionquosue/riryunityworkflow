@@ -10,9 +10,9 @@ using Object = UnityEngine.Object;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Broken References' scrub: removes prefab instances' unused overrides, the property modifications whose target object
-    /// no longer exists in the model or prefab, or whose property path no longer exists on it. In a loaded scene and in Prefab Mode it
-    /// is one undo step; a prefab file is opened, scrubbed and saved, which Ctrl+Z can't undo.
+    /// Broken References' scrub: removes prefab instances' unused overrides, the property modifications whose property path
+    /// no longer exists on their target object. One whose target can't be found is kept: Unity can't tell a removed object from one
+    /// whose script is unavailable. In a loaded scene and in Prefab Mode it is one undo step; a prefab file is opened, scrubbed and saved, which Ctrl+Z can't undo.
     /// </summary>
     internal static class GuidToolUnusedOverrides
     {

@@ -179,6 +179,28 @@ namespace Riry.RiryTools.Editor
             match.Method = AvatarMigratorMatchMethod.Created;
         }
 
+        /// <summary>
+        /// Remembers the map; the returned action puts it back after a dry run is undone. Targets are kept by instance ID,
+        /// since undoing a deletion makes the object again under the same ID.
+        /// </summary>
+        internal Action Restorer()
+        {
+            var saved = Matches.ConvertAll(match => (Match: match, Id: match.Target != null ? match.Target.GetInstanceID() : 0, match.Method));
+            return () =>
+            {
+                Matches.Clear();
+                foreach (var entry in saved)
+                {
+                    entry.Match.Target = entry.Id == 0 ? null : EditorUtility.InstanceIDToObject(entry.Id) as Transform;
+                    entry.Match.Method = entry.Method;
+                    Matches.Add(entry.Match);
+                }
+                bySource = null;
+                sourceBones = null;
+                targetAnimator = null;
+            };
+        }
+
         /// <summary>The source object matched to a target object, or null.</summary>
         internal Transform SourceOf(Transform target)
         {
@@ -377,5 +399,6 @@ namespace Riry.RiryTools.Editor
 //                            and Manual matching calls it again below a parent the user matched.
 //   MatchOf / TargetOf / SourceOf / Unmatched()  Look-ups.
 //   AddCreated(source, target)  An object the run made on the target (feature 4) or a copied prefab's object.
+//   Restorer()               Remembers the map (targets by instance ID); the returned action puts it back after a dry run.
 //   FindOnTarget(path) / TargetPath(target)  Paths from the target root.
 //   TieEpsilon (1e-7)        Distances this close count as a tie.

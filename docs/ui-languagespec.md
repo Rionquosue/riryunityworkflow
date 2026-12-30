@@ -370,7 +370,7 @@ settings keys, file contents and other strings the user never sees as UI.
 | Method | Text |
 |---|---|
 | `Open` | Console lines (1, line 16: the report's text; a Retarget animations run's summary counts only its files), Window titles (1, line 18) |
-| `OnGUI` | Buttons (1, line 47) |
+| `OnGUI` | Buttons (1, line 48) |
 
 ### `UI/AvatarMigrator/AvatarMigratorSdkNoticeWindow.cs`
 
@@ -967,7 +967,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `EnsureWritable` | Text shown through a variable (1, line 276) |
+| `EnsureWritable` | Text shown through a variable (1, line 278) |
 
 ### `GuidTools/GuidToolRegenerate.cs`
 
@@ -1019,8 +1019,8 @@ settings keys, file contents and other strings the user never sees as UI.
 | `Open` | Window titles (1, line 86) |
 | `ViewCamera` | Text shown through a variable (2, lines 340-348: no Scene View, Scene View not shown yet) |
 | `Capture` | Dialogs (1, line 428), Console lines (2, lines 427-438: nothing captured, captured) |
-| `ImageOf` | Dialogs (1, line 534) |
-| `Export` | Dialogs (1, line 566) |
+| `ImageOf` | Dialogs (1, line 540) |
+| `Export` | Dialogs (1, line 572) |
 | `SaveAsPng` | Console lines (1, line 470: cancelled) |
 | `Save` | Console lines (1, line 505: saved, not undoable) |
 | `RemoveAt` | Console lines (1, line 519: removed, not undoable) |
@@ -1121,7 +1121,7 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `ConfirmApply` | Dialogs (1, line 360) |
+| `ConfirmApply` | Dialogs (1, line 364) |
 
 ### `ImportPresets/ImportPresetLibrary.cs`
 
@@ -1216,15 +1216,15 @@ settings keys, file contents and other strings the user never sees as UI.
 
 | Method | Text |
 |---|---|
-| `Check` | Text shown through a variable (2, lines 100-105) |
-| `CheckIcon` | Text shown through a variable (1, line 153) |
-| `CheckRename` | Text shown through a variable (1, line 241) |
-| `Decide` | Text shown through a variable (1, line 325: the default "choose one" warning) |
+| `Check` | Text shown through a variable (2, lines 105-110) |
+| `CheckIcon` | Text shown through a variable (1, line 158) |
+| `CheckRename` | Text shown through a variable (1, line 246) |
+| `Decide` | Text shown through a variable (1, line 330: the default "choose one" warning) |
 | `CheckAdd` | Text shown through a variable (3, lines 290-295: messages passed to Decide) |
 | `CheckAddControl` | Text shown through a variable (1, line 319: passed to Decide) |
-| `CheckNewItem` | Text shown through a variable (2, lines 403-404) |
-| `Ownership` | Text shown through a variable (1, line 455) |
-| `IsInstallRoot` | Text shown through a variable (2, lines 483-492) |
+| `CheckNewItem` | Text shown through a variable (2, lines 408-409) |
+| `Ownership` | Text shown through a variable (1, line 460) |
+| `IsInstallRoot` | Text shown through a variable (2, lines 488-497) |
 | `Destructive` | Text shown through a variable (7, lines 533-574: Destructive Change order's two, then Destructive Move's) |
 
 ### `VRChat/MenuTool/MenuToolScanner.ModularAvatar.cs`

@@ -58,7 +58,12 @@ namespace Riry.RiryTools.Editor
                     MenuToolMoveCheck removed = CheckRemove(scan, root, move);
                     checks.Add(removed);
                     CheckSources(removed);
-                    if (removed.Errors.Count == 0) removed.Entry.Parent.Children.Remove(removed.Entry);
+                    if (removed.Errors.Count == 0)
+                    {
+                        removed.Entry.Parent.Children.Remove(removed.Entry);
+                        // Out of the plan, with everything in it: Apply doesn't look for it afterwards.
+                        removed.Entry.Parent = null;
+                    }
                     continue;
                 }
                 if (move.AssignIcon)

@@ -273,6 +273,9 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `AvatarMigratorCopyRun` (class, `AvatarMigratorCopyRun.CorrectScale.cs`): Feature 6, always on: collision and constraint values are stored in a bone's local scale, which differs when one build was exported at the wrong scale.
 
+- `AvatarMigratorCopyRun` (class, `AvatarMigratorCopyRun.Duplicates.cs`): Feature 12: add, but skip a component the target already has.
+    - `Match` (class, `AvatarMigratorCopyRun.Duplicates.cs`): A component the target already had that an added one equals.
+
 - `AvatarMigratorCopyRun` (class, `AvatarMigratorCopyRun.Prefabs.cs`): Feature 11: each outermost child prefab instance is instantiated again from its asset under the matched parent (made by feature 4 when needed), with the same name, place and property overrides.
 
 - `AvatarMigratorCopyRun` (class, `AvatarMigratorCopyRun.RepackPrefabs.cs`)
@@ -364,7 +367,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `SavedScene` (class, `PipelineManagerAttach.cs`)
     - `Check` (class, `PipelineManagerAttach.cs`): A saved entry and what Re-attach found for it: null Problem means it can be put back (or already is).
 
-- `ScriptLoadGuard` (class, `ScriptLoadGuard.cs`): Detects a scene or prefab that loaded with far fewer objects than its file holds (for example a package script that makes a scene load empty), names the script that logged errors during the load, blocks saving it so the
+- `ScriptLoadGuard` (class, `ScriptLoadGuard.cs`): Detects a scene or prefab that loaded with far fewer objects than its file holds (for example a package script that makes a scene load empty), names the script that logged errors during the load, blocks saving it so the 
     - `Failure` (class, `ScriptLoadGuard.cs`)
     - `LoggedError` (struct, `ScriptLoadGuard.cs`)
 
@@ -420,7 +423,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `GuidToolRemapLedger` (class, `GuidToolRemapLedger.cs`): Permanent record of every GUID the Regenerate GUID command replaced, kept in ProjectSettings so it is versioned with the project.
 
-- `GuidToolUnusedOverrides` (class, `GuidToolUnusedOverrides.cs`): Broken References' scrub: removes prefab instances' unused overrides, the property modifications whose target object no longer exists in the model or prefab, or whose property path no longer exists on it.
+- `GuidToolUnusedOverrides` (class, `GuidToolUnusedOverrides.cs`): Broken References' scrub: removes prefab instances' unused overrides, the property modifications whose property path no longer exists on their target object.
 
 - `GuidToolYamlDocument` (class, `GuidToolYamlDocument.cs`): The Unity YAML document ("--- !u!<class> &<file id>") a byte offset in an asset file is in.
 
@@ -629,7 +632,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `InvertGlobalPositionPrompts` (class, `InvertGlobalPositionPrompts.cs`): GameObject/RiryTools/Invert Global Position: mirrors the selected objects to the other side of their avatar (InvertGlobalPosition), then asks each time whether to move them under the mirrored bone, unpacking prefabs only
 
-- `MaterialCleanerWindow` (class, `MaterialCleanerWindow.cs`): Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, materials in open scenes, or every material in the project for texture, float, integer and color entries their shader does not have
+- `MaterialCleanerWindow` (class, `MaterialCleanerWindow.cs`): Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, materials in open scenes, or every material in the project for texture, float, integer and color entries their shader does not have 
 
 ### `Utilities/`
 
@@ -652,7 +655,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `InvertGlobalPosition` (class, `InvertGlobalPosition.cs`): Invert Global Position (Hierarchy right-click): moves objects to the other side of their avatar, mirrored across the avatar root's left/right axis through its position, with their rotation mirrored the same way, so a pen
 
-- `MaterialCleaner` (class, `MaterialCleaner.cs`): Material Cleaner's scan and clean: a material's texture, float and color entries (m_SavedProperties m_TexEnvs, m_Floats, m_Colors) its current shader does not have, left from a shader it used before, with the references
+- `MaterialCleaner` (class, `MaterialCleaner.cs`): Material Cleaner's scan and clean: a material's texture, float and color entries (m_SavedProperties m_TexEnvs, m_Floats, m_Colors) its current shader does not have, left from a shader it used before, with the references 
     - `Result` (class, `MaterialCleaner.cs`)
 
 - `MaterialCleanerSources` (class, `MaterialCleanerSources.cs`): Material Cleaner's materials to scan: those the open scenes use, or every one in the project's Assets.

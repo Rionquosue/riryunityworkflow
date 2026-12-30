@@ -12,7 +12,8 @@ namespace Riry.RiryTools.Editor
     /// One Avatar Migration Assistant run: copies the chosen component types from the
     /// source avatar to the target in run order (AvatarMigratorCopyTypes.All), then re-points
     /// references (AvatarMigratorCopyRun.RepointReferences.cs), corrects rotation (AvatarMigratorCopyRun.CorrectRotation.cs) and
-    /// scale (AvatarMigratorCopyRun.CorrectScale.cs), and drops duplicates of components the target already had.
+    /// scale (AvatarMigratorCopyRun.CorrectScale.cs). A dry run goes first and lists the components the target already has
+    /// with every value the same (AvatarMigratorCopyRun.Duplicates.cs); the run then leaves those out.
     /// The whole run is one Undo group; the source is never written to. Every step has its
     /// own try/catch, so one failure is logged and the rest goes on. Split into parts by
     /// what they do: this file runs the steps and copies components generically.
@@ -51,38 +52,55 @@ namespace Riry.RiryTools.Editor
             targetScope = new AvatarMigratorPrefabScope(targetRoot);
         }
 
-        /// <summary>Runs the copy and shows the report. Returns the report.</summary>
+        /// <summary>
+        /// Finds the duplicates with a dry run and logs them, then runs the copy without them. Returns the report.
+        /// </summary>
         internal static AvatarMigratorRunReport Execute(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, AvatarMigratorPreFlightAnswers answers,
             HashSet<Transform> ignored, Action<string> progress = null)
         {
-            var run = new AvatarMigratorCopyRun(map, settings, answers, ignored) { progress = progress };
+            AvatarMigratorCopyRun simulation = Simulate(map, settings, answers, ignored,
+                progress == null ? (Action<string>)null : name => progress("Dry run: " + name));
+            List<string> identical = simulation.report.Identical;
+            RiryLog.Info(RiryLog.AvatarMigration, identical.Count == 0 ? "Dry run: no component is already on the target with the same values." :
+                "Dry run. " + AvatarMigratorRunReport.IdenticalTitle + "\n- " + string.Join("\n- ", identical), map.TargetRoot.gameObject);
+            var run = new AvatarMigratorCopyRun(map, settings, answers, ignored) { progress = progress, duplicates = simulation.duplicates };
+            if (!simulation.duplicatesFound)
+                run.report.PossibleIssues.Add("The check for duplicates failed (see the Console), so components the target already has may have been copied again.");
             run.Run(false);
             return run.report;
         }
 
         /// <summary>
         /// The same run, then every change undone (the run is only scene changes, all recorded for Undo), so the report says
-        /// what Copy would copy, repoint and drop while the target is left as it was.
+        /// what Copy would copy, repoint and leave out while the target is left as it was.
         /// </summary>
         internal static AvatarMigratorRunReport DryRun(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, AvatarMigratorPreFlightAnswers answers,
             HashSet<Transform> ignored, Action<string> progress = null)
         {
+            AvatarMigratorRunReport report = Simulate(map, settings, answers, ignored, progress).report;
+            report.DryRun = true;
+            report.RepackedRoots.Clear();
+            return report;
+        }
+
+        // A run with every change undone, and the map put back as it was.
+        private static AvatarMigratorCopyRun Simulate(AvatarMigratorMatchObjects map, AvatarMigratorSettings settings, AvatarMigratorPreFlightAnswers answers,
+            HashSet<Transform> ignored, Action<string> progress)
+        {
+            Action restoreMap = map.Restorer();
             Undo.IncrementCurrentGroup();
             int before = Undo.GetCurrentGroup();
-            AvatarMigratorRunReport report;
+            var simulation = new AvatarMigratorCopyRun(map, settings, answers, ignored) { progress = progress };
             try
             {
-                var simulation = new AvatarMigratorCopyRun(map, settings, answers, ignored) { progress = progress };
                 simulation.Run(true);
-                report = simulation.report;
             }
             finally
             {
                 Undo.RevertAllDownToGroup(before);
+                restoreMap();
             }
-            report.DryRun = true;
-            report.RepackedRoots.Clear();
-            return report;
+            return simulation;
         }
 
         private void Run(bool dryRun)
@@ -111,7 +129,8 @@ namespace Riry.RiryTools.Editor
                 Step("Checking blendshape names", FixDescriptorBlendshapes);
                 Step("Correcting rotation", CorrectRotation);
                 Step("Correcting scale", CorrectScale);
-                Step("Removing duplicates", RemoveDuplicates);
+                // Compared with their final values; Copy then leaves them out from the start.
+                if (dryRun) Step("Finding duplicates", FindDuplicates);
             }
             finally
             {
@@ -124,7 +143,7 @@ namespace Riry.RiryTools.Editor
                 Undo.FlushUndoRecordObjects();
                 Undo.CollapseUndoOperations(group);
             }
-            report.Copied = copied.Count;
+            report.Copied = dryRun ? copied.Count - report.Identical.Count : CopiedCount();
         }
 
         // One step: logged and reported on failure, the run goes on.
@@ -184,10 +203,17 @@ namespace Riry.RiryTools.Editor
         /// <summary>
         /// Copies one component's values through Unity's component clipboard onto the target
         /// object: into the existing one for types Unity allows once per object, else into a
-        /// new one. Its references are re-pointed later.
+        /// new one. Its references are re-pointed later. One the dry run found to be a duplicate is not copied.
         /// </summary>
         private Component CopyComponent(Component source, GameObject target)
         {
+            Component same = AlreadyThere(source, target);
+            if (same != null)
+            {
+                kept[source] = same;
+                report.Identical.Add(Describe(same));
+                return same;
+            }
             Type type = source.GetType();
             Component destination = OncePerObject(type) ? target.GetComponent(type) : null;
             if (destination == null)
@@ -321,15 +347,16 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: Avatar Migration Assistant run (AvatarMigratorCopyRun.cs, window: Editor/UI/AvatarMigrator/AvatarMigratorWindow.cs)
 // The run is one partial class split by job: AvatarMigratorCopyRun.cs (steps, generic copy, objects), AvatarMigratorCopyRun.TypeRules.cs (per-type
 // rules), AvatarMigratorCopyRun.Prefabs.cs (feature 11), AvatarMigratorCopyRun.UpgradeConstraints.cs (Unity to VRC constraints), AvatarMigratorCopyRun.RepointReferences.cs
-// (feature 5 and duplicates), AvatarMigratorCopyRun.CorrectRotation.cs (feature 7), AvatarMigratorCopyRun.CorrectScale.cs (feature 6).
+// (feature 5), AvatarMigratorCopyRun.Duplicates.cs (feature 12), AvatarMigratorCopyRun.CorrectRotation.cs (feature 7), AvatarMigratorCopyRun.CorrectScale.cs (feature 6).
 // ============================================================================
 //
 // AvatarMigratorCopyRun
 //   CopyStep(type, settings)  The entry's built-in rule (prefabs, transforms, meshrenderers, skinnedmeshrenderers,
 //                        descriptor, unityconstraint with the upgrade), else every one of its types copied generically.
 //   Execute(map, settings, answers, ignored)  The run: one Undo group (RegisterFullObjectHierarchyUndo on the target),
-//                        each type's step in run order, active state/tag/layer after Cameras, then references, rotation,
-//                        scale and duplicates. Each step in its own try/catch (Step). Returns the AvatarMigratorRunReport.
+//                        each type's step in run order, active state/tag/layer after Cameras, then references, rotation
+//                        and scale. A dry run goes first (Simulate) and its duplicates are logged and left out. Each step in its own try/catch (Step). Returns the AvatarMigratorRunReport.
+//   DryRun / Simulate    The run with every change undone and the map put back; only it looks for duplicates (FindDuplicates).
 //   copied / made / alias  Source component to its target copy; components added this run; temporary-copy objects to
 //                        the source objects they copy.
 //   ClearTarget(componentType)  Replace: removes the type's target components only on objects matched to an in-scope

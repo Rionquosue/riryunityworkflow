@@ -92,6 +92,7 @@ com.riry.rirytools/
     ├── AvatarMigrator/
     │   ├── AvatarMigratorCopyRun.CorrectRotation.cs
     │   ├── AvatarMigratorCopyRun.CorrectScale.cs
+    │   ├── AvatarMigratorCopyRun.Duplicates.cs
     │   ├── AvatarMigratorCopyRun.Prefabs.cs
     │   ├── AvatarMigratorCopyRun.RepackPrefabs.cs
     │   ├── AvatarMigratorCopyRun.RepointReferences.cs
