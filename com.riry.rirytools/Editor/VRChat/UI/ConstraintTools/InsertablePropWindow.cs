@@ -19,6 +19,14 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed partial class InsertablePropWindow : RiryToolUndoWindow
     {
+        private static bool ReadOnly(UnityEngine.Object asset)
+        {
+            if (asset == null) return false;
+            string path = AssetDatabase.GetAssetPath(asset);
+            return !AssetDatabase.IsOpenForEdit(asset) ||
+                (System.IO.File.Exists(path) && new System.IO.FileInfo(path).IsReadOnly);
+        }
+
         private const string UndoName = "Insertable prop";
         private const string SettingsUndo = "Insertable prop settings";
 
@@ -117,7 +125,7 @@ namespace Riry.RiryTools.Editor
             }
             AnimatorController controller = InsertablePropAnimator.TargetController(appendController, avatar);
             VRCExpressionParameters expressions = InsertablePropAnimator.TargetParameters(appendParameters, avatar);
-            if (!AssetDatabase.IsOpenForEdit(controller) || !AssetDatabase.IsOpenForEdit(expressions))
+            if (ReadOnly(controller) || ReadOnly(expressions))
             {
                 status = "The controller or parameters asset is read-only.";
                 return;
@@ -144,7 +152,7 @@ namespace Riry.RiryTools.Editor
                 int cost = InsertablePropAnimator.SyncedCost(expressions);
                 status = "Generated " + InsertablePropRig.RootPrefix + rig.Id + " into " + controller.name + " and " + expressions.name + ": " +
                     InsertablePropRig.Report(avatar.transform, socket, rig.Id) + ". Synced parameters use " + cost + " of 256 bits." +
-                    " Move the handles in the Scene view, then Generate again to apply them. Ctrl+Z undoes the objects, layers and " +
+                    " Move the handles in the Scene view, then click Update pair to apply them. Ctrl+Z undoes the objects, layers and " +
                     "parameters; new clip files in " + InsertablePropAnimator.ClipFolderPath(rig.Id, controller) + " stay.";
                 if (cost > 256) status += " That is over VRChat's limit, so the avatar can't be uploaded until some are removed.";
             }
@@ -169,6 +177,11 @@ namespace Riry.RiryTools.Editor
             }
             AnimatorController controller = InsertablePropAnimator.TargetController(appendController, avatar);
             VRCExpressionParameters expressions = InsertablePropAnimator.TargetParameters(appendParameters, avatar);
+            if (ReadOnly(controller) || ReadOnly(expressions))
+            {
+                status = "The controller or parameters asset is read-only.";
+                return;
+            }
             string folder = InsertablePropAnimator.ClipFolderPath(id, controller);
             int choice = EditorUtility.DisplayDialogComplex(UndoName, "Remove " + InsertablePropRig.RootPrefix + id + " from the avatar" +
                 (controller != null ? ", " + controller.name : "") + (expressions != null ? " and " + expressions.name : "") + "?\n\n" +

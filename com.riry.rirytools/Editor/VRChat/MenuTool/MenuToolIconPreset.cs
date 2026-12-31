@@ -17,6 +17,8 @@ namespace Riry.RiryTools.Editor
     {
         internal const int MaxSize = 256;
         internal const string PresetName = "menu_icon";
+        // The platforms VRChat avatars are built for.
+        private static readonly string[] Platforms = { "Standalone", "Android", "iPhone" };
 
         internal static string PresetPath
         {
@@ -46,10 +48,23 @@ namespace Riry.RiryTools.Editor
             foreach (TextureImporter importer in importers)
             {
                 if (!preset.ApplyTo(importer, sizes)) continue;
+                LowerOverrides(importer);
                 importer.SaveAndReimport();
                 changed.Add(importer.assetPath);
             }
             return changed;
+        }
+
+        // The preset lists the platforms of the texture it was made from; another texture's platform override can be missing there.
+        private static void LowerOverrides(TextureImporter importer)
+        {
+            foreach (string platform in Platforms)
+            {
+                TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platform);
+                if (!settings.overridden || settings.maxTextureSize <= MaxSize) continue;
+                settings.maxTextureSize = MaxSize;
+                importer.SetPlatformTextureSettings(settings);
+            }
         }
 
         // A preset of the source importer with every max size set to 256, saved as menu_icon.preset.
@@ -85,4 +100,5 @@ namespace Riry.RiryTools.Editor
 //   PresetPath               <Import Presets folder>/menu_icon.preset.
 //   TooLarge(texture)        Wider or taller than MaxSize.
 //   Apply(textures)          Applies the preset's max size settings to each texture in Assets and reimports it.
+//   LowerOverrides(importer) Platform overrides (Platforms) still over MaxSize are set to it.
 //   Create(source)           Makes the preset from an importer with every max size at 256 and saves it.

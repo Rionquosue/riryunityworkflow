@@ -86,10 +86,14 @@ namespace Riry.RiryTools.Editor
                 if (ScriptLoadGuard.IsGuarded(path) || !System.IO.File.Exists(fullPath) ||
                     !GuidToolRegenerate.LooksLikeText(fullPath, new byte[4096]))
                     return;
-                foreach (KeyValuePair<long, string> reference in
-                         GuidToolReferenceRepair.FindGuidReferences(System.IO.File.ReadAllBytes(fullPath)))
+                byte[] bytes = System.IO.File.ReadAllBytes(fullPath);
+                GuidToolInactiveReferences inactive = null;
+                foreach (KeyValuePair<long, string> reference in GuidToolReferenceRepair.FindGuidReferences(bytes))
                 {
                     if (!GuidToolReferenceRepair.IsMissing(reference.Value) || GuidToolIgnoredReferences.Contains(reference.Value)) continue;
+                    if (GuidToolReferenceRepair.Nonsense(bytes, reference, null)) continue;
+                    inactive ??= new GuidToolInactiveReferences(path, bytes);
+                    if (inactive.Inactive((int)reference.Key)) continue;
                     PromptOnOpen(path);
                     return;
                 }
@@ -110,6 +114,14 @@ namespace Riry.RiryTools.Editor
             off.Add(path);
             EditorUserSettings.SetConfigValue(OffKey, string.Join("\n", off));
             RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": the prompt is off for " + path + " (Do Not Show Again).");
+        }
+
+        internal static bool HasDisabledPrompts => !string.IsNullOrEmpty(EditorUserSettings.GetConfigValue(OffKey));
+
+        internal static void ResetPrompts()
+        {
+            EditorUserSettings.SetConfigValue(OffKey, "");
+            RiryLog.Info(RiryLog.GuidTools, "Re-enabled broken reference prompts for all scenes and prefabs.");
         }
 
         private static List<string> TurnedOff()

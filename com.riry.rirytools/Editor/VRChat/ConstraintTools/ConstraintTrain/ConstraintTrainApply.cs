@@ -85,6 +85,20 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Sets up the constraints (one Undo step); returns the status line.</summary>
+        internal static bool MatchesSetup(ConstraintTrainPlan plan)
+        {
+            int first = plan.Settings.UseStart ? 0 : 1;
+            for (int bone = 0; bone < plan.Moving.Count; bone++)
+            {
+                var constraint = plan.Real[bone].GetComponent<VRCParentConstraint>();
+                int count = ConstraintTrainPlanner.SourceCount(bone, plan.Settings.ChainCount) - first;
+                if (constraint == null || constraint.Sources.Count != count) return false;
+                for (int index = 0; index < count; index++)
+                    if (constraint.Sources[index].SourceTransform != Target(plan, bone, index + first)) return false;
+            }
+            return true;
+        }
+
         internal static string SetUpConstraints(ConstraintTrainPlan plan, List<string> others)
         {
             Undo.IncrementCurrentGroup();
@@ -160,8 +174,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>Why the clip can't be rewritten (imported or read-only), or null.</summary>
         internal static string ClipError(AnimationClip clip)
         {
-            if (!AssetDatabase.IsNativeAsset(clip) || (clip.hideFlags & HideFlags.NotEditable) != 0 ||
-                IsInImmutablePackage(clip) || !AssetDatabase.IsOpenForEdit(clip))
+            if (!AssetDatabase.IsNativeAsset(clip) || ReadOnlyAsset.Reason(clip) != null)
                 return "The assigned clip is imported or read-only. Clear the field to save a new clip.";
             return null;
         }
@@ -174,13 +187,6 @@ namespace Riry.RiryTools.Editor
             WriteCurves(clip, plan);
             EditorUtility.SetDirty(clip);
             AssetDatabase.SaveAssetIfDirty(clip);
-        }
-
-        private static bool IsInImmutablePackage(UnityEngine.Object asset)
-        {
-            var package = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(AssetDatabase.GetAssetPath(asset));
-            return package != null && package.source != UnityEditor.PackageManager.PackageSource.Embedded &&
-                package.source != UnityEditor.PackageManager.PackageSource.Local;
         }
 
         private static void WriteCurves(AnimationClip target, ConstraintTrainPlan plan)

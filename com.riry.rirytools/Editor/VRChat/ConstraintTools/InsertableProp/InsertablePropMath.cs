@@ -95,7 +95,7 @@ namespace Riry.RiryTools.Editor
 // GLOSSARY: Insertable prop math (Constraint Tools' Insertable prop tab)
 // ============================================================================
 //
-// InsertablePropMath            Static math, no Unity objects; used by Editor/VRChat/InsertableProp*.cs.
+// InsertablePropMath            Static math, no Unity objects; used by Editor/VRChat/ConstraintTools/InsertableProp/.
 //   MaxStretch (5)              VRCPhysBoneBase.MAX_STRETCH in the 3.10.6 SDK.
 //   AnchorLength (1.7 m)        PhysBone root-to-end rest distance; with MaxStretch, a reach of about 10 m.
 //   EntryMargin (0.03 m)        Extra distance outside the opening for the entry point.

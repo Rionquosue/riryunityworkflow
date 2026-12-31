@@ -66,6 +66,7 @@ overrides until saved:
 - **Save as Prefab Overrides** writes them into the prefab.
 - If the avatar is an FBX (which cannot hold overrides), the button reads
   **Save to `<name>_ROOT.prefab`**: it saves a prefab variant beside the FBX and
-  connects the scene object to it. Save the scene afterwards.
+  connects the scene object to it. The variant takes every change on the instance,
+  not only the train. Save the scene afterwards.
 
 You can also do all of this directly in Prefab Mode.

@@ -156,7 +156,7 @@ namespace Riry.RiryTools.Editor
 //                                         before when Handle End is on it), up from its Twist helper or the rig.
 //                                         Aim and up axes are the node's rest axes, so the rest rotation is unchanged.
 //
-// METHODS
+// METHODS (UseSelection and the drawing ones are this window's; the others are ConstraintBezierRig's)
 //   UseSelection(active, selected)  Hierarchy entry: start = active, end = deepest selected descendant.
 //   ChainError(bones)               Why the chain cannot be rigged, or null.
 //   FindRig / FindMechanism         BezierRig_/Bezier_ + start name among the start's siblings.

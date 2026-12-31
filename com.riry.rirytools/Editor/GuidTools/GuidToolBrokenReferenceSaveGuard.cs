@@ -19,6 +19,11 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed class GuidToolBrokenReferenceSaveGuard : AssetModificationProcessor
     {
+        // Only an explicit Continue applies to later auto-saves of this open prefab.
+        // Reopening the same asset creates a different stage and root.
+        private static PrefabStage confirmedStage;
+        private static GameObject confirmedRoot;
+
         private static string[] OnWillSaveAssets(string[] paths)
         {
             if (StopAllToolScripts.Active) return paths;
@@ -26,14 +31,26 @@ namespace Riry.RiryTools.Editor
             var allowed = new List<string>();
             foreach (string path in paths)
             {
+                PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+                bool savingStage = stage != null && stage.assetPath == path;
+                if (savingStage && stage == confirmedStage && confirmedRoot != null && stage.prefabContentsRoot == confirmedRoot)
+                {
+                    allowed.Add(path);
+                    continue;
+                }
                 // Ignored references (GuidToolIgnoredReferences) neither block the save nor warn.
                 HashSet<string> ignored = GuidToolIgnoredReferences.All();
                 List<BrokenReference> broken = FindBroken(path).FindAll(reference => reference.Guid == null || !ignored.Contains(reference.Guid));
                 if (broken.Count > 0 && !GuidToolBrokenSaveWindow.Confirm(path, Describe(broken)))
                 {
                     RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": saving " + path + " was aborted; it has " + broken.Count +
-                        " broken asset reference(s). Repair them with Tools > RiryTools > GUID Tools.", AssetDatabase.LoadMainAssetAtPath(path));
+                        " broken asset reference(s). Repair them with Tools > RiryTools > General Tools > PopUp Tools > GUID Broken Reference Checker.", AssetDatabase.LoadMainAssetAtPath(path));
                     continue;
+                }
+                if (broken.Count > 0 && savingStage)
+                {
+                    confirmedStage = stage;
+                    confirmedRoot = stage.prefabContentsRoot;
                 }
                 if (broken.Count > 0)
                     RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": saving " + path + " anyway (CONTINUE ANYWAY) with " + broken.Count +
@@ -58,6 +75,17 @@ namespace Riry.RiryTools.Editor
             {
                 Scene scene = SceneManager.GetSceneByPath(path);
                 if (scene.IsValid() && scene.isLoaded) roots.AddRange(scene.GetRootGameObjects());
+                else if (!scene.IsValid())
+                {
+                    // Save As supplies the destination before Unity changes the loaded scene path.
+                    Scene active = SceneManager.GetActiveScene();
+                    for (int i = 0; i < SceneManager.sceneCount; i++)
+                    {
+                        Scene candidate = SceneManager.GetSceneAt(i);
+                        if (candidate.isLoaded && (candidate == active || candidate.isDirty))
+                            roots.AddRange(candidate.GetRootGameObjects());
+                    }
+                }
             }
             else if (path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
             {
@@ -135,7 +163,11 @@ namespace Riry.RiryTools.Editor
             if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
             {
                 GlobalObjectId id = GlobalObjectId.GetGlobalObjectIdSlow(component);
-                documents.Add(new KeyValuePair<string, long>(path, unchecked((long)(id.targetPrefabId != 0 ? id.targetPrefabId : id.targetObjectId))));
+                // Save As names the destination, which may not exist yet or may
+                // contain an unrelated scene. Resolve IDs against the source scene.
+                string source = component.gameObject.scene.path;
+                if (!string.IsNullOrEmpty(source))
+                    documents.Add(new KeyValuePair<string, long>(source, unchecked((long)(id.targetPrefabId != 0 ? id.targetPrefabId : id.targetObjectId))));
             }
             else
             {

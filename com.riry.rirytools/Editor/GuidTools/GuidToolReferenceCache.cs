@@ -11,14 +11,14 @@ namespace Riry.RiryTools.Editor
     /// The GUID reference cache in Library/RiryTools/GuidReferenceCache: one .rguiddb file per regenerated asset,
     /// listing the files and offsets that referenced its GUID, so the next regeneration of that asset only rescans
     /// changed files. The only code that reads, writes or deletes it. Derived data: deleting it only costs a full scan.
-    /// Cleared from the GUID Tools window (Editor/UI/GuidTools/GuidToolClearReferenceCache.cs).
+    /// Cleared from Tools > RiryTools > Debug Tools (Editor/UI/GuidTools/GuidToolClearReferenceCache.cs).
     /// </summary>
     internal static class GuidToolReferenceCache
     {
         private const string CacheExtension = ".rguiddb";
         private const int CacheNameLength = 40;
         private const int CacheMagic = 0x58494752; // RGIX
-        private const int CacheVersion = 1;
+        private const int CacheVersion = 2;
 
         internal static string CacheDirectoryPath
         {
@@ -249,7 +249,7 @@ namespace Riry.RiryTools.Editor
 //
 // GuidToolReferenceCache (this file): owns Library/RiryTools/GuidReferenceCache
 //   CacheDirectoryPath              The folder (RiryToolsPaths.Library).
-//   CacheExtension / CacheMagic / CacheVersion  .rguiddb / RGIX / 1: the file format. CacheNameLength (40): readable
+//   CacheExtension / CacheMagic / CacheVersion  .rguiddb / RGIX / 2: the file format. CacheNameLength (40): readable
 //                                   part of a file name, before an 8-byte hash of the asset path (GetCachePath).
 //   Load(targets, log) / TryLoad    Each target's cache, rejected on any mismatch; unreadable ones are counted and rebuilt.
 //   Save(targets, projectRoot, scanStartedUtcTicks, log)  Writes each target's references atomically.

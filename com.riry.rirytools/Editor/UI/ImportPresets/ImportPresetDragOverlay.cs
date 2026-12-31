@@ -16,6 +16,7 @@ namespace Riry.RiryTools.Editor
         private const float Width = 340f;
 
         // Set by the first DragUpdated of an outside drag, so repaints without one only check this.
+        private static UnityEngine.UIElements.IMGUIContainer overlay;
         private static bool dragging;
         private static string folder;
         private static string[] dragged;
@@ -25,6 +26,18 @@ namespace Riry.RiryTools.Editor
         {
             if (StopAllToolScripts.Active) return;
             EditorApplication.projectWindowItemOnGUI += OnItem;
+            EditorApplication.projectChanged += () => { if (dragging) EndDrag(false); };
+        }
+
+        private static void EndDrag(bool dropped)
+        {
+            overlay?.RemoveFromHierarchy();
+            overlay = null;
+            dragging = false;
+            folder = null;
+            dragged = null;
+            files = null;
+            if (!dropped) ImportPresetDropChoices.Clear();
         }
 
         private static void OnItem(string guid, Rect rect)
@@ -33,25 +46,39 @@ namespace Riry.RiryTools.Editor
             EventType type = current.type;
             if (type == EventType.DragExited)
             {
-                dragging = false;
+                if (dragging) EndDrag(false);
                 return;
             }
             if (type != EventType.DragUpdated && type != EventType.DragPerform && type != EventType.ScrollWheel && type != EventType.Repaint) return;
             if (type != EventType.DragUpdated && !dragging) return;
             // Only a drag from outside Unity: it has paths and no objects.
             string[] paths = DragAndDrop.paths;
-            dragging = paths != null && paths.Length > 0 && DragAndDrop.objectReferences.Length == 0 && type != EventType.DragPerform;
-            if (paths == null || paths.Length == 0 || DragAndDrop.objectReferences.Length > 0) return;
+            if (paths == null || paths.Length == 0 || DragAndDrop.objectReferences.Length > 0)
+            {
+                if (dragging) EndDrag(false);
+                return;
+            }
+            if (!dragging) ImportPresetDropChoices.Clear();
+            dragging = true;
             if (!rect.Contains(current.mousePosition)) return;
             string path = AssetDatabase.GUIDToAssetPath(guid);
-            if (!AssetDatabase.IsValidFolder(path)) return;
+            if (!AssetDatabase.IsValidFolder(path))
+            {
+                overlay?.RemoveFromHierarchy();
+                return;
+            }
             if (path != folder || !ReferenceEquals(paths, dragged) && !Same(paths, dragged))
             {
+                ImportPresetDropChoices.Clear();
                 folder = path;
                 dragged = paths;
                 files = ImportPresetDropChoices.For(path, paths);
             }
-            if (files.Count == 0) return;
+            if (files.Count == 0)
+            {
+                overlay?.RemoveFromHierarchy();
+                return;
+            }
 
             if (type == EventType.ScrollWheel)
             {
@@ -61,24 +88,53 @@ namespace Riry.RiryTools.Editor
                     int count = file.Presets.Count;
                     if (count > 1) file.Index = (file.Index + step + count) % count;
                 }
-                ImportPresetDropChoices.Remember(folder, files);
                 current.Use();
                 if (EditorWindow.mouseOverWindow != null) EditorWindow.mouseOverWindow.Repaint();
                 return;
             }
             if (type != EventType.Repaint)
             {
-                ImportPresetDropChoices.Remember(folder, files);
+                if (type == EventType.DragPerform)
+                {
+                    ImportPresetDropChoices.Remember(folder, files);
+                    EndDrag(true);
+                }
                 return;
             }
-            Draw(rect);
+            var window = EditorWindow.mouseOverWindow;
+            if (window == null) return;
+            var root = window.rootVisualElement;
+            Vector2 point = GUIUtility.GUIToScreenPoint(rect.position) - window.position.position;
+            float height = (files.Count + (files.Exists(file => file.Presets.Count > 1) ? 2 : 1)) * LineHeight + 6f;
+            float top = point.y + rect.height + 2f;
+            if (top + height > root.layout.height) top = point.y - height - 2f;
+            if (overlay == null)
+            {
+                overlay = new UnityEngine.UIElements.IMGUIContainer(Draw)
+                {
+                    pickingMode = UnityEngine.UIElements.PickingMode.Ignore,
+                    focusable = false
+                };
+                overlay.style.position = UnityEngine.UIElements.Position.Absolute;
+            }
+            if (overlay.parent != root)
+            {
+                overlay.RemoveFromHierarchy();
+                root.Add(overlay);
+            }
+            overlay.style.left = Mathf.Clamp(point.x, 0, Mathf.Max(0, root.layout.width - Width));
+            overlay.style.top = Mathf.Max(0, top);
+            overlay.style.width = Mathf.Min(Width, root.layout.width);
+            overlay.style.height = height;
+            overlay.MarkDirtyRepaint();
         }
 
-        private static void Draw(Rect folderRect)
+        private static void Draw()
         {
-            bool choices = files.Exists(f => f.Presets.Count > 1);
-            int lines = files.Count + 1 + (choices ? 1 : 0);
-            var box = new Rect(folderRect.x, folderRect.yMax + 2f, Width, lines * LineHeight + 6f);
+            if (files == null || overlay == null) return;
+            bool choices = files.Exists(file => file.Presets.Count > 1);
+            Rect box = overlay.contentRect;
+            EditorGUI.DrawRect(box, EditorGUIUtility.isProSkin ? new Color(0.2f, 0.2f, 0.2f) : new Color(0.85f, 0.85f, 0.85f));
             GUI.Box(box, GUIContent.none, EditorStyles.helpBox);
             var line = new Rect(box.x + 4f, box.y + 3f, box.width - 8f, LineHeight);
             GUI.Label(line, "Import Presets", EditorStyles.miniBoldLabel);

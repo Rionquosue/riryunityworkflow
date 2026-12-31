@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Riry.RiryTools.Editor
 {
@@ -68,7 +69,7 @@ namespace Riry.RiryTools.Editor
                     MenuToolEntry want = order[k];
                     if (CanMove(want, destructive))
                     {
-                        moves.Add(Move(want, parent, k, destructive));
+                        moves.Add(Move(want, current, parent, k, destructive));
                         current.Remove(want);
                         current.Insert(k, want);
                     }
@@ -76,7 +77,7 @@ namespace Riry.RiryTools.Editor
                     {
                         MenuToolEntry blocking = current[k];
                         if (!CanMove(blocking, destructive)) return new List<MenuToolPlannedMove>();
-                        moves.Add(Move(blocking, parent, -1, destructive));
+                        moves.Add(Move(blocking, current, parent, -1, destructive));
                         current.Remove(blocking);
                         current.Add(blocking);
                     }
@@ -85,9 +86,12 @@ namespace Riry.RiryTools.Editor
             return moves;
         }
 
-        private static MenuToolPlannedMove Move(MenuToolEntry entry, MenuToolEntry parent, int index, bool destructive)
+        // current: the order the moves before this one give, which numbers entries of the same name.
+        private static MenuToolPlannedMove Move(MenuToolEntry entry, List<MenuToolEntry> current, MenuToolEntry parent, int index, bool destructive)
         {
-            return new MenuToolPlannedMove { From = entry.Path, To = parent.Path, Index = index, Destructive = destructive };
+            int occurrence = current.TakeWhile(child => child != entry).Count(child => child.Name == entry.Name);
+            string from = (parent.Path.Length == 0 ? "" : parent.Path + "/") + MenuToolEntry.Part(entry.Name, occurrence);
+            return new MenuToolPlannedMove { From = from, To = parent.Path, Index = index, Destructive = destructive };
         }
     }
 }

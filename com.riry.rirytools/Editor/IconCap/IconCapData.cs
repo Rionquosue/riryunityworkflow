@@ -219,12 +219,15 @@ namespace Riry.RiryTools.Editor
     }
 
     /// <summary>
-    /// One capture: everything needed to make it again. Listed under This session,
+    /// One capture: everything needed to make it again. Listed under Jobs > Current job,
     /// and saved in a job of an export folder's .iconcap.json.
     /// </summary>
     [Serializable]
     internal sealed class IconCapEntry
     {
+        // Nullable behaviour for legacy jobs without a recorded cycle position.
+        public bool HasTextureIndex;
+        public int TextureIndex;
         public string FileName = "";
         // The full path it was saved to; empty until it is exported.
         public string SavedPath = "";
@@ -233,6 +236,8 @@ namespace Riry.RiryTools.Editor
 
         // The captured image, this session only.
         [NonSerialized] public Texture2D Image;
+        public string CaptureKey = "";
+        internal string CachePath => System.IO.Path.Combine("Library", "RiryIconCap", CaptureKey + ".png");
 
         internal bool Exported
         {
@@ -266,13 +271,23 @@ namespace Riry.RiryTools.Editor
         {
             string guid;
             long localId;
-            return asset != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out guid, out localId) ? guid : "";
+            if (asset == null || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out guid, out localId)) return "";
+            return AssetDatabase.IsMainAsset(asset) ? guid : guid + ":" + localId;
         }
 
         internal static T Load<T>(string guid) where T : UnityEngine.Object
         {
             if (string.IsNullOrEmpty(guid)) return null;
-            string path = AssetDatabase.GUIDToAssetPath(guid);
+            string[] parts = guid.Split(':');
+            string path = AssetDatabase.GUIDToAssetPath(parts[0]);
+            if (parts.Length > 1)
+            {
+                if (string.IsNullOrEmpty(path) || !long.TryParse(parts[1], out long wanted)) return null;
+                foreach (var item in AssetDatabase.LoadAllAssetsAtPath(path))
+                    if (item is T typed && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(item, out string _, out long id) &&
+                        id == wanted) return typed;
+                return null;
+            }
             return string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<T>(path);
         }
     }

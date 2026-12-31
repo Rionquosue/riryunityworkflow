@@ -5,7 +5,7 @@ This file lists each tool with a brief description of what it does, based on the
 ## Tools
 ## Avatar Migration Assistant
 
-Avatar Migration Assistant: copies components and settings from an old avatar (source) to a new one (target). Objects are matched between the two avatars, with Manual matching for anything left unmatched; the run then copies the chosen component types, repoints references to the target's objects, corrects rotation and scale, and drops duplicates of components the target already had. Dry run does the same run and reports it, then undoes it all. Retarget animations duplicates the target's controllers and the clips they use into a migrated folder, rewrites the clips' paths for the new avatar through the object match, and points the target at the duplicates. The source and the original files are never changed, and a copy run is one undo step. Without the VRChat SDK the VRChat parts are left out.
+Avatar Migration Assistant: copies components and settings from an old avatar (source) to a new one (target). Objects are matched between the two avatars, with Manual matching for anything left unmatched; the run then copies the chosen component types, repoints references to the target's objects, and corrects rotation and scale. Components the target already has with every value the same are found by a dry run first and not copied. Dry run does the same run and reports it, then undoes it all. Retarget animations duplicates the target's controllers and the clips they use into a migrated folder, rewrites the clips' paths for the new avatar through the object match, and points the target at the duplicates. The source and the original files are never changed, and a copy run is one undo step. Without the VRChat SDK the VRChat parts are left out.
 
 Where to find it:
 
@@ -116,7 +116,7 @@ Where to find it:
 
 ## Animation Path Repair
 
-Animation Path Repair (Animator Tools): finds animation binding paths that reach no object on the avatar, in the clips of its descriptor layers, VRCFury Full Controllers and Modular Avatar Merge Animators (each read the way that tool reads paths) or in clips chosen in the Project window, suggests the closest existing object, and moves the bindings there as one undo step.
+Animation Path Repair (Animator Tools): finds animation binding paths that reach no object on the avatar, in the clips of its descriptor layers, VRCFury Full Controllers and Modular Avatar Merge Animators (each read the way that tool reads paths) or in clips chosen in the Project window, suggests objects whose name is the same or contains the old name, and moves the bindings to the chosen one as one undo step.
 
 Where to find it:
 
@@ -127,18 +127,18 @@ Where to find it:
 
 ## Controller Cleaner
 
-Controller Cleaner (Animator Tools): scans one animator controller, the controllers the open scenes use, or every controller in the project for sub-assets no layer reaches (states, state machines, transitions, blend trees and behaviours), and removes them on Clean. It asks first; each Clean is one undo step and is logged.
+Controller Cleaner (Animator Tools): scans one animator controller, the controllers the open scenes use, or every controller in the project for sub-assets no layer of that controller reaches (states, state machines, transitions, blend trees and behaviours), and removes them on Clean. It asks first; each Clean is one undo step and is logged.
 
 Where to find it:
 
 - **Menu bar:** Tools > RiryTools > Animator Tools > Controller Cleaner
-- **Right-click (Hierarchy):** RiryTools > Animator Tools > Controller Cleaner (the selected Animator's controller)
+- **Right-click (Hierarchy):** RiryTools > Animator Tools > Controller Cleaner (the controller of the selected Animator, or of the nearest one above)
 - **Main Menu:** Animator Tools tab (Controller Cleaner)
 - **GUID Tools:** Offered after Apply in the broken-reference window
 
 ## Find and Replace
 
-Find and Replace (Animator Tools): finds strings in animator state behaviours (case-insensitive) across an avatar's controllers (playable layers, VRCFury Full Controllers, Modular Avatar Merge Animators) or one animator controller, and replaces them as one undo step: the whole string, only the searched text (Partial), or regular expression matches (Regex). Play Audio paths can be repathed to a scene object and Parameter Driver names mapped to a controller parameter. Changes can be applied to the main prefab or a child prefab. Each result opens its state in the Animator window.
+Find and Replace (Animator Tools): finds strings in animator state behaviours (case-insensitive) across an avatar's controllers (playable layers, VRCFury Full Controllers, Modular Avatar Merge Animators) or one animator controller, and replaces them as one undo step: the whole string, only the searched text (Partial), or regular expression matches (Regex). Play Audio paths can be repathed to a scene object and Parameter Driver names mapped to a controller parameter. Changes can be applied to the main prefab or a child prefab; updating the scene with the child prefab is a further undo step. Each result selects its state and opens its layer in the Animator window.
 
 Where to find it:
 
@@ -160,7 +160,7 @@ Where to find it:
 
 ## Material Cleaner
 
-Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture slots, floats and colors its current shader doesn't have, and removes them, with the textures they reference, on Clean. A material whose shader is missing is skipped. Also in the Project window's right-click menu (with the selected material) and the Broken References window. Each Clean is one undo step and is logged. After scanning the one material in the Material field, **Clean broken overrides** appears at the bottom when its texture slots reference textures that no longer exist in the project, and sets those textures to None.
+Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture slots, floats and colors its current shader doesn't have, and removes them, with the textures they reference, on Clean. A material whose shader is missing is skipped. Also in the Project window's right-click menu (with the selected material) and the Broken References window. Each Clean is one undo step and is logged. After scanning the one material in the Material field, **Clean broken overrides** appears at the bottom when its texture slots reference textures that can't be loaded (deleted, or their import failed), and sets those textures to None.
 
 Where to find it:
 
@@ -179,7 +179,7 @@ Where to find it:
 
 ## Invert Global Position
 
-Invert Global Position (Hierarchy right-click): moves the selected objects to the other side of their avatar, mirrored across the avatar root's left/right axis, with their rotation mirrored to match, so a pen in the right hand ends up in the same place relative to the left hand. On a humanoid avatar it then asks whether to move each one under the bone on the other side; prefabs are only unpacked after a warning. One undo step.
+Invert Global Position (Hierarchy right-click): moves the selected objects to the other side of their avatar, mirrored across the avatar root's left/right axis, with their rotation mirrored to match, so a pen in the right hand ends up in the same place relative to the left hand (in a symmetric pose). On a humanoid avatar it then asks whether to move each one under the bone on the other side; prefabs are only unpacked after a warning. One undo step; with several objects, use the GameObject menu in the menu bar, since the right-click runs once per object.
 
 Where to find it:
 
@@ -187,7 +187,7 @@ Where to find it:
 
 ## Find scripts that reference this
 
-Find scripts that reference this (Hierarchy right-click): a popup listing the components in the selected object's avatar whose fields point at it or one of its components (constraints, joints and so on), each a link that selects that component's object. Nothing is changed.
+Find scripts that reference this (Hierarchy right-click): a popup listing the components in the selected object's avatar whose fields point at it or one of its components (constraints, joints and so on), each a link that selects that component's object. Other scene objects and animation paths are not searched. Nothing is changed.
 
 Where to find it:
 
@@ -195,15 +195,16 @@ Where to find it:
 
 ## Find Unused Assets
 
-Find Unused Assets (Project right-click on a folder): lists the files in the folder, recursively, that nothing in the project references by GUID, plus clips of the folder's controllers that only sit in states nothing transitions to. Move all moves them under a folder in Assets (default `Assets/unused/`); Delete all moves them to the system trash. Unreached states holding those clips are removed from their controllers first.
+Find Unused Assets (Project right-click on a folder): lists the files in the folder, recursively, that no saved asset references by GUID (uses by path or in the Project Settings aren't seen), plus clips of the folder's controllers that only sit in states nothing transitions to. Move all moves them under a folder in Assets (default `Assets/unused/`); Delete all moves them to the system trash. Unreached states holding those clips are removed from their controllers first.
 
 Where to find it:
 
 - **Right-click (Project):** RiryTools > Find Unused Assets
+- **Menu bar:** Assets > RiryTools > Find Unused Assets
 
 ## Refresh Scripts
 
-Refresh Scripts: imports changed files, closes the open RiryTools windows, reloads all scripts, then reopens those windows at their old positions with fresh state, so UI changes show without restarting Unity.
+Refresh Scripts: closes the open RiryTools windows, imports changed files, reloads all scripts, then reopens those windows at their old positions with fresh state, so UI changes show without restarting Unity. Unsaved work in them is lost.
 
 Where to find it:
 
@@ -212,7 +213,7 @@ Where to find it:
 
 ## Stop Auto Game
 
-Stop Auto Game: when Play Mode starts, gives focus back to the windows that had it instead of the Game view, and closes a Game view that Play Mode opened when Play Mode ends.
+Stop Auto Game: when Play Mode starts, focuses the front windows again instead of the Game view, and, if the layout had no Game view, closes every Game view when Play Mode ends.
 
 Where to find it:
 
@@ -221,7 +222,7 @@ Where to find it:
 
 ## Script Load Guard
 
-Script Load Guard: detects a scene or prefab that loaded with far fewer objects than its file holds, names the script that logged errors during the load, blocks saving it so the file is not overwritten, and holds the editor in a window until it is resolved. Can be turned off.
+Script Load Guard: detects a scene or prefab that loaded with none or fewer than half of the objects in its file, names the scripts that logged errors during the load, if it can, blocks saving it so the file is not overwritten, and holds the editor in a window until it is resolved. Can be turned off.
 
 Where to find it:
 
@@ -239,7 +240,7 @@ Where to find it:
 
 ## Find Null References
 
-Find Null References: reads the Console's NullReferenceException entries, shows the project or package file and line each was thrown at, and lists empty or missing references on the scene components those errors involved. If the log gives nothing, it scans the whole open scene for missing references and missing scripts. Runs once and shows the results in a popup.
+Find Null References: reads the Console's NullReferenceException entries, shows the project or package file and line each was thrown at, and lists empty or missing references on the scene components whose type is an argument in the error's stack trace. If that gives nothing, it scans all open scenes for missing references, null fields and missing scripts. Runs once and shows the results in a popup.
 
 Where to find it:
 
@@ -248,7 +249,7 @@ Where to find it:
 
 ## Pipeline Manager Detach and Re-attach
 
-Pipeline Manager Detach: saves the avatar ID of every VRChat Pipeline Manager in the open scenes to `UserSettings/RiryTools/PipelineManager/<scene GUID>.json` (this user only), then clears them, so a scene with many avatar variants can be shared or released without IDs that point at your uploads. One Ctrl+Z. Pipeline Manager Re-attach checks each saved ID with VRChat (logged in through the SDK): IDs whose avatar exists and belongs to your account are put back, as one Ctrl+Z; the rest are listed with the reason, to change by hand. Every ID stays saved until the next Detach.
+Pipeline Manager Detach: saves the avatar ID of every VRChat Pipeline Manager in the open scenes to `UserSettings/RiryTools/PipelineManager/<scene GUID>.json` (this user only), then clears them, so a scene with many avatar variants, once saved, can be shared or released without IDs that point at your uploads (prefabs keep theirs). One Ctrl+Z. Pipeline Manager Re-attach checks each saved ID with VRChat (logged in through the SDK): IDs whose avatar exists and belongs to your account are put back, as one Ctrl+Z; the rest are listed with the reason, to change by hand. Every ID stays saved; a later Detach replaces it only for an object that has an ID again.
 
 Where to find it:
 
@@ -257,7 +258,7 @@ Where to find it:
 
 ## Extract Animations
 
-Extract Animations (Animator Tools): copies a model's animation clips into an Animations folder (or a chosen destination) as plain bone-curve clips, importing the model as Generic for the copy, optionally cleaning them with Clean Animation Keys. Can run automatically on import.
+Extract Animations (Animator Tools): copies a model's animation clips into an Animations folder (or a chosen destination) as plain bone-curve clips, importing the model as Generic for the copy, optionally cleaning them with Clean Animation Keys. Can run automatically when the model is first imported into a folder with import presets or a folder preset is applied to it.
 
 Where to find it:
 
@@ -285,7 +286,7 @@ Where to find it:
 
 ## Stop all tool scripts
 
-Stop all tool scripts (Debug Tools): an emergency switch that keeps every RiryTools script from running. While on, load hooks, importers and save processors do nothing, windows show only a notice and menu entries are greyed out, except this toggle, the Main Menu and Documentation. It stays on for this user and project until turned off; toggling it reloads scripts.
+Stop all tool scripts (Debug Tools): an emergency switch that keeps every RiryTools script from running. While on, load hooks, importers and save processors do nothing, windows show only a notice and menu entries are greyed out, except this toggle, the Main Menu and Documentation. It stays on for this user and project until turned off; it takes effect when scripts reload, which toggling asks for.
 
 Where to find it:
 

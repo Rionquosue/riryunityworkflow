@@ -13,8 +13,8 @@ namespace Riry.RiryTools.Editor
     /// Copies a model's clips into Animations/ next to it (or the Destination in
     /// its Extract Animation settings) while the model is imported as Generic, so
     /// the copies keep plain bone curves instead of Humanoid muscle curves. The
-    /// model's real preset is applied afterwards. With saved cleaning settings, the
-    /// copies are cleaned with Clean Animation Keys.
+    /// model's real preset is applied afterwards. With Automatically clean keys on in
+    /// the settings given, the copies are cleaned with Clean Animation Keys.
     /// </summary>
     internal static class ImportPresetAnimations
     {
@@ -30,7 +30,8 @@ namespace Riry.RiryTools.Editor
         internal static void MarkPending(string assetPath)
         {
             Directory.CreateDirectory(PendingFolder);
-            File.WriteAllText(PendingFile(assetPath), assetPath, new UTF8Encoding(false));
+            // The GUID finds the model when it is renamed before it is extracted.
+            File.WriteAllText(PendingFile(assetPath), assetPath + "\n" + AssetDatabase.AssetPathToGUID(assetPath), new UTF8Encoding(false));
         }
 
         internal static bool IsPending(string assetPath)
@@ -50,10 +51,20 @@ namespace Riry.RiryTools.Editor
             if (!Directory.Exists(PendingFolder)) return paths;
             foreach (string file in Directory.GetFiles(PendingFolder, "*.txt"))
             {
-                string path = File.ReadAllText(file).Trim();
+                string path = File.ReadAllText(file).Split('\n')[0].Trim();
                 if (path.Length > 0) paths.Add(path);
             }
             return paths;
+        }
+
+        // Where the marked model is now: its path, or the one its GUID has after a rename.
+        private static string Current(string assetPath)
+        {
+            string file = PendingFile(assetPath);
+            if (File.Exists(assetPath) || !File.Exists(file)) return assetPath;
+            string[] lines = File.ReadAllText(file).Split('\n');
+            string moved = lines.Length > 1 ? AssetDatabase.GUIDToAssetPath(lines[1].Trim()) : "";
+            return moved.Length > 0 ? moved : assetPath;
         }
 
         private static string PendingFile(string assetPath)
@@ -71,15 +82,32 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         internal static void ProcessFirstImport(string assetPath)
         {
+            string marked = assetPath;
+            assetPath = Current(marked);
             // Clear first, so the reimports below are not queued again.
-            ClearPending(assetPath);
+            ClearPending(marked);
             var importer = AssetImporter.GetAtPath(assetPath) as ModelImporter;
-            if (importer == null) return;
+            if (importer == null)
+            {
+                RiryLog.Warn(RiryLog.ImportPresets, "The animations of " + marked + " were not extracted: the model is gone.");
+                return;
+            }
 
-            EnsureGeneric(importer);
-            ImportPresetAnimationExtraction settings = ImportPresetAnimationExtraction.Load(assetPath);
-            Extraction result = ExtractClips(assetPath, settings, ImportPresetOwnedFiles.IsUnchanged, false);
-            ReportSkipped(assetPath, result.Skipped);
+            Extraction result = null;
+            try
+            {
+                EnsureGeneric(importer);
+                // The settings file keeps the name the model was imported with.
+                ImportPresetAnimationExtraction settings = ImportPresetAnimationExtraction.Load(assetPath) ?? ImportPresetAnimationExtraction.Load(marked);
+                result = ExtractClips(assetPath, settings);
+                ReportSkipped(assetPath, result.Skipped);
+            }
+            catch (Exception exception)
+            {
+                // The preset is still applied, so the model isn't left as Generic.
+                RiryLog.Exception(RiryLog.ImportPresets, "Animation extraction failed for " + assetPath +
+                    "; its folder's import preset is applied without it", exception, AssetDatabase.LoadMainAssetAtPath(assetPath));
+            }
 
             ImportPresetMarker.Rules rules = ImportPresetMarker.RulesFor(assetPath);
             string applied = null;
@@ -90,7 +118,7 @@ namespace Riry.RiryTools.Editor
                     ImportPresetLibrary.TryApply(importer, target.Configuration, target.Preset, out applied))
                     importer.SaveAndReimport();
             }
-            result.Log(assetPath, "Extracted " + result.Written + " clip(s) from " + assetPath + " to " + result.Folder +
+            result?.Log(assetPath, "Extracted " + result.Written + " clip(s) from " + assetPath + " to " + result.Folder +
                 (applied != null ? ", then applied " + applied : ""));
         }
 
@@ -98,6 +126,14 @@ namespace Riry.RiryTools.Editor
         internal sealed class Extraction
         {
             public int Written;
+            /// <summary>How many of them replaced a clip that was there.</summary>
+            public int Replaced;
+            /// <summary>Run by the Extract button, so Ctrl+Z brings replaced clips back.</summary>
+            public bool Undoable;
+            /// <summary>Cancelled in the question about replacing: nothing was written.</summary>
+            public bool Cancelled;
+            /// <summary>The clips written.</summary>
+            public readonly List<string> Paths = new List<string>();
             public readonly List<string> Skipped = new List<string>();
             /// <summary>The folder the clips went to (Destination, or Animations/ when it was not valid).</summary>
             public string Folder;
@@ -105,12 +141,17 @@ namespace Riry.RiryTools.Editor
             public string Cleaned;
             public bool CleanFailed;
 
-            /// <summary>Logs the line with the cleaning appended, pinging the model: a warning when cleaning failed.</summary>
+            /// <summary>Logs the line with the cleaning appended, pinging the model: a warning when cleaning failed or nothing was written.</summary>
             internal void Log(string modelPath, string line)
             {
-                line += (Cleaned != null ? "; " + Cleaned.TrimEnd('.') + "." : ".") + " Ctrl+Z doesn't undo writing the clips.";
+                line += Cleaned != null ? "; " + Cleaned.TrimEnd('.') + "." : ".";
+                if (Written > 0)
+                    line += !Undoable ? " Ctrl+Z doesn't undo writing the clips."
+                        : Replaced == 0 ? " Ctrl+Z doesn't remove the new clips."
+                        : Replaced == Written ? " Ctrl+Z brings the replaced clips back."
+                        : " Ctrl+Z brings the " + Replaced + " replaced clip(s) back; the new ones stay.";
                 UnityEngine.Object model = AssetDatabase.LoadMainAssetAtPath(modelPath);
-                if (CleanFailed) RiryLog.Warn(RiryLog.ImportPresets, line, model);
+                if (CleanFailed || Written == 0) RiryLog.Warn(RiryLog.ImportPresets, line, model);
                 else RiryLog.Info(RiryLog.ImportPresets, line, model);
             }
         }
@@ -118,18 +159,19 @@ namespace Riry.RiryTools.Editor
         /// <summary>
         /// Extracts clips from a model whose settings may already be configured:
         /// a snapshot of its settings is restored after a temporary Generic import.
-        /// <paramref name="undoable"/>: only the Extract button's run is recorded for Undo; automatic runs
-        /// (first import, re-export, Folder Rules Apply) are not, so they never take the user's next Ctrl+Z.
+        /// <paramref name="ask"/> is given by the Extract button's run only: it gets the files that were edited or not
+        /// made by this tool and says whether to replace them (null: cancel). Only that run is recorded for Undo;
+        /// automatic runs (first import, re-export, Folder Rules Apply) keep those files and never take the user's next Ctrl+Z.
         /// </summary>
         internal static Extraction ExtractPreservingSettings(ModelImporter importer, ImportPresetAnimationExtraction settings,
-            Func<string, bool> mayReplace, bool undoable)
+            Func<List<string>, bool?> ask = null)
         {
             Preset snapshot = new Preset(importer);
             bool changed = false;
             try
             {
                 changed = EnsureGeneric(importer);
-                return ExtractClips(importer.assetPath, settings, mayReplace, undoable);
+                return ExtractClips(importer.assetPath, settings, ask);
             }
             finally
             {
@@ -142,6 +184,25 @@ namespace Riry.RiryTools.Editor
                             "Inspector, or reapply its preset.", AssetDatabase.LoadMainAssetAtPath(importer.assetPath));
                 }
                 UnityEngine.Object.DestroyImmediate(snapshot);
+            }
+        }
+
+        /// <summary>
+        /// An automatic run on a model already in the project, with its saved settings: logs the result or the failure,
+        /// so a caller with several models goes on with the next.
+        /// </summary>
+        internal static void ExtractAgain(ModelImporter importer)
+        {
+            string path = importer.assetPath;
+            try
+            {
+                Extraction result = ExtractPreservingSettings(importer, ImportPresetAnimationExtraction.Load(path));
+                ReportSkipped(path, result.Skipped);
+                result.Log(path, "Extracted " + result.Written + " clip(s) from " + path + " to " + result.Folder);
+            }
+            catch (Exception exception)
+            {
+                RiryLog.Exception(RiryLog.ImportPresets, "Animation extraction failed for " + path, exception, AssetDatabase.LoadMainAssetAtPath(path));
             }
         }
 
@@ -167,11 +228,18 @@ namespace Riry.RiryTools.Editor
             return settings != null && settings.AutoExtract;
         }
 
+        /// <summary>A Destination as typed, with forward slashes and none at the end.</summary>
+        internal static string Normalized(string folder)
+        {
+            return folder.Trim().Replace('\\', '/').TrimEnd('/');
+        }
+
         /// <summary>The settings' Destination when it is valid, else Animations/ next to the model.</summary>
         internal static string Destination(string modelPath, ImportPresetAnimationExtraction settings)
         {
             if (settings == null || settings.Destination.Length == 0) return AnimationsFolder(modelPath);
-            if (DestinationProblem(settings.Destination) == null) return settings.Destination;
+            string chosen = Normalized(settings.Destination);
+            if (DestinationProblem(chosen) == null) return chosen;
             // Reported once, by the extraction that uses it (ExtractClips).
             return AnimationsFolder(modelPath);
         }
@@ -181,16 +249,23 @@ namespace Riry.RiryTools.Editor
         {
             if (folder != "Assets" && !folder.StartsWith("Assets/", StringComparison.Ordinal))
                 return "Destination must be a folder in Assets.";
+            string soFar = "";
             foreach (string part in folder.Split('/'))
             {
+                soFar += (soFar.Length > 0 ? "/" : "") + part;
                 if (part.Length == 0 || part == "." || part == ".." || part.Trim() != part ||
                     part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || part.IndexOfAny("/\\:*?\"<>|".ToCharArray()) >= 0)
                     return "Destination is not a valid folder path.";
+                if (part.StartsWith(".", StringComparison.Ordinal) || part.EndsWith("~", StringComparison.Ordinal) ||
+                    part.Equals("cvs", StringComparison.OrdinalIgnoreCase))
+                    return "Unity ignores folders named like \"" + part + "\" (a dot in front, \"~\" at the end, or \"cvs\").";
+                if (File.Exists(soFar)) return soFar + " is a file, not a folder.";
             }
             return null;
         }
 
-        private static List<AnimationClip> Clips(string modelPath)
+        /// <summary>The clips inside the model.</summary>
+        internal static List<AnimationClip> Clips(string modelPath)
         {
             var clips = new List<AnimationClip>();
             foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetRepresentationsAtPath(modelPath))
@@ -199,12 +274,6 @@ namespace Riry.RiryTools.Editor
                 if (clip != null && !clip.name.StartsWith("__preview__", StringComparison.Ordinal)) clips.Add(clip);
             }
             return clips;
-        }
-
-        /// <summary>True when the model has embedded animations.</summary>
-        internal static bool HasClips(string modelPath)
-        {
-            return Clips(modelPath).Count > 0;
         }
 
         /// <summary>Paths the model's clips extract to. Clip names do not depend on the rig type.</summary>
@@ -232,30 +301,40 @@ namespace Riry.RiryTools.Editor
 
         internal const string UndoName = "Extract Animation";
 
-        private static Extraction ExtractClips(string modelPath, ImportPresetAnimationExtraction settings, Func<string, bool> mayReplace,
-            bool undoable)
+        private static Extraction ExtractClips(string modelPath, ImportPresetAnimationExtraction settings, Func<List<string>, bool?> ask = null)
         {
-            var result = new Extraction();
+            bool undoable = ask != null;
+            var result = new Extraction { Undoable = undoable };
             List<string> skipped = result.Skipped;
             string folder = Destination(modelPath, settings);
             result.Folder = folder;
             List<AnimationClip> clips = Clips(modelPath);
             if (clips.Count == 0) return result;
 
-            if (settings != null && settings.Destination.Length > 0 && DestinationProblem(settings.Destination) != null)
-                RiryLog.Warn(RiryLog.ImportPresets, settings.Destination + " is not a folder in Assets; extracting " +
-                    modelPath + " to " + folder + ".");
-            AssetFolders.Ensure(folder);
-
+            if (settings != null && settings.Destination.Length > 0 && DestinationProblem(Normalized(settings.Destination)) != null)
+                RiryLog.Warn(RiryLog.ImportPresets, DestinationProblem(Normalized(settings.Destination)) + " (" + settings.Destination +
+                    ") Extracting " + modelPath + " to " + folder + ".");
             string modelName = Path.GetFileNameWithoutExtension(modelPath);
             string modelGuid = AssetDatabase.AssetPathToGUID(modelPath);
+            bool replaceAll = false;
+            if (ask != null)
+            {
+                // Another model's clips are kept whatever is chosen, so they are not asked about.
+                List<string> blocked = PlannedPaths(modelPath, folder).FindAll(path => File.Exists(path) &&
+                    !ImportPresetOwnedFiles.IsUnchanged(path) && !ImportPresetOwnedFiles.OwnedByOther(path, modelGuid));
+                bool? answer = blocked.Count > 0 ? ask(blocked) : false;
+                result.Cancelled = answer == null;
+                if (result.Cancelled) return result;
+                replaceAll = answer.Value;
+            }
+            string error = AssetFolders.Ensure(folder);
+            if (error != null) throw new IOException("Extract Animation " + error + ".");
+
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var written = new List<string>();
-            // One Undo step: replacing a clip (and cleaning it) undoes back to the clip as it was.
-            // New clip files are not removed by Undo.
-            Undo.IncrementCurrentGroup();
-            int undoGroup = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(UndoName);
+            // One Undo step: replacing a clip (and cleaning it) undoes back to the clip as it was. New clip files are not
+            // removed by Undo. The group starts with the first replaced or cleaned clip, so there is never an empty step.
+            int groupBefore = Undo.GetCurrentGroup();
             try
             {
                 foreach (AnimationClip clip in clips)
@@ -268,9 +347,15 @@ namespace Riry.RiryTools.Editor
                         continue;
                     }
                     var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-                    if ((existing != null || File.Exists(path)) && !mayReplace(path))
+                    if ((existing != null || File.Exists(path)) && !replaceAll && !ImportPresetOwnedFiles.IsUnchanged(path))
                     {
                         skipped.Add(path);
+                        continue;
+                    }
+                    string readOnly = existing != null ? ReadOnlyAsset.Reason(existing) : null;
+                    if (readOnly != null)
+                    {
+                        skipped.Add(path + " (" + readOnly + ")");
                         continue;
                     }
                     AnimationClip copy = UnityEngine.Object.Instantiate(clip);
@@ -279,25 +364,35 @@ namespace Riry.RiryTools.Editor
                     {
                         // Copy into the existing asset so its GUID and references stay. Recorded first,
                         // so Ctrl+Z puts the replaced clip back instead of losing it.
-                        Undo.RegisterCompleteObjectUndo(existing, UndoName);
+                        if (undoable)
+                        {
+                            if (result.Replaced == 0) Undo.IncrementCurrentGroup();
+                            Undo.RegisterCompleteObjectUndo(existing, UndoName);
+                        }
+                        result.Replaced++;
                         EditorUtility.CopySerialized(copy, existing);
                         UnityEngine.Object.DestroyImmediate(copy);
                         EditorUtility.SetDirty(existing);
+                        AssetDatabase.SaveAssetIfDirty(existing);
                     }
                     else
                     {
                         AssetDatabase.CreateAsset(copy, path);
                     }
                     written.Add(path);
+                    // Recorded at once, so it still counts as this tool's when a later clip fails.
+                    ImportPresetOwnedFiles.Record(path, modelGuid);
                 }
-                AssetDatabase.SaveAssets();
-                if (settings != null && settings.AutoClean && written.Count > 0) Clean(written, settings, result);
+                if (settings != null && settings.AutoClean && (undoable || settings.SaveCleanSettings) && written.Count > 0) Clean(written, settings, result);
             }
             finally
             {
-                Undo.SetCurrentGroupName(UndoName);
-                Undo.CollapseUndoOperations(undoGroup);
-                // An automatic run leaves nothing for Ctrl+Z: its records (the replaced clips and the clean) are cleared.
+                if (undoable && Undo.GetCurrentGroup() > groupBefore)
+                {
+                    Undo.SetCurrentGroupName(UndoName);
+                    Undo.CollapseUndoOperations(groupBefore + 1);
+                }
+                // An automatic run records nothing; the clips' older steps no longer fit them and are cleared.
                 if (!undoable)
                 {
                     foreach (string path in written)
@@ -307,9 +402,10 @@ namespace Riry.RiryTools.Editor
                     }
                 }
             }
-            // Recorded after cleaning, so a cleaned clip still counts as unchanged.
+            // Recorded again after cleaning, so a cleaned clip still counts as unchanged.
             foreach (string path in written) ImportPresetOwnedFiles.Record(path, modelGuid);
             result.Written = written.Count;
+            result.Paths.AddRange(written);
             return result;
         }
 
@@ -324,8 +420,7 @@ namespace Riry.RiryTools.Editor
             }
             try
             {
-                result.Cleaned = CleanAnimationKeys.Clean(clips, settings.CleanOptions, settings.Whitelist);
-                AssetDatabase.SaveAssets();
+                result.Cleaned = CleanAnimationKeys.Clean(clips, settings.CleanOptions, settings.Whitelist, false, result.Undoable);
             }
             catch (InvalidOperationException exception)
             {
@@ -338,6 +433,8 @@ namespace Riry.RiryTools.Editor
         internal static string ClipFileName(string modelName, string clipName, HashSet<string> used)
         {
             string stem = Sanitize(modelName) + "_" + Sanitize(clipName);
+            // File systems take 255 bytes; ".anim.meta" and a number need 15 of them.
+            while (Encoding.UTF8.GetByteCount(stem) > 240) stem = stem.Substring(0, stem.Length - (char.IsLowSurrogate(stem[stem.Length - 1]) ? 2 : 1));
             string name = stem + ".anim";
             for (int i = 2; !used.Add(name); i++) name = stem + "_" + i + ".anim";
             return name;
@@ -360,38 +457,41 @@ namespace Riry.RiryTools.Editor
         {
             if (skipped.Count == 0) return;
             RiryLog.Warn(RiryLog.ImportPresets, "Kept " + skipped.Count + " clip(s) from " + modelPath +
-                " that were edited, not created by this tool, or extracted from another model:\n" + string.Join("\n", skipped));
+                " that were edited, not created by this tool, write-protected, or extracted from another model:\n" + string.Join("\n", skipped));
         }
 
         /// <summary>
-        /// Extract in the Extract Animation window: asks once about clips the user
-        /// edited or made, then extracts the model with the window's settings.
+        /// Extract in the Extract Animation window: extracts the model with the window's
+        /// settings; ask is called once about files the user edited or made (null: cancel).
+        /// Returns the clips written.
         /// </summary>
-        internal static void Extract(ModelImporter importer, ImportPresetAnimationExtraction settings)
+        internal static List<string> Extract(ModelImporter importer, ImportPresetAnimationExtraction settings, Func<List<string>, bool?> ask)
         {
-            string folder = Destination(importer.assetPath, settings);
-            int blocked = 0;
-            string modelGuid = AssetDatabase.AssetPathToGUID(importer.assetPath);
-            foreach (string path in PlannedPaths(importer.assetPath, folder))
-            {
-                // Another model's clips are kept whatever is chosen, so they are not asked about.
-                if (File.Exists(path) && !ImportPresetOwnedFiles.IsUnchanged(path) && !ImportPresetOwnedFiles.OwnedByOther(path, modelGuid))
-                    blocked++;
-            }
-            bool replaceAll = blocked > 0 && EditorUtility.DisplayDialog("Extract Animation",
-                blocked + " clip(s) in " + folder + " were edited or not created by this tool. Replace them too?",
-                "Replace", "Keep");
-            Extraction result = ExtractPreservingSettings(importer, settings,
-                path => replaceAll || ImportPresetOwnedFiles.IsUnchanged(path), true);
+            Extraction result = ExtractPreservingSettings(importer, settings, ask);
+            if (result.Cancelled) return result.Paths;
             ReportSkipped(importer.assetPath, result.Skipped);
             result.Log(importer.assetPath, "Extracted " + result.Written + " clip(s) from " + importer.assetPath + " to " + result.Folder);
+            return result.Paths;
         }
 
-        /// <summary>The model selected in the Project window, or null.</summary>
+        /// <summary>The model selected in the Project window (of several, the active one, else the first), or null.</summary>
         internal static string SelectedModel()
         {
-            string path = AssetDatabase.GetAssetPath(Selection.activeObject);
-            return !string.IsNullOrEmpty(path) && AssetImporter.GetAtPath(path) is ModelImporter ? path : null;
+            return SelectedModel(out _);
+        }
+
+        /// <summary>The same; count is how many models are selected.</summary>
+        internal static string SelectedModel(out int count)
+        {
+            var models = new List<string>();
+            string active = AssetDatabase.GetAssetPath(Selection.activeObject);
+            foreach (UnityEngine.Object selected in Selection.objects)
+            {
+                string path = AssetDatabase.GetAssetPath(selected);
+                if (!string.IsNullOrEmpty(path) && !models.Contains(path) && AssetImporter.GetAtPath(path) is ModelImporter) models.Add(path);
+            }
+            count = models.Count;
+            return models.Contains(active) ? active : count > 0 ? models[0] : null;
         }
     }
 }
@@ -403,23 +503,32 @@ namespace Riry.RiryTools.Editor
 // ImportPresetAnimations (this file)
 //   FolderName / AnimationsFolder(modelPath)  "Animations": the default folder next to the model.
 //   MarkPending / IsPending / ClearPending / PendingPaths / PendingFile  A model's first import waiting to be extracted: a
-//                            file named by the SHA-1 of its path in Library/RiryTools/ImportPresets/Pending (PendingFolder),
+//                            file with its path and GUID, named by the SHA-1 of the path, in Library/RiryTools/ImportPresets/Pending (PendingFolder),
 //                            since a first import can run in an import worker and must survive a domain reload.
+//   Current(assetPath)       A marked model's path now, by its GUID after a rename.
 //   ProcessFirstImport(assetPath)  Clears the marker, imports as Generic (EnsureGeneric), extracts (replacing only unchanged
-//                            clips), then applies the folder's preset for the model and logs one line.
-//   ExtractPreservingSettings(importer, settings, mayReplace, undoable)  Snapshots the import settings, extracts as Generic,
-//                            then puts them back (logs an error when that fails). Only the Extract button's run is undoable.
-//   Extraction               Written, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
-//                            a warning when cleaning failed.
-//   ShouldExtract / Destination / DestinationProblem  Automatically extract animations; the Destination when valid, else
-//                            Animations/; why a Destination can't be used.
-//   HasClips / Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
-//   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation"),
-//                            skipping files mayReplace refuses; cleans them (Clean) with saved cleaning settings; records
+//                            clips), then applies the folder's preset for the model (also when extracting failed)
+//                            and logs one line.
+//   ExtractPreservingSettings(importer, settings, ask)  Snapshots the import settings, extracts as Generic,
+//                            then puts them back (logs an error when that fails). Only the Extract button's run has ask and is undoable.
+//   ExtractAgain(importer)   Folder Presets' Apply: an automatic run with the saved settings that logs its result or failure.
+//   Extraction               Written, Replaced, Undoable, Cancelled, Paths, Skipped, Folder, Cleaned, CleanFailed; Log(modelPath, line): one Console line per model,
+//                            a warning when cleaning failed or no clip was written; its end says what Ctrl+Z does.
+//   ShouldExtract / Normalized / Destination / DestinationProblem  Automatically extract animations; the Destination (Normalized: "/" only, none
+//                            at the end) when valid, else
+//                            Animations/; why a Destination can't be used
+//                            (outside Assets, not valid, ignored by Unity, or a file).
+//   Clips / PlannedPaths / ExtractedClips  The model's clips; where they extract to; those already extracted.
+//   ExtractClips(...)        Writes each clip as ClipFileName in the folder, one undo group UndoName ("Extract Animation") when a
+//                            clip is replaced or cleaned by the button's run,
+//                            asking about edited and foreign files (ask), skipping those it may not replace and read-only ones; cleans them (Clean) when the settings
+//                            say so (automatic runs only with Save animation extract settings); records
 //                            them as owned (ImportPresetOwnedFiles).
-//   ClipFileName / Sanitize  "Model_Clip.anim", unsafe characters replaced, numbered when used twice.
+//   ClipFileName / Sanitize  "Model_Clip.anim", unsafe characters replaced, cut to 240 bytes, numbered when used twice.
 //   ReportSkipped(modelPath, skipped)  A warning listing the clips that were kept.
-//   Extract(importer, settings)  The Extract Animation window's Extract: asks once whether to replace edited or foreign clips
+//   Extract(importer, settings, ask)  The Extract Animation window's Extract: ask is called once, after the Generic import,
+//                            with the edited or foreign files
 //                            (another model's are always kept), extracts, logs.
-//   SelectedModel()          The model selected in the Project window, or null.
+//   SelectedModel([count])   The model selected in the Project window (the active one, else the first), or null; count: how
+//                            many are selected.
 

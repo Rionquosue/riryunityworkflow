@@ -75,10 +75,10 @@ namespace Riry.RiryTools.Editor
         private static bool SaveImportPresetValid() { return !StopAllToolScripts.Active && (ImportPresetActions.ValidateSaveToLibrary()); }
 
         [MenuItem(MaterialCleanerAssets, false, 2002)]
-        private static void MaterialCleanerAssetsItem() { MaterialCleanerWindow.Open(Selection.activeObject as UnityEngine.Material); }
+        private static void MaterialCleanerAssetsItem() { MaterialCleanerWindow.OpenSelection(Selection.GetFiltered<UnityEngine.Material>(SelectionMode.Unfiltered)); }
 
         [MenuItem(MaterialCleanerAssets, true)]
-        private static bool MaterialCleanerAssetsValid() { return !StopAllToolScripts.Active; }
+        private static bool MaterialCleanerAssetsValid() { return !StopAllToolScripts.Active && Selection.GetFiltered<UnityEngine.Material>(SelectionMode.Unfiltered).Length > 0; }
 
         [MenuItem(PrefabCleanerAssets, false, 2003)]
         private static void PrefabCleanerAssetsItem()
@@ -132,9 +132,7 @@ namespace Riry.RiryTools.Editor
         private static bool ExtractAnimationsValid()
         {
             if (StopAllToolScripts.Active) return false;
-            // Only a model with embedded animations.
-            string model = ImportPresetAnimations.SelectedModel();
-            return model != null && ImportPresetAnimations.HasClips(model);
+            return ImportPresetAnimations.SelectedModel() != null;
         }
 
         // =====================================================================
@@ -142,7 +140,17 @@ namespace Riry.RiryTools.Editor
         // =====================================================================
 
         [MenuItem(BlendshapeSyncHierarchy, false, 10)]
-        private static void BlendshapeSyncHierarchyItem() { BlendshapeSyncJobWindow.OpenNew(SelectedRenderer()); }
+        private static void BlendshapeSyncHierarchyItem()
+        {
+            EditorApplication.delayCall -= OpenSelectedBlendshapeJob;
+            EditorApplication.delayCall += OpenSelectedBlendshapeJob;
+        }
+
+        private static void OpenSelectedBlendshapeJob()
+        {
+            var master = SelectedRenderer();
+            if (master != null) BlendshapeSyncJobWindow.OpenNew(master);
+        }
 
         [MenuItem(BlendshapeSyncHierarchy, true)]
         private static bool BlendshapeSyncHierarchyValid() { return !StopAllToolScripts.Active && (SelectedRenderer() != null); }
@@ -158,12 +166,12 @@ namespace Riry.RiryTools.Editor
         // Menu Tools is 18 and Animator Tools/Find and Replace 19 (RiryToolsVRChatMenus.cs, or below without the VRChat SDK).
 
         [MenuItem(ControllerCleanerHierarchy, false, 20)]
-        private static void ControllerCleanerHierarchyItem() { ControllerCleanerWindow.Open(ControllerCleanerWindow.ControllerOf(Selection.activeGameObject)); }
+        private static void ControllerCleanerHierarchyItem() { ControllerCleanerWindow.OpenForSelection(); }
 
         [MenuItem(ControllerCleanerHierarchy, true)]
         private static bool ControllerCleanerHierarchyValid()
         {
-            return !StopAllToolScripts.Active && AttachTo.Selected().Count > 0 && ControllerCleanerWindow.ControllerOf(Selection.activeGameObject) != null;
+            return !StopAllToolScripts.Active && AttachTo.Selected().Count > 0 && ControllerCleanerSources.Of(Selection.activeGameObject).Count > 0;
         }
 
         [MenuItem(AnimationPathRepairHierarchy, false, 21)]
@@ -184,13 +192,23 @@ namespace Riry.RiryTools.Editor
         private static bool AttachToValid() { return !StopAllToolScripts.Active && (AttachTo.Selected().Count > 0); }
 
         [MenuItem(InvertGlobalPositionHierarchy, false, 31)]
-        private static void InvertGlobalPositionItem() { InvertGlobalPositionPrompts.Run(); }
+        private static void InvertGlobalPositionItem()
+        {
+            // The Hierarchy's right-click calls this once per selected object: run once, for all of them.
+            EditorApplication.delayCall -= InvertGlobalPositionPrompts.Run;
+            EditorApplication.delayCall += InvertGlobalPositionPrompts.Run;
+        }
 
         [MenuItem(InvertGlobalPositionHierarchy, true)]
         private static bool InvertGlobalPositionValid() { return !StopAllToolScripts.Active && (AttachTo.Selected().Count > 0); }
 
         [MenuItem(FindReferencingScriptsHierarchy, false, 32)]
-        private static void FindReferencingScriptsItem() { FindReferencingScriptsWindow.Open(); }
+        private static void FindReferencingScriptsItem()
+        {
+            // As above: once for all selected objects.
+            EditorApplication.delayCall -= FindReferencingScriptsWindow.Open;
+            EditorApplication.delayCall += FindReferencingScriptsWindow.Open;
+        }
 
         [MenuItem(FindReferencingScriptsHierarchy, true)]
         private static bool FindReferencingScriptsValid() { return !StopAllToolScripts.Active && (AttachTo.Selected().Count > 0); }
@@ -212,29 +230,56 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ConstraintTrainHierarchy, false, 11)]
         private static void ConstraintTrainHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(ConstraintTrainHierarchy, true)]
+        private static bool ConstraintTrainHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(ConstraintBezierHierarchy, false, 12)]
         private static void ConstraintBezierHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
+
+        [MenuItem(ConstraintBezierHierarchy, true)]
+        private static bool ConstraintBezierHierarchyValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(InsertablePropHierarchy, false, 13)]
         private static void InsertablePropHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(InsertablePropHierarchy, true)]
+        private static bool InsertablePropHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(DualAxisHierarchy, false, 14)]
         private static void DualAxisHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
+
+        [MenuItem(DualAxisHierarchy, true)]
+        private static bool DualAxisHierarchyValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(ThreeAxisHierarchy, false, 15)]
         private static void ThreeAxisHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(ThreeAxisHierarchy, true)]
+        private static bool ThreeAxisHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(PhysBoneOverviewHierarchy, false, 16)]
         private static void PhysBoneOverviewHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing(RiryLog.PhysBoneOverview); }
+
+        [MenuItem(PhysBoneOverviewHierarchy, true)]
+        private static bool PhysBoneOverviewHierarchyValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(MenuToolHierarchy, false, 18)]
         private static void MenuToolHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Menu Tools"); }
 
+        [MenuItem(MenuToolHierarchy, true)]
+        private static bool MenuToolHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(FindReplaceHierarchy, false, 19)]
         private static void FindReplaceHierarchyItem() { RiryToolsMenuBar.VrcSdkMissing("Find and Replace"); }
 
+        [MenuItem(FindReplaceHierarchy, true)]
+        private static bool FindReplaceHierarchyValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(FindReplaceAssets, false, 2010)]
         private static void FindReplaceAssetsItem() { RiryToolsMenuBar.VrcSdkMissing("Find and Replace"); }
+
+        [MenuItem(FindReplaceAssets, true)]
+        private static bool FindReplaceAssetsValid() { return !StopAllToolScripts.Active; }
 #endif
     }
 }
@@ -253,9 +298,10 @@ namespace Riry.RiryTools.Editor
 //   General Tools/PopUp Tools/GUID Repair (2005) -> GuidToolReferenceRepair.RepairSelected -> GuidToolBrokenReferenceWindow
 //   Animator Tools/Find and Replace (2010)     -> RiryToolsVRChatMenus.cs, for an animator controller
 //   Animator Tools/Clean Animation Keys (2011) -> CleanAnimationKeysWindow.Open with the selected clips
-//   Animator Tools/Extract Animations (2012)   -> ImportPresetExtractAnimationWindow.Open; only for a model with embedded animations
+//   Animator Tools/Extract Animations (2012)   -> ImportPresetExtractAnimationWindow.Open; for any model file
 //   Animator Tools/Animation Path Repair (2013) -> AnimationPathRepairWindow.OpenForSelectedClips: the selected clips and the clips in
 //                                                selected folders, checked against an avatar chosen in the window
+//   Find Unused Assets (2030)                  -> FindUnusedAssetsWindow.Open with the one selected folder
 //
 // HIERARCHY RIGHT-CLICK (GameObject/RiryTools/..., also in the GameObject menu)
 //   General Tools/Blendshape Sync (10)          -> BlendshapeSyncJobWindow.OpenNew with the selected Skinned Mesh Renderer as the master
@@ -265,11 +311,12 @@ namespace Riry.RiryTools.Editor
 //   General Tools/PopUp Tools/Avatar Migration Assistant (17) -> AvatarMigratorWindow.OpenPopup with the selection's avatar as Source
 //   Menu Tools (18)                             -> RiryToolsVRChatMenus.cs: MenuToolWindow.OpenFromHierarchy, the selection's avatar as target
 //   Animator Tools/Find and Replace (19)        -> RiryToolsVRChatMenus.cs, with the selected scene object
-//   Animator Tools/Controller Cleaner (20)      -> ControllerCleanerWindow.Open with the controller of the Animator on the selection
-//                                                or its nearest parent with one (ControllerCleanerWindow.ControllerOf)
+//   Animator Tools/Controller Cleaner (20)      -> ControllerCleanerWindow.OpenForSelection: the controller of the Animator on the selection
+//                                                or its nearest parent with one, else the avatar's (ControllerCleanerSources.Of)
 //   Animator Tools/Animation Path Repair (21)   -> AnimationPathRepairWindow.OpenForSelection: the selection's avatar, scanned
 //   Attach To (30)                              -> AttachToWindow.Open (Editor/UI/Utilities/AttachToWindow.cs)
-//   Invert Global Position (31)                 -> InvertGlobalPositionPrompts.Run (Editor/UI/Utilities/InvertGlobalPositionPrompts.cs)
+//   Invert Global Position (31)                 -> InvertGlobalPositionPrompts.Run (Editor/UI/Utilities/InvertGlobalPositionPrompts.cs),
+//                                                once for the whole selection
 //   Find scripts that reference this (32)       -> FindReferencingScriptsWindow.Open (Editor/UI/Utilities/FindReferencingScriptsWindow.cs)
 //   Without the VRChat SDK, the VRChat entries show the "VRCSDK not found" popup (this file).
 //   SelectedRenderer      The Skinned Mesh Renderer on the active scene object.

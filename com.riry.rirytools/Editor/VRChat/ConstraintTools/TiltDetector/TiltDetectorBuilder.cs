@@ -66,11 +66,12 @@ namespace Riry.RiryTools.Editor
                 return "Use objects in a scene or in Prefab Mode, not a prefab asset.";
             if (settings.Source.gameObject.scene != settings.RelativeTo.gameObject.scene) return "Source and Relative to must be in the same scene.";
             if (settings.RelativeTo.IsChildOf(settings.Source)) return "Relative to can't be inside Source: it would move with it.";
+            Vector3 scale = settings.RelativeTo.lossyScale;
+            if (Mathf.Approximately(scale.x * scale.y * scale.z, 0f)) return "Relative to must have nonzero scale.";
             if (!(settings.Offset > 0f) || float.IsInfinity(settings.Offset)) return "Offset must be above 0.";
             return null;
         }
 
-        /// <summary>The plane's right and up directions, in Relative to's local space (Local) or in world space (World).</summary>
         // The parameter of each receiver: ParameterPrefix + its name, which the axis detector templates read. When another
         // detector on the same avatar already drives those names, the Source's name goes in between (Tilt/Ear.L/Right),
         // with a number added if that is taken too, so the two detectors don't drive the same parameters.
@@ -90,6 +91,7 @@ namespace Riry.RiryTools.Editor
             return named;
         }
 
+        /// <summary>The plane's right and up directions, in Relative to's local space (Local) or in world space (World).</summary>
         internal static void Axes(Plane plane, out Vector3 right, out Vector3 up)
         {
             switch (plane)
@@ -117,6 +119,8 @@ namespace Riry.RiryTools.Editor
             root.position = settings.Source.position;
             if (settings.Space == Space.World) root.rotation = Quaternion.identity;
             else root.localRotation = Quaternion.identity;
+            Vector3 world = root.lossyScale;
+            root.localScale = new Vector3(1f / Mathf.Abs(world.x), 1f / Mathf.Abs(world.y), 1f / Mathf.Abs(world.z));
             result.Receivers = root.gameObject;
 
             string parameters = ParameterBase(settings);

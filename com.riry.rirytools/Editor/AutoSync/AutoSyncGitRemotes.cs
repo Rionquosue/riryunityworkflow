@@ -28,10 +28,23 @@ namespace Riry.RiryTools.Editor
             return names;
         }
 
+        internal static string Redact(string text)
+        {
+            // Match through the final @ in the authority, including unescaped @ in passwords.
+            // SSH needs its login name to select the correct remote account.
+            return Regex.Replace(text ?? "", @"(?i)([a-z][a-z0-9+.-]*://)([^/\s?#]*)@", match =>
+            {
+                string scheme = match.Groups[1].Value;
+                if (!scheme.Equals("ssh://", StringComparison.OrdinalIgnoreCase)) return scheme;
+                string user = match.Groups[2].Value.Split(':')[0];
+                return user.Length == 0 || user.Contains("@") ? scheme : scheme + user + "@";
+            });
+        }
+
         internal static string Url(string projectRoot, string name)
         {
             GitRunner.Result result = GitRunner.Run(projectRoot, null, 10000, "remote", "get-url", name);
-            return result.Succeeded ? result.Output.Trim() : "";
+            return result.Succeeded ? Redact(result.Output.Trim()) : "";
         }
 
         /// <summary>The remote Sync pushes to, or null without remotes. Main thread only.</summary>

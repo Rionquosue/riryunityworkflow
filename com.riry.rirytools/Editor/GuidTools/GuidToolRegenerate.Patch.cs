@@ -138,6 +138,9 @@ internal static partial class GuidToolRegenerate
                            FileAccess.ReadWrite,
                            FileShare.Read))
                 {
+                    // Validate the whole file before writing. Each offset may hold a
+                    // different GUID or different casing of the same GUID.
+                    var pending = new List<WrittenOperation>(patch.Operations.Count);
                     foreach (PatchOperation operation in patch.Operations)
                     {
                         stream.Position = operation.Offset;
@@ -146,23 +149,22 @@ internal static partial class GuidToolRegenerate
                             !GuidToolBytes.Matches(check, 0, operation.Target.OldBytes))
                             throw new IOException(
                                 "A file changed after it was scanned:\n" + patch.File.RelativePath);
-                    }
-
-                    foreach (PatchOperation operation in patch.Operations)
-                    {
-                        var writtenOperation = new WrittenOperation
+                        pending.Add(new WrittenOperation
                         {
                             FullPath = patch.File.FullPath,
                             Offset = operation.Offset,
-                            OldBytes = operation.Target.OldBytes,
+                            OldBytes = (byte[])check.Clone(),
                             NewBytes = operation.Target.NewBytes
-                        };
+                        });
+                    }
 
+                    foreach (WrittenOperation writtenOperation in pending)
+                    {
                         // Register the attempt before writing so rollback also
                         // sees a write that fails partway through the buffer.
                         written.Add(writtenOperation);
-                        stream.Position = operation.Offset;
-                        stream.Write(operation.Target.NewBytes, 0, GuidLength);
+                        stream.Position = writtenOperation.Offset;
+                        stream.Write(writtenOperation.NewBytes, 0, GuidLength);
                     }
 
                     stream.Flush();

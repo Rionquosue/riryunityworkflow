@@ -4,7 +4,9 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Riry.RiryTools.Editor
@@ -12,16 +14,39 @@ namespace Riry.RiryTools.Editor
     /// <summary>Find Unused Assets' scan: which files of a folder nothing uses, and the unreached controller states holding clips.</summary>
     internal static class FindUnusedAssetsScan
     {
-        // Used without a GUID reference, so never listed.
+        // Often used without a GUID reference, so never listed. Other such files (Resources, .compute, .lilblock) are.
         private static readonly string[] SkippedExtensions = { ".cs", ".shader", ".cginc", ".hlsl", ".asmdef", ".asmref", ".dll" };
 
-        /// <summary>The selected Project folder, or null when the selection is not exactly one folder.</summary>
+        /// <summary>The selected folder in Assets, or null when the selection is not exactly one such folder.</summary>
         internal static string SelectedFolder()
         {
             string[] guids = Selection.assetGUIDs;
             if (guids == null || guids.Length != 1) return null;
             string path = AssetDatabase.GUIDToAssetPath(guids[0]);
-            return AssetDatabase.IsValidFolder(path) ? path : null;
+            // A folder in Packages belongs to its package.
+            bool own = path == "Assets" || path.StartsWith(FindUnusedAssets.AssetsRoot, StringComparison.Ordinal);
+            return own && AssetDatabase.IsValidFolder(path) ? path : null;
+        }
+
+        /// <summary>
+        /// The unsaved scenes, open prefab and number of unsaved assets, or null when everything is saved. prefabMode: the
+        /// prefab open in Prefab Mode is one of them.
+        /// </summary>
+        internal static string Unsaved(out bool prefabMode)
+        {
+            var names = new List<string>();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene.isDirty) names.Add("the scene " + (scene.name.Length > 0 ? scene.name : "Untitled"));
+            }
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            prefabMode = stage != null && stage.scene.isDirty;
+            if (prefabMode) names.Add("the prefab " + stage.prefabContentsRoot.name);
+            int assets = Resources.FindObjectsOfTypeAll<Object>().Where(each => EditorUtility.IsPersistent(each) && EditorUtility.IsDirty(each))
+                .Select(AssetDatabase.GetAssetPath).Where(path => path.StartsWith(FindUnusedAssets.AssetsRoot, StringComparison.Ordinal)).Distinct().Count();
+            if (assets > 0) names.Add(assets + " asset(s)");
+            return names.Count > 0 ? string.Join(", ", names) : null;
         }
 
         /// <summary>
@@ -56,23 +81,31 @@ namespace Riry.RiryTools.Editor
                 if (controller != null) unreachedClips[controller] = UnreachedClips(controller);
             }
 
+            // Again with the unused files left out as users, until no more are found. What an unused scene or prefab uses still
+            // counts as used: nothing references an avatar's own scene, and its files must not be listed for that.
+            var unusedSoFar = new HashSet<string>();
+            int before;
+            do
+            {
+                before = unusedSoFar.Count;
+                foreach (KeyValuePair<string, List<string>> entry in referrers)
+                {
+                    if (!unusedSoFar.Contains(entry.Key) && entry.Value.TrueForAll(referrer => Ignored(referrer, unusedSoFar) ||
+                            OnlyUnreached(referrer, entry.Key, unreachedClips) != null))
+                        unusedSoFar.Add(entry.Key);
+                }
+            }
+            while (unusedSoFar.Count > before);
+
             foreach (KeyValuePair<string, List<string>> entry in referrers)
             {
-                bool unused = true;
+                if (!unusedSoFar.Contains(entry.Key)) continue;
                 var via = new List<AnimatorController>();
                 foreach (string referrer in entry.Value)
                 {
-                    var controller = AssetDatabase.LoadMainAssetAtPath(referrer) as AnimatorController;
-                    Dictionary<string, List<AnimatorState>> clips;
-                    if (controller != null && unreachedClips.TryGetValue(controller, out clips) && clips.ContainsKey(entry.Key))
-                    {
-                        via.Add(controller);
-                        continue;
-                    }
-                    unused = false;
-                    break;
+                    AnimatorController controller = Ignored(referrer, unusedSoFar) ? null : OnlyUnreached(referrer, entry.Key, unreachedClips);
+                    if (controller != null) via.Add(controller);
                 }
-                if (!unused) continue;
                 result.Unused.Add(entry.Key);
                 if (via.Count == 0) continue;
                 result.UnreachedIn[entry.Key] = via;
@@ -83,11 +116,30 @@ namespace Riry.RiryTools.Editor
                     foreach (AnimatorState state in unreachedClips[controller][entry.Key])
                     {
                         if (!states.Contains(state)) states.Add(state);
+                        if (!result.ClipsOf.TryGetValue(state, out HashSet<string> held)) result.ClipsOf[state] = held = new HashSet<string>();
+                        held.Add(entry.Key);
                     }
                 }
             }
             result.Unused.Sort(StringComparer.OrdinalIgnoreCase);
+            result.Guids.AddRange(result.Unused.Select(AssetDatabase.AssetPathToGUID));
             return result;
+        }
+
+        // An unused file doesn't make what it uses used, unless it is a scene or prefab.
+        private static bool Ignored(string referrer, HashSet<string> unused)
+        {
+            return unused.Contains(referrer) && !referrer.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) &&
+                !referrer.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // The controller at referrer when only its unreached states hold the clip, else null.
+        private static AnimatorController OnlyUnreached(string referrer, string clip, Dictionary<AnimatorController, Dictionary<string, List<AnimatorState>>> unreachedClips)
+        {
+            if (!referrer.EndsWith(".controller", StringComparison.OrdinalIgnoreCase)) return null;
+            var controller = AssetDatabase.LoadMainAssetAtPath(referrer) as AnimatorController;
+            Dictionary<string, List<AnimatorState>> clips;
+            return controller != null && unreachedClips.TryGetValue(controller, out clips) && clips.ContainsKey(clip) ? controller : null;
         }
 
         private static bool Skipped(string path)
@@ -122,7 +174,60 @@ namespace Riry.RiryTools.Editor
                 }
             }
             foreach (string clip in reachedClips) found.Remove(clip);
+            if (found.Count > 0)
+            {
+                foreach (string clip in UsedElsewhere(controller, states.Where(state => !reached.Contains(state)))) found.Remove(clip);
+            }
             return found;
+        }
+
+        // The clips anything in the controller's file references apart from its unreached states: behaviours, other
+        // controllers in the file and blend trees no state plays.
+        private static HashSet<string> UsedElsewhere(AnimatorController controller, IEnumerable<AnimatorState> unreached)
+        {
+            var clips = new HashSet<string>();
+            var skipped = new HashSet<Object>(unreached);
+            foreach (AnimatorState state in skipped.Cast<AnimatorState>().ToList())
+            {
+                AddTrees(state.motion, skipped);
+                foreach (AnimatorControllerLayer layer in controller.layers)
+                {
+                    if (layer.syncedLayerIndex >= 0) AddTrees(layer.GetOverrideMotion(state), skipped);
+                }
+            }
+            var visit = new Queue<Object>(AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller)).Where(each => each != null && !skipped.Contains(each)));
+            while (visit.Count > 0)
+            {
+                Object item = visit.Dequeue();
+                using (var serialized = new SerializedObject(item))
+                {
+                    foreach (SerializedProperty property in SerializedReferences.Each(serialized))
+                    {
+                        Object target = property.objectReferenceValue;
+                        // A synced layer's motion for an unreached state goes with that state.
+                        if (target == null || item == controller && IsSyncedMotionOf(serialized, property.propertyPath, skipped)) continue;
+                        if (target is AnimationClip) clips.Add(AssetDatabase.GetAssetPath(target));
+                        // A tree of an unreached state that something else plays too.
+                        else if (target is BlendTree && skipped.Remove(target)) visit.Enqueue(target);
+                    }
+                }
+            }
+            return clips;
+        }
+
+        private static void AddTrees(Motion motion, HashSet<Object> trees)
+        {
+            var tree = motion as BlendTree;
+            if (tree == null || !trees.Add(tree)) return;
+            foreach (ChildMotion child in tree.children) AddTrees(child.motion, trees);
+        }
+
+        private static bool IsSyncedMotionOf(SerializedObject controller, string path, HashSet<Object> states)
+        {
+            const string motion = ".m_Motion";
+            if (!path.EndsWith("]" + motion, StringComparison.Ordinal)) return false;
+            SerializedProperty state = controller.FindProperty(path.Substring(0, path.Length - motion.Length) + ".m_State");
+            return state != null && state.objectReferenceValue != null && states.Contains(state.objectReferenceValue);
         }
 
         // A state is reached when it is a state machine's default or any transition leads to it.
@@ -185,10 +290,16 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: FindUnusedAssetsScan
 //   SkippedExtensions        .cs, .shader, .cginc, .hlsl, .asmdef, .asmref, .dll: never listed (nor anything under an Editor folder).
-//   SelectedFolder()         The one selected Project folder, else null.
+//   SelectedFolder()         The one selected folder in Assets, else null.
+//   Unsaved(out prefabMode)  Names the unsaved scenes, the open prefab and the number of unsaved assets, or null.
 //   Scan(folder, progress)   Reads every project asset's direct dependencies (AssetDatabase.GetDependencies) and lists the
-//                            folder's files nothing else references, or only the folder's controllers through unreached states.
+//                            folder's files nothing else references, or only the folder's controllers through unreached states; repeated
+//                            with the unused files left out until no more are found.
+//   Ignored / OnlyUnreached  An unused file (not a scene or prefab) no longer counts as a user / the controller when only its
+//                            unreached states hold the clip.
 //   UnreachedClips / Reach (AnimatorGraph) / Lead / Clips / Collect   A controller's states nothing leads to (not a default, no transition
 //                            target; Any State only on a layer's root) and the clips only they play, synced motions and
 //                            blend trees included.
+//   UsedElsewhere / AddTrees / IsSyncedMotionOf  The clips the rest of the controller's file references (behaviours, other
+//                            controllers, leftover trees): those aren't listed.
 // ============================================================================

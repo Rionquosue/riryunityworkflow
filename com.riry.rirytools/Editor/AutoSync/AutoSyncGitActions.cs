@@ -105,6 +105,13 @@ namespace Riry.RiryTools.Editor
                     return;
                 }
             }
+            if (File.Exists(ProjectFile(extension)))
+            {
+                string backup = ProjectFile(extension) + ".bak";
+                for (int n = 1; File.Exists(backup); n++) backup = ProjectFile(extension) + ".bak." + n;
+                File.Copy(ProjectFile(extension), backup);
+                RiryLog.Info(RiryLog.AutoSync, "Backed up the current file to " + backup);
+            }
             File.WriteAllText(ProjectFile(extension), text);
             RiryLog.Info(RiryLog.AutoSync, "Wrote the project's " + extension + " from " + name + extension + ". Ctrl+Z doesn't undo writing the file.");
         }

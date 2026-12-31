@@ -341,6 +341,7 @@ namespace Riry.RiryTools.Editor
             else Undo.RecordObject(target, AvatarMigratorWindow.Title);
 
             var names = new List<string>();
+            report.NotCopied.Add("Avatar Descriptor: face tracking, use all tracking keys, viseme dampening and network IDs are not copied.");
             if (settings.DescriptorViewpoint) names.Add("ViewPosition");
             if (settings.DescriptorLipSync) names.AddRange(LipSyncNames);
             if (settings.DescriptorPlayableLayers) names.AddRange(PlayableLayerNames);
@@ -367,7 +368,7 @@ namespace Riry.RiryTools.Editor
                 Undo.RecordObject(targetRoot, AvatarMigratorWindow.Title);
                 targetRoot.localScale = sourceRoot.localScale;
                 SerializedProperty view = to.FindProperty("ViewPosition");
-                if (view != null && before.y != 0f)
+                if (!settings.DescriptorViewpoint && view != null && before.y != 0f)
                 {
                     to.Update();
                     view.vector3Value *= sourceRoot.localScale.y / before.y;

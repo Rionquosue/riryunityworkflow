@@ -305,7 +305,7 @@ namespace Riry.RiryTools.Editor
         private AnimationClip DuplicateClip(AnimationClip original, Transform sourceRoot, Transform targetRoot, string controllerPath)
         {
             string path = AssetDatabase.GetAssetPath(original);
-            if (path == controllerPath) return original;
+            if (original.name.StartsWith("proxy_", StringComparison.OrdinalIgnoreCase) || path == controllerPath) return original;
             Object done;
             if (duplicates.TryGetValue(original, out done)) return done as AnimationClip;
             if (string.IsNullOrEmpty(path)) return original;

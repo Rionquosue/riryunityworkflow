@@ -92,6 +92,7 @@ com.riry.rirytools/
     ├── AvatarMigrator/
     │   ├── AvatarMigratorCopyRun.CorrectRotation.cs
     │   ├── AvatarMigratorCopyRun.CorrectScale.cs
+    │   ├── AvatarMigratorCopyRun.Duplicates.cs
     │   ├── AvatarMigratorCopyRun.Prefabs.cs
     │   ├── AvatarMigratorCopyRun.RepackPrefabs.cs
     │   ├── AvatarMigratorCopyRun.RepointReferences.cs
@@ -128,6 +129,7 @@ com.riry.rirytools/
     │   ├── BlendshapeNameMatch.cs
     │   ├── BlendshapeNames.cs
     │   ├── ControllerCleanerClean.cs
+    │   ├── ControllerCleanerCopies.cs
     │   ├── ControllerCleanerScan.cs
     │   ├── FuzzyMatch.cs
     │   ├── GestureManagerNotFoundException.cs
@@ -135,8 +137,10 @@ com.riry.rirytools/
     │   ├── GitRunner.cs
     │   ├── GitState.cs
     │   ├── HierarchyPath.cs
+    │   ├── LockedConstraints.cs
     │   ├── MaterialShaderProperties.cs
     │   ├── ProcessArguments.cs
+    │   ├── ReadOnlyAsset.cs
     │   ├── ReferencedAssets.cs
     │   ├── RiryLog.cs
     │   ├── RiryToolsPaths.cs
@@ -144,6 +148,7 @@ com.riry.rirytools/
     │   ├── RiryToolsTypes.cs
     │   ├── SceneObjectId.cs
     │   ├── SerializedReferences.cs
+    │   ├── StackFrames.cs
     │   ├── StopAllToolScripts.cs
     │   ├── VrcSdkNotFoundException.cs
     │   └── VrcfuryFeatures.cs
@@ -225,10 +230,12 @@ com.riry.rirytools/
     │   │   └── BlendshapeSyncWindow.cs
     │   ├── Components/
     │   │   ├── AssetCleanupResults.cs
+    │   │   ├── AssetFolderPanel.cs
     │   │   ├── IRiryHostedTool.cs
     │   │   ├── PrefabReparentPrompt.cs
     │   │   ├── RiryToolGUI.cs
-    │   │   └── RiryToolUndoWindow.cs
+    │   │   ├── RiryToolUndoWindow.cs
+    │   │   └── ToolWindow.cs
     │   ├── Debug/
     │   │   ├── FindNullReferencesWindow.cs
     │   │   ├── MenuMockupComponentsWindow.cs
@@ -245,8 +252,7 @@ com.riry.rirytools/
     │   │   ├── GuidToolClearReferenceCache.cs
     │   │   ├── GuidToolPrefabCleanerWindow.cs
     │   │   ├── GuidToolRegeneratePrompts.cs
-    │   │   ├── GuidToolTargetsWindow.cs
-    │   │   └── GuidToolsWindow.cs
+    │   │   └── GuidToolTargetsWindow.cs
     │   ├── IconCap/
     │   │   ├── IconCapEffectStackGUI.cs
     │   │   ├── IconCapNamePrompt.cs
@@ -366,6 +372,7 @@ com.riry.rirytools/
     │   │   │   ├── MenuToolChangeOrderWindow.cs
     │   │   │   ├── MenuToolIcons.cs
     │   │   │   ├── MenuToolManagerTree.cs
+    │   │   │   ├── MenuToolRowIds.cs
     │   │   │   └── MenuToolWindow.cs
     │   │   └── RiryToolsVRChatMenus.cs
     │   ├── AssemblyInfo.cs

@@ -17,6 +17,9 @@ namespace Riry.RiryTools.Editor
         internal static string Destination(string root, string assetPath, string extension = null)
         {
             string relative = assetPath.StartsWith("Assets/", StringComparison.Ordinal) ? assetPath.Substring("Assets/".Length) : assetPath;
+            string prefix = root.TrimEnd('/') + "/";
+            if (assetPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                relative = assetPath.Substring(prefix.Length);
             if (extension != null) relative = Path.ChangeExtension(relative, extension);
             string destination = (root.TrimEnd('/') + "/" + relative).Replace('\\', '/');
             MakeFolder(Path.GetDirectoryName(destination).Replace('\\', '/'));

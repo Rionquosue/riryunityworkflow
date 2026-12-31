@@ -60,11 +60,11 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private List<ChildEntry> children = new List<ChildEntry>();
         [SerializeField] private bool runAutomatically;
         // The Undo groups this job's own passes made; IsOwnUndo stops only the job whose pass is undone.
-        [NonSerialized] private readonly HashSet<int> ownGroups = new HashSet<int>();
+        [SerializeField] private List<int> ownGroups = new List<int>();
         [SerializeField] private bool caseSensitive;
-        // Window serialization keeps the baseline over assembly reloads.
+        // The job's serialization keeps the baseline over assembly reloads.
         [SerializeField] private List<OriginalState> originals = new List<OriginalState>();
-        // The live snapshots: Undo records this window, so after any Undo or Redo they are put back (OnUndoRedo) and an
+        // The live snapshots: Undo records this job, so after any Undo or Redo they are put back (OnUndoRedo) and an
         // undone setting never wipes snapshots taken after it.
         [NonSerialized] private List<OriginalState> keptOriginals;
 
@@ -102,6 +102,7 @@ namespace Riry.RiryTools.Editor
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
             EditorApplication.projectChanged += InvalidatePlan;
             Undo.undoRedoEvent += OnUndoRedo;
+            Undo.postprocessModifications += TrackMaster;
         }
 
         private void OnDisable()
@@ -117,6 +118,7 @@ namespace Riry.RiryTools.Editor
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;
             EditorApplication.projectChanged -= InvalidatePlan;
             Undo.undoRedoEvent -= OnUndoRedo;
+            Undo.postprocessModifications -= TrackMaster;
             EditorApplication.delayCall -= ShowAmbiguityDialog;
             dialogPending = false;
         }
@@ -124,13 +126,15 @@ namespace Riry.RiryTools.Editor
         private void OnPlayModeChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.ExitingEditMode)
-                runAutomatically = false;
+                Auto = false;
             planDirty = true;
             nextTick = EditorApplication.timeSinceStartup + Interval;
         }
 
         private void OnUndoRedo(in UndoRedoInfo undo)
         {
+            if (StopAllToolScripts.Active) return;
+            masterEditGroup = -1;
             if (keptOriginals != null) originals = keptOriginals;
             InvalidatePlan();
             // A job edit put back by Undo or Redo is saved like the edit was.
@@ -139,7 +143,8 @@ namespace Riry.RiryTools.Editor
             // resync. Undoing this tool's own pass must stay effective, so the
             // next automatic tick may not reapply it.
             if (!IsOwnUndo(undo)) return;
-            runAutomatically = false;
+            Auto = false;
+            BlendshapeSyncJobs.SaveSoon();
             result = "Automatic sync stopped after Undo/Redo.";
         }
 
@@ -171,6 +176,22 @@ namespace Riry.RiryTools.Editor
             child.Links.RemoveAll(link => link == null);
             if (child.Links.Count == 0 || !BlendshapeNameMatch.IsBlank(child.Links[child.Links.Count - 1]))
                 child.Links.Add(new BlendshapeNameMatch.ManualLink());
+        }
+
+        [NonSerialized] private int masterEditGroup = -1;
+
+        private UndoPropertyModification[] TrackMaster(UndoPropertyModification[] edits)
+        {
+            if (busy || !runAutomatically || master == null) return edits;
+            foreach (var edit in edits)
+            {
+                var change = edit.currentValue;
+                masterEditGroup = change != null && change.target == master &&
+                    change.propertyPath.StartsWith("m_BlendShapeWeights", StringComparison.Ordinal)
+                    ? Undo.GetCurrentGroup() : -1;
+                if (masterEditGroup < 0) break;
+            }
+            return edits;
         }
 
         private void EditorTick()
@@ -228,6 +249,7 @@ namespace Riry.RiryTools.Editor
             if (AskCaseSensitive(planError))
             {
                 caseSensitive = true;
+                BlendshapeSyncJobs.SaveSoon();
                 InvalidatePlan();
             }
         }

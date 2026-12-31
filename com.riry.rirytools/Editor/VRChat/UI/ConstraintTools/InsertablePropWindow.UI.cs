@@ -119,7 +119,7 @@ namespace Riry.RiryTools.Editor
             Dictionary<string, Transform> handles = PairHandles();
             if (handles.Count == 0)
             {
-                EditorGUILayout.HelpBox("Generate once to place the handles, then move them in the Scene view and Generate again.\n" +
+                EditorGUILayout.HelpBox("Generate once to place the handles, then move them in the Scene view and click Update pair.\n" +
                     "Grip: +Y toward the tip, +Z the edge. Insertion tip: the point that enters the socket. Socket opening: its blue " +
                     "(forward) axis points into the socket. Seated pose: where the prop sits when inserted.", MessageType.Info);
                 return;
@@ -132,7 +132,7 @@ namespace Riry.RiryTools.Editor
                     if (GUILayout.Button("Select", GUILayout.Width(ButtonWidth))) Selection.activeTransform = handle.Value;
                 }
             }
-            EditorGUILayout.LabelField("Move the handles in the Scene view, then Generate again to apply them.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Move the handles in the Scene view, then click Update pair to apply them.", EditorStyles.wordWrappedMiniLabel);
         }
 
         private void DrawGenerate()

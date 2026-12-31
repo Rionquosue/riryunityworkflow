@@ -1,6 +1,4 @@
-using System.IO;
 using UnityEditor;
-using UnityEngine;
 
 namespace Riry.RiryTools.Editor
 {
@@ -21,15 +19,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>A folder inside Assets picked with the folder panel, as "Assets/...", or null.</summary>
         internal static string Choose(string current)
         {
-            while (true)
-            {
-                string start = string.IsNullOrEmpty(current) ? Application.dataPath : Path.Combine(RiryToolsPaths.ProjectRoot, current);
-                string picked = EditorUtility.OpenFolderPanel("Folder for migrated files", start, "");
-                if (string.IsNullOrEmpty(picked)) return null;
-                string asset = IconCapFiles.AssetPath(picked);
-                if (asset != null) return asset;
-                if (!EditorUtility.DisplayDialog(AvatarMigratorWindow.Title, "Pick a folder inside Assets.", "Pick again", "Cancel")) return null;
-            }
+            return AssetFolderPanel.Choose("Folder for migrated files", AvatarMigratorWindow.Title, current);
         }
     }
 }
@@ -37,5 +27,5 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 // GLOSSARY: AvatarMigratorFolderPrompt
 //   Ensure(settings)          settings.MigratedFolder, asked for (Choose) when it is not a folder; saved with the settings.
-//   Choose(current)           OpenFolderPanel; only a folder inside Assets is taken ("Pick again" otherwise).
+//   Choose(current)           AssetFolderPanel.Choose with this tool's titles.
 // ============================================================================

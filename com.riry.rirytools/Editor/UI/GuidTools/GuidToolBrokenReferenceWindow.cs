@@ -18,9 +18,9 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed partial class GuidToolBrokenReferenceWindow : EditorWindow
     {
-        private List<string> files = new List<string>();
-        private string reason = "";
-        private GuidToolRepairPlan plan;
+        [SerializeField] private List<string> files = new List<string>();
+        [SerializeField] private string reason = "";
+        [NonSerialized] private GuidToolRepairPlan plan;
         // Missing GUID to the chosen candidate index; Other (the list's length) uses others.
         private readonly Dictionary<string, int> choices = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Dictionary<string, Object> others = new Dictionary<string, Object>(StringComparer.Ordinal);
@@ -75,23 +75,21 @@ namespace Riry.RiryTools.Editor
             GuidToolLog log = GuidToolLog.Open("Check for Broken References");
             try
             {
+                rowHeights.Clear();
                 plan = GuidToolReferenceRepair.Scan(files, log, intoControllers);
                 GuidToolReferenceRepair.Suggest(plan, null, cache, log);
                 choices.Clear();
                 others.Clear();
                 expanded.Clear();
                 PreselectSingles();
-                UpdateExitPrompt();
             }
             catch (OperationCanceledException)
             {
                 plan = null;
-                UpdateExitPrompt();
             }
             catch (Exception exception)
             {
                 plan = null;
-                UpdateExitPrompt();
                 RiryLog.Exception(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": the scan failed", exception);
                 EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, exception.Message, "OK");
             }
@@ -103,16 +101,39 @@ namespace Riry.RiryTools.Editor
 
         private const string ExitMessage = "Exit without repairing all broken GUID references?";
 
-        // Closing the window while references are still broken asks first (Unity's close prompt).
-        private void UpdateExitPrompt()
-        {
-            saveChangesMessage = ExitMessage;
-            hasUnsavedChanges = plan != null && plan.Missing.Keys.Any(missing => !GuidToolIgnoredReferences.Contains(missing));
-        }
+        private bool quitting;
+        private void OnEnable() { EditorApplication.quitting += Quitting; }
+        private void Quitting() { quitting = true; }
 
-        // Save in Unity's close prompt keeps the window open, like Cancel; Discard closes it.
-        public override void SaveChanges()
+        // Unity's native unsaved-changes dialog cannot rename Save. Reopen with
+        // the same choices if the user declines to close the utility window.
+        private void OnDestroy()
         {
+            EditorApplication.quitting -= Quitting;
+            if (quitting || plan == null) return;
+            var ignored = GuidToolIgnoredReferences.All();
+            if (!plan.Missing.Keys.Concat(plan.MissingObjects.Keys).Any(key => !ignored.Contains(key))) return;
+            if (!EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, ExitMessage, "Keep Open", "Close")) return;
+            var bounds = position;
+            EditorApplication.delayCall += () =>
+            {
+                var copy = CreateInstance<GuidToolBrokenReferenceWindow>();
+                copy.titleContent = new GUIContent(GuidToolReferenceRepair.Title);
+                copy.minSize = new Vector2(520f, 360f);
+                copy.position = bounds;
+                copy.files = files;
+                copy.plan = plan;
+                copy.reason = reason;
+                copy.cache = cache;
+                copy.intoControllers = intoControllers;
+                copy.scroll = scroll;
+                copy.showIgnored = showIgnored;
+                foreach (var pair in choices) copy.choices.Add(pair.Key, pair.Value);
+                foreach (var pair in others) copy.others.Add(pair.Key, pair.Value);
+                copy.expanded.UnionWith(expanded);
+                copy.openPlaces.UnionWith(openPlaces);
+                copy.ShowUtility();
+            };
         }
 
         // A missing GUID with exactly one candidate starts with it chosen.
@@ -143,12 +164,13 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Missing GUID to the asset GUID it is redirected to.</summary>
-        private Dictionary<string, string> Redirects()
+        private Dictionary<string, string> Redirects(HashSet<string> ignored = null)
         {
+            ignored = ignored ?? GuidToolIgnoredReferences.All();
             var redirects = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (string missing in plan.Missing.Keys)
             {
-                if (GuidToolIgnoredReferences.Contains(missing)) continue;
+                if (ignored.Contains(missing)) continue;
                 GuidToolRepairCandidate chosen = Chosen(missing);
                 string guid = chosen != null && !chosen.IsRestore ? chosen.TargetGuid : null;
                 Object other;
@@ -160,12 +182,13 @@ namespace Riry.RiryTools.Editor
             return redirects;
         }
 
-        private List<GuidToolRepairCandidate> Restores()
+        private List<GuidToolRepairCandidate> Restores(HashSet<string> ignored = null)
         {
+            ignored = ignored ?? GuidToolIgnoredReferences.All();
             var restores = new List<GuidToolRepairCandidate>();
             foreach (string missing in plan.Missing.Keys)
             {
-                if (GuidToolIgnoredReferences.Contains(missing)) continue;
+                if (ignored.Contains(missing)) continue;
                 GuidToolRepairCandidate chosen = Chosen(missing);
                 if (chosen != null && chosen.IsRestore) restores.Add(chosen);
             }
@@ -197,35 +220,47 @@ namespace Riry.RiryTools.Editor
             if (ScrubUnusedOverrides(plan != null ? plan.Files : files)) Rescan();
         }
 
-        // Prefab Cleaner: also the Project window's RiryTools > Prefab Cleaner and the Prefab Cleaner popup. Asks first; returns whether it asked
-        // and the user went ahead.
+        // Prefab Cleaner: also the Project window's RiryTools > Prefab Cleaner and the Prefab Cleaner popup. Asks first, separately for
+        // overrides of missing objects; returns whether the user went ahead with either.
         internal static bool ScrubUnusedOverrides(List<string> scanned)
         {
-            List<string> found = GuidToolUnusedOverrides.Find(scanned);
-            if (found.Count == 0)
+            List<string> found = GuidToolUnusedOverrides.Find(scanned, out List<string> closed, out Dictionary<string, List<string>> missing);
+            string skipped = closed.Count == 0 ? "" : "\n\nSkipped closed scenes. Open them to check them:\n" + string.Join("\n", closed);
+            if (closed.Count > 0) RiryLog.Warn(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + skipped);
+            if (found.Count == 0 && missing.Count == 0)
             {
-                EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "No unused overrides were found.", "OK");
+                EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "No unused overrides were found in the files checked." + skipped, "OK");
                 RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": no unused overrides were found.");
                 return false;
             }
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
             bool prefabFiles = found.Any(path => path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) && (stage == null || stage.assetPath != path));
-            if (!EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "Remove unused overrides in:\n\n" + string.Join("\n", found.Take(15)) +
+            if (found.Count > 0 && !EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "Remove unused overrides in:\n\n" + string.Join("\n", found.Take(15)) +
                     (found.Count > 15 ? "\nand " + (found.Count - 15) + " more" : "") +
-                    (prefabFiles ? "\n\nPrefab files are saved straight away; Ctrl+Z can't undo those." : ""), "Clean", "Cancel"))
+                    (prefabFiles ? "\n\nPrefab files are saved straight away; Ctrl+Z can't undo those." : "") + skipped, "Clean", "Cancel"))
             {
                 RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": cancelled; nothing removed.");
                 return false;
             }
+            List<string> objects = missing.Values.SelectMany(names => names).ToList();
+            if (objects.Count > 0 && !EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title,
+                    "Overrides were found that targeted an object that no longer exists. Would you like to remove them?\n\n" +
+                    string.Join("\n", objects.Take(15)) + (objects.Count > 15 ? "\nand " + (objects.Count - 15) + " more" : ""), "Yes", "No"))
+            {
+                RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": kept the overrides of missing objects on " + string.Join(", ", objects) + ".");
+                missing.Clear();
+                if (found.Count == 0) return false;
+            }
             try
             {
-                int scrubbed = GuidToolUnusedOverrides.Scrub(found);
-                RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": removed unused overrides from " + scrubbed + " prefab instance(s) in " +
-                    string.Join(", ", found) + ".");
+                int scrubbed = GuidToolUnusedOverrides.Scrub(found, missing.Keys);
+                RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": removed overrides from " + scrubbed + " prefab instance(s) in " +
+                    string.Join(", ", found.Union(missing.Keys)) + ".");
             }
             catch (Exception exception)
             {
                 RiryLog.Exception(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": cleaning failed", exception);
+                EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "Cleaning stopped. Earlier changes may have been applied.\n\n" + exception.Message, "OK");
             }
             return true;
         }
@@ -238,33 +273,20 @@ namespace Riry.RiryTools.Editor
                 .Select(ControllerCleanerScan.Scan).Where(r => r.Unused.Count > 0).ToList();
             if (found.Count == 0) return;
             if (!EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, "Run Controller Cleaner on " + found.Count + " affected controller(s)? It removes " +
-                    found.Sum(r => r.Unused.Count) + " unused sub-asset(s) and the broken references in them.", "Clean", "Not now"))
+                    found.Sum(r => r.Unused.Count) + " unused sub-asset(s) and the broken references in them." + ControllerCleanerCopies.Note(found), "Clean", "Not now"))
             {
                 RiryLog.Info(RiryLog.ControllerCleaner, "Not run after the GUID repair; " + found.Count + " controller(s) still have unused sub-assets.");
                 return;
             }
-            var lines = new List<string>();
-            Undo.IncrementCurrentGroup();
-            int group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName("Controller Cleaner");
-            try
-            {
-                foreach (ControllerCleanerScan.Result result in found)
-                    lines.Add(AssetDatabase.GetAssetPath(result.Controller) + ": " + string.Join(", ", ControllerCleanerClean.Clean(result)));
-            }
-            catch (Exception exception)
-            {
-                RiryLog.Exception(RiryLog.ControllerCleaner, "Cleaning failed after " + lines.Count + " controller(s)", exception);
-            }
-            Undo.CollapseUndoOperations(group);
-            RiryLog.Info(RiryLog.ControllerCleaner, "Removed unused sub-assets from " + lines.Count + " controller(s) after the GUID repair:\n" +
-                string.Join("\n", lines));
+            ControllerCleanerClean.All(found, " after the GUID repair");
         }
 
         private void ApplyRedirects()
         {
             if (EditorSettings.serializationMode != SerializationMode.ForceText)
             {
+                using (var stopped = GuidToolLog.Open("Apply Broken Reference Repairs"))
+                    stopped.Write("Stopped: Asset Serialization is not Force Text.");
                 EditorUtility.DisplayDialog("Force Text Required",
                     "Set Edit > Project Settings > Editor > Asset Serialization to Force Text first.", "OK");
                 RiryLog.Warn(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": nothing repaired: Asset Serialization is not Force Text.");
@@ -272,6 +294,7 @@ namespace Riry.RiryTools.Editor
             }
             // The prefab open in Prefab Mode is repaired in memory (GuidToolPrefabStageRepair), not rewritten on disk.
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            string stagePath = stage?.assetPath;
             if (stage != null && !EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title, "Repair GUID in prefab mode?", "Yes", "No"))
             {
                 RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": cancelled; nothing repaired.");
@@ -291,8 +314,8 @@ namespace Riry.RiryTools.Editor
             // open scenes are reloaded from disk instead of saved.
             if (!EditorUtility.DisplayDialog(GuidToolReferenceRepair.Title,
                     (restores.Count > 0 ? "Restore " + restores.Count + " asset(s) from Git, then r" : "R") +
-                    "ewrite " + Redirects().Count + " missing GUID(s) on disk, then reload the open scenes from disk?" +
-                    (GuidToolRegenerate.ScenesAreSaved() ? "" : "\n\nUnsaved scene changes are discarded.") +
+                    "ewrite " + Redirects().Count + " missing GUID(s) on disk? Open scenes reload only if files change." +
+                    (GuidToolRegenerate.ScenesAreSaved() ? "" : "\n\nReloading discards unsaved scene changes.") +
                     "\n\nThis bypasses Unity Undo.", "Apply", "Cancel"))
             {
                 RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": cancelled; nothing repaired.");
@@ -309,16 +332,17 @@ namespace Riry.RiryTools.Editor
             {
                 int inStage = 0;
                 var unresolved = new List<string>();
-                if (stage != null && plan.References.ContainsKey(stage.assetPath))
+                foreach (var candidate in restores) GuidToolReferenceRepair.ValidateRestore(candidate);
+                if (stage != null && plan.References.ContainsKey(stagePath))
                 {
                     inStage = GuidToolPrefabStageRepair.Apply(stage, Redirects(), unresolved);
-                    plan.References.Remove(stage.assetPath);
-                    plan.Files.Remove(stage.assetPath);
+                    plan.References.Remove(stagePath);
+                    plan.Files.Remove(stagePath);
                 }
                 int changed = GuidToolReferenceRepair.Apply(plan, Redirects(), restores, restoredFiles, log);
-                RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": repaired references in " + changed + " file(s)" +
-                    (restoredFiles.Count > 0 ? ", restoring " + string.Join(", ", restoredFiles) : "") +
-                    (stage != null ? "; set " + inStage + " reference(s) in " + stage.assetPath + " in Prefab Mode (not saved yet)" : "") +
+                RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": rewrote " + changed + " file(s), restored " + restoredFiles.Count + " asset(s)" +
+                    (restoredFiles.Count > 0 ? ", restored paths: " + string.Join(", ", restoredFiles) : "") +
+                    (stagePath != null ? "; set " + inStage + " reference(s) in " + stagePath + " in Prefab Mode (not saved yet)" : "") +
                     (unresolved.Count > 0 ? "; no matching object for " + string.Join(", ", unresolved) : "") + ".");
                 applied = true;
             }
@@ -341,7 +365,7 @@ namespace Riry.RiryTools.Editor
             // The next pass: the same files plus the restored ones, with what was already found.
             foreach (string restored in restoredFiles)
             {
-                if (GuidToolRegenerate.UnitySerializedExtensions.Contains(System.IO.Path.GetExtension(restored)) && !files.Contains(restored))
+                if (GuidToolRegenerate.IsSerializedFile(restored) && !files.Contains(restored))
                     files.Add(restored);
             }
             reason = "Next pass: what is still broken after the last Apply.";
@@ -373,9 +397,9 @@ namespace Riry.RiryTools.Editor
 //   Redirects()           Missing GUID to chosen asset GUID.
 //   Restores()            Chosen Git restores.
 //   FixMissingReferences(owner, restore)  Adds a restored file's missing references to the list, one level deeper.
+//   ScrubUnusedOverrides(scanned)  Prefab Cleaner: asks before removing unused overrides, and separately (Yes / No) before
+//                         removing those of missing objects.
 //   ApplyRedirects()      Warns when a restore's break has no Fix (ABORT / ACCEPT BROKEN REFERENCES),
 //                         confirms, restores, rewrites, reloads, then starts the next pass with the
 //                         restored files added, until nothing is broken.
 //
-// UpdateExitPrompt() / SaveChanges(): closing with broken references
-//   listed asks ExitMessage; Save keeps the window open like Cancel.

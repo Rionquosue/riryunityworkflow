@@ -195,13 +195,47 @@ namespace Riry.RiryTools.Editor
             return controller.layers.Any(layer => names.Contains(layer.name));
         }
 
+        // A generated layer can also contain user states, and surviving layers
+        // can share a generated tree. Only remove unreferenced pair-owned trees.
+        private static void KeepTree(BlendTree tree, HashSet<BlendTree> keep)
+        {
+            if (tree == null || !keep.Add(tree)) return;
+            foreach (var child in tree.children) KeepTree(child.motion as BlendTree, keep);
+        }
+
         private static void RemoveLayers(AnimatorController controller, string id)
         {
             var names = new HashSet<string>(Layers.Select(layer => LayerName(id, layer)));
+            var trees = new HashSet<BlendTree>();
+            var keep = new HashSet<BlendTree>();
+            string path = AssetDatabase.GetAssetPath(controller);
+            string marker = Parameter(id, Grip) + "_SenderLocalPosition";
+            var generated = new HashSet<string> { marker + "X", marker + "Y", marker + "Z", Parameter(id, Sheath) };
             for (int i = controller.layers.Length - 1; i >= 0; i--)
             {
-                if (names.Contains(controller.layers[i].name)) controller.RemoveLayer(i);
+                var layer = controller.layers[i];
+                bool remove = names.Contains(layer.name);
+                foreach (var state in NestedStates(layer.stateMachine))
+                {
+                    var root = state.state.motion as BlendTree;
+                    if (root == null) continue;
+                    if (layer.name != LayerName(id, "Blend") || root.name != layer.name ||
+                        AssetDatabase.GetAssetPath(root) != path)
+                    {
+                        KeepTree(root, keep);
+                        continue;
+                    }
+                    trees.Add(root);
+                    foreach (var child in root.children)
+                    {
+                        if (child.motion is BlendTree tree && generated.Contains(tree.name) &&
+                            AssetDatabase.GetAssetPath(tree) == path) trees.Add(tree);
+                    }
+                }
+                if (remove) controller.RemoveLayer(i);
             }
+            foreach (var tree in trees)
+                if (tree != null && !keep.Contains(tree)) Undo.DestroyObjectImmediate(tree);
         }
 
         private static void EnsureParameter(AnimatorController controller, string name, AnimatorControllerParameterType type)
@@ -221,12 +255,19 @@ namespace Riry.RiryTools.Editor
         }
 
         // Matches the avatar's existing Write Defaults setting: what most of its states use.
+        private static IEnumerable<ChildAnimatorState> NestedStates(AnimatorStateMachine machine)
+        {
+            foreach (var state in machine.states) yield return state;
+            foreach (var child in machine.stateMachines)
+                foreach (var state in NestedStates(child.stateMachine)) yield return state;
+        }
+
         private static bool WritesDefaults(AnimatorController controller)
         {
             int on = 0, off = 0;
             foreach (AnimatorControllerLayer layer in controller.layers)
             {
-                foreach (ChildAnimatorState child in layer.stateMachine.states)
+                foreach (ChildAnimatorState child in NestedStates(layer.stateMachine))
                 {
                     if (child.state.writeDefaultValues) on++;
                     else off++;
@@ -308,6 +349,7 @@ namespace Riry.RiryTools.Editor
         {
             AnimatorState state = State(machine, name, motion, writeDefaults, column, row);
             var driver = state.AddStateMachineBehaviour<VRCAvatarParameterDriver>();
+            Undo.RegisterCreatedObjectUndo(driver, CreatedUndo);
             driver.localOnly = true;
             driver.parameters = new List<VRC_AvatarParameterDriver.Parameter>
             {

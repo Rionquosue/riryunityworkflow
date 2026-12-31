@@ -113,6 +113,8 @@ namespace Riry.RiryTools.Editor
             {
                 RiryToolGUI.Stopped();
                 DrawStopToggle();
+                GUILayout.FlexibleSpace();
+                DrawDocumentationLink();
                 return;
             }
             // After TabStrip has made the tab styles; set here, so a window reopened after a reload gets it too.
@@ -125,7 +127,7 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(Current == "General Tools" || Current == "Animator Tools" ? SubTabGap : 4f);
             drawn = null;
             // Menu Tools scrolls its own parts: its radial preview is placed over the window and cannot follow a scroll view.
-            if (Current == "Menu Tools")
+            if (Current == "Menu Tools" && position.width >= MinWidth)
             {
                 using (new EditorGUILayout.VerticalScope(GUILayout.ExpandHeight(true))) DrawTab();
             }
@@ -135,13 +137,22 @@ namespace Riry.RiryTools.Editor
                 using (var scroll = new EditorGUILayout.ScrollViewScope(tabScroll, GUILayout.ExpandHeight(true)))
                 {
                     tabScroll = scroll.scrollPosition;
-                    DrawTab();
+                    // The hosted Menu Tools pages have no radial overlay. Keep their
+                    // picker and the other tools' fixed controls reachable in a dock.
+                    using (new EditorGUILayout.VerticalScope(GUILayout.MinWidth(420f)))
+                        DrawTab();
                 }
             }
             foreach (Hosted entry in hosted)
             {
                 if (entry.Window != null && entry.Window != drawn && entry.Window is IRiryHostedTool tool) tool.NotDrawn();
             }
+            DrawDocumentationLink();
+        }
+
+        // At the bottom right, also while stopped.
+        private static void DrawDocumentationLink()
+        {
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.FlexibleSpace();
@@ -245,15 +256,22 @@ namespace Riry.RiryTools.Editor
                 case "Debug Tools":
                     // Reloads scripts on the next frame (Unity 2022.3 has no button for it).
                     if (GUILayout.Button(RefreshScripts.DisplayName, GUILayout.Height(28f))) RefreshScripts.Run();
-                    if (GUILayout.Button("Find Null References", GUILayout.Height(28f))) EditorApplication.delayCall += FindNullReferencesWindow.Run;
+                    if (GUILayout.Button(new GUIContent("Find Null References",
+                        "Read the Console's null and missing reference errors, and look for the empty or missing references behind them."), GUILayout.Height(28f))) EditorApplication.delayCall += FindNullReferencesWindow.Run;
                     if (GUILayout.Button("Menu Mockup", GUILayout.Height(28f))) EditorApplication.delayCall += MenuMockup.Open;
                     if (GUILayout.Button("Delete GUID Reference Cache", GUILayout.Height(28f))) EditorApplication.delayCall += GuidToolClearReferenceCache.Run;
-                    if (GUILayout.Button(PipelineManagerAttach.DetachTitle, GUILayout.Height(28f))) EditorApplication.delayCall += PipelineManagerAttachPrompts.Detach;
-                    if (GUILayout.Button(PipelineManagerAttach.ReattachTitle, GUILayout.Height(28f))) EditorApplication.delayCall += PipelineManagerAttachPrompts.Reattach;
+                    // Scenes can't be changed for good in Play Mode.
+                    using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+                    {
+                        if (GUILayout.Button(new GUIContent(PipelineManagerAttach.DetachTitle,
+                            "Save the avatar IDs of the open scenes for this project, then clear them."), GUILayout.Height(28f))) EditorApplication.delayCall += PipelineManagerAttachPrompts.Detach;
+                        if (GUILayout.Button(new GUIContent(PipelineManagerAttach.ReattachTitle,
+                            "Check the saved avatar IDs with VRChat, then put them back."), GUILayout.Height(28f))) EditorApplication.delayCall += PipelineManagerAttachPrompts.Reattach;
+                    }
                     EditorGUILayout.Space(4f);
                     // Set only when clicked: the setters log, so assigning them every draw spammed the Console.
                     bool stop = EditorGUILayout.ToggleLeft(new GUIContent("Stop Auto Game",
-                        "Keep focus off the Game view when Play Mode starts."), StopAutoGame.Enabled);
+                        "Keep focus off the Game view when Play Mode starts. If none was open, Game views are closed when Play Mode ends."), StopAutoGame.Enabled);
                     if (stop != StopAutoGame.Enabled) StopAutoGame.Enabled = stop;
                     bool guard = EditorGUILayout.ToggleLeft(new GUIContent("Script Load Guard",
                         "Block saving a scene or prefab that loaded with far fewer objects than its file holds."), ScriptLoadGuard.Enabled);
@@ -343,8 +361,11 @@ namespace Riry.RiryTools.Editor
             }
             // inset: room kept free on the right (the tab scroll view's scrollbar, for the sub-tabs).
             float available = owner.position.width - 8f - inset;
-            // The main tabs always stay on one row across the top; the other levels wrap.
-            int perRow = level == MainTabs ? names.Length : Mathf.Clamp(Mathf.FloorToInt(available / TabMinWidth), 1, names.Length);
+            // Docked windows can be narrower than the floating minimum.
+            float minCellWidth = level == MainTabs ? (MainTabsWidth() - 8f) / Tabs.Length : TabMinWidth;
+            int perRow = Mathf.Clamp(Mathf.FloorToInt(available / minCellWidth), 1, names.Length);
+            if (perRow == 1 || (level == MainTabs && perRow < 3))
+                return EditorGUILayout.Popup(selected, names, GUILayout.MaxWidth(Mathf.Max(1f, available)));
             int rows = (names.Length + perRow - 1) / perRow;
             float width = available / perRow;
             // Measured at the narrowest a cell gets (TabMinWidth), not the current width: measured at the current
@@ -360,7 +381,7 @@ namespace Riry.RiryTools.Editor
             // The rows and height are worked out from the window (the same in every event); the cells then fill the rect
             // the layout gave, so the strip has equal margins and the sub-tabs line up with the main tabs. In Layout the
             // rect is a placeholder, and nothing is drawn.
-            if (current.type != EventType.Layout) width = area.width / perRow;
+            if (current.type != EventType.Layout) width = Mathf.Min(area.width, Mathf.Max(1f, owner.position.width - inset)) / perRow;
             for (int i = 0; i < names.Length; i++)
             {
                 // Edges rounded to whole pixels: at fractional positions the outlines drew faintly or not at all.
@@ -413,7 +434,33 @@ namespace Riry.RiryTools.Editor
             // Set every draw: hosted windows outlive a script reload, this reference does not.
             if (window is IRiryHostedTool tool) tool.Surface = this;
             drawn = window;
-            Call(window, "OnGUI");
+            try { Call(window, "OnGUI"); }
+            finally { UpdatePendingChanges(); }
+        }
+
+        // Unity prompts only for the visible window, even when another tab
+        // owns the edits. Keep that prompt current across tab switches.
+        private void UpdatePendingChanges()
+        {
+            EditorWindow pending = hosted.Select(entry => entry.Window)
+                .FirstOrDefault(window => window != null && window.hasUnsavedChanges);
+            if (pending != null) saveChangesMessage = pending.saveChangesMessage;
+            hasUnsavedChanges = pending != null;
+        }
+
+        public override void SaveChanges()
+        {
+            foreach (var entry in hosted)
+                if (entry.Window != null && entry.Window.hasUnsavedChanges) entry.Window.SaveChanges();
+            UpdatePendingChanges();
+            if (!hasUnsavedChanges) base.SaveChanges();
+        }
+
+        public override void DiscardChanges()
+        {
+            foreach (var entry in hosted)
+                if (entry.Window != null && entry.Window.hasUnsavedChanges) entry.Window.DiscardChanges();
+            base.DiscardChanges();
         }
 
         // Calls one of the hosted window's own message methods, when it has it.
@@ -432,6 +479,7 @@ namespace Riry.RiryTools.Editor
             if (StopAllToolScripts.Active) return;
             EditorWindow window = ActiveIfMade();
             if (window != null) Call(window, "OnInspectorUpdate");
+            UpdatePendingChanges();
             Repaint();
         }
 
@@ -491,7 +539,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // RiryToolsMainMenu (this file): the dockable "RiryTools" window
-//   Tabs                     Tools, Menu Tools, Animator Tools, Debug Tools, FTEmulator (not Menu Mockup or Documentation).
+//   Tabs                     General Tools, Menu Tools, Animator Tools, Debug Tools, FTEmulator (not Menu Mockup or Documentation).
 //                            Current is the selected tab's name; Section is the General Tools tab's sub-tab or the current tab;
 //                            tabs are handled by name.
 //   Menu Tools tab            CreateMenuTool (set by Editor/VRChat/UI/RiryToolsVRChatMenus.cs; null without the VRChat SDK) makes the
@@ -507,10 +555,11 @@ namespace Riry.RiryTools.Editor
 //   AnimatorTabs             Find and Replace, Clean Animation Keys, Controller Cleaner, Extract Animations, Animation Path
 //                            Repair (AnimationPathRepairWindow, hosted).
 //   General / PopupTools     A button per tool that needs more room (Avatar Migration Assistant, IconCap); each opens
-//                            the tool in its own floating window (OpenPopup), not inside this one; then Material Cleaner, Find
-//                            Null references, Refresh Scripts (RefreshScripts.Run), the Stop Auto Game toggle
-//                            (StopAutoGame.Enabled, set only when clicked) and the Script Load Guard toggle
-//                            (ScriptLoadGuard.Enabled, the same way).
+//                            the tool in its own floating window (OpenPopup), not inside this one; then Material Cleaner.
+//   Debug Tools tab          Refresh Scripts (RefreshScripts.Run), Find Null References, Menu Mockup, Delete GUID Reference
+//                            Cache, Pipeline Manager Detach and Re-attach, and the toggles Stop Auto Game
+//                            (StopAutoGame.Enabled), Script Load Guard (ScriptLoadGuard.Enabled) and Stop all tool
+//                            scripts, each set only when clicked.
 //   FTEmulator tab           CreateFTEmulator (set by Editor/VRChat/UI/RiryToolsVRChatMenus.cs; null without the VRChat SDK,
 //                            and the sub-tab says so) makes the hosted FTEmulatorWindow (FTEmulatorWindow.CreateHosted,
 //                            com.riry.ftemulator/Editor/UI/FTEmulator/FTEmulatorWindow.cs), hosted under the key "FTEmulator".

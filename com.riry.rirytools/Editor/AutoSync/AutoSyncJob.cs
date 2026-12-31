@@ -64,6 +64,8 @@ namespace Riry.RiryTools.Editor
         private readonly Dictionary<string, string> environment = new Dictionary<string, string>();
 
         /// <summary>Commits every save, then pushes when enabled. Returns what it did. Throws on failure.</summary>
+        internal int CompletedSaves { get; private set; }
+
         internal Outcome Execute()
         {
             Open();
@@ -73,6 +75,7 @@ namespace Riry.RiryTools.Editor
             {
                 string title = Title(save, branch.Length > 0 ? branch : "detached HEAD");
                 if (Commit(save, title)) outcome.Committed.Add(title);
+                CompletedSaves++;
             }
             if (Push && outcome.Committed.Count > 0 && Remote != null) PushBranch(outcome);
             return outcome;
@@ -82,7 +85,7 @@ namespace Riry.RiryTools.Editor
         {
             string[] location = GitState.Location(ProjectRoot);
             if (location == null)
-                throw new InvalidOperationException("The project folder is not a Git repository. Turn Sync off and on to create one.");
+                throw new InvalidOperationException(GitState.LocationError ?? "Could not locate the Git repository.");
             // The repository is always the whole project folder, never a folder above it.
             if (location[1].Length > 0)
                 throw new InvalidOperationException("The Git repository must be the project folder itself (" + ProjectRoot +

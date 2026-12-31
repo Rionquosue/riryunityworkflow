@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -78,6 +79,8 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private MenuToolEntry lastClicked;
         // Every parameter write since the window opened or Reset menu state, in order.
         [NonSerialized] private readonly List<MenuToolEntryState.Write> writes = new List<MenuToolEntryState.Write>();
+        // The avatar they were made on.
+        [NonSerialized] private GameObject writesFor;
         [SerializeField] private bool showWrites;
         [SerializeField] private Vector2 writesScroll;
         // The window it is drawn in: the Main Menu when hosted there, else itself.
@@ -91,9 +94,12 @@ namespace Riry.RiryTools.Editor
         // Assign Menu Icon: the icon picker's control ID (0 when none is open) and the entry path it was opened for.
         [NonSerialized] private int iconPickerId;
         [NonSerialized] private string iconFor = "";
-        // Whether the picker has been seen focused, and its last choice: its close is also caught from Update, for when its
+        // The picker once seen focused, and its last choice: its close is also caught from Update, for when its
         // ObjectSelectorClosed event goes to another view.
-        [NonSerialized] private bool iconPickerSeen;
+        [NonSerialized] private EditorWindow iconPickerSeen;
+        // Unity's ObjectSelector: whether it was closed with Escape. Still readable on the closed window.
+        private static readonly FieldInfo PickerCancelled = typeof(EditorWindow).Assembly.GetType("UnityEditor.ObjectSelector")
+            ?.GetField("m_SelectionCancelled", BindingFlags.Instance | BindingFlags.NonPublic);
         [NonSerialized] private Texture2D iconPicked;
 
         public EditorWindow Surface
@@ -254,6 +260,11 @@ namespace Riry.RiryTools.Editor
             budgetTree.Set(scan, fresh);
             budgetTreeFor = target;
             Replan();
+            // The writes and preview values belong to the avatar they were made on.
+            GameObject avatar = PlanRoot;
+            if (avatar == writesFor) return;
+            writesFor = avatar;
+            ResetMenuState();
         }
 
         private void Replan()
@@ -261,7 +272,7 @@ namespace Riry.RiryTools.Editor
             planned = MenuToolPlanner.Planned(scan, plan, out checks);
             managerTree.Set(planned);
             string path = shownPath;
-            MenuToolPreviewMenus fresh = MenuToolPreviewMenus.Build(planned, scan);
+            MenuToolPreviewMenus fresh = MenuToolPreviewMenus.Build(planned, scan, MenuToolPlanner.Pages(scan, checks));
             // A preview that shows the same is kept (with the new layout's entries), so the radial is not rebuilt.
             bool same = preview != null && preview.Adopt(fresh);
             if (same) fresh.Dispose();
@@ -423,7 +434,7 @@ namespace Riry.RiryTools.Editor
             string into = entry != null && entry.IsSubMenu ? entry.Path : shownPath;
             // Change order: the submenu the right-clicked control is in, or the page shown.
             MenuToolEntry ordered = entry != null && entry.Parent != null ? entry.Parent : planned != null ? planned.Find(shownPath) : null;
-            bool vrcfury = scan != null && scan.VrcfuryInstalled;
+            bool vrcfury = scan != null && MenuToolPlanner.Pages(scan, checks);
             menu.AddSeparator("");
             if (ordered != null && ordered.Children.Count > 1)
                 menu.AddItem(new GUIContent(MenuToolChangeOrderWindow.Title + "…"), false, () => OpenChangeOrder(ordered, vrcfury, false));
@@ -441,7 +452,7 @@ namespace Riry.RiryTools.Editor
                 {
                     iconFor = path;
                     iconPickerId = IconPicker;
-                    iconPickerSeen = false;
+                    iconPickerSeen = null;
                     iconPicked = entry.Icon;
                     EditorGUIUtility.ShowObjectPicker<Texture2D>(entry.Icon, false, "", iconPickerId);
                 });
@@ -476,9 +487,10 @@ namespace Riry.RiryTools.Editor
         private void PickedIcon()
         {
             Event current = Event.current;
-            if (iconPickerId == 0 || current.type != EventType.ExecuteCommand || current.commandName != "ObjectSelectorClosed" ||
-                EditorGUIUtility.GetObjectPickerControlID() != iconPickerId) return;
-            PlanIcon(EditorGUIUtility.GetObjectPickerObject() as Texture2D);
+            if (iconPickerId == 0 || current.type != EventType.ExecuteCommand || EditorGUIUtility.GetObjectPickerControlID() != iconPickerId) return;
+            // Escape sends "canceled" before "closed".
+            if (current.commandName == "ObjectSelectorCanceled") ForgetIconPicker();
+            else if (current.commandName == "ObjectSelectorClosed") PlanIcon(EditorGUIUtility.GetObjectPickerObject() as Texture2D);
         }
 
         // The picker's close seen from Update: it was focused and no longer is.
@@ -489,20 +501,28 @@ namespace Riry.RiryTools.Editor
             bool open = focusedWindow != null && focusedWindow.GetType().Name == "ObjectSelector";
             if (open)
             {
-                iconPickerSeen = true;
+                iconPickerSeen = focusedWindow;
                 if (EditorGUIUtility.GetObjectPickerControlID() == iconPickerId) iconPicked = EditorGUIUtility.GetObjectPickerObject() as Texture2D;
                 return;
             }
-            if (iconPickerSeen) PlanIcon(iconPicked);
+            if (ReferenceEquals(iconPickerSeen, null)) return;
+            if (PickerCancelled != null && (bool)PickerCancelled.GetValue(iconPickerSeen)) ForgetIconPicker();
+            else PlanIcon(iconPicked);
+        }
+
+        private void ForgetIconPicker()
+        {
+            iconPickerId = 0;
+            iconPickerSeen = null;
         }
 
         private void PlanIcon(Texture2D texture)
         {
-            iconPickerId = 0;
-            iconPickerSeen = false;
+            ForgetIconPicker();
             MenuToolEntry entry = planned != null ? planned.Find(iconFor) : null;
-            if (texture == null || entry != null && entry.Icon == texture) return;
-            string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(texture));
+            if (entry == null || entry.Icon == texture) return;
+            // None: no icon.
+            string guid = texture != null ? AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(texture)) : "";
             string path = iconFor;
             ChangePlan("Plan a menu icon", moves => moves.Add(new MenuToolPlannedMove { From = path, AssignIcon = true, Icon = guid }));
         }
@@ -649,7 +669,7 @@ namespace Riry.RiryTools.Editor
             if (unused == null) unused = MenuToolUnusedParamsScan.Find(scan);
             unusedScroll = EditorGUILayout.BeginScrollView(unusedScroll);
             EditorGUILayout.HelpBox("Unused: no menu control uses it, and no layer of a controller this avatar uses reads or drives it (conditions, " +
-                "blend trees, state parameters, Parameter Drivers). Parameters VRCFury and Modular Avatar declare on their components are not listed.",
+                "blend trees, state parameters, Parameter Drivers, Animator Play Audio) and no VRCFury Toggle has it as its global parameter. Parameters VRCFury and Modular Avatar declare on their components are not listed.",
                 MessageType.None);
             foreach (string note in unused.Notes) EditorGUILayout.HelpBox(note, MessageType.Warning);
             EditorGUILayout.LabelField("Expression Parameters (" + unused.Expressions.Count + " unused)", EditorStyles.boldLabel);
@@ -680,7 +700,7 @@ namespace Riry.RiryTools.Editor
             int count = unused.Expressions.Count + unused.Animator.Count;
             using (new EditorGUI.DisabledScope(count == 0))
             {
-                if (GUILayout.Button("Remove all unused (" + count + ")", GUILayout.Height(28f))) RemoveUnused(unused.Expressions, unused.Animator);
+                if (GUILayout.Button("Remove all unused (" + count + ")", GUILayout.Height(28f))) RemoveAllUnused(count);
             }
         }
 
@@ -693,6 +713,15 @@ namespace Riry.RiryTools.Editor
                 if (GUILayout.Button("Select", GUILayout.Width(60f))) EditorGUIUtility.PingObject(where);
                 return GUILayout.Button("Remove", GUILayout.Width(70f));
             }
+        }
+
+        private void RemoveAllUnused(int count)
+        {
+            if (EditorUtility.DisplayDialog(MenuToolUnusedParams.Title, "Remove " + count + " unused parameter(s) from " + scan.Avatar.name +
+                    "'s Expression Parameters and animator controllers?\n\nEverything else that uses these assets loses them too. One Ctrl+Z brings them back.", "Remove", "Cancel"))
+                RemoveUnused(unused.Expressions, unused.Animator);
+            RiryLog.Info(RiryLog.MenuTool, "Remove all unused: cancelled.");
+            RiryToolGUI.ExitAfterModal();
         }
 
         // One Undo step; the scan is made again on the next Layout.
@@ -862,6 +891,7 @@ namespace Riry.RiryTools.Editor
             if (!EditorUtility.DisplayDialog(Title, "Set the max size of " + scan.LargeIcons.Count + " icon(s) to " + MenuToolIconPreset.MaxSize + " with the " +
                     MenuToolIconPreset.PresetName + " import preset and reimport them?\n\nThis changes their import settings; Ctrl+Z can't undo it.", "Apply", "Cancel"))
             {
+                RiryLog.Info(RiryLog.MenuTool, "Apply " + MenuToolIconPreset.PresetName + ": cancelled.");
                 RiryToolGUI.ExitAfterModal();
                 return;
             }
@@ -911,15 +941,16 @@ namespace Riry.RiryTools.Editor
                 EditorGUILayout.HelpBox("The Menu manager needs a window at least " + MinWidth + " px wide.", MessageType.Info);
             using (new EditorGUILayout.HorizontalScope())
             {
-                managerTree.searchString = search.OnGUI(GUILayoutUtility.GetRect(100f, 10000f, 18f, 18f), managerTree.searchString);
+                // With the buttons' margins, so the row is as high as they are.
+                managerTree.searchString = search.OnGUI(GUILayoutUtility.GetRect(100f, 10000f, 18f, 18f, GUI.skin.button), managerTree.searchString);
                 using (new EditorGUI.DisabledScope(plan.Moves.Count == 0))
                 {
                     if (GUILayout.Button("Discard plan", GUILayout.Width(90f))) Discard();
                 }
                 if (GUILayout.Button(new GUIContent("Add menu", "Plans a new, empty submenu: its name and the submenu it goes in."), GUILayout.Width(80f))) AddMenu();
-                using (new EditorGUI.DisabledScope(plan.Moves.Count == 0 || checks.Any(c => !c.Ok)))
+                using (new EditorGUI.DisabledScope(plan.Moves.Count == 0 || checks.Any(c => !c.Ok) || EditorApplication.isPlayingOrWillChangePlaymode))
                 {
-                    if (GUILayout.Button(new GUIContent("Apply", "Makes the planned moves in their sources, as one undo step."), GUILayout.Width(70f))) ApplyPlan();
+                    if (GUILayout.Button(new GUIContent("Apply", "Makes the planned moves in their sources, as one undo step. Not in Play Mode, where they would be lost."), GUILayout.Width(70f))) ApplyPlan();
                 }
             }
             float treeHeight = Mathf.Clamp(Shown.position.height * 0.28f, 140f, 420f);
@@ -944,6 +975,7 @@ namespace Riry.RiryTools.Editor
             float height = Mathf.Min(160f, 44f * checks.Count);
             planScroll = EditorGUILayout.BeginScrollView(planScroll, GUILayout.Height(height));
             MenuToolPlannedMove remove = null;
+            float editWidth = EditWidth();
             for (int i = 0; i < checks.Count; i++)
             {
                 MenuToolMoveCheck check = checks[i];
@@ -951,7 +983,7 @@ namespace Riry.RiryTools.Editor
                 {
                     string status = check.Ok ? "✓" : "✕";
                     // A new menu reads "New menu  →  its path".
-                    EditorGUILayout.LabelField(new GUIContent(status + " " + (check.Before.Length == 0 ? "?" : MenuToolRichText.Plain(check.Before)) + "  →  " + (check.After.Length == 0 ? "?" : MenuToolRichText.Plain(check.After)),
+                    EditorGUILayout.LabelField(new GUIContent(status + " " + (check.Before.Length == 0 ? "?" : MenuToolRichText.Plain(check.Before)) + "  →  " + ShownAfter(check),
                         string.Join("\n", check.Affected.Where(a => a != null).Select(a => a.name))), GUILayout.MinWidth(0f));
                     if (check.Candidates.Count > 1)
                     {
@@ -960,7 +992,7 @@ namespace Riry.RiryTools.Editor
                         List<string> options = check.Candidates.Select(MenuToolPlanner.Describe).ToList();
                         if (unchosen) options.Insert(0, MenuToolPlanner.Describe(MenuToolMoveEdit.Ambiguous));
                         int current = unchosen ? 0 : Mathf.Max(0, check.Candidates.IndexOf(check.Edit));
-                        int picked = EditorGUILayout.Popup(current, options.ToArray(), GUILayout.Width(200f));
+                        int picked = EditorGUILayout.Popup(current, options.ToArray(), GUILayout.Width(editWidth));
                         if (picked != current && !(unchosen && picked == 0))
                         {
                             string choice = check.Candidates[unchosen ? picked - 1 : picked].ToString();
@@ -972,7 +1004,7 @@ namespace Riry.RiryTools.Editor
                             });
                         }
                     }
-                    else EditorGUILayout.LabelField(MenuToolPlanner.Describe(check.Edit), EditorStyles.miniLabel, GUILayout.Width(200f));
+                    else EditorGUILayout.LabelField(MenuToolPlanner.Describe(check.Edit), EditorStyles.miniLabel, GUILayout.Width(editWidth));
                     if (GUILayout.Button(new GUIContent("✕", "Remove this move from the plan."), GUILayout.Width(24f))) remove = check.Move;
                 }
                 foreach (string error in check.Errors) EditorGUILayout.LabelField("    " + MenuToolRichText.Plain(error), ErrorStyle);
@@ -988,6 +1020,29 @@ namespace Riry.RiryTools.Editor
                     if (at >= 0) moves.RemoveAt(at);
                 });
             }
+        }
+
+        private static string ShownAfter(MenuToolMoveCheck check)
+        {
+            if (check.Move.ToNull) return "removed";
+            if (check.After.Length == 0) return "?";
+            return check.After == check.Before ? "reordered" : MenuToolRichText.Plain(check.After);
+        }
+
+        // The edit column: wide enough for the longest edit or source choice shown.
+        private float EditWidth()
+        {
+            float width = 0f;
+            foreach (MenuToolMoveCheck check in checks)
+            {
+                if (check.Candidates.Count > 1)
+                {
+                    foreach (MenuToolMoveEdit edit in check.Candidates.Append(MenuToolMoveEdit.Ambiguous))
+                        width = Mathf.Max(width, EditorStyles.popup.CalcSize(new GUIContent(MenuToolPlanner.Describe(edit))).x);
+                }
+                else width = Mathf.Max(width, EditorStyles.miniLabel.CalcSize(new GUIContent(MenuToolPlanner.Describe(check.Edit))).x);
+            }
+            return Mathf.Ceil(width);
         }
 
         private static GUIStyle errorStyle;
@@ -1083,7 +1138,7 @@ namespace Riry.RiryTools.Editor
         private void DrawBits()
         {
             MenuToolEntry entry = lastClicked;
-            EditorGUILayout.LabelField("Last clicked: " + (entry == null ? "nothing yet" : entry.Path + " (" + MenuToolIcons.TypeName(entry.Type) + ")"), EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Last clicked: " + (entry == null ? "nothing yet" : MenuToolRichText.Plain(entry.Path) + " (" + MenuToolIcons.TypeName(entry.Type) + ")"), EditorStyles.boldLabel);
             if (entry != null)
             {
                 foreach (string name in entry.Parameters())
@@ -1119,7 +1174,11 @@ namespace Riry.RiryTools.Editor
                 }
                 using (new EditorGUI.DisabledScope(!MenuToolEntryState.Saved))
                 {
-                    if (GUILayout.Button("Reset entry state")) MenuToolEntryState.Clear();
+                    if (GUILayout.Button("Reset entry state"))
+                    {
+                        MenuToolEntryState.Clear();
+                        RiryLog.Info(RiryLog.MenuTool, "Reset the entry state.");
+                    }
                 }
                 using (new EditorGUI.DisabledScope(radial == null))
                 {
@@ -1138,6 +1197,8 @@ namespace Riry.RiryTools.Editor
                 Writes = new List<MenuToolEntryState.Write>(writes)
             };
             state.Save();
+            RiryLog.Info(RiryLog.MenuTool, "Set the entry state of " + root.name + ": " + writes.Count + " write(s), submenu " +
+                (state.Menu.Length == 0 ? "Root" : MenuToolRichText.Plain(state.Menu)) + ".", root);
         }
 
         private static bool HasVrcfury(GameObject avatar)
@@ -1147,7 +1208,7 @@ namespace Riry.RiryTools.Editor
 
         private void ResetMenuState()
         {
-            radial.ResetValues();
+            if (radial != null) radial.ResetValues();
             pendingWrites.Clear();
             writes.Clear();
             lastClicked = null;
@@ -1201,10 +1262,13 @@ namespace Riry.RiryTools.Editor
             if (!EditorUtility.DisplayDialog(Title, "Discard the " + plan.Moves.Count + " planned moves? Nothing has been applied yet; Ctrl+Z brings them back.",
                 "Discard", "Cancel"))
             {
+                RiryLog.Info(RiryLog.MenuTool, "Discard plan: cancelled.");
                 RiryToolGUI.ExitAfterModal();
                 return;
             }
+            int discarded = plan.Moves.Count;
             ChangePlan("Discard plan", moves => moves.Clear());
+            RiryLog.Info(RiryLog.MenuTool, "Discarded the plan of " + PlanRoot.name + " (" + discarded + " moves).", PlanRoot);
             RiryToolGUI.ExitAfterModal();
         }
 
@@ -1218,6 +1282,7 @@ namespace Riry.RiryTools.Editor
                     ". Every avatar and prefab that uses them changes." : "");
             if (!EditorUtility.DisplayDialog(Title, message, "Apply", "Cancel"))
             {
+                RiryLog.Info(RiryLog.MenuTool, "Apply: cancelled.");
                 RiryToolGUI.ExitAfterModal();
                 return;
             }
@@ -1227,6 +1292,13 @@ namespace Riry.RiryTools.Editor
                 Undo.RecordObject(this, "Apply menu layout");
                 plan.Moves.Clear();
             });
+            if (report.Failed != null)
+            {
+                MarkStale();
+                EditorUtility.DisplayDialog(Title, "Apply failed, and its changes were taken back:\n\n" + report.Failed + "\n\nThe plan is kept; see the Console.", "OK");
+                RiryToolGUI.ExitAfterModal();
+                return;
+            }
             plan.Save();
             savedPlan = plan.Json;
             MarkStale();
@@ -1243,7 +1315,7 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // MenuToolWindow (this file)
-//   Open() / Open(target, tab)  Its own window (minSize MinWidth 640 x MinHeight 760), on the selection when it has no target;
+//   Open() / Open(target, tab)  Its own window (minSize MinWidth 640 x MinHeight 760), on the avatar shown last, else the selection, when it has no target;
 //                            found among existing windows that are not hosted (never GetWindow, which could show the Main
 //                            Menu's copy as a second window).
 //   CreateHosted / hosted    The Main Menu's copy ([SerializeField] hosted): it shows the Parameter budget and Find Unused Params;
@@ -1265,19 +1337,19 @@ namespace Riry.RiryTools.Editor
 //                            kept and the radial is left as it is.
 //   Find Unused Params tab   DrawUnused: MenuToolUnusedParamsScan.Find on the scan (unused, made once per scan); Expression
 //                            Parameters and animator parameters with Select and Remove, type mismatches listed only, Remove all
-//                            unused. RemoveUnused: MenuToolUnusedParamsApply.Remove (one Undo step), logged, then a rescan.
+//                            unused (RemoveAllUnused asks first). RemoveUnused: MenuToolUnusedParamsApply.Remove (one Undo step), logged, then a rescan.
 //   Parameter budget tab     DrawSummary: compression off / on / change (custom parameters, synced, local, synced bits, bits
 //                            and parameters left), estimated; the estimate's Note (VRCFury cannot fit the avatar, or is set
 //                            to Fail); a line pointing to a VRCFury test copy for exact numbers. MenuToolBudgetTree; Shared
 //                            parameters (types differ in red); Content blocks (each control's path, bindings, Select);
 //                            Notes.
-//   Menu manager tab         Search, Discard plan, Add menu, Apply (disabled until every move checks out); MenuToolManagerTree; then, in
+//   Menu manager tab         Search, Discard plan, Add menu, Apply (disabled until every move checks out, and in Play Mode); MenuToolManagerTree; then, in
 //                            a scroll view (managerScroll; managerView its screen rect), DrawPlan
-//                            (before -> after, edit, choice popup when several sources fit, errors, warnings, remove);
+//                            (before -> after, "reordered" or "removed" (ShownAfter), edit (EditWidth), choice popup when several sources fit, errors, warnings, remove);
 //                            DrawBreadcrumbs; DrawRadial (Gesture Manager, or how to get it; only when it fits and is wholly in
 //                            view, decided on Repaint (radialInView) and hidden only when that turns false, else a grey box
 //                            saying to scroll or widen; placed in rootVisualElement at its GUI spot less guiOrigin); DrawBits
-//                            (last clicked control's parameters: type, sync, bits, live value; the last WriteLog writes).
+//                            (last clicked control's parameters: type, sync, bits, live value; the writes of the clicks so far).
 //   plan / savedPlan         The plan ([SerializeField], so Ctrl+Z restores it) and the file's content as last read or written;
 //                            OnUndoRedo writes the plan back to its avatar's file when an undo or redo changed it.
 //   ChangePlan(name, change) Every plan change (plan a move, choose a source, remove one, Discard): reloads the file (another
@@ -1289,7 +1361,8 @@ namespace Riry.RiryTools.Editor
 //                            for the slice's control's entry (preview.EntryOfControl), else one greyed "Move to… (not a menu
 //                            control)" entry; then Add New Control… (AddControl), Add Submenu… (AddMenu) into the right-clicked
 //                            submenu or the shown page, and Assign Menu Icon (greyed without an entry or on a pagination page).
-//   PickedIcon               Assign Menu Icon: the Texture2D object picker (iconPickerId, iconFor) closing plans an AssignIcon move.
+//   PickedIcon               Assign Menu Icon: the Texture2D object picker (iconPickerId, iconFor) closing plans an AssignIcon move
+//                            (None: no icon); closed with Escape (PickerCancelled) it plans nothing.
 //   AddControl               MenuToolAddMenuDialog.OpenControl with the avatar's parameter names; plans a NewControl move.
 //   DrawRadial (Used)        Not placed on an event the list used up (a row drag): GetRect gives placeholder rects then.
 //   AddMenu                  The Add menu button (between Discard plan and Apply): MenuToolAddMenuDialog with every submenu, the

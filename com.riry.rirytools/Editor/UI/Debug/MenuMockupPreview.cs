@@ -111,6 +111,7 @@ namespace Riry.RiryTools.Editor
                 cell.RegisterCallback<PointerDownEvent>(evt =>
                 {
                     if (evt.button != 0) return;
+                    if (evt.clickCount == 2) return;
                     // A tab click is not the start of a block drag.
                     evt.StopPropagation();
                     select(tab);

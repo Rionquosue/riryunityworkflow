@@ -22,6 +22,8 @@ namespace Riry.RiryTools.Editor
             // Where relative paths start: the avatar (descriptor layers, chosen clips, MA Absolute), the Full Controller's
             // object or Root object override (VRCFury), or MA's relative path root.
             internal Transform Owner;
+            // The VRCFury component, for its Path Rewrite Rules; null for the others.
+            internal Component Source;
             // VRCFury: a path not found from Owner is tried from each parent up to the avatar; "/" in front starts at the avatar.
             internal bool Vrcfury;
             // VRCFury's Root bindings always apply to avatar: an empty path is the avatar.
@@ -36,11 +38,15 @@ namespace Riry.RiryTools.Editor
             internal string Path = "";
             internal Root Root;
             internal readonly List<AnimationClip> Clips = new List<AnimationClip>();
+            // Every root of each of those clips, to look the path up again before it is moved.
+            internal readonly Dictionary<AnimationClip, List<Root>> Roots = new Dictionary<AnimationClip, List<Root>>();
             // The component types its bindings animate (GameObject for m_IsActive).
             internal readonly HashSet<Type> Types = new HashSet<Type>();
+            // Set when the path reaches an object, but without these animated components ("Skinned Mesh Renderer").
+            internal string Missing;
             // Closest existing objects, best first.
             internal readonly List<Transform> Suggestions = new List<Transform>();
-            // Where Repair moves it; null leaves it as it is.
+            // Where Repair moves it (set by the window); null leaves it as it is.
             internal Transform Chosen;
         }
 
@@ -48,8 +54,8 @@ namespace Riry.RiryTools.Editor
         {
             internal readonly List<Broken> Broken = new List<Broken>();
             internal int Clips;
-            // Clips inside a model (read-only), not checked.
-            internal readonly List<AnimationClip> ReadOnly = new List<AnimationClip>();
+            // Clips that can't be changed, not checked, with the reason (ReadOnlyAsset.Reason).
+            internal readonly Dictionary<AnimationClip, string> ReadOnly = new Dictionary<AnimationClip, string>();
         }
     }
 }
@@ -62,7 +68,7 @@ namespace Riry.RiryTools.Editor
 // AnimationPathRepair (this file)
 //   Title / UndoName         "Animation Path Repair" (menus, window, log) / "Repair animation paths" (the Undo entry).
 //   Root                     Where a controller's paths start: Avatar, Owner, Vrcfury (search up from Owner to Avatar; "/"
-//                            starts at Avatar), RootBindingsApplyToAvatar, Rewrite (VRCFury's Path Rewrite Rules; null deletes).
-//   Broken                   Path, Root, Clips, Types (animated component types), Suggestions (best first), Chosen.
-//   Result                   Broken, Clips (checked), ReadOnly (clips inside models, not checked).
+//                            starts at Avatar), Source (the VRCFury component), RootBindingsApplyToAvatar, Rewrite (VRCFury's Path Rewrite Rules; null deletes).
+//   Broken                   Path, Root, Clips, Roots (all roots per clip), Types (animated component types), Missing (what the object there lacks), Suggestions (best first), Chosen.
+//   Result                   Broken, Clips (checked), ReadOnly (clips that can't be changed and why, not checked).
 // ============================================================================

@@ -12,7 +12,7 @@ namespace Riry.RiryTools.Editor
         None,
         // The Animator's humanoid bones.
         Humanoid,
-        // The bones named in the Avatar's human description, when it is not humanoid.
+        // The bones named in the Avatar's human description, when the Animator finds none of its bones.
         AvatarBoneMap,
         // Transform names, when there is no Avatar or it names no bones.
         NameMatching
@@ -98,7 +98,8 @@ namespace Riry.RiryTools.Editor
         {
             foreach (Transform target in targets)
             {
-                Undo.RecordObject(target, UndoName);
+                if (target is RectTransform) Undo.RegisterCompleteObjectUndo(target, UndoName);
+                else Undo.RecordObject(target, UndoName);
                 target.position = bone.position;
             }
         }

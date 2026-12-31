@@ -28,13 +28,23 @@ namespace Riry.RiryTools.Editor
         internal static void Add(string reference)
         {
             HashSet<string> all = All();
-            if (all.Add(reference)) Save(all);
+            if (!all.Add(reference)) return;
+            Save(all);
+            Record("Ignored", reference);
         }
 
         internal static void Remove(string reference)
         {
             HashSet<string> all = All();
-            if (all.Remove(reference)) Save(all);
+            if (!all.Remove(reference)) return;
+            Save(all);
+            Record("Unignored", reference);
+        }
+
+        private static void Record(string action, string reference)
+        {
+            using (var log = GuidToolLog.Open(GuidToolReferenceRepair.Title)) log.Write(action + ": " + reference);
+            RiryLog.Info(RiryLog.GuidTools, GuidToolReferenceRepair.Title + ": " + action + " " + reference);
         }
 
         private static void Save(HashSet<string> all)

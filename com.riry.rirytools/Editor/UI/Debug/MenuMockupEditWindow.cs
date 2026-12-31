@@ -69,6 +69,7 @@ namespace Riry.RiryTools.Editor
         private double animateUntil;
 
         // Resizing with a side handle: 0 left, 1 right, 2 top, 3 bottom.
+        private int resizeGroup;
         private MenuMockupBlock resizing;
         private VisualElement resizingElement;
         private int resizeSide;
@@ -116,6 +117,7 @@ namespace Riry.RiryTools.Editor
 
         protected override void OnUndoRedo()
         {
+            hasUnsavedChanges = true;
             EndDrag();
             pressed = null;
             pressedBlock = null;
@@ -127,12 +129,15 @@ namespace Riry.RiryTools.Editor
         /// <summary>Records the mockup for Undo before a change.</summary>
         internal void Record(string action)
         {
+            saveChangesMessage = "Save changes to this menu mockup?";
+            hasUnsavedChanges = true;
             Undo.RecordObject(this, "Menu Mockup: " + action);
         }
 
         private void CreateGUI()
         {
             VisualElement root = rootVisualElement;
+            if (RiryToolGUI.Stopped(root)) return;
             ratio = new Label();
             ratio.style.height = BarHeight;
             ratio.style.flexShrink = 0;
@@ -200,6 +205,16 @@ namespace Riry.RiryTools.Editor
             if (preview != null)
             {
                 preview.name = MenuMockupPreview.Name;
+                preview.Query<TextElement>().ForEach(text =>
+                {
+                    text.enableRichText = false;
+                    text.parseEscapeSequences = false;
+                });
+                if (preview is TextElement label)
+                {
+                    label.enableRichText = false;
+                    label.parseEscapeSequences = false;
+                }
                 preview.style.flexShrink = 0;
                 if (!tabs) IgnorePointer(preview);
                 element.Add(preview);
@@ -212,6 +227,15 @@ namespace Riry.RiryTools.Editor
                 holder.style.flexGrow = 1;
                 StyleContent(holder, block);
                 element.Add(holder);
+            }
+            else if (preview is ScrollView || preview is Foldout)
+            {
+                preview.style.flexGrow = 1;
+                preview.style.flexShrink = 1;
+                holder = preview.contentContainer;
+                holder.name = TabsContentName;
+                holder.userData = new TabsContent(block);
+                StyleContent(holder, block);
             }
             foreach (MenuMockupBlock child in MenuMockupModel.Children(blocks, block.Id))
             {
@@ -301,7 +325,12 @@ namespace Riry.RiryTools.Editor
         private static void IgnorePointer(VisualElement element)
         {
             element.pickingMode = PickingMode.Ignore;
-            element.Query<VisualElement>().ForEach(child => child.pickingMode = PickingMode.Ignore);
+            element.focusable = false;
+            element.Query<VisualElement>().ForEach(child =>
+            {
+                child.pickingMode = PickingMode.Ignore;
+                child.focusable = false;
+            });
         }
 
         // ---- Side handles ---------------------------------------------------
@@ -331,7 +360,8 @@ namespace Riry.RiryTools.Editor
             {
                 if (evt.button != 0) return;
                 evt.StopPropagation();
-                Record("Resize");
+                Undo.IncrementCurrentGroup();
+                resizeGroup = Undo.GetCurrentGroup();
                 resizing = block;
                 resizingElement = element;
                 resizeSide = side;
@@ -344,6 +374,7 @@ namespace Riry.RiryTools.Editor
 
         private void Resize(Vector2 at)
         {
+            Record("Resize");
             Vector2 moved = at - resizeStart;
             switch (resizeSide)
             {
@@ -397,6 +428,9 @@ namespace Riry.RiryTools.Editor
             if (canvas.HasPointerCapture(evt.pointerId)) canvas.ReleasePointer(evt.pointerId);
             if (resizing != null)
             {
+                Resize(evt.position);
+                Undo.FlushUndoRecordObjects();
+                Undo.CollapseUndoOperations(resizeGroup);
                 resizing = null;
                 resizingElement = null;
                 return;
@@ -439,6 +473,7 @@ namespace Riry.RiryTools.Editor
         {
             if (placeholder != null) placeholder.RemoveFromHierarchy();
             placeholder = null;
+            dragged?.RemoveFromHierarchy();
             dragged = null;
             draggedBlock = null;
             newType = null;
@@ -501,7 +536,9 @@ namespace Riry.RiryTools.Editor
             if (along < 0.25f) return new Target(parent, index);
             if (along > 0.75f) return new Target(parent, index + 1);
             // The middle of a Tabs block: its content area.
-            VisualElement inside = ((MenuMockupBlock)element.userData).Type == MenuMockupTypes.Tabs ? element.Q<VisualElement>(TabsContentName) ?? element : element;
+            string kind = ((MenuMockupBlock)element.userData).Type;
+            VisualElement inside = kind == MenuMockupTypes.Tabs || kind == "Scroll View" || kind == "Foldout"
+                ? element.Q<VisualElement>(TabsContentName) ?? element : element;
             return new Target(inside, IndexAt(inside, at));
         }
 
@@ -683,6 +720,13 @@ namespace Riry.RiryTools.Editor
 
         // ---- Save and Load ----------------------------------------------------
 
+        public override void SaveChanges()
+        {
+            if (string.IsNullOrEmpty(savePath)) MenuMockupNameWindow.Open(this);
+            else Save(savePath);
+            if (!hasUnsavedChanges) base.SaveChanges();
+        }
+
         internal void Save(string path)
         {
             try
@@ -690,6 +734,7 @@ namespace Riry.RiryTools.Editor
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 MenuMockupFile.Save(path, blocks, canvas.layout.width, canvas.layout.height);
                 savePath = path;
+                hasUnsavedChanges = false;
                 RiryLog.Info(RiryLog.MenuMockup, "Saved " + path + ". Ctrl+Z doesn't undo writing the file.");
             }
             catch (Exception exception)
@@ -704,6 +749,7 @@ namespace Riry.RiryTools.Editor
             Record("Load");
             blocks = loaded;
             savePath = path;
+            hasUnsavedChanges = false;
             Rebuild();
             if (width > 0 && height > 0) position = new Rect(position.x, position.y, width, height + BarHeight);
         }

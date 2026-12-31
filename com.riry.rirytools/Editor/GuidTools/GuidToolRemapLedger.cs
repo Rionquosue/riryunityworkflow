@@ -99,6 +99,10 @@ namespace Riry.RiryTools.Editor
             if (replace || !map.ContainsKey(fields[0])) map[fields[0]] = fields[1];
             if (paths != null && fields.Length > 2 && fields[2].Length > 0 && (replace || !paths.ContainsKey(fields[0])))
                 paths[fields[0]] = fields[2];
+            // A regenerated asset can disappear under its new GUID. Its own later
+            // record takes precedence over this inherited path.
+            if (paths != null && fields.Length > 2 && fields[2].Length > 0 && !paths.ContainsKey(fields[1]))
+                paths[fields[1]] = fields[2];
         }
 
         /// <summary>

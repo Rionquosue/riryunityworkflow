@@ -31,9 +31,14 @@ namespace Riry.RiryTools.Editor
         private const string SyncTools = GeneralTools + "AutoSync/Sync";
         private const string ConfigurationTools = GeneralTools + "AutoSync/Configuration";
         private const string PopUpTools = GeneralTools + "PopUp Tools/";
+#if UNITY_EDITOR_WIN
+        private const string Accelerator = "&";
+#else
+        private const string Accelerator = "";
+#endif
         // "&n" makes N its menu key, "&o" O.
-        private const string AvatarMigratorMenu = PopUpTools + "Avatar Migratio&n Assistant";
-        private const string IconCapMenu = PopUpTools + "Ic&onCap";
+        private const string AvatarMigratorMenu = PopUpTools + "Avatar Migratio" + Accelerator + "n Assistant";
+        private const string IconCapMenu = PopUpTools + "Ic" + Accelerator + "onCap";
         private const string MaterialCleanerMenu = PopUpTools + "Material Cleaner";
         private const string PrefabCleanerMenu = PopUpTools + GuidToolUnusedOverrides.Title;
         private const string GuidRegeneratorMenu = PopUpTools + GuidToolTargetsWindow.RegeneratorTitle;
@@ -64,7 +69,7 @@ namespace Riry.RiryTools.Editor
         // ---- VRChat tools (also used by RiryToolsVRChatMenus.cs) ------------
         // "&T" makes T its menu key. The space before it is U+00A0, because Unity reads "<space>&..." at the end of a path
         // segment as an Alt shortcut. One entry per Constraint Tools tab, in the tabs' order.
-        internal const string ConstraintTool = GeneralTools + "Constraint\u00A0&Tools/";
+        internal const string ConstraintTool = GeneralTools + "Constraint\u00A0" + Accelerator + "Tools/";
         internal const string ConstraintTrainTools = ConstraintTool + "Train";
         internal const string ConstraintBezierTools = ConstraintTool + "Bezier";
         internal const string InsertablePropTools = ConstraintTool + "Insertable prop";
@@ -72,7 +77,7 @@ namespace Riry.RiryTools.Editor
         internal const string ThreeAxisTools = ConstraintTool + "Three axis detector";
         internal const string PhysBoneOverviewTools = GeneralTools + RiryLog.PhysBoneOverview;
         // "&e" makes E its menu key (M is Main Menu's).
-        internal const string MenuTool = "Tools/RiryTools/M&enu Tools";
+        internal const string MenuTool = "Tools/RiryTools/M" + Accelerator + "enu Tools";
         // Find and Replace's place under RiryTools, the same in the Tools menu and the Project and Hierarchy right-click menus.
         internal const string FindReplaceLabel = "Animator Tools/Find and Replace";
         internal const string FindReplaceTools = "Tools/RiryTools/" + FindReplaceLabel;
@@ -231,13 +236,13 @@ namespace Riry.RiryTools.Editor
         private static void PipelineDetachItem() { PipelineManagerAttachPrompts.Detach(); }
 
         [MenuItem(PipelineDetachMenu, true)]
-        private static bool PipelineDetachValid() { return !StopAllToolScripts.Active; }
+        private static bool PipelineDetachValid() { return !StopAllToolScripts.Active && !EditorApplication.isPlayingOrWillChangePlaymode; }
 
         [MenuItem(PipelineReattachMenu, false, 2085)]
         private static void PipelineReattachItem() { PipelineManagerAttachPrompts.Reattach(); }
 
         [MenuItem(PipelineReattachMenu, true)]
-        private static bool PipelineReattachValid() { return !StopAllToolScripts.Active; }
+        private static bool PipelineReattachValid() { return !StopAllToolScripts.Active && !EditorApplication.isPlayingOrWillChangePlaymode; }
 
         [MenuItem(StopAutoGameMenu, false, 2086)]
         private static void StopAutoGameItem() { StopAutoGame.Enabled = !StopAutoGame.Enabled; }
@@ -245,9 +250,8 @@ namespace Riry.RiryTools.Editor
         [MenuItem(StopAutoGameMenu, true)]
         private static bool StopAutoGameValid()
         {
-            if (StopAllToolScripts.Active) return false;
             Menu.SetChecked(StopAutoGameMenu, StopAutoGame.Enabled);
-            return true;
+            return !StopAllToolScripts.Active;
         }
 
         [MenuItem(ScriptLoadGuardMenu, false, 2087)]
@@ -256,9 +260,8 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ScriptLoadGuardMenu, true)]
         private static bool ScriptLoadGuardValid()
         {
-            if (StopAllToolScripts.Active) return false;
             Menu.SetChecked(ScriptLoadGuardMenu, ScriptLoadGuard.Enabled);
-            return true;
+            return !StopAllToolScripts.Active;
         }
 
         // Works while stopped: it is how the stop is turned off.
@@ -315,20 +318,38 @@ namespace Riry.RiryTools.Editor
         [MenuItem(ConstraintTrainTools, false, 2020)]
         private static void ConstraintTrainToolsItem() { VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(ConstraintTrainTools, true)]
+        private static bool ConstraintTrainToolsValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(ConstraintBezierTools, false, 2021)]
         private static void ConstraintBezierToolsItem() { VrcSdkMissing("Constraint Tools"); }
+
+        [MenuItem(ConstraintBezierTools, true)]
+        private static bool ConstraintBezierToolsValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(InsertablePropTools, false, 2022)]
         private static void InsertablePropToolsItem() { VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(InsertablePropTools, true)]
+        private static bool InsertablePropToolsValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(DualAxisTools, false, 2023)]
         private static void DualAxisToolsItem() { VrcSdkMissing("Constraint Tools"); }
+
+        [MenuItem(DualAxisTools, true)]
+        private static bool DualAxisToolsValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(ThreeAxisTools, false, 2024)]
         private static void ThreeAxisToolsItem() { VrcSdkMissing("Constraint Tools"); }
 
+        [MenuItem(ThreeAxisTools, true)]
+        private static bool ThreeAxisToolsValid() { return !StopAllToolScripts.Active; }
+
         [MenuItem(PhysBoneOverviewTools, false, 2025)]
         private static void PhysBoneOverviewToolsItem() { VrcSdkMissing(RiryLog.PhysBoneOverview); }
+
+        [MenuItem(PhysBoneOverviewTools, true)]
+        private static bool PhysBoneOverviewToolsValid() { return !StopAllToolScripts.Active; }
 
         [MenuItem(MenuTool, false, 2060)]
         private static void MenuToolItem() { VrcSdkMissing("Menu Tools"); }

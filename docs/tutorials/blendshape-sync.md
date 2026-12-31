@@ -42,8 +42,9 @@ body and `Chest_Large` on a shirt):
 - **Ctrl+Z** undoes a sync. Undoing the tool's own sync also stops automatic
   syncing, so it does not immediately sync again.
 - **Set All to Original** puts back every weight as it was when each renderer was
-  first assigned, and stops automatic syncing. These originals are kept while the
-  window stays open.
+  first assigned, and stops automatic syncing. These originals are kept until
+  the job is removed, the scene closes or Unity restarts; closing the popup keeps them.
 
-Syncing pauses on its own during Play Mode, animation preview or recording, and
-Animator graph editing.
+Syncing pauses on its own during animation preview or recording, and Animator graph
+editing. Play Mode currently ends the scene's jobs, and they have to be added again
+afterwards.

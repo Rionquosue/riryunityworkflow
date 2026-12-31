@@ -26,6 +26,7 @@ namespace Riry.RiryTools.Editor
             finally
             {
                 string settingsAfter = JsonUtility.ToJson(settings);
+                if (settingsAfter != savedSettings) hasUnsavedChanges = true;
                 if (settingsAfter != settingsBefore)
                 {
                     JsonUtility.FromJsonOverwrite(settingsBefore, settings);
@@ -99,19 +100,21 @@ namespace Riry.RiryTools.Editor
             Rect rect = GUILayoutUtility.GetRect(side, side, GUILayout.Width(side), GUILayout.Height(side));
             if (Event.current.type == EventType.Repaint)
             {
-                previewRequest = Mathf.RoundToInt(side * EditorGUIUtility.pixelsPerPoint);
+                previewVisible = rect.yMax >= scroll.y && rect.yMin <= scroll.y + position.height;
+                previewRequest = previewVisible ? Mathf.RoundToInt(side * EditorGUIUtility.pixelsPerPoint) : 0;
                 if (preview != null) EditorGUI.DrawTextureTransparent(rect, preview, ScaleMode.ScaleToFit);
                 else EditorGUI.DrawRect(rect, new Color(0f, 0f, 0f, 0.2f));
             }
             if (previewProblem != null) EditorGUILayout.HelpBox(previewProblem, MessageType.Info);
             throughGenerator = (IconGenerator)EditorGUILayout.ObjectField(new GUIContent("Through generator",
-                "Shows the capture with this Icon Generator's effect stack applied too."), throughGenerator, typeof(IconGenerator), false);
+                "Preview only. Capture does not include these generator effects."), throughGenerator, typeof(IconGenerator), false);
+            if (throughGenerator != null) EditorGUILayout.HelpBox("Generator effects are preview only and are not captured.", MessageType.Info);
         }
 
         private void DrawCaptureStack()
         {
             foldEffects = EditorGUILayout.Foldout(foldEffects, "Effect stack", true);
-            if (foldEffects) captureStack.Draw(settings.Effects, null);
+            if (foldEffects) captureStack.Draw(settings.Effects, null, this);
         }
 
         private void DrawExport()
@@ -170,9 +173,12 @@ namespace Riry.RiryTools.Editor
             {
                 isolated = RiryToolGUI.Set(this, SettingsUndo, isolated, (GameObject)EditorGUILayout.ObjectField(new GUIContent("Isolated item", "Only this item and its children are captured."),
                     isolated, typeof(GameObject), true));
-                using (new EditorGUI.DisabledScope(isolated == null))
+                using (new EditorGUI.DisabledScope(isolated == null && !IsolatedDeleted))
                 {
-                    if (GUILayout.Button("Clear", GUILayout.Width(50f))) isolated = RiryToolGUI.Set(this, SettingsUndo, isolated, (GameObject)null);
+                    if (GUILayout.Button("Clear", GUILayout.Width(50f))) {
+                        Undo.RecordObject(this, SettingsUndo);
+                        isolated = null;
+                    }
                 }
             }
             if (isolated != null && EditorUtility.IsPersistent(isolated)) isolated = null;
@@ -231,9 +237,10 @@ namespace Riry.RiryTools.Editor
                 "Scene: no lighting override. HDRI: lit by an HDR environment. Flat: base colour, unlit."), (int)options.Lighting, LightingNames);
             if (options.Lighting == IconCapLighting.Hdri)
             {
+                EditorGUI.BeginChangeCheck();
                 var cube = (Cubemap)EditorGUILayout.ObjectField(new GUIContent("HDRI", "An HDR image imported with Texture Shape: Cube."),
                     IconCapAssets.Load<Cubemap>(options.Hdri), typeof(Cubemap), false);
-                options.Hdri = IconCapAssets.Guid(cube);
+                if (EditorGUI.EndChangeCheck()) options.Hdri = IconCapAssets.Guid(cube);
             }
             using (new EditorGUI.DisabledScope(options.Lighting == IconCapLighting.Flat))
             {
@@ -343,7 +350,7 @@ namespace Riry.RiryTools.Editor
             float cell = thumbnail * 2f + 12f + 12f;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((EditorGUIUtility.currentViewWidth - 40f) / cell));
             List<IconGenerator.Source> sources = generator.Sources;
-            sources.RemoveAll(source => source == null || source.Texture == null);
+
             string key = GeneratorKey(thumbnail);
             if (Event.current.type == EventType.Repaint && key != generatorPreviewKey)
                 generatorRequest = Mathf.RoundToInt(thumbnail * EditorGUIUtility.pixelsPerPoint);
@@ -363,8 +370,19 @@ namespace Riry.RiryTools.Editor
                             GUILayout.Label("+ Add", EditorStyles.miniLabel);
                             break;
                         }
+                        if (sources[i] == null || sources[i].Texture == null)
+                        {
+                            if (GUILayout.Button("Remove missing", GUILayout.Width(thumbnail * 2f), GUILayout.Height(thumbnail)))
+                            {
+                                sources.RemoveAt(i);
+                                GUI.changed = true;
+                                break;
+                            }
+                            continue;
+                        }
                         var changed = (Texture2D)EditorGUILayout.ObjectField(GUIContent.none, sources[i].Texture, typeof(Texture2D), false,
                             GUILayout.Width(thumbnail), GUILayout.Height(thumbnail));
+                        if (changed == null) { sources.RemoveAt(i); break; }
                         if (changed != sources[i].Texture) sources[i].Texture = changed;
                         Rect result = GUILayoutUtility.GetRect(thumbnail, thumbnail, GUILayout.Width(thumbnail), GUILayout.Height(thumbnail));
                         if (Event.current.type == EventType.Repaint)
@@ -477,7 +495,13 @@ namespace Riry.RiryTools.Editor
                         using (new EditorGUI.DisabledScope(!any))
                         {
                             if (GUILayout.Button(new GUIContent("Add to job", tip), GUILayout.Width(80f)))
-                                AddToJob(folder, jobs, jobs.Jobs[jobChoice]);
+                            {
+                                var chosenJob = jobs.Jobs[jobChoice];
+                                EditorApplication.delayCall += () =>
+                                {
+                                    if (this != null) AddToJob(folder, jobs, chosenJob);
+                                };
+                            }
                         }
                     }
                 }
@@ -540,7 +564,7 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: IconCap window, drawing
-// IconCapWindow is one partial class: IconCapWindow.cs (state, previews, actions) and IconCapWindow.UI.cs (drawing). The menu entry, Tools > RiryTools > IconCap, is in Editor/UI/RiryToolsMenuBar.cs; the Main Menu's General Tools > PopUp Tools sub-tab opens it in its own window.
+// IconCapWindow is one partial class: IconCapWindow.cs (state, previews, actions) and IconCapWindow.UI.cs (drawing). The menu entry, Tools > RiryTools > General Tools > PopUp Tools > IconCap, is in Editor/UI/RiryToolsMenuBar.cs; the Main Menu's General Tools > PopUp Tools sub-tab opens it in its own window.
 // ============================================================================
 //
 // IconCapWindow (this part): OnGUI / DrawWindow and one Draw method per block

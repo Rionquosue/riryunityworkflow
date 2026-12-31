@@ -17,6 +17,7 @@ namespace Riry.RiryTools.Editor
 
         private Dictionary<HumanBodyBones, Transform> bones;
         private GameObject bonesFor;
+        private bool assetRejected;
         private Vector2 scroll;
         private const float RemoveWidth = 64f;
 
@@ -24,7 +25,8 @@ namespace Riry.RiryTools.Editor
         {
             var window = GetWindow<AttachToWindow>(true, AttachTo.UndoName);
             window.objects = AttachTo.Selected();
-            window.avatar = AttachToAvatarTracker.LastAvatar;
+            window.avatar = AttachToAvatarTracker.TargetFor(window.objects);
+            if (!AttachToAvatarTracker.SameStage(window.avatar, window.objects)) window.avatar = null;
             window.bones = null;
             window.minSize = new Vector2(260f, 160f);
             window.Show();
@@ -41,7 +43,12 @@ namespace Riry.RiryTools.Editor
         {
             if (RiryToolGUI.Stopped()) return;
             GameObject picked = (GameObject)EditorGUILayout.ObjectField("Target avatar", avatar, typeof(GameObject), true);
-            if (picked == null || !EditorUtility.IsPersistent(picked)) avatar = picked;
+            if (picked != avatar)
+            {
+                assetRejected = picked != null && EditorUtility.IsPersistent(picked);
+                avatar = assetRejected ? null : picked;
+            }
+            if (assetRejected) EditorGUILayout.HelpBox("Choose an avatar from the Hierarchy. Prefab assets cannot be targets.", MessageType.Warning);
 
             objects.RemoveAll(each => each == null);
             if (objects.Count == 0)
@@ -54,6 +61,11 @@ namespace Riry.RiryTools.Editor
                 EditorGUILayout.HelpBox("Choose a target avatar.", MessageType.Info);
                 return;
             }
+            if (!AttachToAvatarTracker.SameStage(avatar, objects))
+            {
+                EditorGUILayout.HelpBox("Choose an avatar in the same stage as the selected objects.", MessageType.Warning);
+                return;
+            }
             if (bones == null || bonesFor != avatar)
             {
                 AttachToSource source;
@@ -62,7 +74,11 @@ namespace Riry.RiryTools.Editor
             }
             if (bones.Count == 0)
             {
-                EditorGUILayout.HelpBox("No bones found under " + avatar.name + ".", MessageType.Warning);
+                bool includesRoot = objects.Exists(item => item == avatar.transform || avatar.transform.IsChildOf(item));
+                EditorGUILayout.HelpBox(includesRoot ? "The target avatar itself is selected. Select only objects to attach." :
+                    objects.Exists(item => item.IsChildOf(avatar.transform)) ?
+                    "The selection may include the hips or other parent bones. Select only objects to attach." :
+                    "No bones found under " + avatar.name + ".", MessageType.Warning);
                 return;
             }
 

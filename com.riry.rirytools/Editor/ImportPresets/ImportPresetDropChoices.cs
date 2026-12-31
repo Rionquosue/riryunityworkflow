@@ -49,6 +49,7 @@ namespace Riry.RiryTools.Editor
         internal static List<File> For(string folder, IEnumerable<string> dragged)
         {
             var files = new List<File>();
+            if (!System.IO.File.Exists(ImportPresetMarker.PathIn(folder))) return files;
             ImportPresetMarker.Rules rules = ImportPresetMarker.ReadRules(folder);
             if (rules == null || rules.IsEmpty) return files;
             HashSet<string> decorators = ImportPresetFolderRules.Decorators(folder);
@@ -93,6 +94,8 @@ namespace Riry.RiryTools.Editor
         }
 
         /// <summary>Keeps each file's current choice for when it is imported into the folder.</summary>
+        internal static void Clear() => Picks.Clear();
+
         internal static void Remember(string folder, IEnumerable<File> files)
         {
             double now = EditorApplication.timeSinceStartup;

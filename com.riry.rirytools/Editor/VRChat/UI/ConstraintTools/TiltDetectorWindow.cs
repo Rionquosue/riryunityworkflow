@@ -114,6 +114,21 @@ namespace Riry.RiryTools.Editor
                 foreach ((string Name, Vector2 Direction) receiver in threeAxis ? TiltDetectorBuilder.Three : TiltDetectorBuilder.Dual)
                     EditorGUILayout.LabelField(receiver.Name, parameters + receiver.Name);
 
+                if (relativeTo != null)
+                {
+                    Vector3 scale = relativeTo.lossyScale;
+                    if (!Mathf.Approximately(Mathf.Abs(scale.x), Mathf.Abs(scale.y)) ||
+                        !Mathf.Approximately(Mathf.Abs(scale.y), Mathf.Abs(scale.z)))
+                        EditorGUILayout.HelpBox("Relative to has uneven scale. Rotation can distort the detector and shift its resting value.", MessageType.Warning);
+                }
+                if (source != null && relativeTo != null)
+                {
+                    Transform root = AvatarRoot.Of(source);
+                    if (root == null || !relativeTo.IsChildOf(root))
+                        EditorGUILayout.HelpBox("Both objects should belong to the same avatar for upload.", MessageType.Warning);
+                    if (offset > 1f)
+                        EditorGUILayout.HelpBox("Offset exceeds one metre. Check the receiver positions and contact radius.", MessageType.Warning);
+                }
                 string problem = TiltDetectorBuilder.Problem(Settings);
                 if (problem != null) EditorGUILayout.HelpBox(problem, MessageType.Info);
                 using (new EditorGUI.DisabledScope(problem != null))

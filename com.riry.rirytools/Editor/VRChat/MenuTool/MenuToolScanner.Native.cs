@@ -72,7 +72,8 @@ namespace Riry.RiryTools.Editor
                 if (control == null) continue;
                 MenuToolEntry entry = FromControl(control, control.name);
                 entry.Origin = origin;
-                entry.Source = source;
+                // The menu asset holding the control, for a menu asset's own controls; else the component that adds it.
+                entry.Source = source is VRCExpressionsMenu ? menu : source;
                 entry.Block = block;
                 entry.OwnerMenu = menu;
                 entry.OwnerIndex = i;

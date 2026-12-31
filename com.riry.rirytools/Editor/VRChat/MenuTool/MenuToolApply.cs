@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 using VRC.SDK3.Avatars.Components;
@@ -37,23 +38,25 @@ namespace Riry.RiryTools.Editor
         internal sealed class Report
         {
             internal int Applied;
+            // The error that stopped Apply; everything it had done was taken back.
+            internal string Failed;
             internal readonly List<string> Problems = new List<string>();
             internal readonly List<string> CreatedAssets = new List<string>();
-        }
-
-        private sealed class Expected
-        {
-            internal string Path;
-            internal VRCExpressionsMenu.Control.ControlType Type;
-            internal Texture2D Icon;
-            internal string[] Parameters;
         }
 
         /// <summary>Applies every move of the plan; insideUndoStep runs last, inside the same undo step (the window clears its plan there).</summary>
         internal static Report Apply(GameObject target, MenuToolPlan plan, Action insideUndoStep)
         {
             var report = new Report();
-            var expected = new List<Expected>();
+            // Checked afterwards against the whole plan's layout: a later move can rename or move what an earlier one placed.
+            MenuToolEntry planned = MenuToolPlanner.Planned(MenuToolScanner.Scan(target), plan, out List<MenuToolMoveCheck> finals);
+            var expected = new Dictionary<MenuToolEntry, MenuToolMoveEdit>();
+            void Done(MenuToolPlannedMove move)
+            {
+                report.Applied++;
+                MenuToolMoveCheck final = finals.First(c => c.Move == move);
+                if (final.Ok && final.Entry != null && !expected.ContainsKey(final.Entry)) expected[final.Entry] = final.Edit;
+            }
             int total = plan.Moves.Count;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
@@ -76,20 +79,17 @@ namespace Riry.RiryTools.Editor
                     MenuToolEntry destination = scan.Root.Find(move.To ?? "");
                     if (move.IsAdd)
                     {
-                        expected.Add(new Expected { Path = check.After, Type = VRCExpressionsMenu.Control.ControlType.SubMenu, Parameters = new string[0] });
                         if (check.Edit == MenuToolMoveEdit.NewMenuAsset) NewMenuAsset(scan, destination, move.NewMenu.Trim(), report);
 #if RIRYTOOLS_MENUTOOL_MA
                         else NewMaItem(scan, destination, move.NewMenu.Trim());
 #endif
-                        report.Applied++;
+                        Done(move);
                         continue;
                     }
                     if (move.IsAddControl)
                     {
                         var control = new MenuToolEntry { Name = move.NewControl.Trim(), Type = (VRCExpressionsMenu.Control.ControlType)move.ControlType };
                         MenuToolPlanner.ControlOf(move, control);
-                        expected.Add(new Expected { Path = check.After, Type = control.Type, Icon = control.Icon,
-                            Parameters = check.Edit == MenuToolMoveEdit.NewControlVrcfury ? null : control.Parameters().ToArray() });
                         if (check.Edit == MenuToolMoveEdit.NewControlAsset) NewControlAsset(scan, destination, control, report);
 #if RIRYTOOLS_MENUTOOL_MA
                         else if (check.Edit == MenuToolMoveEdit.NewControlMa) NewControlMa(scan, destination, control);
@@ -109,7 +109,7 @@ namespace Riry.RiryTools.Editor
                                 rule.FindPropertyRelative("globalParam").stringValue = control.Parameter;
                             }
                         });
-                        report.Applied++;
+                        Done(move);
                         continue;
                     }
                     MenuToolEntry entry = scan.Root.Find(move.From);
@@ -117,39 +117,36 @@ namespace Riry.RiryTools.Editor
                     {
                         if (check.Edit == MenuToolMoveEdit.RemoveAsset) RemoveNative(scan, entry, report);
                         else AddRule(scan, MenuToolVrcfuryMenu.PathOf(entry), "", -1, false);
-                        report.Applied++;
+                        Done(move);
                         continue;
                     }
                     if (move.IsRename)
                     {
-                        expected.Add(new Expected { Path = check.After, Type = entry.Type, Icon = entry.Icon, Parameters = entry.Parameters().ToArray() });
                         string old = MenuToolVrcfuryMenu.PathOf(entry), parent = MenuToolVrcfuryMenu.PathOf(entry.Parent);
                         string renamed = (parent.Length == 0 ? "" : parent + "/") + MenuToolVrcfuryMenu.Escape(move.Rename.Trim());
                         if (check.Edit == MenuToolMoveEdit.RenameAsset)
                         {
-                            VRCExpressionsMenu holder = Owned(scan, entry.Parent);
-                            Undo.RecordObject(holder, UndoName);
+                            VRCExpressionsMenu holder = entry.OwnerMenu;
+                            Undo.RegisterCompleteObjectUndo(holder, UndoName);
                             holder.controls[entry.OwnerIndex].name = move.Rename.Trim();
                             EditorUtility.SetDirty(holder);
                             RepathVrcfury(scan, entry, old, renamed, report);
                         }
                         else AddRule(scan, old, renamed, -1, false);
-                        report.Applied++;
+                        Done(move);
                         continue;
                     }
                     if (move.AssignIcon)
                     {
                         Texture2D icon = move.IconTexture;
-                        expected.Add(new Expected { Path = entry.Path, Type = entry.Type, Icon = icon, Parameters = entry.Parameters().ToArray() });
                         SetIcon(scan, entry, icon, check.Edit, report);
-                        report.Applied++;
+                        Done(move);
                         continue;
                     }
-                    expected.Add(new Expected { Path = check.After, Type = entry.Type, Icon = entry.Icon, Parameters = entry.Parameters().ToArray() });
                     switch (check.Edit)
                     {
                         case MenuToolMoveEdit.NativeAssets:
-                            if (entry.Parent == destination) ReorderIn(entry.OwnerMenu ?? Owned(scan, entry.Parent), entry, move.Index);
+                            if (entry.Parent == destination) ReorderIn(entry.OwnerMenu, entry, move.Index);
                             else
                             {
                                 MoveNative(scan, entry, destination, move.Index, report);
@@ -159,7 +156,8 @@ namespace Riry.RiryTools.Editor
                         case MenuToolMoveEdit.VrcfuryRule:
                             // Paths as VRCFury reads them: a slash inside a name written "\/".
                             string from = MenuToolVrcfuryMenu.PathOf(entry), into = MenuToolVrcfuryMenu.PathOf(destination);
-                            AddRule(scan, from, (into.Length == 0 ? "" : into + "/") + MenuToolVrcfuryMenu.Escape(entry.Name), move.Index, entry.Parent == destination);
+                            AddRule(scan, from, (into.Length == 0 ? "" : into + "/") + MenuToolVrcfuryMenu.Escape(entry.Name),
+                                entry.Parent == destination ? PlaceIn(entry, move.Index) : move.Index, entry.Parent == destination);
                             break;
 #if RIRYTOOLS_MENUTOOL_MA
                         case MenuToolMoveEdit.MaReparent: Reparent(entry, destination, move.Index); break;
@@ -177,22 +175,33 @@ namespace Riry.RiryTools.Editor
                         case MenuToolMoveEdit.MaRetarget: Retarget(scan, entry, destination); break;
 #endif
                     }
-                    report.Applied++;
+                    Done(move);
                 }
                 if (insideUndoStep != null) insideUndoStep();
-            }
-            finally
-            {
                 Undo.CollapseUndoOperations(group);
+            }
+            catch (Exception exception)
+            {
+                Undo.RevertAllDownToGroup(group);
+                foreach (string made in report.CreatedAssets) AssetDatabase.DeleteAsset(made);
+                RiryLog.Exception(RiryLog.MenuTool, "Apply to " + target.name + " failed; its changes were taken back", exception, target);
+                report.Failed = exception.Message;
+                return report;
             }
 
             MenuToolScan after = MenuToolScanner.Scan(target);
-            foreach (Expected item in expected)
+            foreach (KeyValuePair<MenuToolEntry, MenuToolMoveEdit> pair in expected)
             {
-                MenuToolEntry found = after.Root.Find(item.Path);
-                if (found == null) report.Problems.Add(item.Path + " is not where it was moved to.");
-                else if (found.Type != item.Type || found.Icon != item.Icon || item.Parameters != null && !found.Parameters().SequenceEqual(item.Parameters))
-                    report.Problems.Add(item.Path + " changed type, icon or parameters while moving.");
+                MenuToolEntry item = pair.Key;
+                if (!MenuToolScanner.IsUnder(item, planned)) continue;
+                // VRCFury names these parameters after the menu path, so they change with it.
+                bool named = pair.Value != MenuToolMoveEdit.NewControlVrcfury && !item.Estimated;
+                // VRCFury merges submenus of the same name into the first.
+                string path = MenuToolPlanner.ByVrcfury(pair.Value) ? MenuToolVrcfuryMenu.PathOf(item) : item.Path;
+                MenuToolEntry found = after.Root.Find(path);
+                if (found == null) report.Problems.Add(path + " is not where it was moved to.");
+                else if (found.Type != item.Type || found.Icon != item.Icon || named && !found.Parameters().SequenceEqual(item.Parameters()))
+                    report.Problems.Add(path + " changed type, icon or parameters while moving.");
             }
             RiryLog.Info(RiryLog.MenuTool, "Applied " + report.Applied + " of " + total + " menu moves to " + target.name + " (one undo step)" +
                 (report.CreatedAssets.Count > 0 ? "; new menus at " + string.Join(", ", report.CreatedAssets) : "") + ".", target);
@@ -204,9 +213,9 @@ namespace Riry.RiryTools.Editor
 
         private static void MoveNative(MenuToolScan scan, MenuToolEntry entry, MenuToolEntry destination, int at, Report report)
         {
-            // Each menu through the slot on the moved entry's path (its submenu, or the root), so a menu shown twice only
-            // changes in that one place.
-            VRCExpressionsMenu from = Owned(scan, entry.Parent);
+            // Edited in place: a menu asset used in two slots changes in both. The entry leaves the menu asset holding it, which
+            // isn't the one of the submenu it is shown in when a VRCFury rule moved it.
+            VRCExpressionsMenu from = entry.OwnerMenu;
             VRCExpressionsMenu to = Owned(scan, destination);
             MoveControl(from, to, entry.OwnerIndex, at);
         }
@@ -227,10 +236,8 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         private static void ReorderIn(VRCExpressionsMenu asset, MenuToolEntry entry, int index)
         {
-            List<MenuToolEntry> children = entry.Parent.Children;
-            int current = children.IndexOf(entry);
-            var siblings = children.Where(child => child != entry).ToList();
-            int place = index < 0 ? siblings.Count : index > current ? index - 1 : index;
+            var siblings = entry.Parent.Children.Where(child => child != entry).ToList();
+            int place = PlaceIn(entry, index);
             int at = -1;
             for (int i = Math.Max(0, place); i < siblings.Count; i++)
             {
@@ -241,13 +248,21 @@ namespace Riry.RiryTools.Editor
             MoveControl(asset, asset, entry.OwnerIndex, at);
         }
 
+        // An insert index counted with the entry still in its submenu (-1 the end), as its place once it is taken out. VRCFury's
+        // Reorder Menu Item counts the same way.
+        private static int PlaceIn(MenuToolEntry entry, int index)
+        {
+            List<MenuToolEntry> children = entry.Parent.Children;
+            return index < 0 ? children.Count - 1 : index > children.IndexOf(entry) ? index - 1 : index;
+        }
+
         // Takes the control at index out of one menu asset and puts it in another (or the same one) at a place; -1, or a
         // place past the end, is the end.
         private static void MoveControl(VRCExpressionsMenu from, VRCExpressionsMenu to, int index, int at)
         {
             VRCExpressionsMenu.Control control = from.controls[index];
-            Undo.RecordObject(from, UndoName);
-            if (to != from) Undo.RecordObject(to, UndoName);
+            Undo.RegisterCompleteObjectUndo(from, UndoName);
+            if (to != from) Undo.RegisterCompleteObjectUndo(to, UndoName);
             from.controls.RemoveAt(index);
             if (at > to.controls.Count) at = -1;
             if (to == from && at > index) at--;
@@ -273,7 +288,8 @@ namespace Riry.RiryTools.Editor
         private static void RepathVrcfury(MenuToolScan scan, MenuToolEntry entry, string from, string to, Report report)
         {
             Type vrcfury = RiryToolsTypes.Named(VrcfuryType);
-            if (!entry.IsSubMenu || scan.Avatar == null || vrcfury == null) return;
+            // VRCFury paths with this name lead to an earlier submenu.
+            if (!entry.IsSubMenu || scan.Avatar == null || vrcfury == null || MenuToolPlanner.Later(entry)) return;
             if (MenuToolVrcfuryMenu.SamePath(from, to)) return;
             var changed = new HashSet<Component>();
             foreach (Component component in scan.Avatar.GetComponentsInChildren(vrcfury, true))
@@ -342,7 +358,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // Add menu as a menu asset: a new empty menu in Assets/RiryTools/MenuTool/<avatar>/, linked by a SubMenu control at the end
-        // of the parent's menu (made safe to change first).
+        // of the parent's menu (edited in place).
         private static void NewMenuAsset(MenuToolScan scan, MenuToolEntry parent, string name, Report report)
         {
             VRCExpressionsMenu holder = Owned(scan, parent);
@@ -353,7 +369,7 @@ namespace Riry.RiryTools.Editor
             menu.controls = new List<VRCExpressionsMenu.Control>();
             AssetDatabase.CreateAsset(menu, path);
             report.CreatedAssets.Add(path);
-            Undo.RecordObject(holder, UndoName);
+            Undo.RegisterCompleteObjectUndo(holder, UndoName);
             holder.controls.Add(new VRCExpressionsMenu.Control
             {
                 name = name,
@@ -366,11 +382,11 @@ namespace Riry.RiryTools.Editor
             EditorUtility.SetDirty(holder);
         }
 
-        // Add New Control in a menu asset: the control at the end of the parent's menu (made safe to change first).
+        // Add New Control in a menu asset: the control at the end of the parent's menu (edited in place).
         private static void NewControlAsset(MenuToolScan scan, MenuToolEntry parent, MenuToolEntry control, Report report)
         {
             VRCExpressionsMenu holder = Owned(scan, parent);
-            Undo.RecordObject(holder, UndoName);
+            Undo.RegisterCompleteObjectUndo(holder, UndoName);
             holder.controls.Add(new VRCExpressionsMenu.Control
             {
                 name = control.Name,
@@ -384,11 +400,11 @@ namespace Riry.RiryTools.Editor
             EditorUtility.SetDirty(holder);
         }
 
-        // Remove Menu Item from a menu asset: the control leaves the menu its slot shows, edited in place.
+        // Remove Menu Item from a menu asset: the control leaves the menu holding it, edited in place.
         private static void RemoveNative(MenuToolScan scan, MenuToolEntry entry, Report report)
         {
-            VRCExpressionsMenu holder = Owned(scan, entry.Parent);
-            Undo.RecordObject(holder, UndoName);
+            VRCExpressionsMenu holder = entry.OwnerMenu;
+            Undo.RegisterCompleteObjectUndo(holder, UndoName);
             holder.controls.RemoveAt(entry.OwnerIndex);
             EditorUtility.SetDirty(holder);
         }
@@ -399,8 +415,8 @@ namespace Riry.RiryTools.Editor
             switch (edit)
             {
                 case MenuToolMoveEdit.IconAsset:
-                    VRCExpressionsMenu holder = Owned(scan, entry.Parent);
-                    Undo.RecordObject(holder, UndoName);
+                    VRCExpressionsMenu holder = entry.OwnerMenu;
+                    Undo.RegisterCompleteObjectUndo(holder, UndoName);
                     holder.controls[entry.OwnerIndex].icon = icon;
                     EditorUtility.SetDirty(holder);
                     break;
@@ -437,10 +453,13 @@ namespace Riry.RiryTools.Editor
             return from.controls != null && from.controls.Any(c => c != null && c.subMenu != null && Reaches(c.subMenu, menu, seen));
         }
 
+        // A name for a file or folder that every system takes: Windows refuses more characters, a space or dot at the end, and
+        // device names.
         private static string Safe(string name)
         {
-            foreach (char invalid in Path.GetInvalidFileNameChars()) name = name.Replace(invalid, '_');
-            return name;
+            foreach (char invalid in Path.GetInvalidFileNameChars().Concat("<>:\"/\\|?*")) name = name.Replace(invalid, '_');
+            name = name.Trim().TrimEnd('.', ' ');
+            return name.Length == 0 || Regex.IsMatch(name, @"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", RegexOptions.IgnoreCase) ? "_" + name : name;
         }
 
         // ---- VRCFury -----------------------------------------------------------------
@@ -576,17 +595,18 @@ namespace Riry.RiryTools.Editor
 // MenuToolApply (this file)
 //   Apply(target, plan)      One undo group ("Apply menu layout", CollapseUndoOperations). For each planned move or new menu: a
 //                            fresh scan, the move checked alone (MenuToolPlanner), then its edit; afterwards a scan verifies each
-//                            moved entry's path, type, icon and parameters, and each new menu's path (Report.Problems). Logged
+//                            changed or new entry against the whole plan's layout: path, type, icon and parameters (not
+//                            those VRCFury names after the path) (Report.Problems). Logged
 //                            under Menu Tools, with new menu assets (CreatedAssets).
-//   Index                    The ReferenceIndex, built on first need once per Apply.
-//   MoveNative               Removes the control from its menu asset and inserts it in the destination's (RecordObject both).
+//                            An exception reverts the group, deletes the new menu assets and is logged (Report.Failed).
+//   MoveNative               Removes the control from its menu asset and inserts it in the destination's (RegisterCompleteObjectUndo both).
 //   NewMenuAsset             Add menu: a new empty VRCExpressionsMenu at Assets/RiryTools/MenuTool/<avatar>/<name>.asset (unique
 //                            path; a file Ctrl+Z leaves), and a SubMenu control for it at the end of the parent's menu (Owned).
-//   Owned(scan, slot)        The menu one slot shows (the moved entry's submenu or the destination; the root's is the
+//   Owned(scan, slot)        The menu a destination slot shows (an entry is changed in its own OwnerMenu; the root's is the
 //                            descriptor's), edited in place.
 //   AddRule / NewRule        VRCFury on the avatar object: updates a Move Menu Item whose toPath is the entry's path
 //                            (MenuToolVrcfuryMenu.SamePath), else adds one (content set through SerializedObject); a set index
-//                            adds a Reorder Menu Item. Paths are written as VRCFury reads them (PathOf / Escape: "\/" in names).
+//                            adds a Reorder Menu Item (inside one submenu, the place from PlaceIn). Paths are written as VRCFury reads them (PathOf / Escape: "\/" in names).
 //   Reparent                 Undo.SetTransformParent into the destination's MA children object, then the sibling index.
 //   Retarget                 The MA installer's installTargetMenu (none for the root menu).
 //   NewMaItem                Add menu: a new object named after the menu (RegisterCreatedObjectUndo), last under the parent's MA
@@ -597,5 +617,5 @@ namespace Riry.RiryTools.Editor
 //   NewControlAsset          Add New Control: the control at the end of the parent's menu asset (Owned).
 //   New VRCFury Toggle       NewRule ToggleType on the avatar: name (the menu path), enableIcon/icon, useGlobalParam/globalParam
 //                            for a named parameter (else VRCFury makes one); its parameters are not verified after Apply.
-//   SetIcon                  Assign Menu Icon: the control's icon in its menu asset (Owned), the MA item's Control.icon, or a
+//   SetIcon                  Assign Menu Icon: the control's icon in its menu asset (OwnerMenu), the MA item's Control.icon, or a
 //                            VRCFury Set Icon rule (SetIconType: path, icon.objRef).

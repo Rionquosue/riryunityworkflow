@@ -8,7 +8,7 @@ namespace Riry.RiryTools.Editor
 {
     /// <summary>
     /// Applies a folder's import presets to files imported for the first time directly in it;
-    /// reimports never change settings, so manual changes stay. Animation
+    /// ordinary reimports change nothing, so manual changes stay. Animation
     /// extraction and Better FBX exports run after the import finishes.
     /// </summary>
     internal sealed class ImportPresetPostprocessor : AssetPostprocessor
@@ -55,6 +55,7 @@ namespace Riry.RiryTools.Editor
             string[] movedFrom)
         {
             if (StopAllToolScripts.Active) return;
+            ImportPresetLibrary.EndImportBatch();
             if (appliedThisBatch.Count > 0)
             {
                 RiryLog.Info(RiryLog.ImportPresets, "Applied folder import presets to " + appliedThisBatch.Count + " new file(s):\n" +
@@ -174,7 +175,7 @@ namespace Riry.RiryTools.Editor
                     return;
                 }
                 ImportPresetAnimations.Extraction result = ImportPresetAnimations.ExtractPreservingSettings(importer,
-                    ImportPresetAnimationExtraction.Load(fbx), ImportPresetOwnedFiles.IsUnchanged, false);
+                    ImportPresetAnimationExtraction.Load(fbx));
                 result.Log(fbx, message.TrimEnd('.') + "; refreshed " + result.Written + " clip(s) in " + result.Folder +
                     (result.Skipped.Count > 0 ? ", kept " + result.Skipped.Count + " clip(s) that were edited or extracted from another model" : ""));
             }

@@ -59,18 +59,49 @@ namespace Riry.RiryTools.Editor
                     continue;
                 }
                 Undo.RegisterCreatedObjectUndo(instance, AvatarMigratorWindow.Title);
+                var childChanges = ChildOverrides(source.gameObject, asset);
+                if (childChanges.Count > 0) PrefabUtility.SetPropertyModifications(instance, childChanges.ToArray());
                 instance.name = source.name;
+                instance.SetActive(source.gameObject.activeSelf);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
                 instance.transform.localPosition = source.localPosition;
                 instance.transform.localRotation = source.localRotation;
                 instance.transform.localScale = source.localScale;
                 instance.transform.SetSiblingIndex(Mathf.Min(source.GetSiblingIndex(), parent.childCount - 1));
-                PropertyModification[] modifications = PrefabUtility.GetPropertyModifications(source.gameObject);
-                if (modifications != null && modifications.Length > 0) PrefabUtility.SetPropertyModifications(instance, modifications);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
                 PairPrefab(source, instance.transform, true);
                 report.CopiedPrefabs++;
                 string issues = AvatarMigratorPrefabScope.Overrides(source, label);
                 if (issues != null) report.PossibleIssues.Add(issues);
             }
+        }
+
+        // The scene instance only exposes changes relative to the avatar asset.
+        // Walk through that asset too, stopping at the child prefab. A closer
+        // override wins, and a sibling using the same asset stays independent.
+        private static List<PropertyModification> ChildOverrides(GameObject source, GameObject asset)
+        {
+            var changes = new List<PropertyModification>();
+            var seen = new HashSet<(UnityEngine.Object, string)>();
+            string path = AssetDatabase.GetAssetPath(asset);
+            for (GameObject current = source; current != null && current != asset;)
+            {
+                var next = PrefabUtility.GetCorrespondingObjectFromSource(current);
+                if (next == null || next == current) break;
+                foreach (var change in PrefabUtility.GetPropertyModifications(current) ?? Array.Empty<PropertyModification>())
+                {
+                    if (change.target == null) continue;
+                    Transform owner = change.target is GameObject go ? go.transform : (change.target as Component)?.transform;
+                    if (owner == null || !owner.IsChildOf(next.transform)) continue;
+                    var target = next == asset ? change.target :
+                        PrefabUtility.GetCorrespondingObjectFromSourceAtPath(change.target, path);
+                    if (target == null || !seen.Add((target, change.propertyPath))) continue;
+                    changes.Add(new PropertyModification { target = target, propertyPath = change.propertyPath,
+                        value = change.value, objectReference = change.objectReference });
+                }
+                current = next;
+            }
+            return changes;
         }
 
         // The prefab's objects join the map by path; for a new instance its components are also

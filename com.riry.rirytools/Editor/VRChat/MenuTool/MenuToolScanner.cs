@@ -85,6 +85,7 @@ namespace Riry.RiryTools.Editor
 
             AddNative(context);
             Component[] components = AllComponents(context.Root);
+            scan.VrcfuryPages = scan.VrcfuryInstalled && components.Any(RunsVrcfury);
 #if RIRYTOOLS_MENUTOOL_MA
             AddModularAvatar(context, components);
 #endif
@@ -122,6 +123,17 @@ namespace Riry.RiryTools.Editor
             {
                 if (at.CompareTag("EditorOnly")) return true;
                 if (at == root) break;
+            }
+            return false;
+        }
+
+        // A component VRCFury runs for (VRCFuryBuilder.ShouldRun): any of its own but its debug info.
+        private static bool RunsVrcfury(Component component)
+        {
+            for (Type type = component.GetType(); type != null; type = type.BaseType)
+            {
+                if (type.FullName == "VF.Model.VRCFuryDebugInfo") return false;
+                if (type.FullName == "VF.Component.VRCFuryComponent") return true;
             }
             return false;
         }
@@ -175,8 +187,7 @@ namespace Riry.RiryTools.Editor
                 string type = component.GetType().FullName ?? "";
                 if (type.StartsWith("VRC.", StringComparison.Ordinal) || type.StartsWith("VF.", StringComparison.Ordinal) ||
                     type.StartsWith("nadena.dev.", StringComparison.Ordinal)) continue;
-                SerializedProperty property = new SerializedObject(component).GetIterator();
-                while (property.Next(true))
+                foreach (SerializedProperty property in SerializedReferences.Walk(new SerializedObject(component)))
                 {
                     if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
                     UnityEngine.Object value = property.objectReferenceValue;
@@ -266,7 +277,7 @@ namespace Riry.RiryTools.Editor
             {
                 foreach (VRCAvatarDescriptor.CustomAnimLayer layer in avatar.baseAnimationLayers.Concat(avatar.specialAnimationLayers ?? new VRCAvatarDescriptor.CustomAnimLayer[0]))
                 {
-                    var controller = layer.animatorController as AnimatorController;
+                    AnimatorController controller = ControllerCleanerSources.Base(layer.animatorController);
                     if (layer.isDefault || controller == null) continue;
                     context.Scan.Controllers.Add(Usage("Avatar " + layer.type + " (" + controller.name + ")", controller, avatar, null));
                 }
@@ -283,11 +294,13 @@ namespace Riry.RiryTools.Editor
         private static MenuToolControllerUsage Usage(string name, AnimatorController controller, UnityEngine.Object source, Func<string, string> rename)
         {
             var usage = new MenuToolControllerUsage { Name = name, Controller = controller, Source = source, Rename = rename };
-            foreach (AnimatorControllerLayer layer in controller.layers)
+            AnimatorControllerLayer[] layers = controller.layers;
+            foreach (AnimatorControllerLayer layer in layers)
             {
                 var names = new HashSet<string>();
                 var added = new HashSet<string>();
                 if (layer.stateMachine != null) Collect(layer.stateMachine, names, added);
+                if (layer.syncedLayerIndex >= 0 && layer.syncedLayerIndex < layers.Length) CollectSynced(layer, layers[layer.syncedLayerIndex].stateMachine, names, added);
                 var entry = new MenuToolLayerUsage { Name = layer.name };
                 entry.Parameters.AddRange(names.Select(n => rename != null ? rename(n) : n).Where(n => !BuiltIn.Contains(n)).OrderBy(n => n));
                 usage.Layers.Add(entry);
@@ -324,6 +337,21 @@ namespace Riry.RiryTools.Editor
             }
         }
 
+        // A synced layer's own motions and behaviours, on the states of the layer it follows.
+        private static void CollectSynced(AnimatorControllerLayer layer, AnimatorStateMachine source, HashSet<string> names, HashSet<string> added)
+        {
+            if (source == null) return;
+            foreach (AnimatorStateMachine machine in AnimatorGraph.Machines(source))
+            {
+                foreach (ChildAnimatorState child in machine.states)
+                {
+                    if (child.state == null) continue;
+                    Motion(layer.GetOverrideMotion(child.state), names, new HashSet<BlendTree>());
+                    Behaviours(layer.GetOverrideBehaviours(child.state) ?? new StateMachineBehaviour[0], names, added);
+                }
+            }
+        }
+
         private static void Conditions(AnimatorTransitionBase transition, HashSet<string> names)
         {
             if (transition == null) return;
@@ -350,6 +378,8 @@ namespace Riry.RiryTools.Editor
         {
             foreach (StateMachineBehaviour behaviour in behaviours)
             {
+                var audio = behaviour as VRC_AnimatorPlayAudio;
+                if (audio != null && !string.IsNullOrEmpty(audio.ParameterName)) names.Add(audio.ParameterName);
                 var driver = behaviour as VRC_AvatarParameterDriver;
                 if (driver == null) continue;
                 foreach (VRC_AvatarParameterDriver.Parameter parameter in driver.parameters)
@@ -405,7 +435,7 @@ namespace Riry.RiryTools.Editor
             if (menu.Children.Count > MaxControls)
             {
                 string where = menu.Parent == null ? "The root menu" : menu.Path;
-                scan.Note(scan.VrcfuryInstalled
+                scan.Note(scan.VrcfuryPages
                     ? where + " has " + menu.Children.Count + " controls; VRCFury pages the rest into a Next submenu."
                     : where + " has " + menu.Children.Count + " controls; VRChat shows " + MaxControls + " at most.");
             }
@@ -491,6 +521,8 @@ namespace Riry.RiryTools.Editor
 //   Declare                  Adds or merges a MenuToolParamEntry (built-in VRChat parameters skipped).
 //   CollectParameterUse      UsedBy per parameter; undeclared ones noted (local only).
 //   AddControllers / Usage / Collect  Descriptor layers and MA Merge Animators: per layer, the parameters conditions, blend
-//                            trees, state parameters and VRC Avatar Parameter Drivers use; AddDriven, those a driver Adds to.
-//   CheckCapacity            More than MaxControls (8) controls: VRCFury pages them, otherwise VRChat shows 8.
+//                            trees, state parameters, VRC Avatar Parameter Drivers and Animator Play Audio use, a synced
+//                            layer's own motions and behaviours included (CollectSynced); AddDriven, those a driver Adds to.
+//                            An Animator Override Controller counts as its base.
+//   CheckCapacity            More than MaxControls (8) controls: VRCFury pages them when it runs on the avatar (VrcfuryPages, RunsVrcfury), otherwise VRChat shows 8.
 //   IsUnder(entry, ancestor) An entry is inside that submenu (also used by MenuToolPlan).

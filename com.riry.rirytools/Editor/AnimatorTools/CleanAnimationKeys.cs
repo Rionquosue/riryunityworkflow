@@ -96,16 +96,12 @@ namespace Riry.RiryTools.Editor
         /// are still cleaned; then it throws with the summary and each failed clip.
         /// Returns the summary line.
         /// </summary>
-        internal static string Clean(IList<AnimationClip> clips, Options options, ICollection<string> whitelist)
+        internal static string Clean(IList<AnimationClip> clips, Options options, ICollection<string> whitelist, bool log = true, bool undoable = true)
         {
             int removedCurves = 0, cleaned = 0, skipped = 0;
             var failures = new List<string>();
             var skippedReasons = new List<string>();
-            // A new group of its own, so the user's last action is never merged into the clean
-            // (auto-clean runs from a delayed call, with no input event to start a group).
-            Undo.IncrementCurrentGroup();
-            int undoGroup = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName(DisplayName);
+            int undoGroup = -1;
             try
             {
                 foreach (AnimationClip clip in clips)
@@ -119,18 +115,26 @@ namespace Riry.RiryTools.Editor
                     }
                     var bindings = new List<EditorCurveBinding>();
                     foreach (Group group in Removable(clip, options, whitelist)) bindings.AddRange(group.Bindings);
-                    if (!TryRemoveBindings(clip, bindings, DisplayName, out error))
+                    if (undoable && undoGroup < 0 && bindings.Count > 0)
+                    {
+                        // A new group of its own, so the user's last action is never merged into the clean; none when
+                        // nothing is removed.
+                        Undo.IncrementCurrentGroup();
+                        undoGroup = Undo.GetCurrentGroup();
+                        Undo.SetCurrentGroupName(DisplayName);
+                    }
+                    if (!TryRemoveBindings(clip, bindings, undoable ? DisplayName : null, out error))
                     {
                         failures.Add(AssetDatabase.GetAssetPath(clip) + ": " + error);
                         continue;
                     }
                     removedCurves += bindings.Count;
-                    cleaned++;
+                    if (bindings.Count > 0) cleaned++;
                 }
             }
             finally
             {
-                Undo.CollapseUndoOperations(undoGroup);
+                if (undoGroup >= 0) Undo.CollapseUndoOperations(undoGroup);
             }
             // The summary only counts them; each one's reason is here, in one line.
             if (skippedReasons.Count > 0)
@@ -138,8 +142,8 @@ namespace Riry.RiryTools.Editor
             RepaintAnimationWindows();
             EditorApplication.RepaintProjectWindow();
             string summary = "Removed " + removedCurves + (removedCurves == 1 ? " curve" : " curves") + " from " + cleaned + (cleaned == 1 ? " animation." : " animations.") +
-                (skipped > 0 ? " Skipped " + skipped + " imported or read-only " + (skipped == 1 ? "animation." : "animations.") : "");
-            RiryLog.Info(RiryLog.CleanKeys, summary);
+                (skipped > 0 ? " Skipped " + skipped + " read-only " + (skipped == 1 ? "animation." : "animations.") : "");
+            if (log) RiryLog.Info(RiryLog.CleanKeys, summary);
             if (failures.Count > 0)
                 throw new InvalidOperationException(summary + "\n\nCould not clean " + failures.Count + " animation(s); they were left as they were:\n" +
                     string.Join("\n", failures));
@@ -314,22 +318,10 @@ namespace Riry.RiryTools.Editor
                 return false;
             }
 
-            if (!AssetDatabase.IsNativeAsset(clip) ||
-                (clip.hideFlags & HideFlags.NotEditable) != 0)
+            string reason = ReadOnlyAsset.Reason(clip);
+            if (reason != null)
             {
-                error =
-                    "The selected clip is imported or read-only and cannot be " +
-                    "edited directly. Extract or duplicate it as a native .anim " +
-                    "asset first.\n\n" + assetPath;
-                return false;
-            }
-
-            string editMessage;
-            if (!AssetDatabase.IsOpenForEdit(clip, out editMessage))
-            {
-                error = string.IsNullOrEmpty(editMessage)
-                    ? "The selected clip is not open for editing.\n\n" + assetPath
-                    : editMessage + "\n\n" + assetPath;
+                error = "It is " + reason + "; extract or duplicate it as an .anim asset first.";
                 return false;
             }
 
@@ -369,7 +361,8 @@ namespace Riry.RiryTools.Editor
                     bindingArray[i]);
             }
 
-            Undo.RegisterCompleteObjectUndo(clip, undoName);
+            // No name: an automatic run, which leaves nothing for Ctrl+Z.
+            if (undoName != null) Undo.RegisterCompleteObjectUndo(clip, undoName);
 
             try
             {
@@ -436,7 +429,8 @@ namespace Riry.RiryTools.Editor
 //   Options                  The keep rules; curves that cannot be read or hold NaN/Infinity are always kept.
 //   Group                    One shapekey, or one bone's translation, rotation or scale; Name is what the whitelist matches.
 //   Groups(clip) / Removable(clip, options, whitelist)  Every group; the ones Clean would remove.
-//   Clean(clips, options, whitelist)  Removes them from every editable clip as one Undo step; returns the summary. A clip
+//   Clean(clips, options, whitelist, log, undoable)  (log false: the caller logs the summary; undoable false: no Undo.) Removes them from every editable clip as one Undo step; returns the summary. A clip
 //                            that fails is put back and the rest still cleaned; then it throws listing each failed clip.
+//   TryValidateEditableClip(clip, error)  Whether a clip is a native asset open for edit; error says why not.
 //   TryRemoveBindings(...)   Removes curves, rolling back on failure.
 //   RepaintAnimationWindows()  Refreshes open Animation windows after a change.

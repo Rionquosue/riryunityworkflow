@@ -82,6 +82,7 @@ namespace Riry.RiryTools.Editor
             {
                 if (source != null && source.Texture != null) sourcePaths.Add(AssetDatabase.GetAssetPath(source.Texture));
             }
+            int written = 0;
             var claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             Undo.RecordObject(this, "Regenerate icons");
             try
@@ -103,8 +104,10 @@ namespace Riry.RiryTools.Editor
                         continue;
                     }
                     string current = AssetDatabase.GUIDToAssetPath(source.Output);
-                    bool ownOutput = !string.IsNullOrEmpty(current) && File.Exists(current);
                     string mark = OutputMark(source.Texture);
+                    bool ownOutput = !string.IsNullOrEmpty(current) && File.Exists(current) &&
+                        AssetImporter.GetAtPath(current)?.userData == mark;
+                    if (!ownOutput) source.Output = "";
                     if (!ownOutput)
                     {
                         string marked = MarkedOutput(folder, mark);
@@ -132,11 +135,20 @@ namespace Riry.RiryTools.Editor
                         }
                     }
                     RenderTexture image = Generate(source.Texture, i);
-                    Texture2D read = IconCapEffects.Read(image);
-                    RenderTexture.ReleaseTemporary(image);
-                    File.WriteAllBytes(target, read.EncodeToPNG());
-                    DestroyImmediate(read);
-                    AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate);
+                    int outputSize = image.width;
+                    Texture2D read = null;
+                    try
+                    {
+                        read = IconCapEffects.Read(image);
+                        File.WriteAllBytes(target, read.EncodeToPNG());
+                    }
+                    finally
+                    {
+                        RenderTexture.ReleaseTemporary(image);
+                        if (read != null) DestroyImmediate(read);
+                    }
+                    IconCapFiles.ImportPng(target, outputSize);
+                    written++;
                     source.Output = AssetDatabase.AssetPathToGUID(target);
                     AssetImporter importer = AssetImporter.GetAtPath(target);
                     if (importer != null && importer.userData != mark)
@@ -152,6 +164,7 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.SetDirty(this);
                 AssetDatabase.SaveAssetIfDirty(this);
             }
+            RiryLog.Info(RiryLog.IconCap, "Regenerated " + written + " icon(s). Undo cannot restore PNG files.", this);
             return string.Join("\n", problems);
         }
 

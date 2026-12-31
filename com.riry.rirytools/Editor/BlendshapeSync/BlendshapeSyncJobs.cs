@@ -14,7 +14,7 @@ namespace Riry.RiryTools.Editor
     /// children), kept running unseen, so it keeps syncing after its popup closes. Jobs
     /// are saved per scene, for this user, in UserSettings/RiryTools/BlendshapeSync/
     /// &lt;scene GUID&gt;.json and come back when the scene opens. Jobs of an unsaved
-    /// scene or of Prefab Mode last until it closes. The list is in the Main Menu's
+    /// scene last until it closes; those of Prefab Mode stay after it. The list is in the Main Menu's
     /// Blendshape Sync tab and the popup in Editor/UI/BlendshapeSync/BlendshapeSyncJobWindow.cs.
     /// </summary>
     [InitializeOnLoad]
@@ -81,6 +81,7 @@ namespace Riry.RiryTools.Editor
             RiryLog.Info(RiryLog.BlendshapeSync, "Job " + job.JobNumber + " (" + job.DisplayName + ") removed" +
                 (job.HasOriginals ? "; its original weights went with it" : "") + ". The renderers' current weights stay.", job.Master);
             UnityEngine.Object.DestroyImmediate(job);
+            RefreshPlans();
             SaveAll();
         }
 
@@ -88,6 +89,11 @@ namespace Riry.RiryTools.Editor
         private static double saveAt = -1.0;
 
         /// <summary>Saves once no edit has come for SaveDelay seconds: a drag or typing makes one write, not one per event.</summary>
+        internal static void RefreshPlans()
+        {
+            foreach (var job in All()) job.InvalidatePlan();
+        }
+
         internal static void SaveSoon()
         {
             if (saveAt < 0.0) EditorApplication.update += SaveWhenDue;
@@ -110,9 +116,7 @@ namespace Riry.RiryTools.Editor
 
         private static string FileFor(Scene scene)
         {
-            string guid = string.IsNullOrEmpty(scene.path) ? "" : AssetDatabase.AssetPathToGUID(scene.path);
-            return guid.Length == 0 ? null
-                : Path.Combine(RiryToolsPaths.ProjectRoot, "UserSettings", "RiryTools", "BlendshapeSync", guid + ".json");
+            return RiryToolsPaths.SceneSettings("BlendshapeSync", scene.path);
         }
 
         private static void Save(Scene scene)
@@ -187,7 +191,9 @@ namespace Riry.RiryTools.Editor
             if (!File.Exists(file)) return null;
             try
             {
-                return JsonUtility.FromJson<SavedJobs>(File.ReadAllText(file));
+                string json = File.ReadAllText(file);
+                if (string.IsNullOrWhiteSpace(json)) return new SavedJobs();
+                return JsonUtility.FromJson<SavedJobs>(json) ?? throw new InvalidDataException("Invalid job list.");
             }
             catch (Exception exception)
             {
@@ -211,11 +217,11 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Blendshape Sync jobs
-// The Tools > RiryTools > Blendshape Sync entry (Add Job) is in Editor/UI/RiryToolsMenuBar.cs.
+// The Tools > RiryTools > General Tools > Blendshape Sync entry (Add Job) is in Editor/UI/RiryToolsMenuBar.cs.
 // ============================================================================
 //
 // BlendshapeSyncJobs (this file)
-//   All() / Create(master) / Remove(job)  The jobs: BlendshapeSyncJob objects kept running unseen (HideAndDontSave);
+//   All() / Create(master) / Add(master) / Remove(job)  The jobs: BlendshapeSyncJob objects kept running unseen (HideAndDontSave);
 //                                the popup (Add Job, Edit) is BlendshapeSyncJobWindow.
 //   SaveSoon()                   Popup edits: SaveAll once no edit came for SaveDelay (1 s), not on every GUI event.
 //   SaveAll() / Load(scene)      UserSettings/RiryTools/BlendshapeSync/<scene GUID>.json, one file per scene;

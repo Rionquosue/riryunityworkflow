@@ -9,7 +9,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// IconCap: square PNG icons captured from the Scene View, run through an effect
     /// stack and saved to an export folder; captures can be saved as jobs and remade
-    /// with Run. Opened from Tools > RiryTools > IconCap and the Main Menu's General Tools > PopUp Tools sub-tab (in its own window).
+    /// with Run. Opened from Tools > RiryTools > General Tools > PopUp Tools > IconCap and the Main Menu's General Tools > PopUp Tools sub-tab (in its own window).
     /// The live preview renders only while the window is shown: it is requested when the
     /// window draws and rendered on the next editor update (Watch).
     /// </summary>
@@ -62,6 +62,14 @@ namespace Riry.RiryTools.Editor
         [NonSerialized] private string previewProblem;
         [NonSerialized] private readonly HashSet<string> loggedPreviewProblems = new HashSet<string>();
         [NonSerialized] private int previewRequest;
+        [NonSerialized] private string previewKey;
+        [NonSerialized] private bool previewVisible;
+
+        private void InvalidatePreview(ref ObjectChangeEventStream changes)
+        {
+            previewKey = null;
+            Repaint();
+        }
         [NonSerialized] private double previewTime;
         [NonSerialized] private Vector3 viewPosition;
         [NonSerialized] private Quaternion viewRotation;
@@ -151,11 +159,49 @@ namespace Riry.RiryTools.Editor
             Repaint();
         }
 
+        private const string Draft = "Library/RiryIconCap/draft.json";
+        [SerializeField] private string savedSettings;
+
+        [Serializable]
+        private class CaptureDraft
+        {
+            public List<IconCapEntry> Entries;
+            public IconCapSettings Settings;
+            public string Folder;
+        }
+
+        public override void SaveChanges()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Draft));
+            var data = new CaptureDraft { Entries = session, Settings = settings, Folder = exportFolder };
+            string temp = Draft + ".tmp";
+            File.WriteAllText(temp, JsonUtility.ToJson(data));
+            if (File.Exists(Draft)) File.Replace(temp, Draft, null);
+            else File.Move(temp, Draft);
+            savedSettings = JsonUtility.ToJson(settings);
+            RiryLog.Info(RiryLog.IconCap, "Saved capture draft to " + Draft);
+            base.SaveChanges();
+        }
+
         protected override void OnEnable()
         {
+            saveChangesMessage = "Save captures and settings as a local draft in Library for the next time IconCap opens?";
+            if (string.IsNullOrEmpty(savedSettings))
+            {
+                if (session.Count == 0 && File.Exists(Draft))
+                {
+                    var data = JsonUtility.FromJson<CaptureDraft>(File.ReadAllText(Draft));
+                    session = data.Entries ?? session;
+                    settings = data.Settings ?? settings;
+                    exportFolder = data.Folder ?? exportFolder;
+                    latest = session.Count - 1;
+                }
+                savedSettings = JsonUtility.ToJson(settings);
+            }
             base.OnEnable();
             Keep();
             EditorApplication.update += Watch;
+            ObjectChangeEvents.changesPublished += InvalidatePreview;
             if (slots.TrueForAll(slot => slot == null)) SnapToSelection();
         }
 
@@ -163,7 +209,13 @@ namespace Riry.RiryTools.Editor
         {
             base.OnDisable();
             EditorApplication.update -= Watch;
+            ObjectChangeEvents.changesPublished -= InvalidatePreview;
             ReleasePreviews();
+            foreach (var entry in session)
+            {
+                if (entry.Image != null) DestroyImmediate(entry.Image);
+                entry.Image = null;
+            }
         }
 
         private void OnSelectionChange()
@@ -218,8 +270,17 @@ namespace Riry.RiryTools.Editor
                 int side = previewRequest;
                 previewRequest = 0;
                 previewTime = EditorApplication.timeSinceStartup;
-                RenderPreview(side);
-                Repaint();
+                string key = side + "|" + JsonUtility.ToJson(settings) + "|" + session.Count + "|" + onlySelected +
+                    "|" + (isolated != null ? isolated.GetInstanceID() : 0) + "|" + (throughGenerator == null ? "" : EditorJsonUtility.ToJson(throughGenerator));
+                if (view != null && view.camera != null)
+                    key += "|" + view.camera.worldToCameraMatrix.GetHashCode() + "|" + view.camera.projectionMatrix.GetHashCode();
+                foreach (var slot in slots) key += "|" + (slot == null ? 0 : slot.GetInstanceID());
+                if (previewVisible && (key != previewKey || EditorApplication.isPlaying || AnimationMode.InAnimationMode()))
+                {
+                    RenderPreview(side);
+                    previewKey = key;
+                    Repaint();
+                }
             }
             if (generatorRequest > 0)
             {
@@ -290,6 +351,8 @@ namespace Riry.RiryTools.Editor
         private string GeneratorKey(float thumbnail)
         {
             string key = thumbnail + "|" + EditorJsonUtility.ToJson(generator);
+            foreach (var source in generator.Sources)
+                if (source?.Texture != null) key += "|" + source.Texture.imageContentsHash;
             var seen = new HashSet<IconGenerator>();
             for (IconGenerator template = generator.Template; template != null && seen.Add(template); template = template.Template)
                 key += "|" + EditorJsonUtility.ToJson(template);
@@ -352,8 +415,19 @@ namespace Riry.RiryTools.Editor
             return problem == null ? view.camera : null;
         }
 
+        // The isolated item was set and is gone. Undo leaves an empty field as a null object with no instance ID.
+        private bool IsolatedDeleted
+        {
+            get { return !ReferenceEquals(isolated, null) && isolated == null && isolated.GetInstanceID() != 0; }
+        }
+
         private List<Renderer> CurrentTargets(out string problem)
         {
+            if (IsolatedDeleted)
+            {
+                problem = "The isolated item was deleted. Clear it or choose another object.";
+                return null;
+            }
             var selected = new List<Renderer>();
             foreach (SkinnedMeshRenderer slot in slots)
             {
@@ -428,11 +502,24 @@ namespace Riry.RiryTools.Editor
                 EditorUtility.DisplayDialog("IconCap", problem, "OK");
                 return;
             }
-            var entry = new IconCapEntry { FileName = NewName(), Settings = Snapshot(view), Objects = CurrentObjects() };
+            if (targets.Exists(renderer => renderer != null && string.IsNullOrEmpty(renderer.gameObject.scene.path)))
+                RiryLog.Warn(RiryLog.IconCap, "Save the scene before capturing to reuse these objects in jobs after reload.");
+            var entry = new IconCapEntry { TextureIndex = session.Count, HasTextureIndex = true, FileName = NewName(), Settings = Snapshot(view), Objects = CurrentObjects() };
             RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, session.Count);
-            entry.Image = IconCapEffects.Read(image);
-            RenderTexture.ReleaseTemporary(image);
+            try { entry.Image = IconCapEffects.Read(image); }
+            finally { RenderTexture.ReleaseTemporary(image); }
+            entry.CaptureKey = System.Guid.NewGuid().ToString("N");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(entry.CachePath));
+                File.WriteAllBytes(entry.CachePath, entry.Image.EncodeToPNG());
+            }
+            catch (Exception error)
+            {
+                RiryLog.Exception(RiryLog.IconCap, "Could not cache this capture for script reloads", error);
+            }
             session.Add(entry);
+            hasUnsavedChanges = true;
             latest = session.Count - 1;
             lastCapture = IconCapAssets.Copy(entry);
             RiryLog.Info(RiryLog.IconCap, "Captured " + entry.FileName + " (" + entry.Settings.Size + " px).");
@@ -440,21 +527,19 @@ namespace Riry.RiryTools.Editor
             Repaint();
         }
 
-        // The entry's image; made again from its settings when this session no longer has it.
+        // Never substitute a new rendering of the current scene for a captured image.
         private Texture2D ImageOf(IconCapEntry entry, int index)
         {
             if (entry.Image != null) return entry.Image;
-            string problem;
-            List<Renderer> targets = IconCapRenderer.Targets(entry.Objects, out problem);
-            if (targets == null)
+            if (System.Guid.TryParseExact(entry.CaptureKey, "N", out _) && File.Exists(entry.CachePath))
             {
-                EditorUtility.DisplayDialog("IconCap", entry.FileName + ": " + problem, "OK");
-                return null;
+                var image = new Texture2D(2, 2, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+                if (image.LoadImage(File.ReadAllBytes(entry.CachePath))) return entry.Image = image;
+                DestroyImmediate(image);
             }
-            RenderTexture image = IconCapRenderer.Render(entry.Settings, targets, entry.Settings.Size, index);
-            entry.Image = IconCapEffects.Read(image);
-            RenderTexture.ReleaseTemporary(image);
-            return entry.Image;
+            EditorUtility.DisplayDialog("IconCap", "Captured pixels unavailable for " + entry.FileName +
+                ". Capture it again before exporting.", "OK");
+            return null;
         }
 
         private void SaveAsPng()
@@ -463,7 +548,6 @@ namespace Riry.RiryTools.Editor
             IconCapEntry entry = Latest();
             if (entry == null) return;
             string folder = IconCapFiles.FullPath(exportFolder);
-            Directory.CreateDirectory(folder);
             string path = EditorUtility.SaveFilePanel("Save as PNG", folder, entry.FileName, "png");
             if (string.IsNullOrEmpty(path))
             {
@@ -486,7 +570,10 @@ namespace Riry.RiryTools.Editor
             string path = Path.Combine(IconCapFiles.FullPath(exportFolder), entry.FileName);
             if (File.Exists(path) && !SamePath(entry.SavedPath, path) &&
                 !EditorUtility.DisplayDialog("IconCap", path + " exists. Replace it?", "Replace", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.IconCap, "Replacement cancelled for " + path);
                 return;
+            }
             Save(entry, index, path);
         }
 
@@ -495,12 +582,19 @@ namespace Riry.RiryTools.Editor
         {
             Texture2D image = ImageOf(entry, index);
             if (image == null) return;
-            IconCapFiles.WritePng(image, path);
+            try { IconCapFiles.WritePng(image, path); }
+            catch (Exception error)
+            {
+                RiryLog.Exception(RiryLog.IconCap, "Could not write " + path, error);
+                EditorUtility.DisplayDialog("IconCap", "Could not write " + path + "\n" + error.Message, "OK");
+                return;
+            }
             foreach (IconCapEntry other in session)
             {
                 if (other != entry && SamePath(other.SavedPath, path)) other.SavedPath = "";
             }
             entry.SavedPath = path;
+            hasUnsavedChanges = true;
             entry.FileName = Path.GetFileName(path);
             RiryLog.Info(RiryLog.IconCap, "Saved " + path + ". Ctrl+Z doesn't undo writing the file.");
             lastSavedPath = path;
@@ -516,6 +610,7 @@ namespace Riry.RiryTools.Editor
             string removed = session[index].FileName;
             if (session[index].Image != null) DestroyImmediate(session[index].Image);
             session.RemoveAt(index);
+            hasUnsavedChanges = true;
             RiryLog.Info(RiryLog.IconCap, "Removed the capture " + removed + " from this session. Ctrl+Z doesn't bring it back.");
             if (latest == index) latest = session.Count - 1;
             else if (latest > index) latest--;
@@ -562,7 +657,14 @@ namespace Riry.RiryTools.Editor
                 job.Entries.RemoveAll(other => string.Equals(other.FileName, entry.FileName, StringComparison.OrdinalIgnoreCase));
                 job.Entries.Add(entry);
             }
-            IconCapFiles.WriteJobs(folder, file);
+            try { IconCapFiles.WriteJobs(folder, file); }
+            catch (Exception error)
+            {
+                ForgetFiles();
+                RiryLog.Exception(RiryLog.IconCap, "Could not save jobs in " + folder, error);
+                EditorUtility.DisplayDialog("IconCap", error.Message, "OK");
+                return;
+            }
             RiryLog.Info(RiryLog.IconCap, "Added this session's saved icons in " + folder + " to the job " + job.Name +
                 " (" + job.Entries.Count + " icon(s)). Ctrl+Z doesn't undo writing the job file.");
             jobFolders = null;
@@ -585,7 +687,14 @@ namespace Riry.RiryTools.Editor
             }
             var saved = new IconCapJob { Name = name, Entries = SavedHere(folder) };
             file.Jobs.Add(saved);
-            IconCapFiles.WriteJobs(folder, file);
+            try { IconCapFiles.WriteJobs(folder, file); }
+            catch (Exception error)
+            {
+                ForgetFiles();
+                RiryLog.Exception(RiryLog.IconCap, "Could not save jobs in " + folder, error);
+                EditorUtility.DisplayDialog("IconCap", error.Message, "OK");
+                return;
+            }
             RiryLog.Info(RiryLog.IconCap, "Saved the job " + name + " in " + folder + " (" + saved.Entries.Count +
                 " icon(s)). Ctrl+Z doesn't undo writing the job file.");
             jobChoice = file.Jobs.Count - 1;
@@ -644,7 +753,12 @@ namespace Riry.RiryTools.Editor
         // A preset's settings; the view stays where it is.
         private void ApplyPreset(IconCapSettings preset)
         {
-            if (preset == null) return;
+            if (preset == null || preset.Camera == null)
+            {
+                RiryLog.Warn(RiryLog.IconCap, "Could not apply preset " + presetName + ". The current settings were kept.");
+                presetName = "";
+                return;
+            }
             Undo.RecordObject(this, SettingsUndo);
             IconCapCamera camera = settings.Camera;
             camera.FovMode = preset.Camera.FovMode;
@@ -699,6 +813,10 @@ namespace Riry.RiryTools.Editor
             SceneView view = SceneView.lastActiveSceneView;
             if (view == null || entry == null) return;
             IconCapCamera camera = entry.Settings.Camera;
+            view.in2DMode = false;
+            var lens = view.cameraSettings;
+            lens.fieldOfView = camera.SceneFov;
+            view.cameraSettings = lens;
             view.orthographic = camera.Orthographic;
             Vector3 forward = camera.Rotation * Vector3.forward;
             if (camera.Orthographic)
@@ -708,7 +826,7 @@ namespace Riry.RiryTools.Editor
             else
             {
                 float size = Mathf.Max(0.01f, view.size);
-                float distance = size / Mathf.Sin(view.camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                float distance = size / Mathf.Sin(camera.SceneFov * 0.5f * Mathf.Deg2Rad);
                 view.LookAtDirect(camera.Position + forward * distance, camera.Rotation, size);
             }
             view.Repaint();
@@ -736,7 +854,7 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: IconCap window, state and actions
-// IconCapWindow is one partial class: IconCapWindow.cs (state, previews, actions) and IconCapWindow.UI.cs (drawing). The menu entry, Tools > RiryTools > IconCap, is in Editor/UI/RiryToolsMenuBar.cs; the Main Menu's General Tools > PopUp Tools sub-tab opens it in its own window.
+// IconCapWindow is one partial class: IconCapWindow.cs (state, previews, actions) and IconCapWindow.UI.cs (drawing). The menu entry, Tools > RiryTools > General Tools > PopUp Tools > IconCap, is in Editor/UI/RiryToolsMenuBar.cs; the Main Menu's General Tools > PopUp Tools sub-tab opens it in its own window.
 // ============================================================================
 //
 // IconCapWindow (this part)
@@ -753,6 +871,7 @@ namespace Riry.RiryTools.Editor
 //   [SerializeField]    settings, onlySelected, slots, isolated, exportFolder, session, latest, lastSavedPath,
 //                       lastCapture, lastSave, throughGenerator, generator, largePreviews, jobChoice, presetName,
 //                       the fold states, scroll.
+//   IsolatedDeleted     The isolated item was set and is gone (blocks Capture until cleared); false for an empty field.
 //   Watch() / RenderPreview(side) / ReleasePreviews()  The live preview.
 //   Capture / SaveAsPng / SaveAgain / Export / RemoveAt  Captures and saves (IconCapRenderer, IconCapFiles).
 //   Jobs / SavedHere / AddToJob / SaveJob / Run          Jobs in a folder's .iconcap.json (IconCapFiles).

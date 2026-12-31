@@ -44,7 +44,7 @@ namespace Riry.RiryTools.Editor
         /// <paramref name="end"/>) or inside those chains. Other overrides on the
         /// avatar are never applied.
         /// </summary>
-        internal static Changes Collect(Transform bone, Transform end, Func<Component, bool> isConstraint)
+        internal static Changes Collect(Transform bone, Transform end, HashSet<Transform> slots, Func<Component, bool> isConstraint)
         {
             if (bone == null || EditorUtility.IsPersistent(bone) || !PrefabUtility.IsPartOfPrefabInstance(bone) ||
                 PrefabStageUtility.GetPrefabStage(bone.gameObject) != null)
@@ -57,11 +57,11 @@ namespace Riry.RiryTools.Editor
                 Immutable = PrefabUtility.IsPartOfImmutablePrefab(root)
             };
             Transform holder = bone.parent;
-            HashSet<Transform> scope = TrainScope(bone, end, holder);
+            HashSet<Transform> scope = TrainScope(bone, end, holder, slots);
             foreach (AddedGameObject added in PrefabUtility.GetAddedGameObjects(root))
             {
                 GameObject chain = added.instanceGameObject;
-                if (chain.transform.parent == holder && IsGeneratedChain(chain.name)) changes.AddedChains.Add(chain);
+                if (slots.Contains(chain.transform) && chain.transform.parent == holder && IsGeneratedChain(chain.name)) changes.AddedChains.Add(chain);
             }
             foreach (AddedComponent added in PrefabUtility.GetAddedComponents(root))
             {
@@ -77,7 +77,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // The real chain and every object of the generated chains beside its start.
-        private static HashSet<Transform> TrainScope(Transform bone, Transform end, Transform holder)
+        private static HashSet<Transform> TrainScope(Transform bone, Transform end, Transform holder, HashSet<Transform> slots)
         {
             var scope = new HashSet<Transform> { bone };
             var real = new List<Transform>();
@@ -86,7 +86,7 @@ namespace Riry.RiryTools.Editor
             if (holder == null) return scope;
             foreach (Transform child in holder)
             {
-                if (IsGeneratedChain(child.name)) scope.UnionWith(child.GetComponentsInChildren<Transform>(true));
+                if (slots.Contains(child) && IsGeneratedChain(child.name)) scope.UnionWith(child.GetComponentsInChildren<Transform>(true));
             }
             return scope;
         }

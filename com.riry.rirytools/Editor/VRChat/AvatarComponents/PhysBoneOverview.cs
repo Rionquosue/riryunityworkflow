@@ -50,6 +50,7 @@ namespace Riry.RiryTools.Editor
 
         internal sealed class Collider
         {
+            internal bool Counted;
             internal VRCPhysBoneColliderBase Component;
             internal readonly List<VRCPhysBone> UsedBy = new List<VRCPhysBone>();
             internal bool EditorOnly;
@@ -57,6 +58,7 @@ namespace Riry.RiryTools.Editor
 
         internal sealed class Contact
         {
+            internal bool LocalOnly;
             internal ContactBase Component;
             internal bool Receiver;
             internal string Parameter = "";

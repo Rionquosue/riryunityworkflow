@@ -8,8 +8,8 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Refresh Scripts: imports changed files (so scripts edited outside Unity, or with Auto Refresh off, are compiled),
-    /// closes every open RiryTools window, reloads the script domain, then reopens those windows at their old positions
+    /// Refresh Scripts: closes every open RiryTools window, imports changed files (so scripts edited outside Unity, or with
+    /// Auto Refresh off, are compiled), reloads the script domain, then reopens those windows at their old positions
     /// with fresh state, so a reworked window shows its new layout without restarting Unity. Docked windows reopen
     /// floating at the same spot. Unity 2022.3 has no menu item for a domain reload.
     /// </summary>
@@ -58,7 +58,8 @@ namespace Riry.RiryTools.Editor
                 reopen.MinSizes.Add(window.minSize);
                 window.Close();
             }
-            if (reopen.Types.Count > 0) SessionState.SetString(Key, JsonUtility.ToJson(reopen));
+            // Also with no windows, so the completion is logged after the reload.
+            SessionState.SetString(Key, JsonUtility.ToJson(reopen));
             RiryLog.Info(RiryLog.RefreshScripts, "Reloading scripts" + (reopen.Types.Count > 0 ? "; closed " + reopen.Types.Count +
                 " RiryTools window(s) to reopen after the reload." : "."));
             AssetDatabase.Refresh();
@@ -103,7 +104,7 @@ namespace Riry.RiryTools.Editor
                 if (i < reopen.Positions.Count) window.position = reopen.Positions[i];
                 reopened++;
             }
-            RiryLog.Info(RiryLog.RefreshScripts, "Scripts reloaded; reopened " + reopened + " window(s).");
+            RiryLog.Info(RiryLog.RefreshScripts, "Scripts reloaded" + (reopened > 0 ? "; reopened " + reopened + " window(s)." : "."));
             if (skipped.Count > 0)
                 RiryLog.Warn(RiryLog.RefreshScripts, "Not reopened (the window's class no longer exists): " + string.Join(", ", skipped));
         }
@@ -112,17 +113,17 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Refresh Scripts
-// The menu entry, Tools > RiryTools > Refresh Scripts, is in Editor/UI/RiryToolsMenuBar.cs; the Main Menu's Debug Tools tab
+// The menu entry, Tools > RiryTools > Debug Tools > Refresh Scripts, is in Editor/UI/RiryToolsMenuBar.cs; the Main Menu's Debug Tools tab
 // has the same button. Both use DisplayName and call Run().
 // ============================================================================
 //
 // RefreshScripts (this file)
 //   DisplayName          "Refresh Scripts": the menu entry's and the Main Menu button's name.
 //   Key                  SessionState RiryTools.RefreshScripts.Reopen: the windows to reopen after the reload (Reopen as JSON).
-//   Reopen               Types (assembly-qualified names) and Positions of the windows that were open.
+//   Reopen               Types (assembly-qualified names), Positions, Titles and MinSizes of the windows that were open.
 //   Run()                Records and closes the open RiryTools windows, imports changed files (AssetDatabase.Refresh) and
 //                        requests a script reload.
 //   OpenWindows()        RiryTools windows shown on screen (namespace Riry.RiryTools); windows hosted unseen in the Main
 //                        Menu have no host view (m_Parent) and are skipped.
-//   RefreshScripts()     [InitializeOnLoad] After the reload, reopens the recorded windows (ReopenWindows) on the next
-//                        editor update. A window whose type no longer exists (renamed or removed) is skipped.
+//   RefreshScripts()     [InitializeOnLoad] After the reload, unless Stop all tool scripts is on, has ReopenSaved reopen
+//                        the recorded windows (ReopenWindows) on the next editor update; the list is kept until then. A window whose type no longer exists (renamed or removed) is skipped.

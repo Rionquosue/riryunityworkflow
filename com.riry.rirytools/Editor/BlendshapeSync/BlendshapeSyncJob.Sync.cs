@@ -78,7 +78,11 @@ namespace Riry.RiryTools.Editor
                     }
                 }
                 int count = changes.Count;
-                ApplyChanges(SyncUndoName);
+                int drag = masterEditGroup;
+                masterEditGroup = -1;
+                int current = Undo.GetCurrentGroup();
+                bool join = !logged && GUIUtility.hotControl == 0 && drag >= 0 && current >= drag && current <= drag + 1;
+                ApplyChanges(SyncUndoName, join ? drag : -1);
                 result = "Synced " + Counted(linkCount, "link", "links") + " across " + Counted(plans.Count, "child", "children") + "; " +
                     Counted(count, "weight", "weights") + " changed.";
                 if (invalid > 0)
@@ -87,7 +91,7 @@ namespace Riry.RiryTools.Editor
             }
             catch (Exception exception)
             {
-                runAutomatically = false;
+                Auto = false;
                 planDirty = true;
                 result = "Sync stopped: " + exception.Message;
                 RiryLog.Exception(RiryLog.BlendshapeSync, "Job " + JobNumber + " sync stopped", exception, master);
@@ -110,7 +114,7 @@ namespace Riry.RiryTools.Editor
             });
         }
 
-        private void ApplyChanges(string undoName)
+        private void ApplyChanges(string undoName, int drag = -1)
         {
             if (changes.Count == 0) return;
             HashSet<SkinnedMeshRenderer> renderers = new HashSet<SkinnedMeshRenderer>();
@@ -141,7 +145,7 @@ namespace Riry.RiryTools.Editor
                     EditorSceneManager.MarkSceneDirty(renderer.gameObject.scene);
                 }
                 Undo.FlushUndoRecordObjects();
-                if (!joinHeld) Undo.CollapseUndoOperations(group);
+                if (!joinHeld) Undo.CollapseUndoOperations(drag >= 0 ? drag : group);
             }
             catch
             {
@@ -162,7 +166,8 @@ namespace Riry.RiryTools.Editor
         internal void RestoreOriginals()
         {
             if (busy || GetPauseReason() != null) return;
-            runAutomatically = false;
+            Auto = false;
+            BlendshapeSyncJobs.SaveSoon();
             busy = true;
             try
             {
@@ -221,10 +226,10 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Blendshape Sync passes
-// BlendshapeSyncWindow is one partial class: UI/BlendshapeSync/BlendshapeSyncWindow(.UI).cs and BlendshapeSync/BlendshapeSyncWindow.*.cs, BlendshapeSyncJob.cs.
+// BlendshapeSyncJob is one partial class: BlendshapeSync/BlendshapeSyncJob(.Checks/.Plan/.Sync).cs.
 // ============================================================================
 //
-// BlendshapeSyncWindow (this part)
+// BlendshapeSyncJob (this part)
 //   CaptureOriginal(renderer)  Stores a renderer's weights once, for restoring.
 //   SyncNow()                  Copies the master's weights to every child (one Undo step).
 //   AddChange / ApplyChanges(undoName)  Collects weight changes, then applies them; while a control is held (a slider

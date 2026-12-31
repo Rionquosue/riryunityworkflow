@@ -212,12 +212,15 @@ internal static class GuidToolRegeneratePrompts
         }
         catch (Exception exception)
         {
+            string outcome = committed ? "The changes were already committed." : "No GUID writes were recorded.";
             if (!committed && written != null && written.Count > 0)
             {
                 try
                 {
                     log.Write("Attempting rollback of " + written.Count + " written GUID occurrence(s).");
+                    outcome = "Rollback may be incomplete. Check the affected files before saving.";
                     RollBack(written, log);
+                    outcome = "All written GUID changes were rolled back.";
                     AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
                     ReloadScenes(sceneSetup, log);
                 }
@@ -232,7 +235,7 @@ internal static class GuidToolRegeneratePrompts
             RiryLog.Exception(RiryLog.GuidTools, "GUID regeneration failed", exception);
             EditorUtility.DisplayDialog(
                 "GUID Regeneration Failed",
-                exception.Message + "\n\nCheck the Console for details.",
+                exception.Message + "\n\n" + outcome + "\n\nCheck the Console for details.",
                 "OK");
         }
         finally
@@ -272,7 +275,7 @@ internal static class GuidToolRegeneratePrompts
             (unusual.Count > Shown ? "\n... and " + (unusual.Count - Shown) + " more (listed in the GUID Tools log)" : "");
         foreach (string path in unusual) log.Write("Unusual file to patch: " + path);
         bool proceed = EditorUtility.DisplayDialog("Regenerate GUID",
-            "The GUID text also appears in these files, which are not Unity references or are inside Packages/:\n\n" + list +
+            "The GUID text also appears in these files, which are text files, assembly definitions or files inside Packages/:\n\n" + list +
             "\n\nThey will be rewritten too. Files under Packages/ may be put back by the package manager or VCC, which " +
             "would break those references again.", "Rewrite Them Too", "Cancel");
         if (!proceed)

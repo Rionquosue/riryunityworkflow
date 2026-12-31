@@ -34,14 +34,23 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `CurvePrefix` (field): A blendshape curve's property name is this followed by the blendshape's name.
     - `Of` (method): The mesh's blendshape names, in index order.
 
-- `ControllerCleanerClean` (class, `ControllerCleanerClean.cs`): Controller Cleaner's clean: removes a scan's unused sub-assets from the controller file, then the transition slots left empty, and saves it.
-    - `Clean` (method): Returns "name (Type)" for each sub-asset removed.
+- `ControllerCleanerClean` (class, `ControllerCleanerClean.cs`): Controller Cleaner's clean: gives other files their own copy of the unused blend trees they play (ControllerCleanerCopies), removes a scan's unused sub-assets from the controller file, then the transition slots left empt
+    - `All` (method): Cleans each result as one Undo step and logs what was removed; one that fails is logged by its path and the others go on.
+    - `Clean` (method): Returns ControllerCleanerScan.Names of what it removed.
+    - `Refresh` (method): After an Undo or Redo: saves the files a clean changed, when they changed again, and scans the controller again.
+    - `Rescan` (method): Finds the controller's unused sub-assets again.
 
-- `ControllerCleanerScan` (class, `ControllerCleanerScan.cs`): Controller Cleaner's scan: the sub-assets of a controller (state machines, states, transitions, behaviours, blend trees) that nothing in its layers reaches any more.
+- `ControllerCleanerCopies` (class, `ControllerCleanerCopies.cs`): Controller Cleaner's copies: a blend tree unused in the controller being cleaned may still be played by another controller, or be part of a blend tree stored in another file.
+    - `Make` (method): Copies each unused blend tree another file plays into that file and points it at the copy.
+    - `Note` (method): The question's lines naming the files that would get copies, or "" when there are none.
+
+- `ControllerCleanerScan` (class, `ControllerCleanerScan.cs`): Controller Cleaner's scan: the sub-assets of a controller (state machines, states, transitions, behaviours, blend trees) that nothing in its layers, or those of another controller in the same file, reaches any more.
     - `Result` (class, `ControllerCleanerScan.cs`)
     - `Scan` (method)
+    - `Names` (method): The unused sub-assets as "name (Type)", a transition as "from -> to (Type)".
+    - `Short` (method): The first names, joined with separator, then "and n more".
 
-- `FuzzyMatch` (class, `FuzzyMatch.cs`): Ranks how well a name matches typed text; used by Clean Animation Keys, GUID Tools and Import Presets.
+- `FuzzyMatch` (class, `FuzzyMatch.cs`): Ranks how well a name matches typed text; used by Animation Path Repair, Clean Animation Keys, Find and Replace, GUID Tools and Import Presets.
     - `Score` (method): 3 when the name starts with the text, 2 when it contains it, 1 when it holds its letters in order, else 0.
     - `Ranked` (method): The items scoring at least minimum, best first, ties by name (case-insensitive), at most limit of them.
 
@@ -59,6 +68,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `Stream` (method): Runs git and hands each output line to onLine on the calling thread.
 
 - `GitState` (class, `GitState.cs`): Whether git is installed and the project folder is a repository, cached for a few seconds.
+    - `LocationError` (property)
     - `GitInstalled` (property)
     - `RepositoryExists` (property): True when the project folder is the top folder of a repository.
     - `EnclosingRepository` (property): A repository above the project folder that contains it, or null.
@@ -69,6 +79,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `HierarchyPath` (class, `HierarchyPath.cs`): A transform's place in the hierarchy, from its root down: "Avatar/Body".
     - `Of` (method)
 
+- `LockedConstraints` (class, `LockedConstraints.cs`): Finds the active, locked constraint that holds an object, so that a tool that moves it can say that it will jump back.
+    - `VrcNamespace` (field)
+    - `Hold` (method): True when an active, locked constraint moves target.
+
 - `MaterialShaderProperties` (class, `MaterialShaderProperties.cs`): A material's shader as the cleaners see it: none when Unity stands in its error shader, and whether that shader has a property.
     - `ShaderOf` (method): The material's shader, or null when it is missing (Unity's error shader stands in for it).
     - `Has` (method): Whether the shader has a property of that name.
@@ -76,6 +90,11 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `ProcessArguments` (class, `ProcessArguments.cs`): Command-line arguments for Process.Start: Better FBX, Git, AutoSync's Git LFS query and FTEmulator's ffmpeg.
     - `Join` (method): Quotes arguments so Windows (CommandLineToArgvW rules) and Mono split them back exactly.
     - `Quote` (method)
+
+- `ReadOnlyAsset` (class, `ReadOnlyAsset.cs`): Whether an asset can be changed in place.
+    - `WriteProtected` (field)
+    - `Reason` (method): Why the asset can't be changed, as the words after "is" ("inside an imported file", "in a package", "write-protected"), or null when it can.
+    - `InPackage` (method): Whether the path is in a package that isn't embedded in the project or taken from a local folder.
 
 - `ReferencedAssets` (class, `ReferencedAssets.cs`): The assets of one type a tool scans: those any component in the open scenes references, or every one in the project's Assets.
 
@@ -94,6 +113,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
     - `FindReferencingScripts` (field)
     - `FindUnusedAssets` (field)
     - `PipelineManager` (field)
+    - `RefreshScripts` (field)
     - `PhysBoneOverview` (field)
     - `FTEmulator` (field)
     - `ConstraintTool` (field)
@@ -114,6 +134,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `RiryToolsPaths` (class, `RiryToolsPaths.cs`): The folders RiryTools keeps its files in, all named RiryTools: Library/RiryTools (caches and working files), Logs/RiryTools (logs) and Documents/RiryTools (libraries shared by every project).
     - `ProjectRoot` (property): The Unity project folder, the one that holds Assets.
+    - `SceneSettings` (method): UserSettings/RiryTools/<name>/<scene GUID>.json: what a tool keeps for a scene, for this user.
     - `Library` (method): Library/RiryTools/<name> in the project.
     - `Logs` (method): Logs/RiryTools/<name> in the project.
     - `Documents` (method): Documents/RiryTools/<name> in the user's Documents folder.
@@ -125,19 +146,25 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `RiryToolsTypes` (class, `RiryToolsTypes.cs`): Finds a type by full name in any loaded assembly, for optional packages read by reflection.
     - `Named` (method): The type with this full name ("Namespace.Outer+Inner"), or null; results are cached.
 
-- `SceneObjectId` (class, `SceneObjectId.cs`): A scene object kept as a string (its GlobalObjectId), so it can be saved in a file and found again; used by Blendshape Sync's saved jobs and IconCap's captures.
+- `SceneObjectId` (class, `SceneObjectId.cs`): A scene object kept as a string (its GlobalObjectId), so it can be saved in a file and found again; used by Blendshape Sync's saved jobs, IconCap's captures and Pipeline Manager Detach's saved IDs.
     - `Of` (method): The object's id, or "" for none.
 
 - `SerializedReferences` (class, `SerializedReferences.cs`): The object reference fields of a serialized object, and the test for a reference to an object that is gone.
     - `Script` (field): The script link only.
     - `ObjectLinks` (field): Links every component has to its script, object and prefab, not data the user set.
+    - `Walk` (method): Every property, all depths.
     - `Each` (method): Each object reference property, all depths, skipping those whose name is in skip.
     - `IsMissing` (method): A reference Unity can't load but still holds (the Inspector's "Missing"): it keeps an instance ID, no object.
+
+- `StackFrames` (class, `StackFrames.cs`): Reads the lines of a Console stack trace: "Name.Space.Type:Method (args) (at path:12)" from Unity's own log calls and "Name.Space.Type.Method (args) (at path:12)" or "at Type.Method (args) [0x0] in path:12" from exceptio
+    - `TypeOf` (method): The frame's type without generic arguments; a lambda's or iterator's is the type it is written in, a nested one is "Outer+Inner" or "Outer/Inner".
+    - `FileOf` (method): The frame's file, relative to the project when it is inside it, and line; false when it names none.
+    - `MethodOf` (method): The line without its file, "Type.Method (args)".
 
 - `StopAllToolScripts` (class, `StopAllToolScripts.cs`): Stop all tool scripts: an emergency switch that keeps every RiryTools script from running.
     - `DisplayName` (field)
     - `Active` (property): True while every RiryTools script is stopped.
-    - `Set` (method): Turns the stop on or off, logs it and reloads scripts.
+    - `Set` (method): Turns the stop on or off, logs it and asks for a script reload.
 
 - `VrcSdkNotFoundException` (class, `VrcSdkNotFoundException.cs`): Thrown by VRChat tools when the VRChat Avatars SDK 3.7.0 or newer is not installed.
 
@@ -150,16 +177,27 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `AssetCleanupResults` (class, `AssetCleanupResults.cs`): The shared layout of Controller Cleaner and Material Cleaner: an asset field with Scan, the scene and project scan buttons, then a summary, Clean all and one row per scanned asset (link, count, Clean).
 
+- `AssetFolderPanel` (class, `AssetFolderPanel.cs`): Asks for a folder inside Assets with the folder panel.
+    - `Choose` (method): The folder picked, as "Assets/...", or null when cancelled.
+
 - `IRiryHostedTool` (interface, `IRiryHostedTool.cs`): A tool window that draws parts of itself outside IMGUI (Menu Tools' radial preview): hosted in a tab, it is told the window it is actually drawn in.
 
 - `PrefabReparentPrompt` (class, `PrefabReparentPrompt.cs`): The "Move in hierarchy?" question and, on Yes, the "Unpack prefabs?" warning for objects inside a prefab instance.
+    - `DialogNames` (field)
+    - `Names` (method): One name per line, at most DialogNames, so a dialog never grows taller than the screen.
     - `Ask` (method): Asks question (the dialog adds that global values stay); false on No.
 
 - `RiryToolGUI` (class, `RiryToolGUI.cs`): Shared IMGUI helpers.
     - `Stopped` (method): Stop all tool scripts: while it is on, a window draws only this notice.
+    - `Stopped` (method): For a UI Toolkit window's CreateGUI: the same notice as its only content; true while stopped.
+    - `LinkRow` (method): A link as wide as the layout: long text wraps, Tab reaches it, and Enter or Space clicks it.
+    - `FitFromStart` (method): The end of text that fits width, with "…" in front when it was cut.
+    - `CutLabel` (method): A label as wide as the layout, cut from the start when it is too long; the tooltip shows all of it.
     - `ExitAfterModal` (method): Call after an action that can open a dialog or file panel from a window's OnGUI.
 
 - `RiryToolUndoWindow` (class, `RiryToolUndoWindow.cs`): A tool window that hears Undo and Redo: OnUndoRedo is called after each, from when the window is enabled until it is disabled.
+
+- `ToolWindow` (class, `ToolWindow.cs`): Opens a tool's own window.
 
 ### `VRChat/Components/`
 
@@ -220,7 +258,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `AutoSyncGitRemotes` (class, `AutoSyncGitRemotes.cs`): The project's remotes and which one Sync pushes to.
 
-- `AutoSyncGitTemplates` (class, `AutoSyncGitTemplates.cs`): Named .gitignore and .gitattributes templates, such as vrcproject.gitignore, kept in Documents/RiryTools/AutoSyncGitTemplates.
+- `AutoSyncGitTemplates` (class, `AutoSyncGitTemplates.cs`): Named .gitignore and .gitattributes templates, such as vrcproject.gitignore, kept in Documents/RiryTools/GitTemplates.
 
 - `AutoSyncJob` (class, `AutoSyncJob.cs`): One Sync pass: commits each save to the checked-out branch, staging only the saved scenes and prefabs and their .meta files, then pushes to the chosen remote.
     - `Save` (class, `AutoSyncJob.cs`)
@@ -234,6 +272,9 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `AvatarMigratorCopyRun` (class, `AvatarMigratorCopyRun.CorrectRotation.cs`): Feature 7: rotation and direction values of Unity and VRC constraints are stored in a bone's space, and bone roll can change between builds.
 
 - `AvatarMigratorCopyRun` (class, `AvatarMigratorCopyRun.CorrectScale.cs`): Feature 6, always on: collision and constraint values are stored in a bone's local scale, which differs when one build was exported at the wrong scale.
+
+- `AvatarMigratorCopyRun` (class, `AvatarMigratorCopyRun.Duplicates.cs`): Feature 12: add, but skip a component the target already has.
+    - `Match` (class, `AvatarMigratorCopyRun.Duplicates.cs`): A component the target already had that an added one equals.
 
 - `AvatarMigratorCopyRun` (class, `AvatarMigratorCopyRun.Prefabs.cs`): Feature 11: each outermost child prefab instance is instantiated again from its asset under the matched parent (made by feature 4 when needed), with the same name, place and property overrides.
 
@@ -306,8 +347,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 ### `Debug/`
 
-- `FindNullReferences` (class, `FindNullReferences.cs`): Find Null References: reads the Console's NullReferenceException entries, shows where each was thrown (the first frame in a project or package file), and scans the open scenes' components of the types that error's frames
-    - `Report` (class, `FindNullReferences.cs`)
+- `FindNullReferences` (class, `FindNullReferences.cs`): Find Null References: reads the Console's errors about an empty or missing reference, shows where each was thrown (the first frame in a project or package file), and looks for empty or missing references on the component
+    - `Hit` (class, `FindNullReferences.cs`): One line of a report: its text and the object it is about.
+    - `Report` (class, `FindNullReferences.cs`): One error, or the scan of the whole scene.
+    - `Entry` (struct, `FindNullReferences.cs`)
 
 - `MenuMockup` (class, `MenuMockup.cs`): Menu Mockup: lay out an example editor window from blocks.
 - `MenuMockupBlock` (class, `MenuMockup.cs`): One block.
@@ -319,7 +362,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `MenuMockupTypes` (class, `MenuMockupTypes.cs`): The component types, and what Label and Content mean for each (null when unused).
     - `Kind` (class, `MenuMockupTypes.cs`)
 
-- `PipelineManagerAttach` (class, `PipelineManagerAttach.cs`): Pipeline Manager Detach and Re-attach: every VRChat Pipeline Manager in the open scenes has its avatar ID (blueprintId) saved to UserSettings/RiryTools/PipelineManager/<scene GUID>.json and then cleared, so a scene can b
+- `PipelineManagerAttach` (class, `PipelineManagerAttach.cs`): Pipeline Manager Detach and Re-attach: every VRChat Pipeline Manager in the open scenes has its avatar ID (blueprintId) saved to UserSettings/RiryTools/PipelineManager/<scene GUID>.json and then cleared, so a scene, once
     - `SavedEntry` (class, `PipelineManagerAttach.cs`)
     - `SavedScene` (class, `PipelineManagerAttach.cs`)
     - `Check` (class, `PipelineManagerAttach.cs`): A saved entry and what Re-attach found for it: null Problem means it can be put back (or already is).
@@ -341,7 +384,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `GuidToolIgnoredReferences` (class, `GuidToolIgnoredReferences.cs`): Broken references the user chose to Ignore, per project (UserSettings): a missing GUID, or a missing object ("path (file ID n)").
 
-- `GuidToolInactiveReferences` (class, `GuidToolInactiveReferences.cs`): References a file holds that nothing reads, which the broken-reference scan does not list: in a prefab or an open scene, any reference outside the objects that actually hold a missing reference when loaded (a script's leftover serialized data), and any prefab override whose target object is gone or whose property does not load as missing (an override Unity never applies). A scene that is not open, and a scene's settings documents (render, lightmap, navmesh), are always listed, and so is every material texture slot: Redundant tells which ones the material's active shader does not have. One instance per scanned file; the file is only loaded when asked about.
+- `GuidToolInactiveReferences` (class, `GuidToolInactiveReferences.cs`): References a file holds that nothing reads, which the broken-reference scan does not list: in a prefab or an open scene, any reference outside the objects that actually hold a missing reference when loaded (a script's le
 
 - `GuidToolLog` (class, `GuidToolLog.cs`)
 
@@ -380,7 +423,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `GuidToolRemapLedger` (class, `GuidToolRemapLedger.cs`): Permanent record of every GUID the Regenerate GUID command replaced, kept in ProjectSettings so it is versioned with the project.
 
-- `GuidToolUnusedOverrides` (class, `GuidToolUnusedOverrides.cs`): Broken References' scrub: removes prefab instances' unused overrides, the property modifications whose target object no longer exists in the model or prefab, or whose property path no longer exists on it.
+- `GuidToolUnusedOverrides` (class, `GuidToolUnusedOverrides.cs`): Broken References' scrub: removes prefab instances' unused overrides, the property modifications whose property path no longer exists on their target object.
 
 - `GuidToolYamlDocument` (class, `GuidToolYamlDocument.cs`): The Unity YAML document ("--- !u!<class> &<file id>") a byte offset in an asset file is in.
 
@@ -443,7 +486,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `ImportPresetOwnedFiles` (class, `ImportPresetOwnedFiles.cs`): Remembers the size and write time of files this tool wrote (exported FBX files and extracted clips), and for a clip the GUID of the model it came from.
 
-- `ImportPresetPostprocessor` (class, `ImportPresetPostprocessor.cs`): Applies a folder's import presets to files imported for the first time directly in it; reimports never change settings, so manual changes stay.
+- `ImportPresetPostprocessor` (class, `ImportPresetPostprocessor.cs`): Applies a folder's import presets to files imported for the first time directly in it; ordinary reimports change nothing, so manual changes stay.
 
 - `ImportPresetPreferences` (class, `ImportPresetPreferences.cs`): Import Presets preferences, kept for this user in every project in Documents/RiryTools/ImportPresets/preferences.yml.
 
@@ -461,6 +504,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 ### `UI/AnimatorTools/`
 
 - `AnimationPathRepairWindow` (class, `AnimationPathRepairWindow.cs`): Animator Tools > Animation Path Repair: the avatar (and, from the Project window, the chosen clips), Scan, a row per path that reaches nothing with where to move it, and Repair.
+    - `Choice` (class, `AnimationPathRepairWindow.cs`)
 
 - `CleanAnimationKeysButton` (class, `CleanAnimationKeysButton.cs`): Unity 2022.3's AnimationWindow does not opt in to the public Overlay API.
 
@@ -510,7 +554,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 ### `UI/Debug/`
 
-- `FindNullReferencesWindow` (class, `FindNullReferencesWindow.cs`): The Find Null References popup: runs FindNullReferences once and lists its reports.
+- `FindNullReferencesWindow` (class, `FindNullReferencesWindow.cs`): The Find Null References popup: lists FindNullReferences' reports, each hit a link to its object.
 
 - `MenuMockupComponentsWindow` (class, `MenuMockupComponentsWindow.cs`): Components: a button per block type, clicked to add it at the bottom of Edit or dragged into place, with New, Save Mockup and Load.
 
@@ -536,7 +580,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `GuidToolBrokenSaveWindow` (class, `GuidToolBrokenSaveWindow.cs`): The modal warning before saving with broken references.
 
-- `GuidToolClearReferenceCache` (class, `GuidToolClearReferenceCache.cs`): Delete GUID Reference Cache in the GUID Tools window: asks first, then deletes the derived cache through GuidToolReferenceCache (Editor/GuidTools/GuidToolReferenceCache.cs), which owns it.
+- `GuidToolClearReferenceCache` (class, `GuidToolClearReferenceCache.cs`): Delete GUID Reference Cache in Tools > RiryTools > Debug Tools: asks first, then deletes the derived cache through GuidToolReferenceCache (Editor/GuidTools/GuidToolReferenceCache.cs), which owns it.
 
 - `GuidToolPrefabCleanerWindow` (class, `GuidToolPrefabCleanerWindow.cs`): The Prefab Cleaner popup (the Main Menu's General Tools > PopUp Tools): picks what to clean, then removes unused prefab overrides from it through GuidToolBrokenReferenceWindow.ScrubUnusedOverrides, which asks first.
     - `Target` (enum, `GuidToolPrefabCleanerWindow.cs`)
@@ -544,8 +588,6 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `GuidToolRegeneratePrompts` (class, `GuidToolRegeneratePrompts.cs`): GUID regeneration as the user runs it: the confirmations, the progress bar and the result dialogs around the scan (GuidToolRegenerate.Scan.cs), patch (GuidToolRegenerate.Patch.cs) and rollback (GuidToolRegenerate.Rollbac
 
 - `GuidToolTargetsWindow` (class, `GuidToolTargetsWindow.cs`): The GUID Regenerator and GUID Repair popups (the Main Menu's General Tools > PopUp Tools): a list of assets and folders under Assets, filled from the Project window's selection when opened, then Regenerate GUID (GuidTool
-
-- `GuidToolsWindow` (class, `GuidToolsWindow.cs`): The GUID Tools window.
 
 ### `UI/IconCap/`
 
@@ -557,6 +599,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `IconCapWindow` (class, `IconCapWindow.cs`): IconCap: square PNG icons captured from the Scene View, run through an effect stack and saved to an export folder; captures can be saved as jobs and remade with Run.
     - `Kept` (class, `IconCapWindow.cs`): The window's state that is not a capture setting.
+    - `CaptureDraft` (class, `IconCapWindow.cs`)
 
 ### `UI/ImportPresets/`
 
@@ -589,7 +632,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `InvertGlobalPositionPrompts` (class, `InvertGlobalPositionPrompts.cs`): GameObject/RiryTools/Invert Global Position: mirrors the selected objects to the other side of their avatar (InvertGlobalPosition), then asks each time whether to move them under the mirrored bone, unpacking prefabs only
 
-- `MaterialCleanerWindow` (class, `MaterialCleanerWindow.cs`): Tools > Material Cleaner: scans one material, the materials the open scenes use, or every material in the project for texture, float and color entries their shader does not have (MaterialCleaner), and removes them on Cle
+- `MaterialCleanerWindow` (class, `MaterialCleanerWindow.cs`): Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, materials in open scenes, or every material in the project for texture, float, integer and color entries their shader does not have 
 
 ### `Utilities/`
 
@@ -603,7 +646,7 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 - `FindReferencingScripts` (class, `FindReferencingScripts.cs`): Find scripts that reference this (Hierarchy right-click): the components in the same avatar whose fields point at the object or one of its components, such as a constraint's source or a joint's connected body.
     - `Result` (class, `FindReferencingScripts.cs`)
 
-- `FindUnusedAssets` (class, `FindUnusedAssets.cs`): Find Unused Assets: the files in a folder (recursively) that nothing in the project references by GUID, plus the clips of that folder's animator controllers that only sit in states nothing transitions to.
+- `FindUnusedAssets` (class, `FindUnusedAssets.cs`): Find Unused Assets: the files in a folder (recursively) that no saved asset references by GUID (Project Settings aren't seen), plus the clips of that folder's animator controllers that only sit in states nothing transiti
     - `Result` (class, `FindUnusedAssets.cs`)
 
 - `FindUnusedAssetsApply` (class, `FindUnusedAssetsApply.cs`): Find Unused Assets' changes: removes the unreached states holding the listed clips (only what that removal leaves is purged), then moves the files or sends them to the system trash.
@@ -617,10 +660,10 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `MaterialCleanerSources` (class, `MaterialCleanerSources.cs`): Material Cleaner's materials to scan: those the open scenes use, or every one in the project's Assets.
 
-- `RefreshScripts` (class, `RefreshScripts.cs`): Refresh Scripts: imports changed files (so scripts edited outside Unity, or with Auto Refresh off, are compiled), closes every open RiryTools window, reloads the script domain, then reopens those windows at their old pos
+- `RefreshScripts` (class, `RefreshScripts.cs`): Refresh Scripts: closes every open RiryTools window, imports changed files (so scripts edited outside Unity, or with Auto Refresh off, are compiled), reloads the script domain, then reopens those windows at their old pos
     - `Reopen` (class, `RefreshScripts.cs`)
 
-- `StopAutoGame` (class, `StopAutoGame.cs`): Stop Auto Game: when Play Mode starts, the windows that had focus get it back from the Game view, and a Game view that Play Mode opened (the layout had none) is closed when Play Mode ends, unless it was one of those wind
+- `StopAutoGame` (class, `StopAutoGame.cs`): Stop Auto Game: when Play Mode starts, the front tab of every dock and every floating window is focused again, and if the layout had no Game view, every Game view is closed when Play Mode ends.
 
 ### `VRChat/`
 
@@ -709,7 +752,6 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `MenuToolApply` (class, `MenuToolApply.cs`): Applies a menu plan to its sources as one undo step: native controls move between menu assets (edited in place), VRCFury entries get an avatar-level Move Menu Item rule (an existing rule that put the entry where it is no
     - `Report` (class, `MenuToolApply.cs`)
-    - `Expected` (class, `MenuToolApply.cs`)
 
 - `MenuToolAvatarKeys` (class, `MenuToolAvatarKeys.cs`): A GUID stamped on each avatar the Menu Tools plans for, kept in UserSettings (never on the avatar): avatars.json maps each avatar's GlobalObjectId to its key.
     - `Entry` (class, `MenuToolAvatarKeys.cs`)
@@ -824,6 +866,8 @@ Every type in the packages, with the first sentence of its summary. Shared code 
 
 - `MenuToolManagerTree` (class, `MenuToolManagerTree.cs`): The Menu manager list: the planned layout, searchable, each row with a drag handle, its source system's icon, its name and the submenu it is in.
     - `Row` (class, `MenuToolManagerTree.cs`)
+
+- `MenuToolRowIds` (class, `MenuToolRowIds.cs`): Row ids for Menu Tools' trees, made from what a row shows instead of its number, so rows stay open and selected when others are added or removed.
 
 - `MenuToolWindow` (class, `MenuToolWindow.cs`): Menu Tools: traces expression menu controls to their sources (descriptor, Modular Avatar, VRCFury), compares the parameter budget with and without VRCFury's Parameter Compressor (Parameter budget tab), previews the assem
 

@@ -51,7 +51,7 @@ namespace Riry.RiryTools.Editor
 
         protected override TreeViewItem BuildRoot()
         {
-            int id = 1;
+            var ids = new MenuToolRowIds();
             var root = new Row { id = 0, depth = -1, displayName = "root" };
             var items = new List<TreeViewItem>();
             if (scan == null)
@@ -59,13 +59,13 @@ namespace Riry.RiryTools.Editor
                 root.children = new List<TreeViewItem>();
                 return root;
             }
-            items.Add(new Row { id = id++, depth = 0, displayName = "Main Menu", Header = true });
+            items.Add(new Row { id = ids.Of("header Main Menu"), depth = 0, displayName = "Main Menu", Header = true });
             MenuToolEntry menu = scan.Root;
-            var menuRow = new Row { id = id++, depth = 1, displayName = "Root Menu", Entry = menu, Source = menu.Source, Bits = MenuToolBudget.Bits(scan, menu), Floats = MenuToolBudget.SyncedFloats(scan, menu) };
+            var menuRow = new Row { id = ids.Of("header Root Menu"), depth = 1, displayName = "Root Menu", Entry = menu, Source = menu.Source, Bits = MenuToolBudget.Bits(scan, menu), Floats = MenuToolBudget.SyncedFloats(scan, menu) };
             items.Add(menuRow);
             maxFloats = Math.Max(1, menuRow.Floats);
-            AddEntries(items, menu, 2, ref id);
-            items.Add(new Row { id = id++, depth = 0, displayName = "Animator only (synced, no menu uses them)", Header = true });
+            AddEntries(items, menu, 2, ids);
+            items.Add(new Row { id = ids.Of("header Animator only"), depth = 0, displayName = "Animator only (synced, no menu uses them)", Header = true });
             List<MenuToolParamEntry> animatorOnly = MenuToolBudget.AnimatorOnly(scan);
             var placed = new HashSet<string>();
             foreach (MenuToolControllerUsage controller in scan.Controllers)
@@ -74,30 +74,30 @@ namespace Riry.RiryTools.Editor
                     .Where(pair => pair.names.Count > 0).ToList();
                 if (layers.Count == 0) continue;
                 var names = new HashSet<string>(layers.SelectMany(pair => pair.names));
-                items.Add(new Row { id = id++, depth = 1, displayName = controller.Name, Source = controller.Controller, Bits = names.Sum(n => scan.Param(n).Bits) });
+                items.Add(new Row { id = ids.Of("controller " + controller.Name), depth = 1, displayName = controller.Name, Source = controller.Controller, Bits = names.Sum(n => scan.Param(n).Bits) });
                 foreach (var (layer, layerNames) in layers)
                 {
-                    items.Add(new Row { id = id++, depth = 2, displayName = layer.Name, Source = controller.Controller, Bits = layerNames.Sum(n => scan.Param(n).Bits) });
+                    items.Add(new Row { id = ids.Of("layer " + controller.Name + "\n" + layer.Name), depth = 2, displayName = layer.Name, Source = controller.Controller, Bits = layerNames.Sum(n => scan.Param(n).Bits) });
                     foreach (string name in layerNames)
                     {
                         MenuToolParamEntry param = scan.Param(name);
                         placed.Add(name);
-                        items.Add(new Row { id = id++, depth = 3, displayName = name, Param = param, Source = param.Sources.FirstOrDefault(), Bits = param.Bits, Note = param.Type.ToString() });
+                        items.Add(new Row { id = ids.Of("parameter " + controller.Name + "\n" + layer.Name + "\n" + name), depth = 3, displayName = name, Param = param, Source = param.Sources.FirstOrDefault(), Bits = param.Bits, Note = param.Type.ToString() });
                     }
                 }
             }
             List<MenuToolParamEntry> unused = animatorOnly.Where(p => !placed.Contains(p.Name)).ToList();
             if (unused.Count > 0)
             {
-                items.Add(new Row { id = id++, depth = 1, displayName = "Not used by any animator layer", Bits = unused.Sum(p => p.Bits) });
+                items.Add(new Row { id = ids.Of("header Not used"), depth = 1, displayName = "Not used by any animator layer", Bits = unused.Sum(p => p.Bits) });
                 foreach (MenuToolParamEntry param in unused)
-                    items.Add(new Row { id = id++, depth = 2, displayName = param.Name, Param = param, Source = param.Sources.FirstOrDefault(), Bits = param.Bits, Note = param.Type.ToString() });
+                    items.Add(new Row { id = ids.Of("unused " + param.Name), depth = 2, displayName = param.Name, Param = param, Source = param.Sources.FirstOrDefault(), Bits = param.Bits, Note = param.Type.ToString() });
             }
             SetupParentsAndChildrenFromDepths(root, items);
             return root;
         }
 
-        private void AddEntries(List<TreeViewItem> items, MenuToolEntry menu, int depth, ref int id)
+        private void AddEntries(List<TreeViewItem> items, MenuToolEntry menu, int depth, MenuToolRowIds ids)
         {
             foreach (MenuToolEntry entry in menu.Children)
             {
@@ -105,8 +105,8 @@ namespace Riry.RiryTools.Editor
                 int floats = MenuToolBudget.SyncedFloats(scan, entry);
                 maxFloats = Math.Max(maxFloats, floats);
                 string note = entry.IsSubMenu ? "" : string.Join(", ", entry.Parameters());
-                items.Add(new Row { id = id++, depth = depth, displayName = MenuToolRichText.Plain(entry.Name), Entry = entry, Source = entry.Source, Bits = MenuToolBudget.Bits(scan, entry), Floats = floats, Note = note });
-                if (entry.IsSubMenu) AddEntries(items, entry, depth + 1, ref id);
+                items.Add(new Row { id = ids.Of(entry), depth = depth, displayName = MenuToolRichText.Plain(entry.Name), Entry = entry, Source = entry.Source, Bits = MenuToolBudget.Bits(scan, entry), Floats = floats, Note = note });
+                if (entry.IsSubMenu) AddEntries(items, entry, depth + 1, ids);
             }
         }
 
@@ -168,4 +168,4 @@ namespace Riry.RiryTools.Editor
 //                            relative to maxFloats; the Root Menu row itself unshaded); entries outside the target are hidden
 //                            (InFilter). Animator only: per controller and layer, synced parameters no menu uses, then those
 //                            no layer uses. Double-click selects and pings the source. Set(scan, expandAll): every row opened
-//                            only when expandAll (a new target); otherwise collapsed rows stay collapsed.
+//                            only when expandAll (a new target); otherwise collapsed rows stay collapsed (rows are remembered by path and source, MenuToolRowIds).

@@ -21,7 +21,7 @@ namespace Riry.RiryTools.Editor
             window.owner = owner;
             window.blockId = block.Id;
             window.titleContent = new GUIContent("Edit Text");
-            window.position = new Rect(screenPoint.x, screenPoint.y, 320f, 80f);
+            window.position = new Rect(screenPoint.x, screenPoint.y, 360f, 190f);
             window.ShowAuxWindow();
         }
 
@@ -42,8 +42,16 @@ namespace Riry.RiryTools.Editor
                 return;
             }
             string label = block.Label, content = block.Content;
-            if (kind.LabelName != null) label = EditorGUILayout.TextField(kind.LabelName, label);
-            if (kind.ContentName != null) content = EditorGUILayout.TextField(kind.ContentName, content);
+            if (kind.LabelName != null)
+            {
+                EditorGUILayout.LabelField(kind.LabelName, EditorStyles.wordWrappedLabel);
+                label = EditorGUILayout.TextArea(label, GUILayout.Height(54f));
+            }
+            if (kind.ContentName != null)
+            {
+                EditorGUILayout.LabelField(kind.ContentName, EditorStyles.wordWrappedLabel);
+                content = EditorGUILayout.TextArea(content, GUILayout.Height(54f));
+            }
             if (label == block.Label && content == block.Content) return;
             owner.Record("Edit Text");
             block.Label = label;

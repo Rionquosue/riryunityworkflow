@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -21,7 +22,9 @@ namespace Riry.RiryTools.Editor
         [SerializeField] private CleanAnimationKeys.Options options = new CleanAnimationKeys.Options();
         [SerializeField] private string search = "";
         [SerializeField] private string summary;
-        // Preview: what Clean would remove, built only while the foldout is open and cleared by any change.
+        // The animations Clean went through, saved again after Undo and Redo.
+        [SerializeField] private List<AnimationClip> cleaned = new List<AnimationClip>();
+        // Preview: what Clean would remove, built only while the foldout is open and cleared by any change made in this window.
         [SerializeField] private bool showPreview;
         [NonSerialized] private List<string> preview;
         [NonSerialized] private int previewCurves;
@@ -29,6 +32,13 @@ namespace Riry.RiryTools.Editor
         // Set when opened by Configure in Extract Animation: the options and whitelist are that window's settings.
         [SerializeField] private ImportPresetExtractAnimationWindow extract;
         private Vector2 animationScroll;
+        // Where the Animations list was last drawn, for DropSeveral.
+        private Rect animationsRect;
+        // The open object picker and the row it last set, for Choose.
+        private int pickerId;
+        // How many animations of the last Add didn't fit.
+        private int leftOut;
+        private int pickerRow = -1;
         private const string SettingsUndo = "Clean Animation Keys settings";
         // What the options and whitelist belong to, for Undo: Extract Animation's settings in Configure, else this window.
         private UnityEngine.Object SettingsOwner
@@ -44,11 +54,11 @@ namespace Riry.RiryTools.Editor
         /// <summary>Opens the window and adds the clips that are not listed yet.</summary>
         internal static void Open(IEnumerable<AnimationClip> clips)
         {
-            // A Configure window (Extract Animation) is never reused for this.
+            // A Configure window (Extract Animation) and the Main Menu's copy are never reused for this.
             CleanAnimationKeysWindow window = null;
             foreach (CleanAnimationKeysWindow open in Resources.FindObjectsOfTypeAll<CleanAnimationKeysWindow>())
             {
-                if (open.extract == null) window = open;
+                if (open.extract == null && (open.hideFlags & HideFlags.HideAndDontSave) != HideFlags.HideAndDontSave) window = open;
             }
             if (window == null)
             {
@@ -58,7 +68,7 @@ namespace Riry.RiryTools.Editor
                 window.ShowUtility();
                 HardLeft(window);
             }
-            foreach (AnimationClip clip in clips) window.Add(clip);
+            window.Add(clips);
             window.ShowUtility();
             window.Focus();
         }
@@ -88,12 +98,19 @@ namespace Riry.RiryTools.Editor
 
         internal void Add(IEnumerable<AnimationClip> clips)
         {
+            leftOut = 0;
             foreach (AnimationClip clip in clips) Add(clip);
         }
 
         private void Add(AnimationClip clip)
         {
-            if (clip == null || animations.Contains(clip) || animations.Count >= MaxAnimations) return;
+            if (clip == null || animations.Contains(clip)) return;
+            if (animations.Count >= MaxAnimations)
+            {
+                leftOut++;
+                return;
+            }
+            Undo.RecordObject(this, SettingsUndo);
             animations.Add(clip);
             keyedNames = null;
             preview = null;
@@ -120,9 +137,13 @@ namespace Riry.RiryTools.Editor
             get { return whitelist; }
         }
 
+        /// <summary>Goes up with every change of the whitelist or an option, so the whitelist popup lists again.</summary>
+        internal int Revision { get; private set; }
+
         // The whitelist or an option changed.
         private void Changed()
         {
+            Revision++;
             summary = null;
             preview = null;
             if (extract != null) extract.SettingsChanged();
@@ -131,6 +152,11 @@ namespace Riry.RiryTools.Editor
         // A list, whitelist or option put back by Undo or Redo: refresh, and in Configure save the settings again.
         protected override void OnUndoRedo()
         {
+            foreach (AnimationClip clip in cleaned)
+            {
+                if (clip != null) AssetDatabase.SaveAssetIfDirty(clip);
+            }
+            Revision++;
             keyedNames = null;
             summary = null;
             preview = null;
@@ -138,9 +164,42 @@ namespace Riry.RiryTools.Editor
             Repaint();
         }
 
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            AnimationUtility.onCurveWasModified -= OnCurveModified;
+            AnimationUtility.onCurveWasModified += OnCurveModified;
+        }
+
+        protected override void OnDisable()
+        {
+            AnimationUtility.onCurveWasModified -= OnCurveModified;
+            base.OnDisable();
+        }
+
+        // A listed animation was edited elsewhere: Preview and the suggestions are built again.
+        private void OnCurveModified(AnimationClip clip, EditorCurveBinding binding, AnimationUtility.CurveModifiedType type)
+        {
+            if (animations.Contains(clip)) Refresh();
+        }
+
+        private void OnProjectChange()
+        {
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            Revision++;
+            preview = null;
+            keyedNames = null;
+            Repaint();
+        }
+
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            if (Event.current.type == EventType.Layout && animations.RemoveAll(clip => clip == null) > 0) Refresh();
             if (extract != null)
             {
                 options = extract.Settings.CleanOptions;
@@ -155,6 +214,9 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(6.0f);
             EditorGUILayout.LabelField("Animations", EditorStyles.boldLabel);
             DrawAnimations();
+            if (leftOut > 0)
+                EditorGUILayout.HelpBox(leftOut + " animation(s) were left out: the list holds " + MaxAnimations + ". Clean these first, then add the rest.",
+                    MessageType.Warning);
 
             EditorGUILayout.Space(6.0f);
             EditorGUILayout.LabelField("Whitelist", EditorStyles.boldLabel);
@@ -177,7 +239,7 @@ namespace Riry.RiryTools.Editor
             DrawPreview();
             EditorGUILayout.EndScrollView();
 
-            if (summary != null) EditorGUILayout.HelpBox(summary, MessageType.Info);
+            if (!string.IsNullOrEmpty(summary)) EditorGUILayout.HelpBox(summary, MessageType.Info);
             using (new EditorGUI.DisabledScope(animations.Count == 0))
             {
                 if (GUILayout.Button("Clean", GUILayout.Height(28.0f))) { Clean(); RiryToolGUI.ExitAfterModal(); }
@@ -185,16 +247,23 @@ namespace Riry.RiryTools.Editor
             EditorGUILayout.Space(6.0f);
         }
 
+        // The Animations and Preview lists: a quarter of a large window.
+        private float ListHeight
+        {
+            get { return Mathf.Max(AnimationListHeight, position.height * 0.25f); }
+        }
+
         // Each animation's shapekeys and bones Clean would remove, with their curve counts. Nothing is changed.
         private void DrawPreview()
         {
-            if (showPreview && preview == null) BuildPreview();
             string title = preview == null ? "Preview" : "Preview (" + previewCurves + " curve(s))";
             showPreview = EditorGUILayout.Foldout(showPreview, title, true);
             if (!showPreview) return;
-            previewScroll = EditorGUILayout.BeginScrollView(previewScroll, EditorStyles.helpBox, GUILayout.Height(AnimationListHeight));
+            if (preview == null) BuildPreview();
+            previewScroll = EditorGUILayout.BeginScrollView(previewScroll, EditorStyles.helpBox, GUILayout.Height(ListHeight));
             if (preview.Count == 0) EditorGUILayout.LabelField("Nothing would be removed.", EditorStyles.miniLabel);
-            foreach (string line in preview) EditorGUILayout.LabelField(line, line.StartsWith("    ") ? EditorStyles.miniLabel : EditorStyles.boldLabel);
+            foreach (string line in preview)
+                EditorGUILayout.LabelField(new GUIContent(line, line.Trim()), line.StartsWith("    ") ? EditorStyles.miniLabel : EditorStyles.boldLabel, GUILayout.MinWidth(0.0f));
             EditorGUILayout.EndScrollView();
         }
 
@@ -207,7 +276,7 @@ namespace Riry.RiryTools.Editor
                 if (clip == null) continue;
                 if (!CleanAnimationKeys.TryValidateEditableClip(clip, out string error))
                 {
-                    preview.Add(clip.name + ": skipped (" + error + ")");
+                    preview.Add(clip.name + ": skipped. " + error);
                     continue;
                 }
                 List<CleanAnimationKeys.Group> groups = CleanAnimationKeys.Removable(clip, options, whitelist);
@@ -223,8 +292,11 @@ namespace Riry.RiryTools.Editor
         // One row per animation plus one empty row to add the next, up to 64; the list scrolls.
         private void DrawAnimations()
         {
+            DropSeveral();
             animationScroll = EditorGUILayout.BeginScrollView(animationScroll, EditorStyles.helpBox,
-                GUILayout.Height(AnimationListHeight));
+                GUILayout.Height(ListHeight));
+            // Each click in the object picker sends this; read before the field uses the event.
+            bool picking = Event.current.commandName == "ObjectSelectorUpdated";
             int rows = Math.Min(animations.Count + 1, MaxAnimations);
             for (int i = 0; i < rows; i++)
             {
@@ -235,12 +307,7 @@ namespace Riry.RiryTools.Editor
                     if (chosen != current)
                     {
                         Undo.RecordObject(this, SettingsUndo);
-                        if (chosen == null) animations.RemoveAt(i);
-                        else if (!animations.Contains(chosen))
-                        {
-                            if (current == null) animations.Add(chosen);
-                            else animations[i] = chosen;
-                        }
+                        Choose(i, chosen, picking);
                         keyedNames = null;
                         summary = null;
             preview = null;
@@ -254,6 +321,47 @@ namespace Riry.RiryTools.Editor
                 }
             }
             EditorGUILayout.EndScrollView();
+            if (Event.current.type == EventType.Repaint) animationsRect = GUILayoutUtility.GetLastRect();
+        }
+
+        // Sets, adds or (null) removes a row's animation. While one picker is open, each click replaces its last choice.
+        private void Choose(int row, AnimationClip chosen, bool picking)
+        {
+            int picker = EditorGUIUtility.GetObjectPickerControlID();
+            if (picking && picker == pickerId && pickerRow >= 0 && pickerRow < animations.Count) row = pickerRow;
+            if (chosen == null)
+            {
+                if (row < animations.Count) animations.RemoveAt(row);
+                pickerRow = -1;
+            }
+            else if (!animations.Contains(chosen))
+            {
+                if (row < animations.Count) animations[row] = chosen;
+                else
+                {
+                    row = animations.Count;
+                    animations.Add(chosen);
+                }
+                pickerRow = picking ? row : -1;
+                pickerId = picker;
+            }
+        }
+
+        // Several animations dropped anywhere on the list are all added; a single one is left to the row it is dropped on.
+        private void DropSeveral()
+        {
+            Event current = Event.current;
+            if (current.type != EventType.DragUpdated && current.type != EventType.DragPerform || !animationsRect.Contains(current.mousePosition)) return;
+            List<AnimationClip> dragged = DragAndDrop.objectReferences.OfType<AnimationClip>().ToList();
+            if (dragged.Count < 2) return;
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+            if (current.type == EventType.DragPerform)
+            {
+                DragAndDrop.AcceptDrag();
+                Add(dragged);
+                summary = null;
+            }
+            current.Use();
         }
 
         // A search field with fuzzy suggestions from the listed animations, then the entries.
@@ -287,12 +395,12 @@ namespace Riry.RiryTools.Editor
                 }
             }
 
-            whitelistScroll = EditorGUILayout.BeginScrollView(whitelistScroll, GUILayout.MaxHeight(110.0f));
+            whitelistScroll = EditorGUILayout.BeginScrollView(whitelistScroll, GUILayout.Height(Mathf.Clamp(whitelist.Count * 22.0f + 4.0f, 26.0f, Mathf.Max(110.0f, position.height * 0.2f))));
             for (int i = 0; i < whitelist.Count; i++)
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    EditorGUILayout.LabelField(whitelist[i]);
+                    EditorGUILayout.LabelField(new GUIContent(whitelist[i], whitelist[i]), GUILayout.MinWidth(0.0f));
                     if (GUILayout.Button("x", GUILayout.Width(22.0f)))
                     {
                         Undo.RecordObject(SettingsOwner, SettingsUndo);
@@ -324,22 +432,40 @@ namespace Riry.RiryTools.Editor
 
         private void Clean()
         {
-            int curves = 0, clips = 0;
+            int curves = 0, clips = 0, skipped = 0;
             foreach (AnimationClip clip in animations)
             {
                 if (clip == null) continue;
+                if (!CleanAnimationKeys.TryValidateEditableClip(clip, out _))
+                {
+                    skipped++;
+                    continue;
+                }
                 int count = 0;
                 foreach (CleanAnimationKeys.Group group in CleanAnimationKeys.Removable(clip, options, whitelist)) count += group.Bindings.Count;
                 curves += count;
                 if (count > 0) clips++;
             }
+            if (curves == 0)
+            {
+                summary = "Nothing to remove." + (skipped > 0 ? " " + skipped + " read-only animation(s) skipped." : "");
+                RiryLog.Info(RiryLog.CleanKeys, summary);
+                return;
+            }
+            List<string> packaged = animations.Where(clip => clip != null && CleanAnimationKeys.TryValidateEditableClip(clip, out _))
+                .Select(AssetDatabase.GetAssetPath).Where(path => path.StartsWith("Packages/", StringComparison.Ordinal)).ToList();
             // The clips are edited in place, and other controllers may share them.
             if (!EditorUtility.DisplayDialog(CleanAnimationKeys.DisplayName, "Remove " + curves + " curve(s) from " + clips +
-                    " animation(s)?\n\nThe animations are changed in place, so every controller that uses them changes too. " +
-                    "Ctrl+Z undoes it.", "Clean", "Cancel"))
+                    " animation(s)?" + (skipped > 0 ? " " + skipped + " read-only animation(s) are skipped." : "") + "\n\nThe animations are changed in place, so every controller that uses them changes too. " +
+                    "Ctrl+Z undoes it." + (packaged.Count > 0 ? "\n\nThese are in packages:\n" + string.Join("\n", packaged.Take(10)) +
+                    (packaged.Count > 10 ? "\nand " + (packaged.Count - 10) + " more" : "") : ""), "Clean", "Cancel"))
+            {
+                RiryLog.Info(RiryLog.CleanKeys, "Clean was cancelled; nothing removed.");
                 return;
+            }
             try
             {
+                cleaned = cleaned.Union(animations).ToList();
                 summary = CleanAnimationKeys.Clean(animations, options, whitelist);
                 preview = null;
             }
@@ -365,18 +491,30 @@ namespace Riry.RiryTools.Editor
 //   options                  CleanAnimationKeys.Options  The four keep-rule checkboxes.
 //   search                   string          Whitelist search text.
 //   summary                  string          Result of the last Clean.
+//   cleaned                  List<AnimationClip>  The animations Clean went through; OnUndoRedo saves them again.
 //   keyedNames               List<string>    Names keyed in the listed animations, for suggestions.
-//   AnimationListHeight      const float     Height of the scrolling Animations list (150).
+//   AnimationListHeight      const float     Smallest height of the Animations and Preview lists (150); ListHeight
+//                                            is a quarter of a large window.
 //   MaxSuggestions           const int       Suggestions shown (8).
+//   showPreview / preview / previewCurves  The Preview foldout, its lines and their curve count; null until built.
 //   extract                  ImportPresetExtractAnimationWindow  Set for Configure: options and whitelist are its settings.
 //   Open(clips)              Opens the window and adds clips (Project selection or Animation window clip).
 //   OpenFor(owner, name)     Opens a separate window for Extract Animation's Configure.
+//   HardLeft(window)         Places a new window against the left edge of Unity's main window.
+//   Add(clips)               Adds clips not listed yet, up to MaxAnimations (recorded for Undo); the window says how many
+//                            didn't fit (leftOut).
+//   Revision                 Goes up with every change, for the whitelist popup.
 //   Changed()                Clears the summary; in Configure, saves the Extract Animation settings.
 //   DrawAnimations()         One row per animation with Whitelist, plus an empty row while under 64.
+//   Choose(row, chosen, picking)  Sets, adds or removes a row's animation; one picker (pickerId, pickerRow) sets one row.
+//   OnCurveModified / OnProjectChange / Refresh  Build Preview, the suggestions and the whitelist popup again.
+//   DropSeveral()            Adds every animation of a drag of two or more on the list (animationsRect).
+//   DrawPreview() / BuildPreview()  Per animation, what Clean would remove and which are skipped.
+//   KeyedNames()             Every shapekey and bone name keyed in the listed animations.
 //   DrawWhitelist()          Search field with Add, fuzzy suggestions, entries with x.
 //   Suggestions(typed)       Ranks names with FuzzyMatch.Score (Editor/Components/FuzzyMatch.cs): starts with, contains, letters in order.
 //   AddToWhitelist(names)    Adds names (from Add, a suggestion, or APPLY).
-//   Clean()                  Asks first (curve and animation counts; clips are edited in place, shared ones included),
+//   Clean()                  Says so when there is nothing to remove; else asks first (curve and animation counts, animations in packages; clips are edited in place, shared ones included),
 //                            then CleanAnimationKeys.Clean, then shows the summary.
 //   outerScroll              Everything above the summary and Clean scrolls, so Clean always stays in view.
 //   SettingsUndo / SettingsOwner  "Clean Animation Keys settings": Undo of the animation list (this window) and the

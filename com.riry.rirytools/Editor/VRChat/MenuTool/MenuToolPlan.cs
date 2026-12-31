@@ -29,7 +29,7 @@ namespace Riry.RiryTools.Editor
         public string Parameter = "";
         public float Value = 1f;
         public string Icon = "";
-        // Assign Menu Icon: the entry at From gets the texture Icon.
+        // Assign Menu Icon: the entry at From gets the texture Icon ("" for none).
         public bool AssignIcon;
         // Delete Menu Entry: the entry at From is deleted from its menu asset.
         public bool Remove;

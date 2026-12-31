@@ -12,7 +12,7 @@ namespace Riry.RiryTools.Editor
     /// <summary>
     /// PhysBone and Contact Overview's scan: the SDK's own performance counts (AvatarPerformance.CalculatePerformanceStats)
     /// and rank limits for PC and Quest, and each PhysBone, PhysBone Collider and Contact on the avatar. Read-only, apart from
-    /// the SDK building each PhysBone's bone list, as its own scan does.
+    /// the SDK building each PhysBone's bone list, as its own scan does. In Play Mode that also replaces the stored rest pose.
     /// </summary>
     internal static class PhysBoneOverviewScan
     {
@@ -37,6 +37,7 @@ namespace Riry.RiryTools.Editor
 
         internal static PhysBoneOverview.Result Scan(Transform avatar)
         {
+            if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return null;
             var result = new PhysBoneOverview.Result { Avatar = avatar };
             // The SDK loads its rank tables on entering Play Mode; load them here too (Resources.Load, nothing else).
             AvatarPerformanceStats.Initialize();
@@ -46,6 +47,7 @@ namespace Riry.RiryTools.Editor
             foreach (VRCPhysBoneColliderBase collider in avatar.GetComponentsInChildren<VRCPhysBoneColliderBase>(true))
             {
                 var entry = new PhysBoneOverview.Collider { Component = collider, EditorOnly = EditorOnly(collider.transform) };
+                entry.Counted = collider.isGlobalCollider && !entry.EditorOnly;
                 colliders[collider] = entry;
                 result.Colliders.Add(entry);
             }
@@ -55,7 +57,14 @@ namespace Riry.RiryTools.Editor
                 result.Bones.Add(bone);
                 foreach (VRCPhysBoneColliderBase collider in (physBone.colliders ?? new List<VRCPhysBoneColliderBase>()).Where(c => c != null).Distinct())
                 {
-                    if (colliders.TryGetValue(collider, out PhysBoneOverview.Collider entry)) entry.UsedBy.Add(physBone);
+                    if (!colliders.TryGetValue(collider, out PhysBoneOverview.Collider entry))
+                    {
+                        entry = new PhysBoneOverview.Collider { Component = collider, EditorOnly = EditorOnly(collider.transform) };
+                        colliders.Add(collider, entry);
+                        result.Colliders.Add(entry);
+                    }
+                    entry.UsedBy.Add(physBone);
+                    entry.Counted |= !bone.EditorOnly;
                 }
             }
             foreach (ContactBase contact in avatar.GetComponentsInChildren<ContactBase>(true))
@@ -64,7 +73,7 @@ namespace Riry.RiryTools.Editor
                 result.Contacts.Add(new PhysBoneOverview.Contact
                 {
                     Component = contact, Receiver = receiver != null, Parameter = receiver != null ? receiver.parameter ?? "" : "",
-                    EditorOnly = EditorOnly(contact.transform)
+                    LocalOnly = contact.localOnly, EditorOnly = EditorOnly(contact.transform)
                 });
             }
             return result;

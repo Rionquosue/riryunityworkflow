@@ -49,7 +49,7 @@ namespace Riry.RiryTools.Editor
             AssetImporter importer = string.IsNullOrEmpty(assetPath) ? null : AssetImporter.GetAtPath(assetPath);
             if (!ImportPresetLibrary.CanSave(importer))
             {
-                EditorGUILayout.HelpBox("The selected asset is gone or has no importer settings to save.",
+                EditorGUILayout.HelpBox(string.IsNullOrEmpty(assetPath) ? "Select an asset to save its importer settings." : "The selected asset is gone or has no importer settings to save.",
                     MessageType.Warning);
                 return;
             }
@@ -60,6 +60,7 @@ namespace Riry.RiryTools.Editor
             options.AddRange(configurations);
             choice = Mathf.Clamp(choice, 0, options.Count - 1);
             choice = EditorGUILayout.Popup("Configuration", choice, options.ToArray());
+            chosenConfiguration = choice == 0 ? "" : configurations[choice - 1];
             if (choice == 0) newConfiguration = EditorGUILayout.TextField("New name", newConfiguration);
             presetName = EditorGUILayout.TextField("Preset name", presetName);
 
@@ -87,7 +88,7 @@ namespace Riry.RiryTools.Editor
                         RiryToolGUI.ExitAfterModal();
                     }
                 }
-                if (GUILayout.Button("Close", GUILayout.Width(80))) Close();
+                if ((hideFlags & HideFlags.HideAndDontSave) != HideFlags.HideAndDontSave && GUILayout.Button("Close", GUILayout.Width(80))) Close();
             }
         }
     }

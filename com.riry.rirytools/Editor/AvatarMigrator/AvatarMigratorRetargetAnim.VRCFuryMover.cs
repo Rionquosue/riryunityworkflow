@@ -40,8 +40,7 @@ namespace Riry.RiryTools.Editor
                     var clips = new List<AnimationClip>();
                     var serialized = new SerializedObject(original);
                     bool fullController = false;
-                    SerializedProperty property = serialized.GetIterator();
-                    while (property.Next(true))
+                    foreach (SerializedProperty property in SerializedReferences.Walk(serialized))
                     {
                         if (property.name == RewriteList && property.isArray) fullController = true;
                         if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
@@ -71,8 +70,7 @@ namespace Riry.RiryTools.Editor
         // Whether the rewrite rules have the from and to fields Repair writes (checked on a temporary element).
         private static bool HasRuleFields(SerializedObject serialized)
         {
-            SerializedProperty property = serialized.GetIterator();
-            while (property.Next(true))
+            foreach (SerializedProperty property in SerializedReferences.Walk(serialized))
             {
                 if (property.name != RewriteList || !property.isArray) continue;
                 property.InsertArrayElementAtIndex(property.arraySize);
@@ -100,8 +98,7 @@ namespace Riry.RiryTools.Editor
             }
             if (fullController)
             {
-                SerializedProperty property = serialized.GetIterator();
-                while (property.Next(true))
+                foreach (SerializedProperty property in SerializedReferences.Walk(serialized))
                 {
                     if (property.name != RewriteList || !property.isArray) continue;
                     // Longest paths first, so a deeper rule wins over a shorter one it starts with.
@@ -123,8 +120,7 @@ namespace Riry.RiryTools.Editor
             }
             else
             {
-                SerializedProperty property = serialized.GetIterator();
-                while (property.Next(true))
+                foreach (SerializedProperty property in SerializedReferences.Walk(serialized))
                 {
                     if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
                     var clip = property.objectReferenceValue as AnimationClip;

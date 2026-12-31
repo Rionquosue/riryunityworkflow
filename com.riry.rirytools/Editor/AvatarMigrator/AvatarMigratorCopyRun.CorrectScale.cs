@@ -60,12 +60,6 @@ namespace Riry.RiryTools.Editor
                 if (parent != null)
                 {
                     Undo.RecordObject(target, AvatarMigratorWindow.Title);
-                    var from = (ParentConstraint)source;
-                    for (int i = 0; i < parent.sourceCount && i < from.sourceCount; i++)
-                    {
-                        Vector3 factor = Factor(OriginalTransform(from.GetSource(i).sourceTransform), parent.GetSource(i).sourceTransform);
-                        if (!IsOne(factor)) parent.SetTranslationOffset(i, ScaleVector(parent.GetTranslationOffset(i), factor));
-                    }
                     if (!IsOne(parentFactor)) parent.translationAtRest = ScaleVector(parent.translationAtRest, parentFactor);
                     continue;
                 }
@@ -108,8 +102,7 @@ namespace Riry.RiryTools.Editor
             serialized.ApplyModifiedProperties();
         }
 
-        // A VRC constraint's PositionOffset and PositionAtRest (the constrained object's parent) and, for a
-        // parent constraint, each source's ParentPositionOffset (that source).
+        // Parent source offsets ignore the source scale. Only scale the constrained object's parent-space values.
         private void ScaleVrcConstraint(Component source, Component target, Vector3 parentFactor)
         {
             var to = new SerializedObject(target);
@@ -119,15 +112,6 @@ namespace Riry.RiryTools.Editor
                 {
                     SerializedProperty property = to.FindProperty(name);
                     if (property != null && property.propertyType == SerializedPropertyType.Vector3) property.vector3Value = ScaleVector(property.vector3Value, parentFactor);
-                }
-            }
-            if (target.GetType().FullName == VrcParent)
-            {
-                foreach (VrcSourcePair pair in VrcSourcePairs(new SerializedObject(source), to))
-                {
-                    Vector3 factor = Factor(pair.SourceBone, pair.TargetBone);
-                    SerializedProperty offset = pair.Target.FindPropertyRelative("ParentPositionOffset");
-                    if (!IsOne(factor) && offset != null) offset.vector3Value = ScaleVector(offset.vector3Value, factor);
                 }
             }
             to.ApplyModifiedProperties();
@@ -171,8 +155,7 @@ namespace Riry.RiryTools.Editor
 //   CorrectScale()      Factor(sourceBone, targetBone) = source lossyScale / target lossyScale per axis. The component's own
 //                       transform: Box/Sphere/Capsule collider center, size, radius, height; VRCPhysBone radius,
 //                       endpointPosition; VRCPhysBoneCollider and contacts radius, height, position; DynamicBone m_Radius,
-//                       m_EndLength, m_EndOffset; DynamicBone colliders m_Radius, m_Height, m_Center. The constraint source:
-//                       Parent constraint translation offsets (VRC: ParentPositionOffset). The constrained object's
+//                       m_EndLength, m_EndOffset; DynamicBone colliders m_Radius, m_Height, m_Center. Parent source offsets stay unchanged. The constrained object's
 //                       parent: translationAtRest, Position constraint translationOffset (VRC: PositionOffset, PositionAtRest).
 //   ScaleVector / ScaleNumber  Per axis / by the largest absolute axis; Round to ScaleDecimals (8).
 //   IsOne(factor)       A factor of 1 is skipped (Mathf.Approximately).

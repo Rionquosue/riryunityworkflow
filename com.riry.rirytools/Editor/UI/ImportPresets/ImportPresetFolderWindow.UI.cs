@@ -12,7 +12,7 @@ namespace Riry.RiryTools.Editor
         /// <summary>Opens the window on the folder shown in the Project window.</summary>
         internal static void Open()
         {
-            ImportPresetFolderWindow window = GetWindow<ImportPresetFolderWindow>(true, "Set Folder Import Presets");
+            ImportPresetFolderWindow window = ToolWindow.Open<ImportPresetFolderWindow>("Set Folder Import Presets", true);
             window.minSize = new Vector2(420, 240);
             string active = ImportPresetActions.ActiveFolder();
             window.Load(Usable(active) ? active : "Assets");
@@ -31,6 +31,14 @@ namespace Riry.RiryTools.Editor
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            float oldWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = Mathf.Clamp(EditorGUIUtility.currentViewWidth * 0.48f, 120f, 320f);
+            try { DrawContents(); }
+            finally { EditorGUIUtility.labelWidth = oldWidth; }
+        }
+
+        private void DrawContents()
+        {
             EditorGUILayout.Space(6);
             string typed = EditorGUILayout.TextField(new GUIContent("Folder", "Type part of a folder's name or path."), search);
             if (typed != search)
@@ -47,7 +55,7 @@ namespace Riry.RiryTools.Editor
                 {
                     if (!GUILayout.Button(new GUIContent(suggestion, suggestion), EditorStyles.miniButton, GUILayout.MinWidth(0f))) continue;
                     Load(suggestion);
-                    search = suggestion;
+                    search = folder;
                     GUI.FocusControl(null);
                     GUIUtility.ExitGUI();
                 }
@@ -72,12 +80,15 @@ namespace Riry.RiryTools.Editor
                 }
                 if (types.Count == 0)
                     EditorGUILayout.HelpBox("No files directly in this folder take import presets.", MessageType.Info);
+                EditorGUI.BeginChangeCheck();
                 foreach (ImportPresetFolderRules.FileType type in types)
                 {
                     ImportPresetFolderRules.Pick pick = PickFor(type.Label);
                     int index;
                     string[] names = ImportPresetFolderRules.Entries(type, pick, out index);
-                    int chosen = EditorGUILayout.Popup(type.Label, index, names);
+                    int chosen = EditorGUILayout.Popup(
+                        new GUIContent(RiryToolGUI.FitFromStart(type.Label, EditorGUIUtility.labelWidth - 12f, EditorStyles.label), type.Label),
+                        index, System.Array.ConvertAll(names, name => new GUIContent(name, name)));
                     if (chosen != index) SetPick(ImportPresetFolderRules.Chosen(type, pick, chosen));
                 }
                 if (hasBlend)
@@ -85,6 +96,11 @@ namespace Riry.RiryTools.Editor
                     betterFbx = EditorGUILayout.ToggleLeft(new GUIContent("Export .blend with Better FBX",
                         "Writes <name>.fbx beside each .blend; the FBX then gets the Model files preset."), betterFbx);
                     if (betterFbx) DrawBlenderSettings();
+                }
+                if (EditorGUI.EndChangeCheck())
+                {
+                    saveChangesMessage = "Apply import preset changes to " + folder + "?";
+                    hasUnsavedChanges = true;
                 }
             }
             DrawTags();
@@ -94,12 +110,12 @@ namespace Riry.RiryTools.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.FlexibleSpace();
-                using (new EditorGUI.DisabledScope(!Usable(folder) || handEdited ||
+                using (new EditorGUI.DisabledScope(!Usable(folder) || search.Trim().TrimEnd('/') != folder || handEdited ||
                     (hasBlend && betterFbx && ImportPresetBetterFBX.OptionsError(ImportPresetBetterFBX.Options) != null)))
                 {
                     if (GUILayout.Button("Apply", GUILayout.Width(80))) { Apply(); RiryToolGUI.ExitAfterModal(); }
                 }
-                if (GUILayout.Button("Close", GUILayout.Width(80))) Close();
+                if ((hideFlags & HideFlags.HideAndDontSave) != HideFlags.HideAndDontSave && GUILayout.Button("Close", GUILayout.Width(80))) Close();
             }
             EditorGUILayout.Space(4);
         }
@@ -115,10 +131,20 @@ namespace Riry.RiryTools.Editor
             {
                 bool useTags = EditorGUILayout.ToggleLeft(new GUIContent("Tags in the file name", "A file whose name contains a tag below is its own file type."),
                     ImportPresetPreferences.UseTags);
-                if (useTags != ImportPresetPreferences.UseTags) ImportPresetPreferences.UseTags = useTags;
+                if (useTags != ImportPresetPreferences.UseTags)
+                {
+                    ImportPresetPreferences.UseTags = useTags;
+                    Scan();
+                    Repaint();
+                }
                 bool useEndings = EditorGUILayout.ToggleLeft(new GUIContent("_word name endings", "Body_normal.png is a \"_normal\" file type."),
                     ImportPresetPreferences.UseEndings);
-                if (useEndings != ImportPresetPreferences.UseEndings) ImportPresetPreferences.UseEndings = useEndings;
+                if (useEndings != ImportPresetPreferences.UseEndings)
+                {
+                    ImportPresetPreferences.UseEndings = useEndings;
+                    Scan();
+                    Repaint();
+                }
                 if (!useTags && !useEndings) EditorGUILayout.LabelField("File extensions only.", EditorStyles.miniLabel);
             }
             tagsExpanded = EditorGUILayout.Foldout(tagsExpanded, new GUIContent("Tags",
@@ -141,8 +167,12 @@ namespace Riry.RiryTools.Editor
                 }
                 using (new EditorGUILayout.HorizontalScope())
                 {
+                    GUI.SetNextControlName("RiryImportNewTag");
+                    bool enter = Event.current.type == EventType.KeyDown && GUI.GetNameOfFocusedControl() == "RiryImportNewTag" &&
+                        (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
+                    if (enter) Event.current.Use();
                     newTag = EditorGUILayout.TextField(newTag);
-                    if (GUILayout.Button("Add", GUILayout.Width(60)))
+                    if (GUILayout.Button("Add", GUILayout.Width(60)) || enter)
                     {
                         string tag = newTag.Trim().ToLowerInvariant();
                         tagProblem = ImportPresetPreferences.ValidateTag(tag);
@@ -155,6 +185,9 @@ namespace Riry.RiryTools.Editor
                         }
                     }
                 }
+                if (GUILayout.Button("Restore default tags") &&
+                    EditorUtility.DisplayDialog("Import Presets", "Replace the tag list for all projects? Undo cannot restore it.", "Restore", "Cancel"))
+                    SaveTags(new List<string>(ImportPresetPreferences.DefaultTags));
                 // A tag problem shows only after Add was clicked with it.
                 if (tagProblem != null) EditorGUILayout.HelpBox(tagProblem, MessageType.Warning);
             }
@@ -165,6 +198,9 @@ namespace Riry.RiryTools.Editor
             try
             {
                 ImportPresetPreferences.SaveTags(tags);
+                RiryLog.Info(RiryLog.ImportPresets, "Updated tags for all projects: " + string.Join(", ", tags) +
+                    ". Undo cannot revert " + ImportPresetPreferences.FilePath);
+                Scan();
             }
             catch (Exception exception)
             {
@@ -202,7 +238,7 @@ namespace Riry.RiryTools.Editor
 
 // ============================================================================
 // GLOSSARY: Set Folder Import Presets window, drawing
-// Menu entries (Set Folder Import Presets, Save Import Preset, Extract Animation and Open Import Preset Library, under Tools > RiryTools > Import Presets and the Project right-click menu) are in Editor/UI/RiryToolsMenuBar.cs and RiryToolsRightClickMenu.cs. The right-click Set Folder Import Presets popup is ImportPresetQuickWindow.cs. Fields and actions are in ImportPresetFolderWindow.cs.
+// Menu entries (Set Folder Import Presets, Save Import Preset, and Open Import Preset Library, under Tools > RiryTools > General Tools > Import Presets, Extract Animations, under Tools > RiryTools > Animator Tools, and the Project right-click menu) are in Editor/UI/RiryToolsMenuBar.cs and RiryToolsRightClickMenu.cs. The right-click Set Folder Import Presets popup is ImportPresetQuickWindow.cs. Fields and actions are in ImportPresetFolderWindow.cs.
 // ============================================================================
 //
 // ImportPresetFolderWindow (this part): edits one folder's ImportPreset.md

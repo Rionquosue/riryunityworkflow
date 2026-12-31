@@ -104,7 +104,7 @@ namespace Riry.RiryTools.Editor
 
         private void SaveToPrefab()
         {
-            ConstraintTrainPrefabs.Changes changes = ConstraintTrainPrefabs.Collect(realStart, realEnd, component => component is VRCParentConstraint);
+            ConstraintTrainPrefabs.Changes changes = ConstraintTrainPrefabs.Collect(realStart, realEnd, new HashSet<Transform>(chainStarts.Take(chainCount)), component => component is VRCParentConstraint);
             if (changes == null) return;
             try
             {
@@ -282,7 +282,9 @@ namespace Riry.RiryTools.Editor
         // The UI's Generate button for one slot: the chain, with its status line.
         private Transform Generate(List<Transform> realBones, string prefix, bool endpoint)
         {
-            return ConstraintTrainApply.GenerateChain(realBones, prefix, endpoint, out status);
+            Transform made = ConstraintTrainApply.GenerateChain(realBones, prefix, endpoint, out status);
+            if (made != null) RiryLog.Info(RiryLog.ConstraintTool, "Generated chain " + HierarchyPath.Of(made), made);
+            return made;
         }
 
         private void SetUpConstraints()
@@ -318,10 +320,15 @@ namespace Riry.RiryTools.Editor
                 return;
             }
 
+            if (!ConstraintTrainApply.MatchesSetup(plan))
+            {
+                status = "The assigned chains or start positions differ from the constraints. Run Set up constraints again before building.";
+                return;
+            }
             if (clip == null)
             {
                 string path = EditorUtility.SaveFilePanelInProject("Save Constraint Train Clip",
-                    ConstraintTrainApply.ClipFileName(plan), "anim", "Choose where to save the clip.", RiryToolsProjectFolder.Ensure());
+                    ConstraintTrainApply.ClipFileName(plan), "anim", "Choose where to save the clip.", AssetDatabase.IsValidFolder(RiryToolsProjectFolder.AssetPath) ? RiryToolsProjectFolder.AssetPath : "Assets");
                 if (string.IsNullOrEmpty(path)) return;
                 AnimationClip created = ConstraintTrainApply.CreateClip(plan, path);
                 Undo.RecordObject(this, SettingsUndo);
@@ -340,7 +347,8 @@ namespace Riry.RiryTools.Editor
                     return;
                 ConstraintTrainApply.ReplaceClip(clip, plan);
             }
-            status = "Built '" + clip.name + "'. Drive it with Motion Time.";
+            status = "Built " + AssetDatabase.GetAssetPath(clip) + ". Drive it with Motion Time.";
+            RiryLog.Info(RiryLog.ConstraintTool, status, clip);
         }
     }
 }

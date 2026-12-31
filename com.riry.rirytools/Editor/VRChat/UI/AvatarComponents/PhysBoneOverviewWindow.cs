@@ -12,7 +12,13 @@ namespace Riry.RiryTools.Editor
     /// </summary>
     internal sealed class PhysBoneOverviewWindow : RiryToolUndoWindow
     {
-        private static readonly Color Flag = new Color(1f, 0.55f, 0.55f);
+        private static GUIStyle Label(bool flagged)
+        {
+            if (!flagged) return EditorStyles.label;
+            var style = new GUIStyle(EditorStyles.label);
+            style.normal.textColor = EditorGUIUtility.isProSkin ? new Color(1f, 0.55f, 0.55f) : new Color(0.7f, 0f, 0f);
+            return style;
+        }
         private const float LabelPadding = 8f;
 
         [SerializeField] private GameObject avatar;
@@ -25,9 +31,12 @@ namespace Riry.RiryTools.Editor
         /// <summary>The window with the selection's avatar (scanned at once), or empty when selected is null.</summary>
         internal static void Open(GameObject selected)
         {
-            var window = GetWindow<PhysBoneOverviewWindow>();
+            var window = ToolWindow.Open<PhysBoneOverviewWindow>(PhysBoneOverview.Title);
+            window.minSize = new Vector2(440f, 400f);
             window.titleContent = new GUIContent(PhysBoneOverview.Title);
-            Transform root = PhysBoneOverviewScan.AvatarOf(selected);
+            window.avatar = null;
+            window.result = null;
+            Transform root = selected == null || EditorUtility.IsPersistent(selected) ? null : PhysBoneOverviewScan.AvatarOf(selected);
             if (root != null)
             {
                 window.avatar = root.gameObject;
@@ -38,13 +47,21 @@ namespace Riry.RiryTools.Editor
 
         protected override void OnUndoRedo()
         {
-            if (result != null && avatar != null) Scan(false);
+            scanPending = result != null && avatar != null;
             Repaint();
         }
+
+        private bool scanPending;
 
         private void OnGUI()
         {
             if (RiryToolGUI.Stopped()) return;
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                result = null;
+                EditorGUILayout.HelpBox("Exit Play Mode to scan without changing the PhysBone rest pose.", MessageType.Info);
+                return;
+            }
             EditorGUILayout.Space(4f);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -52,19 +69,21 @@ namespace Riry.RiryTools.Editor
                 if (GUILayout.Button("Use selection", GUILayout.Width(100f)))
                 {
                     Transform root = PhysBoneOverviewScan.AvatarOf(Selection.activeGameObject);
-                    if (root != null) picked = root.gameObject;
+                    picked = root != null && !EditorUtility.IsPersistent(root) ? root.gameObject : null;
                 }
                 if (picked != avatar)
                 {
-                    avatar = picked != null && !EditorUtility.IsPersistent(picked) ? picked : null;
+                    Transform root = picked != null && !EditorUtility.IsPersistent(picked) ? PhysBoneOverviewScan.AvatarOf(picked) : null;
+                    avatar = root != null ? root.gameObject : null;
                     result = null;
                 }
             }
             if (avatar == null)
             {
-                EditorGUILayout.HelpBox("Choose an avatar in the scene (Use selection takes the selected object's avatar).", MessageType.Info);
+                EditorGUILayout.HelpBox("No scene avatar found. Pick an avatar or one of its children in the Hierarchy, not a prefab asset.", MessageType.Info);
                 return;
             }
+            if (scanPending && result != null) Scan(false);
             if (GUILayout.Button(result == null ? "Scan" : "Rescan", GUILayout.Height(24f))) Scan(true);
             if (result == null) return;
             scroll = EditorGUILayout.BeginScrollView(scroll);
@@ -80,7 +99,10 @@ namespace Riry.RiryTools.Editor
                         "Empty entries and repeats of a collider already in the same PhysBone's list; the first entry of each collider stays."),
                         GUILayout.Height(28f)))
                 {
+                    Scan(false);
+                    if (result == null || result.Flagged == 0) return;
                     int removed = PhysBoneOverviewApply.RemoveFlagged(result.Bones);
+                    if (removed == 0) return;
                     RiryLog.Info(RiryLog.PhysBoneOverview, "Removed " + removed + " empty or duplicate collider entr" + (removed == 1 ? "y" : "ies") + " on " + avatar.name + ".");
                     Scan(false);
                 }
@@ -98,10 +120,8 @@ namespace Riry.RiryTools.Editor
             {
                 string limits = "Excellent " + count.Limits[0] + ", Good " + count.Limits[1] + ", Medium " + count.Limits[2] + ", Poor " + count.Limits[3] +
                     "; more is Very Poor.";
-                Color before = GUI.color;
-                if (count.Rating == PerformanceRating.VeryPoor) GUI.color = Flag;
-                EditorGUILayout.LabelField(new GUIContent(count.Label, limits), new GUIContent(count.Value + "  —  " + Rank(count.Rating), limits));
-                GUI.color = before;
+                EditorGUILayout.LabelField(new GUIContent(count.Label, limits),
+                    new GUIContent(count.Value + "  —  " + Rank(count.Rating), limits), Label(count.Rating == PerformanceRating.VeryPoor));
             }
             EditorGUIUtility.labelWidth = labelWidth;
             EditorGUILayout.Space(4f);
@@ -132,7 +152,7 @@ namespace Riry.RiryTools.Editor
             foreach (PhysBoneOverview.Collider collider in result.Colliders.Where(c => c.Component != null))
             {
                 Row(collider.Component, collider.Component.gameObject.name + "  —  used by " + collider.UsedBy.Count + " PhysBone(s)" +
-                    (collider.EditorOnly ? "  (EditorOnly, not counted)" : ""), false);
+                    (collider.Counted ? "" : collider.EditorOnly ? "  (EditorOnly, not counted)" : "  (unused, not counted)"), false);
             }
         }
 
@@ -143,7 +163,7 @@ namespace Riry.RiryTools.Editor
             foreach (PhysBoneOverview.Contact contact in result.Contacts.Where(c => c.Component != null))
             {
                 string kind = contact.Receiver ? "Receiver" + (contact.Parameter.Length > 0 ? ", " + contact.Parameter : "") : "Sender";
-                Row(contact.Component, contact.Component.gameObject.name + "  —  " + kind + (contact.EditorOnly ? "  (EditorOnly, not counted)" : ""), false);
+                Row(contact.Component, contact.Component.gameObject.name + "  —  " + kind + (contact.EditorOnly ? "  (EditorOnly, not counted)" : contact.LocalOnly ? "  (Local Only, not counted)" : ""), false);
             }
         }
 
@@ -151,10 +171,7 @@ namespace Riry.RiryTools.Editor
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                Color before = GUI.color;
-                if (flagged) GUI.color = Flag;
-                EditorGUILayout.LabelField(new GUIContent(text, HierarchyPath.Of(component.transform)), GUILayout.MinWidth(0f));
-                GUI.color = before;
+                EditorGUILayout.LabelField(new GUIContent(text, text + "\n" + HierarchyPath.Of(component.transform)), Label(flagged), GUILayout.MinWidth(0f));
                 if (GUILayout.Button("Select", GUILayout.Width(60f)))
                 {
                     Selection.activeObject = component.gameObject;
@@ -166,8 +183,10 @@ namespace Riry.RiryTools.Editor
         // logged: a scan the user asked for writes its summary; the rescans after a removal or an Undo do not.
         private void Scan(bool logged)
         {
+            scanPending = false;
             result = PhysBoneOverviewScan.Scan(avatar.transform);
-            GUI.FocusControl(null);
+            if (result == null) return;
+            if (Event.current != null) GUI.FocusControl(null);
             if (!logged) return;
             RiryLog.Info(RiryLog.PhysBoneOverview, "Scanned " + avatar.name + ": " + result.Bones.Count + " PhysBone(s), " + result.Colliders.Count + " collider(s), " +
                 result.Contacts.Count + " contact(s), " + result.Flagged + " empty or duplicate collider entr" + (result.Flagged == 1 ? "y" : "ies") + ".", avatar);

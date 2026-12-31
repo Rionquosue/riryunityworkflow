@@ -125,7 +125,7 @@ namespace Riry.RiryTools.Editor
             try
             {
                 Config config = JsonUtility.FromJson<Config>(File.ReadAllText(file));
-                if (config == null) return new Config();
+                if (config == null) throw new InvalidDataException("Empty configuration.");
                 if (config.rules == null) config.rules = new List<Rule>();
                 return config;
             }
@@ -248,10 +248,10 @@ namespace Riry.RiryTools.Editor
                 if (!preset.CanBeAppliedTo(importer))
                 {
                     if (candidate.FromRule)
-                        ReportOnce("type:" + path + candidate.File + importer.GetType().Name,
+                        ReportOnce("type:" + path + candidate.File + importer.GetType().Name + "@" + folder,
                             "Import preset '" + candidate.File + "' in '" + configuration + "' is listed for ." +
                             NormalizeExtension(extension) + " files but is a " + preset.GetPresetType().GetManagedTypeName() +
-                            " preset, not a " + importer.GetType().Name + " preset.");
+                            " preset, not a " + importer.GetType().Name + " preset" + askedBy + ".");
                     continue;
                 }
                 if (!preset.ApplyTo(importer))
@@ -320,28 +320,41 @@ namespace Riry.RiryTools.Editor
         /// </summary>
         internal static string SavePreset(AssetImporter importer, string configuration, string presetName)
         {
+            string error = ValidateName(configuration) ?? ValidateName(presetName);
+            if (error != null) throw new ArgumentException(error);
             EnsureRoot();
             string path = ConfigurationPath(configuration);
+            Config config = ReadConfig(path, out error);
+            if (error != null) throw new InvalidOperationException(error + " Fix or delete it, then save again.");
             Directory.CreateDirectory(path);
             string file = presetName + PresetExtension;
+            string target = Path.Combine(path, file);
+            string pending = Path.Combine(path, Guid.NewGuid().ToString("N") + PresetExtension);
             var preset = new Preset(importer);
             try
             {
-                InternalEditorUtility.SaveToSerializedFileAndForget(
-                    new UnityEngine.Object[] { preset }, Path.Combine(path, file), true);
+                InternalEditorUtility.SaveToSerializedFileAndForget(new UnityEngine.Object[] { preset }, pending, true);
+                if (!File.Exists(pending) || new FileInfo(pending).Length == 0)
+                    throw new IOException("Unity could not write a preset in " + path);
+                if (File.Exists(target)) File.Replace(pending, target, null);
+                else File.Move(pending, target);
+                if (!File.Exists(target)) throw new IOException("Preset was not saved: " + target);
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(preset);
+                if (File.Exists(pending)) File.Delete(pending);
             }
 
-            string error;
-            Config config = ReadConfig(path, out error);
-            if (error != null) throw new InvalidOperationException(error + " Fix or delete it, then save again.");
             int removed = config.rules.RemoveAll(rule => rule == null ||
                 string.Equals(FindFile(new[] { file }, rule.preset ?? ""), file, StringComparison.Ordinal));
             if (removed > 0) WriteConfig(path, config);
             return Path.Combine(path, file);
+        }
+
+        internal static void EndImportBatch()
+        {
+            reported.RemoveWhere(key => key.StartsWith("type:", StringComparison.Ordinal));
         }
 
         internal static void ReportOnce(string key, string message)

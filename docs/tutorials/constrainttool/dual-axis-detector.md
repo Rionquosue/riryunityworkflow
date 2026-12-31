@@ -30,11 +30,14 @@ inside Source.
 - **Space**: **Local** takes the plane's axes from Relative to, so the plane
   turns with it. **World** uses the world's axes at the time of the build.
 - **Offset** is how far each receiver sits from Source's rest position, in
-  meters (0.05 by default). Each receiver's radius is twice this, so it reads 0.5
+  meters (0.05 by default) where Relative to's scale is 1; on a scaled object, divide
+  the distance by the scale. Choose at least the distance Source travels. Each receiver's radius is twice this, so it reads 0.5
   at rest and 1 when Source has moved one Offset toward it.
 
 The **Parameters** list shows the names the receivers will drive: `Tilt/Right`
 and `Tilt/Up`.
+If another detector on the avatar already uses them, the Source's name goes in
+between, as in `Tilt/<source>/Right`: use the names listed.
 
 ## 4. Build it
 

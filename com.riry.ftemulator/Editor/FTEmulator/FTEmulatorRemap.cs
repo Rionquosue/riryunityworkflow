@@ -57,7 +57,7 @@ namespace Riry.RiryTools.Editor
         {
             Undo.undoRedoPerformed += () =>
             {
-                if (current == null) return;
+                if (current == null || StopAllToolScripts.Active) return;
                 current.Save();
                 current.Rebuild();
             };

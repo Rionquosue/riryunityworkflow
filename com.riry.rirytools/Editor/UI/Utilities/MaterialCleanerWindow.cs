@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Riry.RiryTools.Editor
 {
     /// <summary>
-    /// Tools > Material Cleaner: scans one material, the materials the open scenes use, or every material in the project
-    /// for texture, float and color entries their shader does not have (MaterialCleaner), and removes them on Clean (one Ctrl+Z per click).
+    /// Tools > RiryTools > General Tools > PopUp Tools > Material Cleaner: scans one material, materials in open scenes, or every material in the project
+    /// for texture, float, integer and color entries their shader does not have (MaterialCleaner), and removes them on Clean (one Ctrl+Z per click).
     /// </summary>
     internal sealed class MaterialCleanerWindow : EditorWindow
     {
@@ -28,6 +28,7 @@ namespace Riry.RiryTools.Editor
         internal static void Open(Material selected)
         {
             var window = GetWindow<MaterialCleanerWindow>();
+            window.minSize = new Vector2(320f, 240f);
             window.titleContent = new GUIContent(MaterialCleaner.Title);
             if (selected != null) window.material = selected;
             window.Show();
@@ -35,12 +36,31 @@ namespace Riry.RiryTools.Editor
 
         // Broken References' Material Cleaner: the material whose shader doesn't use a broken texture slot fills the Material
         // field and is scanned, as Scan would.
+        internal static void OpenSelection(Material[] selected)
+        {
+            if (selected.Length == 0) return;
+            Open(selected[0]);
+            var window = GetWindow<MaterialCleanerWindow>();
+            window.Scan(selected.Distinct().ToList(), "the selection");
+            window.single = selected.Length == 1;
+            window.scroll = Vector2.zero;
+        }
+
         internal static void OpenScanned(Material material)
         {
             Open(material);
             var window = GetWindow<MaterialCleanerWindow>();
             window.Scan(new List<Material> { material }, material.name);
             window.single = true;
+        }
+
+        private void OnEnable() => Undo.undoRedoPerformed += RefreshResults;
+        private void OnDisable() => Undo.undoRedoPerformed -= RefreshResults;
+
+        private void RefreshResults()
+        {
+            results = results.Where(row => row.Material != null).Select(row => MaterialCleaner.Scan(row.Material)).ToList();
+            Repaint();
         }
 
         private void OnGUI()
@@ -57,11 +77,17 @@ namespace Riry.RiryTools.Editor
             if (scanned.Length == 0) return;
 
             scroll = AssetCleanupResults.Results(results, r => r.Material, r => r.Stale.Count, r => StaleTooltip(r.Stale),
-                dirty => results.Count + " material(s) in " + scanned + ", " + dirty + " with entries their shader doesn't have", Clean, scroll);
+                dirty => results.Count + " material(s) in " + scanned + ", " + dirty + " with entries their shader doesn't have", Clean, scroll,
+                "Unused properties will be removed, including settings saved for other shaders.",
+                r => MaterialShaderProperties.ShaderOf(r.Material) == null ? "Shader missing" : "Nothing unused");
 
             // Per material only, so a scan of many materials can't clear references by accident.
             MaterialCleaner.Result one = single && results.Count == 1 ? results[0] : null;
-            if (one == null || one.Material == null || one.Broken.Count == 0) return;
+            if (one == null || one.Material == null) return;
+            if (one.Unavailable.Count > 0)
+                EditorGUILayout.HelpBox("Textures failed to import or could not be verified. Kept: " +
+                    string.Join(", ", one.Unavailable), MessageType.Warning);
+            if (one.Broken.Count == 0) return;
             EditorGUILayout.HelpBox(one.Broken.Count + " texture slot(s) reference a texture that no longer exists in the project: " +
                 string.Join(", ", one.Broken) + ".", MessageType.Warning);
             if (GUILayout.Button(new GUIContent("Clean broken overrides", "Set those textures to None; the slots stay."))) CleanBroken(one);
@@ -75,13 +101,33 @@ namespace Riry.RiryTools.Editor
         }
 
         // One undo step; the log lists the slots cleared.
+        private bool StillCurrent(MaterialCleaner.Result result)
+        {
+            if (result.Material == null) return false;
+            string path = AssetDatabase.GetAssetPath(result.Material);
+            if (!string.IsNullOrEmpty(path) && !EditorUtility.IsDirty(result.Material) &&
+                !AssetDatabase.LoadAllAssetsAtPath(path).Any(item => item != null && EditorUtility.IsDirty(item)))
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            var current = MaterialCleaner.Scan(result.Material);
+            if (current.Shader == result.Shader && current.Stale.SequenceEqual(result.Stale) &&
+                current.Broken.SequenceEqual(result.Broken)) return true;
+            int index = results.IndexOf(result);
+            if (index >= 0) results[index] = current;
+            RiryLog.Warn(RiryLog.MaterialCleaner, "Material changed. Review the updated list before cleaning " +
+                AssetDatabase.GetAssetPath(result.Material));
+            Repaint();
+            return false;
+        }
+
         private void CleanBroken(MaterialCleaner.Result result)
         {
+            if (!StillCurrent(result)) return;
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
             Undo.SetCurrentGroupName(MaterialCleaner.Title);
             List<string> cleared = MaterialCleaner.CleanBroken(result);
             Undo.CollapseUndoOperations(group);
+            if (cleared.Count == 0) return;
             RiryLog.Info(RiryLog.MaterialCleaner, "Set " + cleared.Count + " broken texture reference(s) to None in " +
                 AssetDatabase.GetAssetPath(result.Material) + ": " + string.Join(", ", cleared));
         }
@@ -89,12 +135,12 @@ namespace Riry.RiryTools.Editor
         private void Scan(List<Material> materials, string where)
         {
             results = new List<MaterialCleaner.Result>();
-            RiryToolGUI.ProgressEach(MaterialCleaner.Title, materials, material => "Scanning " + material.name,
+            bool complete = RiryToolGUI.ProgressEach(MaterialCleaner.Title, materials, material => "Scanning " + material.name,
                 material => results.Add(MaterialCleaner.Scan(material)));
-            scanned = where;
+            scanned = complete ? where : where + " (cancelled: " + results.Count + " of " + materials.Count + ")";
             single = false;
-            GUI.FocusControl(null);
-            RiryLog.Info(RiryLog.MaterialCleaner, "Scanned " + results.Count + " material(s) in " + where + ": " +
+            if (Event.current != null) GUI.FocusControl(null);
+            RiryLog.Info(RiryLog.MaterialCleaner, "Scanned " + results.Count + " material(s) in " + scanned + ": " +
                 results.Count(r => r.Stale.Count > 0) + " with entries their shader doesn't have.");
         }
 
@@ -108,22 +154,34 @@ namespace Riry.RiryTools.Editor
             int count = 0;
             try
             {
-                foreach (MaterialCleaner.Result result in chosen)
+                foreach (MaterialCleaner.Result result in chosen.ToArray())
                 {
-                    List<string> removed = MaterialCleaner.Clean(result);
-                    count += removed.Count;
-                    lines.Add(AssetDatabase.GetAssetPath(result.Material) + ": " + string.Join(", ", removed));
+                    string path = "(missing material)";
+                    try
+                    {
+                        if (result?.Material == null) continue;
+                        path = result.Material.name + " (instance " + result.Material.GetInstanceID() + ")";
+                        string assetPath = AssetDatabase.GetAssetPath(result.Material);
+                        if (!string.IsNullOrEmpty(assetPath))
+                            path = AssetDatabase.IsMainAsset(result.Material) ? assetPath : assetPath + " / " + result.Material.name;
+                        if (!StillCurrent(result)) continue;
+                        List<string> removed = MaterialCleaner.Clean(result);
+                        if (removed.Count == 0) continue;
+                        count += removed.Count;
+                        lines.Add(path + ": " + string.Join(", ", removed));
+                    }
+                    catch (Exception exception)
+                    {
+                        RiryLog.Exception(RiryLog.MaterialCleaner, "Cleaning failed for " + path, exception);
+                    }
                 }
-            }
-            catch (Exception exception)
-            {
-                RiryLog.Exception(RiryLog.MaterialCleaner, "Cleaning failed after " + lines.Count + " material(s)", exception);
             }
             finally
             {
                 Undo.CollapseUndoOperations(group);
             }
-            RiryLog.Info(RiryLog.MaterialCleaner, "Removed " + count + " texture, float and color entr(ies) their shader doesn't have from " + lines.Count + " material(s):\n" +
+            if (count == 0) return;
+            RiryLog.Info(RiryLog.MaterialCleaner, "Removed " + count + " texture, float, integer and color entr(ies) their shader doesn't have from " + lines.Count + " material(s):\n" +
                 string.Join("\n", lines));
         }
     }
@@ -142,7 +200,7 @@ namespace Riry.RiryTools.Editor
 //                            material (path, stale count, Clean) through AssetCleanupResults.
 //   StaleTooltip(names)      A row's tooltip: the first 10 unused entries, one per line, then "and n more". One line of
 //                            thousands of names made a tooltip wider than a native window can be, and Unity crashed.
-//   Scan(materials, where) / Clean(chosen)  MaterialCleaner on each; Clean is one undo group and logs the slots removed.
+//   Scan(materials, where) / Clean(chosen)  MaterialCleaner on each; Clean is one undo group and logs the entries removed.
 //   single                   The last scan was the Material field's material.
 //   CleanBroken(result)      Clean broken overrides, shown at the bottom only for that one material when it has broken
 //                            texture references: sets them to None in one undo group and logs the slots.

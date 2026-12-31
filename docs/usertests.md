@@ -28,9 +28,29 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 1. Stop Auto Game: with it on, entering Play Mode gives focus back to the window you had (not the Game view); with a layout without a Game view, the one Play Mode opens closes again. Off: plain Unity behaviour.
 
+#### Stop all tool scripts
+
+1. Turn it on in Debug Tools: the Console shows one line, and every RiryTools entry is grey except the toggle, Main Menu and Documentation. Open tool windows show only the notice. Turn it off in the Main Menu: every entry and window is back.
+
+#### Find Null References
+
+1. Find Null References: run a component that throws in a method taking another component with an empty field: the popup shows the error's file and line and lists that field. With an empty Console and a missing material and a missing script in the scene, both are listed. On the demo avatar without errors nothing is listed. The scene isn't marked as changed.
+
+#### Find scripts that reference this
+
+1. Find scripts that reference this: on a bone used by a constraint, a PhysBone and a VRCFury Toggle, all three are listed and a click selects each one's object. The scene isn't marked as changed.
+
+#### Find Unused Assets
+
+1. Find Unused Assets: on a test folder with a used material, an unused material and a clip in a controller state nothing leads to, only the last two are listed. Move all asks, moves them and removes the state; one Ctrl+Z brings the state back with its clip.
+
+#### Pipeline Manager Detach and Re-attach
+
+1. Pipeline Manager Detach: with two avatars that have an ID, one of them inactive, both IDs are empty afterwards; one Ctrl+Z brings both back and your own last step stays. Detach again, save, and the .unity file holds no ID. Logged in to the SDK, Re-attach puts both back.
+
 #### Refresh Scripts
 
-1. Reload domain: from Tools > RiryTools > Debug Tools and the Main Menu's Debug Tools tab, scripts reload once (InitializeOnLoad logs run again) without recompiling unchanged code.
+1. Refresh Scripts: from Tools > RiryTools > Debug Tools and the Main Menu's Debug Tools tab, scripts reload once (InitializeOnLoad logs run again) without recompiling unchanged code.
 
 #### Clean Animation Keys
 
@@ -40,7 +60,7 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 1. Extract Animations: on an FBX with animations, Extract puts the clips in Destination. With Automatically clean keys and Save animation extract settings on, the settings file appears beside the FBX (hidden, no .meta, staged in Git), and Configure lists the extracted clips. With Automatically extract on and a Humanoid preset applied to the folder, the clips are extracted before the model turns Humanoid. Ctrl+Z after changing Destination or a toggle puts it back and the file follows.
 
-2. Extraction and Undo: move an object, then import an FBX into a folder that auto-extracts and auto-cleans: Ctrl+Z undoes your move, not the import. Extract by button, change the FBX's animation, extract again with Replace: one Ctrl+Z brings back the earlier clip contents, keeping the file. Two models named Body.fbx in different folders extracting to the same Destination: the second must not change the first's clips.
+2. Extraction and Undo: move an object, then import an FBX with saved Extract Animations settings (Automatically extract and Automatically clean keys on) into a folder with import presets: Ctrl+Z undoes your move, not the import. Extract by button, change the FBX's animation, extract again with Replace: one Ctrl+Z brings back the earlier clip contents, keeping the file. Two models named Body.fbx in different folders extracting to the same Destination: the second must not change the first's clips.
 
 3. Folder import presets: in Set Folder Import Presets (window and right-click popup), choose presets and Apply. It asks first when files will be reimported (Cancel changes nothing); then only files whose type's preset changed are reimported, subfolder files untouched, and a new file dropped in the folder (including an _normal decorator file) imports with its preset. A new type of file dropped into the folder shows up in the window without clicking anything. Save Import Preset on a texture: the preset is then offered for another image type in another folder. With Better FBX on, a .blend is exported.
 
@@ -56,7 +76,7 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 #### Blendshape Sync
 
-1. Blendshape Sync: make a job (body master, shirt child, Run automatically) and close its popup: the shirt keeps following. In the Main Menu tab, untick Auto (stops), Sync Now (catches up), Edit, Set All to Original (restores, still after you Ctrl+Z a Run automatically change), and Remove (asks; stays gone after reopening the scene). Below 570 px the buttons move under the name. Restart Unity: the job comes back with Auto and children. With jobs A and B on Auto, Ctrl+Z of A's sync stops only A. Dragging a master slider for 3 seconds is one Ctrl+Z. Dragging a slider in a job popup writes the job file once, about a second after you let go.
+1. Blendshape Sync: make a job (body master, shirt child, Run automatically) and close its popup: the shirt keeps following. In the Main Menu tab, untick Auto (stops), Sync Now (catches up), Edit, Set All to Original (restores, still after you Ctrl+Z a Run automatically change), and Remove (asks; stays gone after reopening the scene). Below 570 px the buttons move under the name. Restart Unity: the job comes back with Auto and children. With jobs A and B on Auto, Ctrl+Z of A's sync stops only A. Dragging a master slider for 3 seconds is one Ctrl+Z. Typing in a job popup writes the job file once, about a second after you stop.
 
 2. Blendshape Sync job safety: making a renderer a child in two jobs, or two jobs sync each other, is refused. Break a master's link (re-add its prefab instance), reopen and save the scene: the job is skipped with a warning but stays in the file, and comes back once the object is restored.
 
@@ -98,6 +118,12 @@ Only what needs the Unity Editor or VRChat to see. Wording, file names, log text
 
 2. Attach To snapping: a rotated, scaled accessory to Head, No: same global position, rotation and scale unchanged, one Ctrl+Z. Yes: it becomes a child keeping its global transform, one Ctrl+Z. Three accessories: one prompt, all move. A child inside a prefab instance: Skip leaves it packed and snapped; Unpack unpacks only the levels needed. A prefab instance root moves with no warning. Under a non-uniformly scaled bone, note how far off the scale is.
 
+#### Invert Global Position
+
+1. Select one object under the avatar's right hand, right-click > RiryTools > Invert Global Position and choose Yes: it is under the left hand, in the same place relative to it, and one Ctrl+Z puts it back. Do the same with two objects from the GameObject menu in the menu bar: one dialog, both moved, one Ctrl+Z.
+
+2. Select an object inside a prefab instance: Yes then Skip these mirrors it but leaves it under its bone; Yes then Unpack moves it. One Ctrl+Z restores both the object and the prefab link.
+
 #### Constraint Tools
 
 1. Train: Generate all missing chains, Set up constraints, Build animation and Save as Prefab Overrides work in the window and the Main Menu sub-tab. One Ctrl+Z removes every generated chain and empties the slots, Ctrl+Y brings them back. Save as Prefab Overrides applies only the train (an accessory's constraint change and an object named Rest_Test stay as instance overrides). Using the Hierarchy entry on another bone, then Ctrl+Z, returns to the first bone with its chains.
@@ -130,7 +156,7 @@ Modular Avatar is read only with the `RIRYTOOLS_MENUTOOL_MA` define for now; ski
 
 9. Shorten the window or scroll the Menu manager until the radial is partly out of view: it is replaced by the grey "Scroll to show the whole radial menu." box. Scroll back: it reappears with no blinking. Click controls until the Writes line wraps to a second line and plan moves until the Planned moves list appears: the radial does not blink while the content above it changes height. Switch to the Parameter budget tab and back: the radial is gone on that tab and returns on the Menu manager tab.
 
-10. Radial right-click: in the Menu manager, right-click a toggle, a button, a puppet and a submenu slice in the radial, on the root menu and inside a submenu. Each opens the same Move to… menu as right-clicking that row in the list, and choosing a destination plans the move. The slice is never pressed: the toggle's value, the Writes line and the open submenu stay as they were. Right-click Back, Quick Actions (root menu only) and, with VRCFury and more than 8 controls, the Next slice: a menu with one greyed "Move to… (not a menu control)" entry. Right-click inside an open puppet or off the slices: nothing opens.
+10. Radial right-click: in the Menu manager, right-click a toggle, a button, a puppet and a submenu slice in the radial, on the root menu and inside a submenu. Each opens the same Move to… menu as right-clicking that row in the list, and choosing a destination plans the move. The slice is never pressed: the toggle's value, the Writes line and the open submenu stay as they were. Right-click Back, Quick Actions (root menu only) and, with VRCFury and more than 8 controls, the Next slice: "Move to… (not a menu control)" is greyed, and so is each entry below it that needs a control. Right-click inside an open puppet or off the slices: nothing opens.
 
 11. Add menu: the button sits between Discard plan and Apply. It opens an Add menu dialog with Name focused and Parent set to the submenu shown in the radial; Add is greyed while Name is empty and warns on a "/"; Enter adds, Escape cancels. Add one under the root and one inside a native submenu: both appear as empty submenus in the list and radial and as "New menu → path" rows in Planned moves (source "New menu asset"), and Ctrl+Z removes each. Plan a native control's move into the new menu: it checks out as "Move between menu assets". Apply: each new menu is an asset in Assets/RiryTools/MenuTool/<avatar>/, linked at the end of its parent's menu (edited in place), the moved control is inside it, and one Ctrl+Z undoes it all (the new asset files stay). With Modular Avatar, add one inside an MA submenu whose items are children: the source is "New MA Menu Item", and Apply adds a child object of that name with an MA Menu Item (SubMenu, Children). Add one under the root with Modular Avatar too: Planned moves offers both sources in its popup, and choosing "New MA Menu Item" makes an object under the avatar with an MA Menu Installer and Menu Item. Under a submenu only VRCFury makes, the row shows an error and Apply stays greyed.
 

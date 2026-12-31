@@ -1,7 +1,7 @@
 # Tutorial: Import Presets
 
 Make every new texture, model or Blender file in a folder import with the
-settings you want, without touching files you already set up by hand.
+settings you want.
 
 ## 1. Save your settings to the library
 
@@ -27,7 +27,8 @@ the computer can use it. **Open Library** shows it.
 3. If the folder holds `.blend` files, turn on **Export .blend with Better FBX**
    if you want them exported.
 4. Click **Apply**. The folder gets an `ImportPreset.md`, and the files of each
-   type whose preset changed are set to it now.
+   type whose preset changed are set to it now, after asking. That replaces their
+   import settings, those you made by hand included.
 
 For several folders at once, select them (or right-click empty space inside one),
 right-click, choose **RiryTools > General Tools > Import Presets > Set Folder Import Presets**, pick a configuration
@@ -35,8 +36,8 @@ right-click, choose **RiryTools > General Tools > Import Presets > Set Folder Im
 type), and click **Apply**.
 
 From now on, every file imported directly into that folder (not its subfolders)
-for the first time gets these settings. Reimports and settings you change by hand
-are left alone.
+for the first time gets these settings. An ordinary reimport changes nothing, so
+settings you change by hand stay until you apply another preset for that type.
 
 ## 3. Models with animations
 

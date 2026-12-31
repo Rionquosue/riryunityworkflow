@@ -7,8 +7,9 @@ every bone and shapekey.
 
 Select the `.anim` files in the Project window, right-click, and choose
 **RiryTools > Animator Tools > Clean Animation Keys**. They appear under **Animations**. You can
-also open **Tools > RiryTools > Animator Tools > Clean Animation Keys** and drag clips into the
-empty row, or click **Clean Keys** in the Animation window.
+also open **Tools > RiryTools > Animator Tools > Clean Animation Keys** and drag clips one at a
+time into the empty row, or click **Clean Keys** in the Animation window. The list
+holds up to 64 animations.
 
 ## 2. Protect what must stay
 
@@ -19,10 +20,12 @@ empty row, or click **Clean Keys** in the Animation window.
 
 ## 3. Choose the keep rules
 
-Leave the four **Keep** checkboxes on to keep anything that moves. Turn one off
-to remove those curves too.
+Leave the four **Keep** checkboxes on to keep what moves by 0.001 or more. Turn
+one off to remove those curves too. A bone held in one pose, or hidden with scale
+0, doesn't move: whitelist it to keep it. Open **Preview** to see what would be
+removed.
 
 ## 4. Clean
 
 Click **Clean**. The summary shows how many curves were removed. **Edit > Undo**
-restores every animation at once.
+restores every animation at once; save the project to write them back to disk.

@@ -234,4 +234,3 @@ namespace Riry.RiryTools.Editor
 //                            that fits, a later one only if it halves the sync time; null when none fits). Decision: Compress,
 //                            NumberSlots, BoolSlots, BatchCount, IndexBits, FinalCost (original + index bits + 8 per number slot
 //                            + 1 per bool slot - compressed bits), Optimize (widens slots up to MaxCost, keeping batches level).
-//   AnimatorOnly             Synced parameters no menu control uses.

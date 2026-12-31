@@ -92,7 +92,16 @@ namespace Riry.RiryTools.Editor
         {
             method = AvatarMigratorMatchMethod.None;
             if (source == null || parentTarget == null || TargetRoot == null) return null;
-            Transform found = TargetRoot.Find(AnimationUtility.CalculateTransformPath(source, SourceRoot));
+            int occurrence = 0;
+            for (int i = 0; i < source.GetSiblingIndex(); i++)
+                if (source.parent.GetChild(i).name == source.name) occurrence++;
+            Transform found = null;
+            foreach (Transform candidate in parentTarget)
+            {
+                if (candidate.name != source.name || occurrence-- > 0) continue;
+                found = candidate;
+                break;
+            }
             if (found != null)
             {
                 method = AvatarMigratorMatchMethod.NamePath;
@@ -125,7 +134,8 @@ namespace Riry.RiryTools.Editor
                     return found;
                 }
             }
-            found = ByStructure(source, SourceRoot, parentTarget, TargetRoot, Tolerance);
+            found = ByStructure(source, SourceRoot, parentTarget, TargetRoot, Tolerance,
+                takenByOther ?? (child => Matches.Exists(match => match.Target == child && match.Source != source)));
             if (found != null) method = AvatarMigratorMatchMethod.Structure;
             return found;
         }
@@ -167,6 +177,28 @@ namespace Riry.RiryTools.Editor
             }
             match.Target = target;
             match.Method = AvatarMigratorMatchMethod.Created;
+        }
+
+        /// <summary>
+        /// Remembers the map; the returned action puts it back after a dry run is undone. Targets are kept by instance ID,
+        /// since undoing a deletion makes the object again under the same ID.
+        /// </summary>
+        internal Action Restorer()
+        {
+            var saved = Matches.ConvertAll(match => (Match: match, Id: match.Target != null ? match.Target.GetInstanceID() : 0, match.Method));
+            return () =>
+            {
+                Matches.Clear();
+                foreach (var entry in saved)
+                {
+                    entry.Match.Target = entry.Id == 0 ? null : EditorUtility.InstanceIDToObject(entry.Id) as Transform;
+                    entry.Match.Method = entry.Method;
+                    Matches.Add(entry.Match);
+                }
+                bySource = null;
+                sourceBones = null;
+                targetAnimator = null;
+            };
         }
 
         /// <summary>The source object matched to a target object, or null.</summary>
@@ -307,7 +339,7 @@ namespace Riry.RiryTools.Editor
         }
 
         // The child of the parent's match nearest the object's place in avatar-root space.
-        private static Transform ByStructure(Transform source, Transform sourceRoot, Transform targetParent, Transform targetRoot, float tolerance)
+        private static Transform ByStructure(Transform source, Transform sourceRoot, Transform targetParent, Transform targetRoot, float tolerance, Func<Transform, bool> takenByOther)
         {
             Vector3 wanted = sourceRoot.InverseTransformPoint(source.position);
             Transform best = null;
@@ -315,6 +347,9 @@ namespace Riry.RiryTools.Editor
             bool tie = false;
             foreach (Transform child in targetParent)
             {
+                if (takenByOther(child)) continue;
+                Transform namesake = sourceRoot.Find(AnimationUtility.CalculateTransformPath(child, targetRoot));
+                if (namesake != null && namesake != source) continue;
                 float distance = Vector3.Distance(targetRoot.InverseTransformPoint(child.position), wanted);
                 if (distance > tolerance) continue;
                 if (Mathf.Abs(distance - bestDistance) <= TieEpsilon)
@@ -364,5 +399,6 @@ namespace Riry.RiryTools.Editor
 //                            and Manual matching calls it again below a parent the user matched.
 //   MatchOf / TargetOf / SourceOf / Unmatched()  Look-ups.
 //   AddCreated(source, target)  An object the run made on the target (feature 4) or a copied prefab's object.
+//   Restorer()               Remembers the map (targets by instance ID); the returned action puts it back after a dry run.
 //   FindOnTarget(path) / TargetPath(target)  Paths from the target root.
 //   TieEpsilon (1e-7)        Distances this close count as a tie.

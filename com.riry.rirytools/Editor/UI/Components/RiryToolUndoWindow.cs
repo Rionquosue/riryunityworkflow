@@ -10,13 +10,19 @@ namespace Riry.RiryTools.Editor
     {
         protected virtual void OnEnable()
         {
-            Undo.undoRedoPerformed -= OnUndoRedo;
-            Undo.undoRedoPerformed += OnUndoRedo;
+            Undo.undoRedoPerformed -= UndoRedo;
+            Undo.undoRedoPerformed += UndoRedo;
         }
 
         protected virtual void OnDisable()
         {
-            Undo.undoRedoPerformed -= OnUndoRedo;
+            Undo.undoRedoPerformed -= UndoRedo;
+        }
+
+        // Nothing while every tool script is stopped: a handler can write files.
+        private void UndoRedo()
+        {
+            if (!StopAllToolScripts.Active) OnUndoRedo();
         }
 
         /// <summary>After an Undo or Redo.</summary>
@@ -29,5 +35,6 @@ namespace Riry.RiryTools.Editor
 // ============================================================================
 //
 // RiryToolUndoWindow (this file)
-//   OnEnable / OnDisable     Subscribe and unsubscribe OnUndoRedo to Undo.undoRedoPerformed.
+//   OnEnable / OnDisable     Subscribe and unsubscribe UndoRedo to Undo.undoRedoPerformed.
+//   UndoRedo()               Calls OnUndoRedo, unless Stop all tool scripts is on.
 //   OnUndoRedo()             Implemented by each window: what to refresh after an Undo or Redo.

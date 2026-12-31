@@ -36,6 +36,7 @@ namespace Riry.RiryTools.Editor
 
         private void CreateGUI()
         {
+            if (RiryToolGUI.Stopped(rootVisualElement)) return;
             var buttons = new VisualElement();
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.flexShrink = 0;
