@@ -220,14 +220,14 @@ namespace Riry.RiryTools.Editor
             if (ScrubUnusedOverrides(plan != null ? plan.Files : files)) Rescan();
         }
 
-        // Prefab Cleaner: also the Project window's RiryTools > Prefab Cleaner and the Prefab Cleaner popup. Asks first; returns whether it asked
-        // and the user went ahead.
+        // Prefab Cleaner: also the Project window's RiryTools > Prefab Cleaner and the Prefab Cleaner popup. Asks first, separately for
+        // overrides of missing objects; returns whether the user went ahead with either.
         internal static bool ScrubUnusedOverrides(List<string> scanned)
         {
-            List<string> found = GuidToolUnusedOverrides.Find(scanned, out List<string> closed);
+            List<string> found = GuidToolUnusedOverrides.Find(scanned, out List<string> closed, out Dictionary<string, List<string>> missing);
             string skipped = closed.Count == 0 ? "" : "\n\nSkipped closed scenes. Open them to check them:\n" + string.Join("\n", closed);
             if (closed.Count > 0) RiryLog.Warn(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + skipped);
-            if (found.Count == 0)
+            if (found.Count == 0 && missing.Count == 0)
             {
                 EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "No unused overrides were found in the files checked." + skipped, "OK");
                 RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": no unused overrides were found.");
@@ -235,18 +235,27 @@ namespace Riry.RiryTools.Editor
             }
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
             bool prefabFiles = found.Any(path => path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) && (stage == null || stage.assetPath != path));
-            if (!EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "Remove unused overrides in:\n\n" + string.Join("\n", found.Take(15)) +
+            if (found.Count > 0 && !EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title, "Remove unused overrides in:\n\n" + string.Join("\n", found.Take(15)) +
                     (found.Count > 15 ? "\nand " + (found.Count - 15) + " more" : "") +
                     (prefabFiles ? "\n\nPrefab files are saved straight away; Ctrl+Z can't undo those." : "") + skipped, "Clean", "Cancel"))
             {
                 RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": cancelled; nothing removed.");
                 return false;
             }
+            List<string> objects = missing.Values.SelectMany(names => names).ToList();
+            if (objects.Count > 0 && !EditorUtility.DisplayDialog(GuidToolUnusedOverrides.Title,
+                    "Overrides were found that targeted an object that no longer exists. Would you like to remove them?\n\n" +
+                    string.Join("\n", objects.Take(15)) + (objects.Count > 15 ? "\nand " + (objects.Count - 15) + " more" : ""), "Yes", "No"))
+            {
+                RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": kept the overrides of missing objects on " + string.Join(", ", objects) + ".");
+                missing.Clear();
+                if (found.Count == 0) return false;
+            }
             try
             {
-                int scrubbed = GuidToolUnusedOverrides.Scrub(found);
-                RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": removed unused overrides from " + scrubbed + " prefab instance(s) in " +
-                    string.Join(", ", found) + ".");
+                int scrubbed = GuidToolUnusedOverrides.Scrub(found, missing.Keys);
+                RiryLog.Info(RiryLog.GuidTools, GuidToolUnusedOverrides.Title + ": removed overrides from " + scrubbed + " prefab instance(s) in " +
+                    string.Join(", ", found.Union(missing.Keys)) + ".");
             }
             catch (Exception exception)
             {
@@ -388,6 +397,8 @@ namespace Riry.RiryTools.Editor
 //   Redirects()           Missing GUID to chosen asset GUID.
 //   Restores()            Chosen Git restores.
 //   FixMissingReferences(owner, restore)  Adds a restored file's missing references to the list, one level deeper.
+//   ScrubUnusedOverrides(scanned)  Prefab Cleaner: asks before removing unused overrides, and separately (Yes / No) before
+//                         removing those of missing objects.
 //   ApplyRedirects()      Warns when a restore's break has no Fix (ABORT / ACCEPT BROKEN REFERENCES),
 //                         confirms, restores, rewrites, reloads, then starts the next pass with the
 //                         restored files added, until nothing is broken.

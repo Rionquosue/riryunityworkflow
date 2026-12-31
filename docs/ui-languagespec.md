@@ -892,9 +892,9 @@ settings keys, file contents and other strings the user never sees as UI.
 |---|---|
 | `OpenForOpenScenes` | Dialogs (1, line 53) |
 | `Rescan` | Dialogs (1, line 94) |
-| `ScrubUnusedOverrides` | Dialogs (3, lines 209-231), Console lines (5, lines 206-230: no unused overrides, cancelled, removed) |
-| `OfferControllerCleaner` | Dialogs (1, line 240), Console lines (1, line 243: not run) |
-| `ApplyRedirects` | Dialogs (5, lines 258-320), Console lines (6, lines 260-319: not Force Text, cancelled, aborted, cancelled, repaired) |
+| `ScrubUnusedOverrides` | Dialogs (4, lines 232-263: none found, remove unused overrides, remove overrides of missing objects (Yes / No), cleaning stopped), Console lines (6, lines 229-262: closed scenes skipped, no unused overrides, cancelled, kept, removed, failed) |
+| `OfferControllerCleaner` | Dialogs (1, line 275), Console lines (1, line 278: not run) |
+| `ApplyRedirects` | Dialogs (5, lines 290-353), Console lines (6, lines 292-352: not Force Text, cancelled, aborted, cancelled, repaired, failed) |
 
 ### `UI/GuidTools/GuidToolBrokenSaveWindow.cs`
 

@@ -42,7 +42,7 @@ namespace Riry.RiryTools.Editor
         {
             if (RiryToolGUI.Stopped()) return;
             EditorGUILayout.Space(4f);
-            EditorGUILayout.LabelField("Removes prefab overrides whose property no longer exists. Overrides whose target object cannot be found are kept.",
+            EditorGUILayout.LabelField("Removes prefab overrides whose property no longer exists. Asks before removing overrides whose target object no longer exists.",
                 EditorStyles.wordWrappedLabel);
             target = (Target)EditorGUILayout.Popup(new GUIContent("Target",
                 "Scene: the open scenes and the prefab in Prefab Mode. Project: the scenes and prefabs selected in the Project " +

@@ -69,7 +69,7 @@ namespace Riry.RiryTools.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button("Rescan")) { Rescan(); RiryToolGUI.ExitAfterModal(); }
-                if (GUILayout.Button(new GUIContent(GuidToolUnusedOverrides.Title, "Removes prefab overrides whose property no longer exists. Overrides whose target object cannot be found are kept.")))
+                if (GUILayout.Button(new GUIContent(GuidToolUnusedOverrides.Title, "Removes prefab overrides whose property no longer exists. Asks before removing overrides whose target object no longer exists.")))
                 {
                     ScrubUnusedOverrides();
                     RiryToolGUI.ExitAfterModal();
